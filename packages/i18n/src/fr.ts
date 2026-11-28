@@ -41,7 +41,7 @@ export const fr = {
   },
   placement: {
     title: "Court test de niveau",
-    hint: "On peut passer. Tapez l’hébreu — la translittération n’est pas notée.",
+    hint: "On peut passer. Tapez le mot hébreu, en lettres hébraïques ou en translittération latine.",
     submit: "Envoyer",
     skip: "Passer",
     resultTitle: "Votre niveau",
@@ -91,6 +91,11 @@ export const fr = {
     explain: "Expliquer",
     niqqud: "Niqqud",
     translit: "Translittération",
+    answerMode: "Saisir les réponses en",
+    answerHebrew: "Lettres hébraïques",
+    answerLatin: "Lettres latines (translittération)",
+    answerModeHint: "Choisissez comment saisir les réponses. Vous pouvez le changer à tout moment dans Profil.",
+    latinPlaceholder: "Tapez la translittération, p. ex. shalom",
     niqqudOn: "oui",
     niqqudOff: "non",
     audioUnavailable: "Pas d’audio — aucun service de synthèse vocale.",
@@ -183,6 +188,7 @@ export const fr = {
     biti: "Biti",
   },
   profile: {
+    settings: "Réglages",
     level: "Niveau",
     course: "Cours",
     signOut: "Se déconnecter",

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
+import { Translit } from "@/components/Translit";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -77,11 +78,15 @@ function VerbsInner() {
               <Text style={{ color: palette.inkSoft }}>{p.binyan}</Text>
             </Pressable>
             <Text style={{ color: palette.ink }}>{loc(p.gloss, lang)}</Text>
+            <Translit he={p.infinitive_pointed} />
             {open === key
               ? Object.entries(p.present).map(([slot, forms]) => (
                   <View key={slot} style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: palette.line, paddingTop: 6 }}>
                     <Text style={{ color: palette.inkSoft }}>{`${t(lang, "verbs.present")} · ${slot}`}</Text>
-                    <HebrewText pointed={forms.pointed}>{forms.plain}</HebrewText>
+                    <View style={{ alignItems: "flex-end" }}>
+                      <HebrewText pointed={forms.pointed}>{forms.plain}</HebrewText>
+                      <Translit he={forms.pointed} align="right" />
+                    </View>
                   </View>
                 ))
               : null}
@@ -90,7 +95,10 @@ function VerbsInner() {
                   Object.entries(p[tense] || {}).map(([slot, forms]) => (
                     <View key={`${tense}-${slot}`} style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: palette.line, paddingTop: 6 }}>
                       <Text style={{ color: palette.inkSoft }}>{`${t(lang, tense === "past" ? "verbs.past" : "verbs.future")} · ${slot}`}</Text>
-                      <HebrewText pointed={forms.pointed}>{forms.plain}</HebrewText>
+                      <View style={{ alignItems: "flex-end" }}>
+                        <HebrewText pointed={forms.pointed}>{forms.plain}</HebrewText>
+                        <Translit he={forms.pointed} align="right" />
+                      </View>
                     </View>
                   )),
                 )
@@ -98,7 +106,10 @@ function VerbsInner() {
             {open === key && p.infinitive ? (
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <Text style={{ color: palette.inkSoft }}>{t(lang, "verbs.infinitive")}</Text>
-                <HebrewText pointed={p.infinitive_pointed}>{p.infinitive}</HebrewText>
+                <View style={{ alignItems: "flex-end" }}>
+                  <HebrewText pointed={p.infinitive_pointed}>{p.infinitive}</HebrewText>
+                  <Translit he={p.infinitive_pointed} align="right" />
+                </View>
               </View>
             ) : null}
           </View>

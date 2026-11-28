@@ -5,7 +5,7 @@
  */
 
 export type Loc = Record<string, string>;
-type Example = { p: string; en: string; ru: string };
+type Example = { p: string; tr?: string; en: string; ru: string };
 type Gloss = { en: string; ru: string; uk?: string; es?: string; fr?: string };
 
 export type WordItem = Gloss & {
@@ -23,12 +23,12 @@ export type WordItem = Gloss & {
 export type DialogueItem = {
   t: "d";
   title: Loc;
-  lines: Array<{ s: string; p: string; en: string; ru: string }>;
-  replies: Array<{ p: string; en: string; ru: string; ok?: 1 }>;
+  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string }>;
+  replies: Array<{ p: string; tr?: string; en: string; ru: string; ok?: 1 }>;
   review?: 1;
   src: string;
 };
-export type VerseItem = Gloss & { t: "v"; he: string; p: string; ref: Loc; src: Loc; note?: Loc; uk: string; es: string; fr: string };
+export type VerseItem = Gloss & { t: "v"; he: string; p: string; tr?: string; ref: Loc; src: Loc; note?: Loc; uk: string; es: string; fr: string };
 export type CurriculumItem = WordItem | DialogueItem | VerseItem;
 
 export type CurriculumLesson = { slug: string; kind: "words" | "slang" | "idioms" | "dialogue" | "verses"; title: Loc; items: string[] };
@@ -214,15 +214,15 @@ export function createCurriculum(data: Curriculum) {
 
   function replyExercise(slug: string, n: number, item: DialogueItem, rand: () => number): CatalogExercise {
     const replies = shuffle(
-      item.replies.map((r, i) => ({ id: `r${i}`, he: r.p, ok: r.ok })),
+      item.replies.map((r, i) => ({ id: `r${i}`, he: r.p, translit: r.tr, ok: r.ok })),
       rand,
     );
     return {
       id: `${slug}-reply-${n}`,
       type: "mc",
       prompt: T.reply,
-      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, tr: { en: ln.en, ru: ln.ru } })),
-      choices: replies.map(({ id, he }) => ({ id, he })),
+      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru } })),
+      choices: replies.map(({ id, he, translit }) => ({ id, he, translit })),
       accepted: [replies.find((r) => r.ok)!.id],
       mode: "relaxed",
       xp: 10,
@@ -235,7 +235,7 @@ export function createCurriculum(data: Curriculum) {
       id: `${slug}-verse-${n}`,
       type: "mc",
       prompt: T.verse,
-      context: [{ he: item.p, source: item.ref }],
+      context: [{ he: item.p, translit: item.tr, source: item.ref }],
       choices: shuffle(
         [[id, item] as [string, CurriculumItem], ...others].map(([cid, c]) => {
           const v = c as VerseItem;
@@ -266,7 +266,7 @@ export function createCurriculum(data: Curriculum) {
         type: "mc",
         prompt: fill(T.pick, (lang) => ({ g: gloss(item, lang) })),
         choices: shuffle(
-          [[id, item] as readonly [string, CurriculumItem], ...others].map(([cid, c]) => ({ id: cid, he: (c as WordItem).he, pointed: (c as WordItem).p })),
+          [[id, item] as readonly [string, CurriculumItem], ...others].map(([cid, c]) => ({ id: cid, he: (c as WordItem).he, pointed: (c as WordItem).p, translit: (c as WordItem).tr })),
           rand,
         ),
         accepted: [id],
@@ -283,6 +283,7 @@ export function createCurriculum(data: Curriculum) {
           type: "type_he",
           prompt: { ...fill(T.typeHe, (lang) => ({ g: gloss(item, lang) })) },
           accepted: [item.he],
+          accepted_translit: item.tr ? [item.tr] : undefined,
           mode: "relaxed",
           keyboard: true,
           xp: 10,
@@ -339,7 +340,7 @@ export function createCurriculum(data: Curriculum) {
         id: `${slug}-line-${n + 1}`,
         type: "mc",
         prompt: T.line,
-        context: [{ speaker: line.s, he: line.p }],
+        context: [{ speaker: line.s, he: line.p, translit: line.tr }],
         choices: lineChoices,
         accepted: ["right"],
         mode: "relaxed",
@@ -389,6 +390,7 @@ export function createCurriculum(data: Curriculum) {
         kind: "line",
         lemma: ln.p,
         pointed: ln.p,
+        translit: ln.tr || null,
         en: ln.en,
         ru: ln.ru,
         title_en: item.title.en,
@@ -398,7 +400,7 @@ export function createCurriculum(data: Curriculum) {
       }));
     }
     if (item.t === "v") {
-      const row: Record<string, string | null> = { kind: "verse", lemma: item.he, pointed: item.p, note_en: item.note?.en || null, note_ru: item.note?.ru || null };
+      const row: Record<string, string | null> = { kind: "verse", lemma: item.he, pointed: item.p, translit: item.tr || null, note_en: item.note?.en || null, note_ru: item.note?.ru || null };
       for (const lang of LANGS) {
         row[lang] = item[lang];
         row[`ref_${lang}`] = item.ref[lang];
@@ -417,6 +419,7 @@ export function createCurriculum(data: Curriculum) {
         ...glossRecord(item),
         pos: item.pos || null,
         example_he: item.ex?.p || null,
+        example_translit: item.ex?.tr || null,
         example_en: item.ex?.en || null,
         example_ru: item.ex?.ru || null,
         usage_en: item.usage?.en || null,

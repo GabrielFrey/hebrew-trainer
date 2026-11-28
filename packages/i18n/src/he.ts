@@ -41,7 +41,7 @@ export const he = {
   },
   placement: {
     title: "מבחן שיבוץ קצר",
-    hint: "אפשר לדלג. מקלידים עברית — תעתיק לא נבדק.",
+    hint: "אפשר לדלג. מקלידים עברית או תעתיק.",
     submit: "שליחה",
     skip: "דילוג",
     resultTitle: "הרמה שלך",
@@ -91,6 +91,11 @@ export const he = {
     explain: "הסבר",
     niqqud: "ניקוד",
     translit: "תעתיק",
+    answerMode: "מקלידים",
+    answerHebrew: "עברית",
+    answerLatin: "תעתיק",
+    answerModeHint: "עברית או תעתיק.",
+    latinPlaceholder: "תעתיק",
     niqqudOn: "פועל",
     niqqudOff: "כבוי",
     audioUnavailable: "אין שמע — לא הוגדר ספק TTS.",
@@ -183,6 +188,7 @@ export const he = {
     biti: "ביתי",
   },
   profile: {
+    settings: "הגדרות",
     level: "רמה",
     course: "קורס",
     signOut: "התנתקות",

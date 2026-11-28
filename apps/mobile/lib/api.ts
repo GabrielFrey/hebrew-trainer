@@ -102,7 +102,7 @@ export type Exercise = {
   requires_audio?: boolean;
   honest_fallback?: string;
   /** Lines shown above the prompt (dialogue turns, a verse). Sentences are always pointed. */
-  context?: Array<{ speaker?: string; he: string; tr?: Record<string, string>; source?: Record<string, string> }>;
+  context?: Array<{ speaker?: string; he: string; translit?: string; tr?: Record<string, string>; source?: Record<string, string> }>;
 };
 
 export type PathNode = {
