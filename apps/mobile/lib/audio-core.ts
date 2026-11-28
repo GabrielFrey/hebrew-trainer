@@ -73,3 +73,14 @@ export function downloadPlan(pack: AudioPack, cached: Set<string>): { files: Arr
     .filter((f): f is { url: string; path: string; bytes: number } => Boolean(f.url) && !cached.has(f.path));
   return { files, bytes: files.reduce((sum, f) => sum + f.bytes, 0) };
 }
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+
+/** A clip with no declared hash is playable. A declared hash must match the cached bytes exactly. */
+export function sha256Matches(actual: string | null | undefined, expected: string | null | undefined): boolean {
+  if (!expected) return true;
+  const want = expected.trim().toLowerCase().replace(/^sha256:/, "");
+  if (!SHA256_HEX.test(want)) return false;
+  if (!actual) return false;
+  return actual.trim().toLowerCase().replace(/^sha256:/, "") === want;
+}

@@ -2,7 +2,9 @@
  * Daily study reminder (feature flag `reminders`, OFF in 1.0).
  *
  * 1.0 ships without a notifications module on purpose: expo-notifications adds a push entitlement
- * to the iOS build. To turn reminders on, install it (`npx expo install expo-notifications`) and
+ * to the iOS build. Ask for permission only after the third finished lesson (`shouldAskReminderPermission`
+ * in `reminders-core.ts`), never at launch, and use `streakAtRisk` for the evening nudge.
+ * To turn reminders on, install it (`npx expo install expo-notifications`) and
  * register an adapter at startup:
  *
  *   import * as Notifications from "expo-notifications";

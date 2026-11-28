@@ -22,9 +22,10 @@ per-item audio field: one entry per curriculum text, looked up by the text every
 ## Playback and offline packs
 
 - `lib/audio-core.ts` (pure, tested): lookup, validation, `cachePath()` (`audio/<pack>/v<version>/<file>`),
-  `downloadPlan()` (what is still missing for offline use, with total bytes).
+  `downloadPlan()` (what is still missing for offline use, with total bytes), `sha256Matches()`.
 - `lib/audio.ts`: web uses `HTMLAudioElement`. Native needs two adapters registered at startup when packs exist:
-  `setAudioPlayer()` (e.g. expo-audio) and `setAudioStore()` (e.g. expo-file-system download + `has`/`uriFor`).
+  `setAudioPlayer()` (e.g. expo-audio) and `setAudioStore()` (e.g. expo-file-system download + `has`/`uriFor`/`digest`).
+  A cached clip that declares `sha256` plays only when `digest` returns that hash; a missing or different hash is not played.
   These modules are deliberately **not** in the 1.0 binary.
 - `components/AudioButton.tsx` renders only when the flag is on, a player exists and the text has a recording.
 

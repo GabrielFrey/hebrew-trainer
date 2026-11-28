@@ -63,7 +63,17 @@ from biti.services import (
     user_today,
     xp_for_correct,
 )
-from biti.tutor import llm_feedback, retrieve, static_explain, tutor_status
+from biti.tutor import (
+    allow_tutor_request,
+    build_item_prompt,
+    last_llm_block,
+    llm_feedback,
+    recall_item,
+    remember_item,
+    retrieve,
+    static_explain,
+    tutor_status,
+)
 from biti.verbs import BINYANIM, find_paradigm, list_paradigms
 
 settings = get_settings()
@@ -836,15 +846,39 @@ async def tutor_item(body: TutorItemBody, user: User = Depends(get_current_user)
     """Tutor feedback for an offline curriculum item. Behind BITI_TUTOR_ITEMS_ENABLED (off); LLM only when configured."""
     if not get_settings().tutor_items_enabled:
         raise HTTPException(404, "tutor_disabled")
+    lang = body.ui_language or user.ui_language
+    item = {
+        "ui_language": lang,
+        "exercise_type": body.exercise_type,
+        "prompt": body.prompt,
+        "expected": body.expected,
+        "answer": body.answer,
+        "result": body.result,
+    }
+    cached = recall_item(**item)
+    if cached is not None:
+        return {**cached, "cached": True}
+    if not allow_tutor_request(str(user.id)):
+        raise HTTPException(429, "tutor_rate_limited")
     grade = {"result": body.result, "diff": []}
-    prompt = (
-        f"Learner language={body.ui_language or user.ui_language}. Exercise type={body.exercise_type}. "
-        f"Question={body.prompt}. Expected={body.expected}. Learner answered={body.answer}. Explain the mistake briefly."
+    fb = await llm_feedback(
+        build_item_prompt(
+            ui_language=lang,
+            exercise_type=body.exercise_type,
+            prompt=body.prompt,
+            expected=body.expected,
+            answer=body.answer,
+        ),
+        body.answer,
     )
-    fb = await llm_feedback(prompt, body.answer)
     if fb is None:
-        fb = static_explain(grade, {}, body.ui_language or user.ui_language)
-    return {**fb.model_dump(), "awards_xp": False}
+        fb = static_explain(grade, {}, lang)
+    payload = {**fb.model_dump(), "awards_xp": False, "cached": False}
+    if last_llm_block() == "budget":
+        payload["limit"] = "budget"
+    else:
+        remember_item(payload, **item)
+    return payload
 
 
 @app.post("/tutor/chat")
