@@ -1,5 +1,5 @@
 export const en = {
-  brand: { name: "Biti Hebrew", tagline: "Modern Hebrew, from the first letter to real life." },
+  brand: { name: "Biti", tagline: "Modern Hebrew, from the first letter to real life." },
   nav: {
     learn: "Learn",
     review: "Review",
@@ -14,7 +14,7 @@ export const en = {
     betaCourse: "Beta course: Aleph–Gimel are machine-translated and in review; later stages show glosses in English for now.",
     betaBadge: "Beta",
     privacy: "Privacy policy",
-    title: "Welcome to Biti Hebrew",
+    title: "Welcome to Biti",
     language: "Interface language",
     goal: "Daily goal",
     motivation: "Why are you learning?",
@@ -287,7 +287,7 @@ export const en = {
   privacy: {
     title: "Privacy policy",
     updated: "Last updated: {date}",
-    intro: "Biti Hebrew works offline. There are no accounts, ads or tracking.",
+    intro: "Biti works offline. There are no accounts, ads or tracking.",
     device: "Stored only on your device: the name you type, interface language, course, progress, XP, streak and review cards. Signing out or deleting the app erases them.",
     network: "The App Store build sends nothing over the network. Lessons, grading and progress run on the device.",
     analytics: "No analytics, crash reporting, advertising or third-party SDKs that collect data.",

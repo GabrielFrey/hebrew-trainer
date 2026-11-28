@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]/ver
   if (!v) return {};
   const l = labels(lang as SeoLang);
   const gloss = v.gloss[lang] || v.gloss.en;
-  return seoMeta(lang as SeoLang, `/verbs/${id}`, `${l.conj(v.infinitive, gloss)} · Biti Hebrew`, l.conjDesc(v.infinitive, gloss, BINYAN[v.binyan]?.tr || v.binyan));
+  return seoMeta(lang as SeoLang, `/verbs/${id}`, `${l.conj(v.infinitive, gloss)} · Biti`, l.conjDesc(v.infinitive, gloss, BINYAN[v.binyan]?.tr || v.binyan));
 }
 
 function Table({ title, forms, lang }: { title: string; forms: Verb["present"]; lang: SeoLang }) {

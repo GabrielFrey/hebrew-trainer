@@ -16,11 +16,11 @@ const reading = Frank_Ruhl_Libre({
 });
 
 export const metadata: Metadata = {
-  title: "Biti Hebrew",
+  title: "Biti",
   description: "Modern Hebrew from the first letter to everyday Israeli life.",
-  applicationName: "Biti Hebrew",
+  applicationName: "Biti",
   openGraph: {
-    title: "Biti Hebrew",
+    title: "Biti",
     locale: "en_US",
     description: "Modern Hebrew from the first letter to everyday Israeli life.",
   },

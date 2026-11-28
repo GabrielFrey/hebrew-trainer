@@ -133,7 +133,10 @@ address (בואו, התחילו) as the app's register, and the Plus/paywall str
 | `reminders.off` | כבוי |
 | `reminders.ask` | שלושה שיעורים הושלמו. להפעיל תזכורת יומית ב־19:00? |
 | `reminders.enable` | להפעיל תזכורת |
-| iOS `NSMicrophoneUsageDescription` | ביתי עברית משמיעה הקלטות. המיקרופון אינו בשימוש. |
+| `brand.name` | Biti |
+| `onboarding.title` | ברוכים הבאים ל־Biti |
+| `privacy.intro` | Biti עובדת במצב לא מקוון. אין חשבונות, פרסומות או מעקב. |
+| iOS `NSMicrophoneUsageDescription` | Biti משמיעה הקלטות. המיקרופון אינו בשימוש. |
 | `audio.play` | השמעת הקלטה |
 | `plus.title` | Biti Plus |
 | `plus.subtitle` | להמשיך מעבר לרמה A2: עוד שלבים ועוד פרקים. |

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy policy · Biti Hebrew",
-  description: "Biti Hebrew stores progress on the device and does not track learners.",
+  title: "Privacy policy · Biti",
+  description: "Biti stores progress on the device and does not track learners.",
 };
 
 export default function PrivacyPage() {
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <main className="mx-auto flex max-w-2xl flex-col gap-4 px-6 py-12">
       <h1 className="text-3xl font-bold">Privacy policy</h1>
       <p className="text-sm text-ink-soft">Last updated: 2026-11-28</p>
-      <p>Biti Hebrew works offline. There are no accounts, ads or tracking.</p>
+      <p>Biti works offline. There are no accounts, ads or tracking.</p>
       <p>
         Stored only on your device: the name you type, interface language, course, progress, XP, streak and review cards.
         Signing out or deleting the app erases them.

@@ -101,7 +101,6 @@ function BrandMark() {
       <p data-testid="brand-name" className="text-lg font-semibold">
         {t("brand.name")}
       </p>
-      <p className="text-xs text-ink-soft">ביתי עברית</p>
     </div>
   );
 }

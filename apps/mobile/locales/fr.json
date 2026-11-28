@@ -1,10 +1,10 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Biti Ivrit",
-    "CFBundleName": "Biti Ivrit",
-    "NSMicrophoneUsageDescription": "Biti Hebrew lit des enregistrements. Le micro n'est pas utilisé."
+    "CFBundleDisplayName": "Biti",
+    "CFBundleName": "Biti",
+    "NSMicrophoneUsageDescription": "Biti lit des enregistrements. Le micro n'est pas utilisé."
   },
   "android": {
-    "app_name": "Biti Ivrit"
+    "app_name": "Biti"
   }
 }

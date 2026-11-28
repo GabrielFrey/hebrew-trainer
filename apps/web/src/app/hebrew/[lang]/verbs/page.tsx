@@ -7,7 +7,7 @@ import { seoMeta } from "@/lib/seo/meta";
 export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]/verbs">): Promise<Metadata> {
   const { lang } = await params;
   const l = labels(lang as SeoLang);
-  return seoMeta(lang as SeoLang, "/verbs", `${l.verbs} · Biti Hebrew`, l.verbsIntro);
+  return seoMeta(lang as SeoLang, "/verbs", `${l.verbs} · Biti`, l.verbsIntro);
 }
 
 export default async function VerbsIndex({ params }: PageProps<"/hebrew/[lang]/verbs">) {

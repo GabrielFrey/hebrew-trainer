@@ -11,7 +11,7 @@ export function seoMeta(lang: SeoLang, rest: string, title: string, description:
     title,
     description,
     alternates: { canonical: path(lang), languages },
-    openGraph: { title, description, url: path(lang), siteName: "Biti Hebrew", locale: lang === "ru" ? "ru_RU" : "en_US", type: "article" },
+    openGraph: { title, description, url: path(lang), siteName: "Biti", locale: lang === "ru" ? "ru_RU" : "en_US", type: "article" },
     robots: { index: true, follow: true },
   };
 }

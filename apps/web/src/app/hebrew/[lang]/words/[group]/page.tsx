@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]/wor
   if (!g) return {};
   const l = labels(lang as SeoLang);
   const name = themeName(g.theme, lang as SeoLang);
-  return seoMeta(lang as SeoLang, `/words/${group}`, `${l.wordsTitle(name, g.parts > 1 ? `, ${l.part} ${g.part}` : "")} · Biti Hebrew`, l.wordsDesc(name, g.entries.length));
+  return seoMeta(lang as SeoLang, `/words/${group}`, `${l.wordsTitle(name, g.parts > 1 ? `, ${l.part} ${g.part}` : "")} · Biti`, l.wordsDesc(name, g.entries.length));
 }
 
 export default async function WordsPage({ params }: PageProps<"/hebrew/[lang]/words/[group]">) {

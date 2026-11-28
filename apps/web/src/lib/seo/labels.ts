@@ -12,9 +12,9 @@ export const BINYAN: Record<string, { he: string; tr: string }> = {
 
 const L = {
   en: {
-    site: "Biti Hebrew",
+    site: "Biti",
     hub: "Learn Modern Hebrew: dictionary and grammar",
-    hubIntro: "Free reference pages from the Biti Hebrew course: words with niqqud, transliteration and meaning, verb conjugation tables, and Israeli street Hebrew.",
+    hubIntro: "Free reference pages from the Hebrew course in Biti: words with niqqud, transliteration and meaning, verb conjugation tables, and Israeli street Hebrew.",
     dictionary: "Hebrew dictionary by topic",
     verbs: "Hebrew verb conjugation",
     verbsIntro: "Present, past and future tables for common Hebrew verbs, with niqqud. Grouped by binyan.",
@@ -32,7 +32,7 @@ const L = {
     past: "Past tense",
     future: "Future tense",
     idioms: "Idioms",
-    cta: "Practise these words in the Biti Hebrew app",
+    cta: "Practise these words in the Biti app",
     reviewNote: "Course content is being reviewed by native speakers; report mistakes on the support page.",
     back: "All topics",
     conj: (inf: string, g: string) => `${inf} (${g}): Hebrew conjugation`,
@@ -41,9 +41,9 @@ const L = {
     wordsDesc: (theme: string, n: number) => `${n} Hebrew words about ${theme} with niqqud, transliteration and English meaning.`,
   },
   ru: {
-    site: "Biti Hebrew",
+    site: "Biti",
     hub: "Современный иврит: словарь и грамматика",
-    hubIntro: "Бесплатные справочные страницы курса Biti Hebrew: слова с огласовками, транслитерацией и переводом, таблицы спряжения глаголов и уличный иврит.",
+    hubIntro: "Бесплатные справочные страницы курса иврита в Biti: слова с огласовками, транслитерацией и переводом, таблицы спряжения глаголов и уличный иврит.",
     dictionary: "Словарь иврита по темам",
     verbs: "Спряжение глаголов иврита",
     verbsIntro: "Таблицы настоящего, прошедшего и будущего времени для частых глаголов, с огласовками. По биньянам.",
@@ -61,7 +61,7 @@ const L = {
     past: "Прошедшее время",
     future: "Будущее время",
     idioms: "Идиомы",
-    cta: "Учите эти слова в приложении Biti Hebrew",
+    cta: "Учите эти слова в приложении Biti",
     reviewNote: "Материалы курса проверяются носителями языка; об ошибках можно сообщить на странице поддержки.",
     back: "Все темы",
     conj: (inf: string, g: string) => `${inf} (${g}): спряжение глагола на иврите`,

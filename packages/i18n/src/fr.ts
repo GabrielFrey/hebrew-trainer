@@ -1,5 +1,5 @@
 export const fr = {
-  brand: { name: "Biti Ivrit", tagline: "Hébreu moderne — de la première lettre à la vie réelle." },
+  brand: { name: "Biti", tagline: "Hébreu moderne — de la première lettre à la vie réelle." },
   nav: {
     learn: "Apprendre",
     review: "Révision",
@@ -14,7 +14,7 @@ export const fr = {
     betaCourse: "Cours bêta : Alef–Guimel sont traduits automatiquement et en relecture ; les étapes suivantes affichent les traductions en anglais pour l’instant.",
     betaBadge: "Bêta",
     privacy: "Politique de confidentialité",
-    title: "Bienvenue dans Biti Ivrit",
+    title: "Bienvenue dans Biti",
     language: "Langue de l’interface",
     goal: "Objectif du jour",
     motivation: "Pourquoi apprenez-vous l’hébreu\u00a0?",
@@ -287,7 +287,7 @@ export const fr = {
   privacy: {
     title: "Politique de confidentialité",
     updated: "Dernière mise à jour : {date}",
-    intro: "Biti Hebrew fonctionne hors ligne. Pas de compte, pas de publicité, pas de pistage.",
+    intro: "Biti fonctionne hors ligne. Pas de compte, pas de publicité, pas de pistage.",
     device: "Uniquement sur votre appareil : le nom saisi, la langue, le cours, la progression, les XP, la série et les cartes de révision. La déconnexion ou la suppression de l’app les efface.",
     network: "La version de l’App Store n’envoie rien sur le réseau. Leçons, correction et progression fonctionnent sur l’appareil.",
     analytics: "Ni statistiques, ni rapports de plantage, ni publicité, ni SDK tiers qui collectent des données.",

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Biti Hebrew",
+    "name": "Biti",
     "slug": "biti-ivrit",
     "scheme": "biti",
     "version": "1.0.0",
@@ -22,7 +22,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Biti Hebrew plays recordings. It does not use the microphone.",
+          "microphonePermission": "Biti plays recordings. It does not use the microphone.",
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
@@ -86,7 +86,7 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleDisplayName": "Biti Hebrew"
+        "CFBundleDisplayName": "Biti"
       }
     },
     "android": {
@@ -101,7 +101,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "Biti Hebrew",
+      "name": "Biti",
       "shortName": "Biti",
       "themeColor": "#184A82",
       "backgroundColor": "#EEF2F7"

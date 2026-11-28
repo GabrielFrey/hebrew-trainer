@@ -1,6 +1,6 @@
 export const brand = {
-  name: "Biti Hebrew",
-  nameHe: "ביתי עברית",
+  name: "Biti",
+  nameHe: "Biti",
   mascot: "Biti",
 } as const;
 

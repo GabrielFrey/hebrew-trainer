@@ -1,5 +1,5 @@
 Description:
-Biti Hebrew teaches Modern Israeli Hebrew in short lessons that run entirely on your device. Follow Biti along a winding path from the first letters to everyday speech.
+Biti teaches Modern Israeli Hebrew in short lessons that run entirely on your device. Follow Biti along a winding path from the first letters to everyday speech.
 
 You start with the alphabet, first words and tiny phrases, then move through the ulpan stages (Pre-Aleph, Aleph, Bet, Gimel) and three vocabulary stages (A1 to B2), with side tracks for slang, idioms and verses from the Hebrew Bible. Each stage ends with a checkpoint you can also use to test out.
 
@@ -9,4 +9,4 @@ No account. No ads. No tracking. No internet connection needed.
 
 Courses: Hebrew for English and Russian speakers, plus Hebrew for Ukrainian, Spanish and French speakers, which are in beta. In the beta courses some translations are machine-generated and still being reviewed, and later lessons show glosses in English for now.
 
-Biti Hebrew is the English name of the product. Other interface languages keep their existing names.
+The app is called Biti in every language. This listing is the Hebrew course.

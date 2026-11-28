@@ -58,10 +58,10 @@ def test_bundle_has_placement_and_first_lesson() -> None:
 
 def test_offline_onboarding_english_default_name() -> None:
     en = (ROOT / "packages/i18n/src/en.ts").read_text(encoding="utf-8")
-    assert "Welcome to Biti Hebrew" in en
-    assert 'name: "Biti Hebrew"' in en
+    assert "Welcome to Biti" in en
+    assert 'name: "Biti"' in en
     app = json.loads((ROOT / "apps/mobile/app.json").read_text(encoding="utf-8"))
-    assert app["expo"]["name"] == "Biti Hebrew"
+    assert app["expo"]["name"] == "Biti"
 
 
 def test_offline_onboarding_placement_first_lesson_without_api() -> None:

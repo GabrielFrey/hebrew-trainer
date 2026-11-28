@@ -1,9 +1,11 @@
-# Biti Ivrit — handoff for Codex (v2, 2026-11-28 17:00 Asia/Jerusalem)
+# Biti — handoff for Codex (v2, 2026-11-28 17:00 Asia/Jerusalem)
+
+The store display name is **Biti** in every language. The branch stays `biti-ivrit`. Do not change the bundle identifier, slug, scheme, or SKU.
 
 ## Repo and branches
 - GitHub: https://github.com/GabrielFrey/hebrew-trainer
 - `main` = a DIFFERENT app ("Иврит с нуля"). NEVER modify `main`.
-- Biti Ivrit = branch `biti-ivrit` (head `bd53063`).
+- Biti = branch `biti-ivrit` (this note was written at head `bd53063`).
 - Open stacked PRs, all CI green, merge strictly in this order into `biti-ivrit` (retarget each to `biti-ivrit` after the previous merges):
   1. #2 `cursor/biti-release-prep`: version 1.0.0, Beta badge uk/es/fr, store texts, docs/ privacy + support (GitHub Pages from `biti-ivrit` /docs).
   2. #3 `cursor/biti-translit`: transliteration everywhere, answer mode Hebrew/Latin.
