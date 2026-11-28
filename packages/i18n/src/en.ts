@@ -41,7 +41,7 @@ export const en = {
   },
   placement: {
     title: "Short placement test",
-    hint: "Skippable. Type Hebrew — transliteration is not graded.",
+    hint: "Skippable. Type the Hebrew word — in Hebrew letters or in Latin transliteration.",
     submit: "Submit",
     skip: "Skip",
     resultTitle: "Your level",
@@ -91,6 +91,11 @@ export const en = {
     explain: "Explain",
     niqqud: "Niqqud",
     translit: "Transliteration",
+    answerMode: "Type answers in",
+    answerHebrew: "Hebrew letters",
+    answerLatin: "Latin (transliteration)",
+    answerModeHint: "Pick how you type answers. You can change it any time in Profile.",
+    latinPlaceholder: "Type the transliteration, e.g. shalom",
     niqqudOn: "on",
     niqqudOff: "off",
     audioUnavailable: "Audio is unavailable — no TTS provider is configured.",
@@ -183,6 +188,7 @@ export const en = {
     biti: "Biti",
   },
   profile: {
+    settings: "Settings",
     level: "Level",
     course: "Course",
     signOut: "Sign out",

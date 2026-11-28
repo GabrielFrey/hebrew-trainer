@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import Constants from "expo-constants";
+import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { Shell } from "@/components/Shell";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { setPrefs, usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 const COURSE_KEY: Record<string, string> = {
@@ -26,6 +28,7 @@ export default function Profile() {
 function ProfileInner() {
   const palette = usePalette();
   const { user, signOut, refresh, lang } = useAuth();
+  const prefs = usePrefs();
   useEffect(() => {
     refresh().catch(() => undefined);
   }, [refresh]);
@@ -63,6 +66,29 @@ function ProfileInner() {
         </Text>
         <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.offline")}</Text>
         <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.version", { version })}</Text>
+      </View>
+      <View testID="profile-settings" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 }}>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.settings")}</Text>
+        <AnswerModeSwitch showHint={false} />
+        {(
+          [
+            ["translit", "lesson.translit", prefs.translit],
+            ["niqqud", "lesson.niqqud", prefs.niqqud],
+          ] as const
+        ).map(([key, label, on]) => (
+          <Pressable
+            key={key}
+            testID={`pref-${key}`}
+            accessibilityRole="switch"
+            accessibilityLabel={t(lang, label)}
+            accessibilityState={{ checked: on }}
+            onPress={() => void setPrefs({ [key]: !on })}
+            style={{ minHeight: 44, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
+          >
+            <Text style={{ color: palette.ink }}>{t(lang, label)}</Text>
+            <Text style={{ color: palette.ink, fontWeight: "700" }}>{on ? t(lang, "lesson.niqqudOn") : t(lang, "lesson.niqqudOff")}</Text>
+          </Pressable>
+        ))}
       </View>
       <Link href="/privacy" asChild>
         <Pressable

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
+import { Translit } from "@/components/Translit";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
+import { usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 type Card = { id: string; kind: string; prompt: Record<string, unknown>; step: number; due_day: string };
@@ -24,6 +27,7 @@ function ReviewInner() {
   const [value, setValue] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const prefs = usePrefs();
 
   useEffect(() => {
     api<{ cards: Card[] }>("/srs/due")
@@ -45,7 +49,7 @@ function ReviewInner() {
   async function send() {
     const res = await api<{ grade: { result: string }; next_due: string }>(`/srs/${card.id}/review`, {
       method: "POST",
-      body: JSON.stringify({ value, client_key: `srs-${card.id}` }),
+      body: JSON.stringify({ value, answer_mode: prefs.answerMode ?? "he", client_key: `srs-${card.id}` }),
     });
     const label = gradeLabel(res.grade.result, lang);
     setMsg(`${label} · ${t(lang, "review.next", { date: res.next_due })}`);
@@ -60,7 +64,24 @@ function ReviewInner() {
       <Text accessibilityLanguage="he" style={{ fontSize: 32, lineHeight: 48, writingDirection: "rtl", textAlign: "right" }} {...({ lang: "he", dir: "rtl" } as object)}>
         {String(card.prompt.he || card.prompt.id)}
       </Text>
-      <HebrewKeyboard value={value} onChange={setValue} />
+      <Translit he={String(card.prompt.he || "")} show={prefs.translit} align="right" />
+      <AnswerModeSwitch />
+      {prefs.answerMode === "latin" ? (
+        <TextInput
+          testID="latin-input"
+          accessibilityLabel={t(lang, "lesson.answerLatin")}
+          value={value}
+          onChangeText={setValue}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          placeholder={t(lang, "lesson.latinPlaceholder")}
+          placeholderTextColor={palette.inkSoft}
+          style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, borderRadius: 16, padding: 12, fontSize: 22, lineHeight: 32, color: palette.ink }}
+        />
+      ) : (
+        <HebrewKeyboard value={value} onChange={setValue} />
+      )}
       <Pressable
         testID="check-answer"
         accessibilityRole="button"

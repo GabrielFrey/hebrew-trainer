@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { Shell } from "@/components/Shell";
 import { api, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t } from "@/lib/i18n";
+import { usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 type PlacementResult = {
@@ -31,6 +33,7 @@ function PlaceInner() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(null);
+  const prefs = usePrefs();
 
   const load = useCallback(() => {
     setError(null);
@@ -47,7 +50,7 @@ function PlaceInner() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<PlacementResult>("/placement", { method: "POST", body: JSON.stringify({ answers }) });
+      const res = await api<PlacementResult>("/placement", { method: "POST", body: JSON.stringify({ answers, answer_mode: prefs.answerMode ?? "he" }) });
       setResult(res);
     } catch (err) {
       setError(userFacingError(err, lang));
@@ -98,10 +101,26 @@ function PlaceInner() {
           </Pressable>
         </View>
       ) : null}
+      <AnswerModeSwitch />
       {items.map((item) => (
         <View key={item.id} style={{ gap: 8 }}>
           <Text>{loc(item.prompt, lang)}</Text>
-          <HebrewKeyboard value={answers[item.id] || ""} onChange={(v) => setAnswers({ ...answers, [item.id]: v })} />
+          {prefs.answerMode === "latin" ? (
+            <TextInput
+              testID={`latin-input-${item.id}`}
+              accessibilityLabel={loc(item.prompt, lang)}
+              value={answers[item.id] || ""}
+              onChangeText={(v) => setAnswers({ ...answers, [item.id]: v })}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              placeholder={t(lang, "lesson.latinPlaceholder")}
+              placeholderTextColor={palette.inkSoft}
+              style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, borderRadius: 16, padding: 12, fontSize: 22, lineHeight: 32, color: palette.ink }}
+            />
+          ) : (
+            <HebrewKeyboard value={answers[item.id] || ""} onChange={(v) => setAnswers({ ...answers, [item.id]: v })} />
+          )}
         </View>
       ))}
       <Pressable

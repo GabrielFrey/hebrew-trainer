@@ -41,7 +41,7 @@ export const es = {
   },
   placement: {
     title: "Prueba corta de nivel",
-    hint: "Se puede omitir. Escribe hebreo: la transliteración no se evalúa.",
+    hint: "Se puede omitir. Escribe la palabra hebrea, con letras hebreas o en transliteración latina.",
     submit: "Enviar",
     skip: "Omitir",
     resultTitle: "Tu nivel",
@@ -91,6 +91,11 @@ export const es = {
     explain: "Explicar",
     niqqud: "Niqqud",
     translit: "Transliteración",
+    answerMode: "Escribir respuestas en",
+    answerHebrew: "Letras hebreas",
+    answerLatin: "Letras latinas (transliteración)",
+    answerModeHint: "Elige cómo escribes las respuestas. Puedes cambiarlo cuando quieras en Perfil.",
+    latinPlaceholder: "Escribe la transliteración, p. ej. shalom",
     niqqudOn: "activado",
     niqqudOff: "desactivado",
     audioUnavailable: "No hay audio: no hay un servicio de síntesis de voz.",
@@ -183,6 +188,7 @@ export const es = {
     biti: "Biti",
   },
   profile: {
+    settings: "Ajustes",
     level: "Nivel",
     course: "Curso",
     signOut: "Cerrar sesión",

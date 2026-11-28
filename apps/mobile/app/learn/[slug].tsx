@@ -5,13 +5,17 @@ import { BitiMascot } from "@/components/BitiMascot";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
 import { HebrewText } from "@/components/HebrewText";
+import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { LessonHud } from "@/components/LessonHud";
 import { Shell } from "@/components/Shell";
+import { Translit } from "@/components/Translit";
 import { api, connectionState, userFacingError, type Exercise, type Lesson } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
+import { setPrefs, usePrefs } from "@/lib/prefs";
+import { hebrewRuns, translitOf } from "@/lib/translit";
 import { usePalette } from "@/lib/theme";
 
 type Grade = {
@@ -54,8 +58,11 @@ function Player() {
   const [done, setDone] = useState<CompleteResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(true);
-  const [niqqud, setNiqqud] = useState(true);
-  const [translit, setTranslit] = useState(true);
+  const prefs = usePrefs();
+  const niqqud = prefs.niqqud;
+  const translit = prefs.translit;
+  const setNiqqud = (fn: (v: boolean) => boolean) => void setPrefs({ niqqud: fn(prefs.niqqud) });
+  const setTranslit = (fn: (v: boolean) => boolean) => void setPrefs({ translit: fn(prefs.translit) });
   const [explain, setExplain] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [hearts, setHearts] = useState<number | null>(null);
@@ -99,6 +106,7 @@ function Player() {
     if (current.type === "match" || current.type === "match_tap") payload.pairs = pairs;
     else if (current.type === "order_rtl" || current.type === "tiles") payload.value = order;
     else payload.value = value;
+    payload.answer_mode = prefs.answerMode ?? "he";
     try {
       const res = await api<{ grade: Grade; hearts?: number; combo?: number; expected?: string | null }>(`/attempts/${attempt}/submit`, {
         method: "POST",
@@ -229,6 +237,7 @@ function Player() {
               <View key={item.id} style={{ backgroundColor: palette.paper, borderRadius: 16, padding: 10, marginBottom: 8 }}>
                 <Text>{item.prompt ? loc(item.prompt, lang) : item.id}</Text>
                 {item.he ? <Text {...({ lang: "he" } as object)}>{item.he}</Text> : null}
+                {item.he ? <Translit he={item.he} show={translit} /> : null}
               </View>
             ))}
           </View>
@@ -295,6 +304,7 @@ function Player() {
                   <Text style={{ color: palette.inkSoft }}>{t(lang, "lesson.speaker", { name: line.speaker })}</Text>
                 ) : null}
                 <HebrewText showNiqqud={niqqud}>{line.he}</HebrewText>
+                <Translit he={line.he} text={line.translit} show={translit} align="right" />
                 {grade && line.tr ? <Text style={{ color: palette.ink }}>{loc(line.tr, lang)}</Text> : null}
                 {line.source ? (
                   <Text style={{ color: palette.inkSoft }}>
@@ -308,6 +318,7 @@ function Player() {
         <Text testID="exercise-prompt" style={{ fontSize: 18, color: palette.ink }}>
           {loc(current.prompt, lang)}
         </Text>
+        <PromptReading exercise={current} lang={lang} show={translit} />
         <ExerciseBody
           exercise={current}
           value={value}
@@ -317,8 +328,9 @@ function Player() {
           order={order}
           setOrder={setOrder}
           niqqud={niqqud}
+          translit={translit}
         />
-        {grade ? <Feedback grade={grade} label={gradeLabel(grade.result, lang)} expected={expected} lang={lang} niqqud={niqqud} /> : null}
+        {grade ? <Feedback grade={grade} label={gradeLabel(grade.result, lang)} expected={expected} lang={lang} niqqud={niqqud} translit={translit} /> : null}
         {explain ? <Text style={{ backgroundColor: palette.sandDeep, padding: 10, borderRadius: 16 }}>{explain}</Text> : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           <Pressable
@@ -397,12 +409,13 @@ function VocabPanel({
             <HebrewText pointed={v.pointed} showNiqqud={niqqud}>
               {String(v.lemma || "")}
             </HebrewText>
-            {translit && v.translit ? <Text style={{ color: palette.inkSoft }}>{v.translit}</Text> : null}
+            <Translit he={v.pointed || v.lemma} text={v.translit} show={translit} align="right" />
             {gloss ? <Text style={{ color: palette.ink }}>{gloss}</Text> : null}
             {exampleHe ? (
               <View style={{ gap: 2 }}>
                 <Text style={{ color: palette.inkSoft }}>{t(lang, "lesson.example")}</Text>
                 <HebrewText showNiqqud={niqqud}>{exampleHe}</HebrewText>
+                <Translit he={exampleHe} text={v.example_translit} show={translit} align="right" />
                 {exampleGloss ? <Text style={{ color: palette.ink }}>{exampleGloss}</Text> : null}
               </View>
             ) : null}
@@ -489,6 +502,7 @@ function ExerciseBody({
   order,
   setOrder,
   niqqud,
+  translit,
 }: {
   exercise: Exercise;
   value: string;
@@ -498,9 +512,11 @@ function ExerciseBody({
   order: string[];
   setOrder: (v: string[]) => void;
   niqqud: boolean;
+  translit: boolean;
 }) {
   const palette = usePalette();
   const { lang } = useAuth();
+  const { answerMode } = usePrefs();
   if (exercise.type === "mc" || exercise.type === "identify_root" || exercise.type === "identify_binyan" || exercise.type === "listen_mc") {
     return (
       <View style={{ gap: 8 }}>
@@ -526,7 +542,14 @@ function ExerciseBody({
                 padding: 12,
               }}
             >
-              {c.he ? <HebrewText pointed={c.pointed} showNiqqud={niqqud}>{c.he}</HebrewText> : <Text style={{ color: palette.ink }}>{text || id}</Text>}
+              {c.he ? (
+                <>
+                  <HebrewText pointed={c.pointed} showNiqqud={niqqud}>{c.he}</HebrewText>
+                  <Translit he={c.pointed || c.he} text={c.translit} show={translit} align="right" />
+                </>
+              ) : (
+                <Text style={{ color: palette.ink }}>{text || id}</Text>
+              )}
             </Pressable>
           );
         })}
@@ -534,7 +557,7 @@ function ExerciseBody({
     );
   }
   if (exercise.type === "match" || exercise.type === "match_tap") {
-    return <MatchTap exercise={exercise} pairs={pairs} setPairs={setPairs} niqqud={niqqud} />;
+    return <MatchTap exercise={exercise} pairs={pairs} setPairs={setPairs} niqqud={niqqud} translit={translit} />;
   }
   if (exercise.type === "order_rtl" || exercise.type === "tiles") {
     return (
@@ -551,6 +574,7 @@ function ExerciseBody({
               <Text style={{ color: palette.paper }} {...({ lang: "he" } as object)}>
                 {tok}
               </Text>
+              {translit ? <Text style={{ color: palette.paper, fontSize: 12, lineHeight: 16, fontStyle: "italic" }}>{translitOf(tok)}</Text> : null}
             </Pressable>
           ))}
         </View>
@@ -565,6 +589,7 @@ function ExerciseBody({
               style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingHorizontal: 10 }}
             >
               <Text {...({ lang: "he" } as object)}>{tok}</Text>
+              <Translit he={tok} show={translit} align="center" style={{ fontSize: 12, lineHeight: 16 }} />
             </Pressable>
           ))}
         </View>
@@ -581,31 +606,63 @@ function ExerciseBody({
       </Text>
     );
   }
+  const latin = answerMode === "latin";
   return (
     <View style={{ gap: 10 }}>
-      <TextInput
-        testID="hebrew-input"
-        accessibilityLabel={loc(exercise.prompt, lang)}
-        accessibilityLanguage="he"
-        value={value}
-        onChangeText={setValue}
-        autoCapitalize="none"
-        autoCorrect={false}
-        style={{
-          borderWidth: 2,
-          borderColor: palette.line,
-          backgroundColor: palette.sand,
-          borderRadius: 16,
-          padding: 12,
-          fontSize: 28,
-          lineHeight: 46,
-          textAlign: "right",
-          writingDirection: "rtl",
-          color: palette.ink,
-        }}
-        {...({ lang: "he", dir: "rtl" } as object)}
-      />
-      <HebrewKeyboard value={value} onChange={setValue} niqqud={niqqud} />
+      <AnswerModeSwitch />
+      {latin ? (
+        <TextInput
+          testID="latin-input"
+          accessibilityLabel={loc(exercise.prompt, lang)}
+          accessibilityLanguage="en"
+          value={value}
+          onChangeText={setValue}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          placeholder={t(lang, "lesson.latinPlaceholder")}
+          placeholderTextColor={palette.inkSoft}
+          style={{
+            borderWidth: 2,
+            borderColor: palette.line,
+            backgroundColor: palette.sand,
+            borderRadius: 16,
+            padding: 12,
+            fontSize: 22,
+            lineHeight: 32,
+            textAlign: "left",
+            writingDirection: "ltr",
+            color: palette.ink,
+          }}
+          {...({ lang: "en", dir: "ltr" } as object)}
+        />
+      ) : (
+        <>
+          <TextInput
+            testID="hebrew-input"
+            accessibilityLabel={loc(exercise.prompt, lang)}
+            accessibilityLanguage="he"
+            value={value}
+            onChangeText={setValue}
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={{
+              borderWidth: 2,
+              borderColor: palette.line,
+              backgroundColor: palette.sand,
+              borderRadius: 16,
+              padding: 12,
+              fontSize: 28,
+              lineHeight: 46,
+              textAlign: "right",
+              writingDirection: "rtl",
+              color: palette.ink,
+            }}
+            {...({ lang: "he", dir: "rtl" } as object)}
+          />
+          <HebrewKeyboard value={value} onChange={setValue} niqqud={niqqud} />
+        </>
+      )}
     </View>
   );
 }
@@ -615,11 +672,13 @@ function MatchTap({
   pairs,
   setPairs,
   niqqud,
+  translit,
 }: {
   exercise: Exercise;
   pairs: Record<string, string>;
   setPairs: (v: Record<string, string>) => void;
   niqqud: boolean;
+  translit: boolean;
 }) {
   const palette = usePalette();
   const { lang } = useAuth();
@@ -663,6 +722,7 @@ function MatchTap({
               }}
             >
               <HebrewText showNiqqud={niqqud}>{item}</HebrewText>
+              <Translit he={item} show={translit} align="right" />
               {paired ? <Text style={{ color: palette.inkSoft }}>{paired}</Text> : null}
             </Pressable>
           );
@@ -780,12 +840,14 @@ function Feedback({
   expected,
   lang,
   niqqud,
+  translit,
 }: {
   grade: Grade;
   label: string;
   expected?: string | null;
   lang: UiLang;
   niqqud: boolean;
+  translit: boolean;
 }) {
   const palette = usePalette();
   const kind = grade.result === "correct" ? "correct" : grade.result === "almost" ? "almost" : "incorrect";
@@ -812,7 +874,10 @@ function Feedback({
         <View testID="feedback-answer" style={{ marginTop: 8, backgroundColor: palette.paper, borderRadius: 12, padding: 10, alignItems: "center", gap: 2 }}>
           <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "lesson.correctAnswer")}</Text>
           {/[\u0590-\u05FF]/.test(expected) ? (
-            <HebrewText showNiqqud={niqqud}>{expected}</HebrewText>
+            <>
+              <HebrewText showNiqqud={niqqud}>{expected}</HebrewText>
+              <Translit he={expected} show={translit} align="center" />
+            </>
           ) : (
             <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "600" }}>{expected}</Text>
           )}
@@ -820,4 +885,17 @@ function Feedback({
       ) : null}
     </View>
   );
+}
+
+/** Reading aid for Hebrew inside the question ("What does שלום mean?"): shows how to say it. */
+function PromptReading({ exercise, lang, show }: { exercise: Exercise; lang: UiLang; show: boolean }) {
+  if (!show) return null;
+  const shown = loc(exercise.prompt, lang);
+  const runs = hebrewRuns(shown);
+  if (!runs.length) return null;
+  // Curriculum questions carry the pointed form in prompt.he; use it for a single inline word or phrase.
+  const pointed = lang !== "he" ? exercise.prompt?.he : undefined;
+  const parts = runs.map((run) => (runs.length === 1 && pointed && /[\u0591-\u05C7]/.test(pointed) ? translitOf(pointed) : translitOf(run))).filter(Boolean);
+  if (!parts.length) return null;
+  return <Translit text={parts.join(" · ")} show testID="prompt-translit" />;
 }

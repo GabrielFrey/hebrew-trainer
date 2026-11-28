@@ -1,4 +1,5 @@
-import { acceptedFor, gradeExercise, gradePlacement } from "@biti/grading";
+import { acceptedFor, acceptedTranslitFor, gradeExercise, gradePlacement, type AnswerMode } from "@biti/grading";
+import { translitVariants } from "./translit";
 import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import verbsData from "@/content/verbs.json";
@@ -28,6 +29,15 @@ function lessonBySlug(slug: string): CatalogLesson | undefined {
 }
 
 
+const TEXT_TYPES = new Set(["type_he", "listen_type", "typing", "type"]);
+
+/** Accepted Latin spellings for a typing exercise: its own list, else every known reading of the Hebrew answers. */
+function translitsFor(exercise: Record<string, unknown>, accepted: string[]): string[] {
+  const own = acceptedTranslitFor(exercise);
+  if (own.length) return own;
+  return [...new Set(accepted.flatMap((a) => translitVariants(a)))];
+}
+
 function publicExercise(ex: Record<string, unknown>): Exercise {
   const clone = { ...ex };
   // Tracing shows the model letter anyway; the handwriting pad needs it to recognise strokes.
@@ -35,6 +45,7 @@ function publicExercise(ex: Record<string, unknown>): Exercise {
   delete clone.accepted;
   delete clone.pairs;
   delete clone.pairs_by_lang;
+  delete clone.accepted_translit;
   return clone as Exercise;
 }
 
@@ -171,10 +182,16 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   if (method === "POST" && path === "/placement") {
     const session = sessionOrThrow();
     const answers = (body.answers as Record<string, string>) || {};
+    const answerMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
     const result = gradePlacement(answers, catalog.placement.accepted, {
       levels: catalog.placement.levels,
       passRatio: catalog.placement.passRatio,
       maxLevel: catalog.placement.maxLevel,
+      answerMode,
+      translits:
+        answerMode === "latin"
+          ? Object.fromEntries(Object.entries(catalog.placement.accepted).map(([id, forms]) => [id, translitsFor({}, forms)]))
+          : undefined,
     });
     const placed = applyPlacement(session, result.level);
     await saveSession(session);
@@ -222,7 +239,12 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (exercise.type === "speak" || exercise.requires_audio) {
       grade = { result: "skipped", score: 0, rule_ids: ["optional_unavailable"], diff: [] };
     } else {
-      grade = gradeExercise(exercise, { value: body.value, pairs: body.pairs as Record<string, string> }, sourceLang(session.user.course_id));
+      const answerMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
+      const graded =
+        answerMode === "latin" && TEXT_TYPES.has(String(exercise.type))
+          ? { ...exercise, accepted_translit: translitsFor(exercise, acceptedFor(exercise, sourceLang(session.user.course_id))) }
+          : exercise;
+      grade = gradeExercise(graded, { value: body.value, pairs: body.pairs as Record<string, string>, answer_mode: answerMode }, sourceLang(session.user.course_id));
       if (grade.result !== "correct") {
         const acc = acceptedFor(exercise, sourceLang(session.user.course_id));
         expected = expectedAnswer(exercise, acc, sourceLang(session.user.course_id));
@@ -306,7 +328,12 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const id = decodeURIComponent(srsReview[1]);
     const card = session.srs?.[id];
     if (!card) throw new Error("card_missing");
-    const grade = gradeExercise({ type: "type_he", accepted: card.accepted, mode: "relaxed" }, { value: body.value }, "en");
+    const srsMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
+    const grade = gradeExercise(
+      { type: "type_he", accepted: card.accepted, accepted_translit: srsMode === "latin" ? translitsFor({}, card.accepted) : undefined, mode: "relaxed" },
+      { value: body.value, answer_mode: srsMode },
+      "en",
+    );
     const correct = grade.result === "correct";
     const next = scheduleCard(card, correct);
     session.srs = { ...session.srs, [id]: next };
