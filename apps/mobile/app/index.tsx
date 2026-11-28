@@ -58,7 +58,7 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const index = STEPS.indexOf(step);
 
-  async function go(to: "/learn" | "/placement") {
+  async function go(to: "/learn" | "/placement" | "/level") {
     setBusy(true);
     setError(null);
     setOfflineNote(null);
@@ -253,6 +253,15 @@ export default function Onboarding() {
           style={{ minHeight: 48, justifyContent: "center", borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.paper, padding: 14, borderRadius: 999 }}
         >
           <Text style={{ color: palette.ink, textAlign: "center", fontSize: 17, fontWeight: "600" }}>{t(lang, "onboarding.placement")}</Text>
+        </Pressable>
+        <Pressable
+          testID="choose-level"
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => go("/level")}
+          style={{ minHeight: 48, justifyContent: "center", borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.paper, padding: 14, borderRadius: 999 }}
+        >
+          <Text style={{ color: palette.ink, textAlign: "center", fontSize: 17, fontWeight: "600" }}>{t(lang, "onboarding.chooseLevel")}</Text>
         </Pressable>
       </>
     );

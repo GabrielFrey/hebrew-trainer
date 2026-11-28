@@ -7,7 +7,7 @@
         "prompt": {
           "en": "Type hello",
           "ru": "Наберите привет",
-          "he": "כתבו שלום",
+          "he": "",
           "uk": "Наберіть «привіт»",
           "es": "Escribe «hola»",
           "fr": "Tapez « bonjour »"
@@ -19,7 +19,7 @@
         "prompt": {
           "en": "Type the book (definite)",
           "ru": "Наберите «книга» с артиклем",
-          "he": "כתבו «הספר»",
+          "he": "",
           "uk": "Наберіть «книга» з артиклем",
           "es": "Escribe «el libro» (determinado)",
           "fr": "Tapez « le livre » (défini)"
@@ -31,7 +31,7 @@
         "prompt": {
           "en": "Type he writes",
           "ru": "Наберите «он пишет»",
-          "he": "כתבו «כותב»",
+          "he": "",
           "uk": "Наберіть «він пише»",
           "es": "Escribe «él escribe»",
           "fr": "Tapez « il écrit »"
@@ -43,7 +43,7 @@
         "prompt": {
           "en": "Type yes",
           "ru": "Наберите «да»",
-          "he": "הקלידו כן",
+          "he": "",
           "uk": "Наберіть «так»",
           "es": "Escribe sí",
           "fr": "Tapez oui"
@@ -55,7 +55,7 @@
         "prompt": {
           "en": "Type thank you",
           "ru": "Наберите спасибо",
-          "he": "הקלידו תודה",
+          "he": "",
           "uk": "Наберіть дякую",
           "es": "Escribe gracias",
           "fr": "Tapez merci"
@@ -67,7 +67,7 @@
         "prompt": {
           "en": "Type dad",
           "ru": "Наберите «папа»",
-          "he": "הקלידו אבא",
+          "he": "",
           "uk": "Наберіть «тато»",
           "es": "Escribe papá",
           "fr": "Tapez papa"
@@ -79,7 +79,7 @@
         "prompt": {
           "en": "Type she",
           "ru": "Наберите «она»",
-          "he": "הקלידו היא",
+          "he": "",
           "uk": "Наберіть вона",
           "es": "Escribe ella",
           "fr": "Tapez elle"

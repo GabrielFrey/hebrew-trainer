@@ -1,14 +1,24 @@
 /** Pure path + placement logic (no React Native imports) so it runs under node:test. */
 import type { PathNode, PathStage, User } from "./api";
 import type { LocalSession } from "./session";
-import { stageOverrides } from "./progress-core.ts";
+import { review as fsrsReview } from "./fsrs.ts";
+import { today } from "./offline-content.ts";
+import { cardableRows, stageOverrides, wordCardId } from "./progress-core.ts";
 
 /** Per-learner stage openers, e.g. { slang: "beginner" } for learners moving to Israel. */
 export type Overrides = Record<string, string>;
 
 export type PathCatalog = {
   gateKinds: string[];
-  lessons: Array<{ slug: string; title: Record<string, string>; track: string; level: string; kind: string; prerequisites: string[] }>;
+  lessons: Array<{
+    slug: string;
+    title: Record<string, string>;
+    track: string;
+    level: string;
+    kind: string;
+    prerequisites: string[];
+    vocabulary?: Array<Record<string, string | null | undefined>>;
+  }>;
   /** `opensAfter` names the stage whose gate opens this one (default: the previous main stage). Sections are side tracks. */
   levels: Array<{ id: string; ulpan: string; cefr: string; opensAfter?: string; section?: boolean }>;
   stageTitles: unknown;
@@ -129,9 +139,37 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   return { nodes, stages, current_slug: current };
 }
 
+/** Words from lessons the placement credited, as FSRS cards. Existing cards are left as they are. */
+function seedCreditedCards(session: LocalSession, stageIds: string[]) {
+  const credited = new Set(stageIds);
+  session.srs = session.srs || {};
+  const day = today();
+  for (const spec of catalog.lessons) {
+    if (!credited.has(spec.level)) continue;
+    if ((session.done[spec.slug] || 0) + 1e-9 < PASS) continue;
+    for (const row of cardableRows(spec.vocabulary || [])) {
+      const id = wordCardId(String(row.lemma || ""));
+      if (!id || session.srs[id]) continue;
+      const { state } = fsrsReview(undefined, 3, day);
+      const prompt: Record<string, unknown> = { he: row.pointed || row.lemma, translit: row.translit || null };
+      for (const lang of ["en", "ru", "uk", "es", "fr", "he"]) if (row[lang]) prompt[lang] = row[lang];
+      session.srs[id] = {
+        id,
+        kind: "word",
+        prompt,
+        accepted: [String(row.unpointed || row.lemma || "")],
+        step: 1,
+        due_day: day,
+        fsrs: state,
+      };
+    }
+  }
+}
+
 /**
  * Deterministic test-out: every main stage before `level` is marked passed (lessons + gate, badge),
  * so the path's current node lands on the first lesson of the placed stage. Sections stay untouched.
+ * A lower level only changes the label. Finished lessons, badges and review cards stay.
  */
 function applyPlacement(session: LocalSession, level: string) {
   const main = catalog.levels.filter((row) => !row.section);
@@ -139,14 +177,16 @@ function applyPlacement(session: LocalSession, level: string) {
   const idx = Math.max(0, ids.indexOf(level));
   const titles = catalog.stageTitles as Record<string, Record<string, string>>;
   const gates = catalog.checkpointSlugs as Record<string, string>;
-  for (const stageId of ids.slice(0, idx)) {
+  const credited = ids.slice(0, idx);
+  for (const stageId of credited) {
     for (const spec of catalog.lessons) {
       if (spec.level === stageId && !((session.done[spec.slug] || 0) >= PASS)) session.done[spec.slug] = 1;
     }
     if (gates[stageId] && !((session.done[gates[stageId]] || 0) >= PASS)) session.done[gates[stageId]] = 1;
     if (!session.badges.includes(stageId)) session.badges.push(stageId);
   }
-  const meta = main[idx];
+  seedCreditedCards(session, credited);
+  const meta = main[idx] || main[0];
   session.user = { ...session.user, level: meta.id as User["level"] };
   return { id: meta.id, ulpan: meta.ulpan, cefr: meta.cefr, title: titles[meta.id] || { en: meta.ulpan } };
 }
