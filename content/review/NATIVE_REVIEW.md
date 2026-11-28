@@ -47,6 +47,115 @@ All are in `FIXES` in `scripts/build_curriculum.py`.
 
 ## New interface strings in Hebrew
 
-Keys added in this round live in `packages/i18n/src/he.ts`; they are listed in the pull
-request descriptions. They are short labels built from words already used in the app, but a
-native speaker should read them.
+Keys added or changed in this round (`packages/i18n/src/he.ts`). They are short labels built from
+words already used in the app, but a native speaker should read them. Questions to check in particular:
+count phrasing (`onboarding.goalLessons` was rewritten as "שיעורים ביום: {n}" so it also reads well for 1), plural
+address (בואו, התחילו) as the app's register, and the Plus/paywall strings (flag off in 1.0).
+
+| Key | Hebrew |
+| --- | --- |
+| `onboarding.getStarted` | בואו נתחיל |
+| `onboarding.back` | חזרה |
+| `onboarding.courseQuestion` | באיזו שפה להציג את התרגומים? |
+| `onboarding.goalQuestion` | כמה תרצו ללמוד בכל יום? |
+| `onboarding.goal1` | רגוע |
+| `onboarding.goal2` | קבוע |
+| `onboarding.goal3` | אינטנסיבי |
+| `onboarding.goalLessons` | שיעורים ביום: {n} · בערך {min} דק׳ |
+| `onboarding.nameOptional` | לא חובה — השם נשמר רק במכשיר הזה. |
+| `onboarding.whereStart` | מאיפה להתחיל? |
+| `onboarding.whereStartNote` | מתחילים מאפס? התחילו מהאותיות. כבר קוראים קצת? מבחן קצר ימצא את השלב שלכם. |
+| `lesson.niqqudOn` | מופעל |
+| `lesson.streakUp` | רצף של {n} ימים! |
+| `lesson.streakFroze` | פספסתם יום, וההקפאה השבועית שמרה על הרצף. |
+| `lesson.newCards` | נוספו {n} מילים חדשות לחזרה. |
+| `lesson.goalMet` | היעד היומי הושג! |
+| `lesson.reviewQuestion` | חזרה |
+| `lesson.whatMeans` | מה זה אומר? |
+| `lesson.close` | סגירת השיעור |
+| `lesson.readingAids` | עזרי קריאה: ניקוד ותעתיק |
+| `lesson.newMaterial` | חדש בשיעור הזה |
+| `lesson.startPractice` | להתחיל לתרגל |
+| `lesson.nextWord` | הבא |
+| `lesson.skipIntro` | לדלג לתרגול |
+| `lesson.continue` | להמשיך |
+| `lesson.complete` | השיעור הושלם! |
+| `lesson.keepPractising` | ממשיכים לתרגל |
+| `lesson.keepPractisingNote` | השיעור הבא פתוח, והמילים שטעיתם בהן מחכות בתרגול. |
+| `lesson.retryLesson` | לנסות שוב את השיעור |
+| `path.hintTestOut` | שלושה שיעורים ברצף ב־95% ומעלה. מוכנים לדלג קדימה עם מבחן השלב? |
+| `path.hintSlowDown` | השיעורים האחרונים היו קשים. חזרה קצרה תקל על הבאים. |
+| `path.takeTest` | לגשת למבחן |
+| `path.goReview` | לחזור עכשיו |
+| `path.dailyGoal` | היום: {done} מתוך {goal} שיעורים |
+| `progress.accuracy` | דיוק |
+| `states.saveFailed` | לא הצלחנו לשמור את ההתקדמות במכשיר. פנו מקום; התשובות נשמרות בזיכרון עד שהאפליקציה נסגרת. |
+| `states.noHearts` | נגמרו הלבבות. תרגלו כדי להרוויח לב, או חכו {time}. |
+| `practice.reviewDue` | מילים לחזרה: {count} |
+| `practice.reviewNote` | כל מילה משיעורים שסיימתם חוזרת לפי לוח זמנים שמותאם למידה שבה אתם זוכרים אותה. |
+| `practice.startReview` | להתחיל חזרה |
+| `practice.nextHeart` | הלב הבא בעוד {time}. |
+| `practice.heartsFull` | כל הלבבות מלאים. |
+| `practice.earnHeart` | לב חוזר כל 4 שעות, וכל תשובה נכונה בחזרה מחזירה לב מיד. |
+| `practice.minutes` | {m} דק׳ |
+| `practice.hoursMinutes` | {h} שע׳ {m} דק׳ |
+| `practice.patternsTitle` | הנקודות החלשות שלכם |
+| `practice.pattern_final_forms` | אותיות סופיות (ך ם ן ף ץ) |
+| `practice.pattern_lookalike` | אותיות דומות במראה (ב/כ, ד/ר, ה/ח) |
+| `practice.pattern_soundalike` | אותיות שנשמעות אותו דבר (א/ע, ח/כ, ט/ת, ק/כ) |
+| `practice.pattern_missing_letter` | אות חסרה או מיותרת |
+| `practice.pattern_word_order` | סדר המילים |
+| `practice.pattern_meaning` | משמעות המילים |
+| `practice.drill` | לתרגל |
+| `practice.noWeak` | אין שיעורים חלשים — כל הכבוד. |
+| `review.writeWord` | כתבו בעברית: |
+| `review.again` | כאן טעיתם בפעם הקודמת: |
+| `review.progress` | {n} מתוך {total} |
+| `review.allCaughtUp` | אין כרגע מה לחזור עליו. מילים שלמדתם יחזרו לכאן רגע לפני שתשכחו אותן. |
+| `review.sessionDone` | החזרה הסתיימה: {right} מתוך {total} נכון. |
+| `review.backToPath` | חזרה למסלול |
+| `review.focusTitle` | תרגול ממוקד |
+| `profile.backupTitle` | גיבוי התקדמות |
+| `profile.backupNote` | אין חשבון, לכן ההתקדמות נשמרת רק במכשיר הזה. ייצאו גיבוי לפני החלפת טלפון או התנתקות. |
+| `profile.backupExport` | ייצוא התקדמות |
+| `profile.backupRestore` | שחזור מגיבוי |
+| `profile.backupPaste` | הדביקו כאן את טקסט הגיבוי |
+| `profile.backupApply` | שחזור |
+| `profile.backupRestored` | ההתקדמות שוחזרה. |
+| `profile.backupFailed` | זה לא גיבוי של ביתי, או שלא הצלחנו לשמור אותו. |
+| `profile.statStreak` | ימים ברצף |
+| `profile.statLessons` | שיעורים שהושלמו |
+| `profile.statWords` | מילים בחזרה |
+| `profile.goalN` | {n} ביום |
+| `reminders.title` | הגיע הזמן לעברית |
+| `reminders.body` | ביטי מחכה: שיעור קצר אחד ישמור על הרצף. |
+| `reminders.setting` | תזכורת יומית |
+| `reminders.off` | כבוי |
+| `audio.play` | השמעת הקלטה |
+| `plus.title` | Biti Plus |
+| `plus.subtitle` | להמשיך מעבר לרמה A2: עוד שלבים ועוד פרקים. |
+| `plus.benefitStages` | אוצר מילים II ו־III (B1–B2) |
+| `plus.benefitSections` | הפרקים ניבים ועברית ספרותית |
+| `plus.benefitOffline` | הכול עובד בלי אינטרנט, בלי פרסומות |
+| `plus.benefitFree` | האלף־בית, A1–A2, עברית של הרחוב, פעלים וחזרות נשארים בחינם |
+| `plus.monthly` | חודשי |
+| `plus.yearly` | שנתי |
+| `plus.priceFromStore` | המחיר יוצג ב־App Store |
+| `plus.restore` | שחזור רכישות |
+| `plus.notNow` | לא עכשיו |
+| `plus.active` | Biti Plus פעיל. תודה! |
+| `plus.storeUnavailable` | רכישות עדיין לא זמינות בגרסה הזו. |
+| `plus.failed` | הרכישה לא הושלמה. לא בוצע חיוב. |
+| `plus.nothingToRestore` | אין רכישות לשחזור. |
+| `plus.terms` | המינוי מתחדש אוטומטית עד לביטול בהגדרות החשבון ב־App Store. |
+| `plus.badge` | Plus |
+| `plus.lockedLesson` | השלב הזה הוא חלק מ־Biti Plus. שיעורים שסיימת נשארים פתוחים. |
+| `plus.see` | מה יש ב־Biti Plus |
+
+## Found while building the website (not changed)
+
+| Item | Now | Note |
+| --- | --- | --- |
+| `verbs.json` future, plain spelling | `nikhnas`: `future_3ms` ייכנס but `future.3ms` יכנס, `2ms` תכנס | Plain (unpointed) future forms of nif'al verbs mix full and defective spelling; pick full spelling (ייכנס, תיכנס) throughout |
+| `verbs.json` pu'al of שבר | infinitive "—", no id | Hidden on the website; check whether the paradigm should be kept |
+
