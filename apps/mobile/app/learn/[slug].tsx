@@ -6,16 +6,17 @@ import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
 import { HebrewText } from "@/components/HebrewText";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
+import { AudioButton } from "@/components/AudioButton";
 import { LessonHud } from "@/components/LessonHud";
 import { Shell, useWide } from "@/components/Shell";
 import { Translit } from "@/components/Translit";
 import { api, remoteEnabled, userFacingError, type Exercise, type Lesson } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { flag } from "@/lib/flags";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
+import { askTutor, tutorAvailable } from "@/lib/tutor";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { hebrewRuns, translitOf } from "@/lib/translit";
 import { usePalette, type Palette } from "@/lib/theme";
@@ -96,7 +97,7 @@ function Player() {
           if (!cancelled) setAttempt(started.attempt_id);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error && err.message === "no_hearts" ? "no_hearts" : userFacingError(err, lang));
+        if (!cancelled) setError(err instanceof Error && (err.message === "no_hearts" || err.message === "plus_required") ? err.message : userFacingError(err, lang));
       }
     })();
     return () => {
@@ -173,15 +174,30 @@ function Player() {
   }
 
   async function askExplain() {
-    if (!attempt || !current) return;
-    const res = await api<{ summary: string }>("/tutor/explain", {
-      method: "POST",
-      body: JSON.stringify({ attempt_id: attempt, exercise_id: current.id }),
+    if (!current || !grade) return;
+    const reply = await askTutor({
+      ui_language: lang,
+      exercise_type: current.type,
+      prompt: loc(current.prompt, lang),
+      expected: expected || "",
+      answer: current.type === "order_rtl" || current.type === "tiles" ? order.join(" ") : value,
+      result: grade.result === "correct" || grade.result === "almost" ? grade.result : "incorrect",
     });
-    setExplain(res.summary);
+    setExplain(reply ? [reply.summary, reply.next_step].filter(Boolean).join("\n") : t(lang, "states.unavailable"));
   }
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+
+  if (error === "plus_required") {
+    return (
+      <View testID="plus-required" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
+        <BitiMascot lang={lang} mood="happy" />
+        <Text style={{ fontSize: 20, lineHeight: 28, color: palette.ink, textAlign: "center" }}>{t(lang, "plus.lockedLesson")}</Text>
+        <PrimaryButton testID="plus-see" label={t(lang, "plus.see")} onPress={() => router.push("/plus")} />
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+      </View>
+    );
+  }
 
   if (error === "no_hearts") {
     return (
@@ -243,7 +259,7 @@ function Player() {
   if (done) return <Complete done={done} lesson={lesson} lang={lang} translit={translit} onClose={close} />;
   if (!current) return <Text style={{ color: palette.inkSoft }}>{t(lang, "states.loading")}</Text>;
 
-  const tutorOn = flag("tutor") && remoteEnabled();
+  const tutorOn = tutorAvailable();
   const bigHebrew = promptWord(current, lang);
   const review = Boolean((current as { review?: boolean }).review);
 
@@ -265,6 +281,7 @@ function Player() {
               {bigHebrew.replace(/[\u0591-\u05C7]/g, "")}
             </HebrewText>
             <Translit he={bigHebrew} show={translit} align="center" style={{ fontSize: 18, lineHeight: 26 }} />
+            <AudioButton he={bigHebrew} lang={lang} />
           </View>
         </View>
       ) : (
@@ -495,6 +512,7 @@ function TeachCard({ row: v, lang, niqqud, translit, compact = false }: { row: R
       <HebrewText pointed={v.pointed} showNiqqud={niqqud} style={{ fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: compact ? "right" : "center", fontFamily: compact ? "NotoSansHebrew_400Regular" : "NotoSansHebrew_700Bold" }}>
         {lemma}
       </HebrewText>
+      <AudioButton he={lemma} lang={lang} />
       <Translit he={v.pointed || lemma} text={v.translit} show={translit} align={compact ? "right" : "center"} style={{ fontSize: compact ? 15 : 18, lineHeight: compact ? 22 : 26 }} />
       <Text style={{ color: palette.ink, fontSize: compact ? 16 : 22, lineHeight: compact ? 23 : 30, fontWeight: compact ? "400" : "600", textAlign: compact ? "left" : "center" }}>{glossOf(v, lang)}</Text>
       {ref ? <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{ref}</Text> : null}
@@ -537,6 +555,7 @@ function ContextLines({ lines, lang, niqqud, translit, graded }: { lines: NonNul
             }}
           >
             <HebrewText showNiqqud={niqqud} style={{ fontSize: 26, lineHeight: 42 }}>{line.he}</HebrewText>
+            <AudioButton he={line.he} lang={lang} size={36} />
             <Translit he={line.he} text={line.translit} show={translit} align="right" />
             {graded && line.tr ? <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{loc(line.tr, lang)}</Text> : null}
             {line.source ? (

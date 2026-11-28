@@ -9,6 +9,7 @@ import { Shell, useWide } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
+import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { applyReminder, remindersAvailable } from "@/lib/reminders";
@@ -34,6 +35,7 @@ export default function Profile() {
 
 function ProfileInner() {
   const palette = usePalette();
+  const plus = useEntitlement();
   const wide = useWide();
   const { user, signOut, refresh, lang } = useAuth();
   const prefs = usePrefs();
@@ -117,6 +119,12 @@ function ProfileInner() {
           </Pressable>
         ) : null}
       </View>
+      {paywallOn() ? (
+        <Pressable testID="profile-plus" accessibilityRole="button" onPress={() => router.push("/plus")} style={[card, { minHeight: 56, justifyContent: "center" }]}>
+          <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>{t(lang, "plus.title")}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, plus.plus ? "plus.active" : "plus.subtitle")}</Text>
+        </Pressable>
+      ) : null}
       <BackupCard />
       <View style={card}>
         <Link href="/privacy" asChild>

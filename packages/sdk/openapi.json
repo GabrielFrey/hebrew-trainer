@@ -65,20 +65,10 @@
         }
       }
     },
-    "/auth/demo": {
-      "post": {
-        "summary": "Auth Demo",
-        "operationId": "auth_demo_auth_demo_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DemoLogin"
-              }
-            }
-          },
-          "required": true
-        },
+    "/courses": {
+      "get": {
+        "summary": "List Courses",
+        "operationId": "list_courses_courses_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -87,7 +77,71 @@
                 "schema": {
                   "additionalProperties": true,
                   "type": "object",
-                  "title": "Response Auth Demo Auth Demo Post"
+                  "title": "Response List Courses Courses Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "patch": {
+        "summary": "Patch Me",
+        "operationId": "patch_me_auth_me_patch",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "biti_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Biti Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Patch Me Auth Me Patch"
                 }
               }
             }
@@ -103,31 +157,7 @@
             }
           }
         }
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "summary": "Logout",
-        "operationId": "logout_auth_logout_post",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Logout Auth Logout Post"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/me": {
+      },
       "get": {
         "summary": "Me",
         "operationId": "me_auth_me_get",
@@ -184,6 +214,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/demo": {
+      "post": {
+        "summary": "Auth Demo",
+        "operationId": "auth_demo_auth_demo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Auth Demo Auth Demo Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Logout Auth Logout Post"
                 }
               }
             }
@@ -644,6 +736,70 @@
         }
       }
     },
+    "/practice": {
+      "get": {
+        "summary": "Practice Hub",
+        "operationId": "practice_hub_practice_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "biti_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Biti Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Practice Hub Practice Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/srs/due": {
       "get": {
         "summary": "Srs Due",
@@ -989,6 +1145,81 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Tutor Explain Tutor Explain Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tutor/item": {
+      "post": {
+        "summary": "Tutor Item",
+        "description": "Tutor feedback for an offline curriculum item. Behind BITI_TUTOR_ITEMS_ENABLED (off); LLM only when configured.",
+        "operationId": "tutor_item_tutor_item_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "biti_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Biti Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorItemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Tutor Item Tutor Item Post"
                 }
               }
             }
@@ -1656,6 +1887,27 @@
             "type": "string",
             "title": "Motivation",
             "default": "aliyah"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "course_id": {
+            "type": "string",
+            "title": "Course Id",
+            "default": "he-ru"
+          },
+          "daily_goal_xp": {
+            "type": "integer",
+            "title": "Daily Goal Xp",
+            "default": 50
           }
         },
         "type": "object",
@@ -1709,6 +1961,67 @@
         },
         "type": "object",
         "title": "PlacementAnswer"
+      },
+      "ProfilePatch": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "ui_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Language"
+          },
+          "daily_goal_xp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Goal Xp"
+          },
+          "niqqud_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niqqud Default"
+          },
+          "translit_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translit Default"
+          }
+        },
+        "type": "object",
+        "title": "ProfilePatch"
       },
       "ReviewBody": {
         "properties": {
@@ -1790,6 +2103,48 @@
           "exercise_id"
         ],
         "title": "TutorBody"
+      },
+      "TutorItemBody": {
+        "properties": {
+          "ui_language": {
+            "type": "string",
+            "title": "Ui Language",
+            "default": "en"
+          },
+          "exercise_type": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Exercise Type",
+            "default": "type_he"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 400,
+            "title": "Prompt",
+            "default": ""
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Expected",
+            "default": ""
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Answer",
+            "default": ""
+          },
+          "result": {
+            "type": "string",
+            "pattern": "^(correct|almost|incorrect)$",
+            "title": "Result",
+            "default": "incorrect"
+          }
+        },
+        "type": "object",
+        "title": "TutorItemBody",
+        "description": "An exercise the learner got wrong on the device (the mobile app grades offline, so it sends the context)."
       },
       "ValidationError": {
         "properties": {

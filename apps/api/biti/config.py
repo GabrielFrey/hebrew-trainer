@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4.1-mini"
     llm_daily_token_budget: int = 80_000
     llm_timeout_seconds: int = 12
+    # Feature flag for the mobile "ask the tutor" button on offline curriculum items (POST /tutor/item). Off by default.
+    tutor_items_enabled: bool = False
 
     pipeline_cron: str = "0 3 * * 1"
     http_user_agent: str = "BitiIvritBot/0.1 (+https://example.invalid/biti-ivrit)"

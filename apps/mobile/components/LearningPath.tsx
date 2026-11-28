@@ -100,6 +100,11 @@ export function LearningPath({
                 {stage.section ? t(lang, "path.section") : stage.ulpan} · {stage.cefr}
               </Text>
               <Text style={{ color: palette.ink, fontSize: 22, fontWeight: "700" }}>{loc(stage.title, lang)}</Text>
+              {stage.plus ? (
+                <Pressable testID={`plus-badge-${stage.id}`} accessibilityRole="button" onPress={() => router.push("/plus")} style={{ alignSelf: "flex-start", backgroundColor: palette.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+                  <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "700" }}>{t(lang, "plus.badge")}</Text>
+                </Pressable>
+              ) : null}
               <Text style={{ color: palette.inkSoft, fontSize: 18 }} {...({ lang: "he" } as object)}>
                 {stage.title.he}
               </Text>
