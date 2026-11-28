@@ -15,7 +15,7 @@
   8. #9 `cursor/biti-web-seo`: static dictionary/verbs/slang web pages, sitemap, hreflang, Next.js 16.4.6.
   9. #10 `cursor/biti-aso`: store subtitles/keywords/promo (5 locales), store/SCREENSHOTS.md + composer, content/review/NATIVE_REVIEW.md.
   10. #11 `cursor/biti-codex-handoff`: this handoff and `AGENTS.md`.
-  11. `cursor/biti-remaining-guards-ebd0`: tutor cache, hourly cap and daily token budget; sha256 gate for cached recordings; reminder policy; recognition-translit regression. Stacked on #11.
+  11. #12 `cursor/biti-remaining-guards-ebd0`: tutor cache, hourly cap and daily token budget; sha256 gate for cached recordings; reminder policy; recognition-translit regression. Stacked on #11.
 - Key docs on the head branch: docs/feature-flags.md, docs/learning-loop.md, docs/design-system.md, docs/audio.md, docs/monetization.md, content/review/NATIVE_REVIEW.md.
 
 ## Stack
