@@ -6,6 +6,6 @@ Biti Ivrit est un cours d’hébreu israélien moderne : leçons courtes, sentie
 
 • Cours hébreu–anglais et hébreu–russe, et en bêta hébreu–ukrainien, hébreu–espagnol et hébreu–français
 • Réponses corrigées sur votre appareil par des règles fixes, sans compte et sans suivi
-• Répétition espacée 1 / 3 / 7 / 14 / 30 jours
+• Répétition espacée intelligente (FSRS) : chaque mot revient juste avant que vous l’oubliiez
 • Portes d’étape pour ouvrir le niveau d’oulpan suivant
 • Sentiers latéraux : argot, expressions et versets de la Bible hébraïque
