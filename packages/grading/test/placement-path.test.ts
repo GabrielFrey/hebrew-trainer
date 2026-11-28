@@ -4,7 +4,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { gradePlacement } from "../src/index.ts";
+import { mergeCatalog, type Curriculum } from "../../../apps/mobile/lib/curriculum.ts";
 import { review as fsrsReview } from "../../../apps/mobile/lib/fsrs.ts";
+import { ENGINE_MAX, ENGINE_MIN, buildLessonScript } from "../../../apps/mobile/lib/lesson-engine.ts";
+import { applyLessonMigration } from "../../../apps/mobile/lib/lesson-migration.ts";
 import { today } from "../../../apps/mobile/lib/offline-content.ts";
 import { makePath, type PathCatalog } from "../../../apps/mobile/lib/path-core.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
@@ -208,4 +211,41 @@ test("Bet and Gimel are published with a checkpoint and valid exercises", () => 
   }
   const slugs = catalog.lessons.map((l) => l.slug);
   assert.equal(new Set(slugs).size, slugs.length);
+});
+
+test("placement on the merged path credits published lessons and keeps split slugs", () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content");
+  const data = JSON.parse(readFileSync(join(root, "curriculum.json"), "utf8")) as Curriculum;
+  const migration = JSON.parse(readFileSync(join(root, "lesson-migration.json"), "utf8")) as Record<string, string[]>;
+  const merged = mergeCatalog(catalog as unknown as Parameters<typeof mergeCatalog>[0], data).catalog;
+  const offered = merged.levels.filter((row) => !row.section).slice(0, 4).map((row) => row.id);
+  assert.deepEqual(offered, ["starter", "beginner", "elementary", "intermediate"]);
+  const path = makePath(merged);
+  const session = fresh();
+  path.applyPlacement(session, "intermediate");
+  for (const lesson of catalog.lessons) {
+    if (lesson.level === "starter" || lesson.level === "beginner" || lesson.level === "elementary") {
+      assert.equal(session.done[lesson.slug], 1, lesson.slug);
+    }
+  }
+  const upper = data.stages.find((stage) => stage.id === "upper");
+  assert.ok(upper && upper.lessons.length > 1);
+  assert.equal(session.done[upper.lessons[0].slug], undefined);
+  const migrated = applyLessonMigration({ ...session.done, "slang-1": 1 }, migration);
+  const child = migration["slang-1"][0];
+  assert.equal(migrated.done[child], 1);
+  session.done = migrated.done;
+  const cards = Object.keys(session.srs || {});
+  assert.ok(cards.length > 0);
+  path.applyPlacement(session, "starter");
+  assert.equal(session.user.level, "starter");
+  assert.equal(session.done[child], 1);
+  assert.equal(session.done[catalog.lessons.find((lesson) => lesson.level === "starter")!.slug], 1);
+  for (const id of cards) assert.ok(session.srs?.[id]);
+  const spec = mergeCatalog(catalog as unknown as Parameters<typeof mergeCatalog>[0], data).lesson("words-yes-no");
+  assert.ok(spec);
+  const script = buildLessonScript(spec);
+  assert.ok(script);
+  assert.ok(script.length >= ENGINE_MIN && script.length <= ENGINE_MAX);
+  assert.equal(script.some((item) => item.kind === "listening"), false);
 });

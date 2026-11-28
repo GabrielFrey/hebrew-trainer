@@ -7,6 +7,8 @@ import alphabetData from "@/content/alphabet.json";
 import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
 import type { Exercise, Lesson, PathNode, PathStage, User } from "./api";
 import { mergeCatalog, type Catalog, type CatalogLesson, type Curriculum } from "./curriculum";
+import { applyLessonMigration } from "./lesson-migration";
+import lessonMigration from "@/content/lesson-migration.json";
 import { makePath, type PathCatalog } from "./path-core";
 import { t, type UiLang } from "./i18n";
 import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
@@ -56,6 +58,13 @@ const core = makePath(catalog as unknown as PathCatalog);
 const { PASS, isGate, unlocked } = core;
 export const buildPath = core.buildPath;
 export const applyPlacement = core.applyPlacement;
+
+function rememberPlacement(session: LocalSession, level: string) {
+  const placed = applyPlacement(session, level);
+  const migrated = applyLessonMigration(session.done, lessonMigration as Record<string, string[]>);
+  if (migrated.changed) session.done = migrated.done;
+  return placed;
+}
 
 function sourceLang(courseId?: string): string {
   const map: Record<string, string> = { "he-ru": "ru", "he-uk": "uk", "he-en": "en", "he-es": "es", "he-fr": "fr" };
@@ -368,7 +377,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   if (method === "POST" && path === "/placement") {
     const session = sessionOrThrow();
     if (body.skip === true) {
-      const placed = applyPlacement(session, "starter");
+      const placed = rememberPlacement(session, "starter");
       await saveSession(session);
       return { score: 0, level: "starter", skipped: true, passed: [], total: Object.keys(catalog.placement.accepted).length, stage: placed } as T;
     }
@@ -384,7 +393,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
           ? Object.fromEntries(Object.entries(catalog.placement.accepted).map(([id, forms]) => [id, translitsFor({}, forms)]))
           : undefined,
     });
-    const placed = applyPlacement(session, result.level);
+    const placed = rememberPlacement(session, result.level);
     await saveSession(session);
     return { ...result, total: Object.keys(catalog.placement.accepted).length, stage: placed } as T;
   }
@@ -394,7 +403,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const level = String(body.level || "");
     const allowed = catalog.levels.filter((row) => !row.section).map((row) => row.id).slice(0, 4);
     if (!allowed.includes(level)) throw new Error("bad_level");
-    const placed = applyPlacement(session, level);
+    const placed = rememberPlacement(session, level);
     await saveSession(session);
     return { level: placed.id, stage: placed, user: session.user } as T;
   }
