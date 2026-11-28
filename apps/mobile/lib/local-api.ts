@@ -223,6 +223,7 @@ export function canServeLocally(path: string, method: string): boolean {
   if (m === "POST" && path === "/tutor/explain") return true;
   if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/srs/due" || path.startsWith("/srs/due?"))) return true;
   if ((m === "GET" || m === "PATCH") && path === "/me/settings") return true;
+  if (m === "GET" && path === "/me/stats") return true;
   if (m === "POST" && /^\/srs\/[^/]+\/review$/.test(path)) return true;
   return false;
 }
@@ -245,6 +246,18 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "GET" && path === "/auth/me") {
     return sessionOrThrow().user as T;
+  }
+
+  if (method === "GET" && path === "/me/stats") {
+    const session = sessionOrThrow();
+    const cards = Object.values(session.srs || {});
+    return {
+      lessons_done: Object.values(session.done).filter((acc) => acc + 1e-9 >= PASS).length,
+      words: cards.filter((c) => c.kind === "word").length,
+      xp: session.user.xp_total,
+      streak: session.user.streak,
+      badges: session.badges.length,
+    } as T;
   }
 
   if (path === "/me/settings") {

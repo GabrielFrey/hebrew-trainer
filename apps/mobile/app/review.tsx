@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
+import { formatDay } from "@/lib/bidi";
 
 type Card = { id: string; kind: string; prompt: Record<string, unknown>; step: number; due_day: string };
 type ReviewResult = { grade: { result: string }; next_due: string; expected?: string | null; hearts?: number };
@@ -146,7 +147,7 @@ function ReviewInner() {
           ) : result.expected ? (
             <HebrewText>{result.expected}</HebrewText>
           ) : null}
-          <Text style={{ color: palette.inkSoft }}>{t(lang, "review.next", { date: result.next_due })}</Text>
+          <Text style={{ color: palette.inkSoft }}>{t(lang, "review.next", { date: formatDay(result.next_due, lang) })}</Text>
           <Pressable testID="next-card" accessibilityRole="button" onPress={nextCard} style={{ minHeight: 52, justifyContent: "center", backgroundColor: palette.olive, padding: 12, borderRadius: 999 }}>
             <Text style={{ color: palette.paper, textAlign: "center", fontWeight: "700", fontSize: 17 }}>{t(lang, "lesson.next")}</Text>
           </Pressable>

@@ -51,7 +51,7 @@ export function LearningPath({
   const layout = stages.map((stage) => {
     const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
     const items = expanded(stage) ? all : [];
-    const step = 118;
+    const step = 132;
     const height = items.length ? items.length * step + 88 + (stage.planned_count ? 28 : 0) : 0;
     const y0 = offset;
     offset += height + 24;
@@ -96,7 +96,7 @@ export function LearningPath({
                 gap: 4,
               }}
             >
-              <Text style={{ color: palette.inkSoft, fontSize: 12, textTransform: "uppercase" }}>
+              <Text style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase" }}>
                 {stage.section ? t(lang, "path.section") : stage.ulpan} · {stage.cefr}
               </Text>
               <Text style={{ color: palette.ink, fontSize: 22, fontWeight: "700" }}>{loc(stage.title, lang)}</Text>
@@ -153,7 +153,7 @@ export function LearningPath({
                 </View>
               ))}
               {stage.planned_count > 0 ? (
-                <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 12 }}>
+                <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 13 }}>
                   ··· {tp(lang, "path.morePlanned", stage.planned_count)}
                 </Text>
               ) : null}
@@ -189,8 +189,9 @@ function TrailNode({
             : t(lang, "path.available")
           : t(lang, "path.locked");
   const icon = state === "completed" ? "♛" : gate ? "🏆" : state === "locked" ? "🔒" : "●";
-  const border =
-    state === "completed" ? palette.gold : state === "current" || state === "available" ? (gate ? palette.pomegranate : palette.indigo) : palette.line;
+  // Colour rule: olive = the next thing to do, gold = achieved / tests, indigo = open, grey = locked. Rust is kept for errors.
+  const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (gate ? palette.gold : palette.indigo) : palette.line;
+  const fill = state === "current" ? palette.olive : open ? palette.paper : palette.sandDeep;
   return (
     <View>
       {state === "current" ? <BitiMascot size={48} mood="idle" lang={lang} /> : <View style={{ height: 20 }} />}
@@ -207,16 +208,22 @@ function TrailNode({
           borderRadius: 999,
           borderWidth: 4,
           borderColor: border,
-          backgroundColor: open ? palette.paper : palette.sandDeep,
+          backgroundColor: fill,
+          borderBottomWidth: 7,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <Text style={{ color: palette.ink, fontSize: 18 }}>{gate && state !== "completed" ? "🏆" : icon === "●" ? loc(node.title, lang).slice(0, 1) : icon}</Text>
+        <Text style={{ color: state === "current" ? palette.paper : palette.ink, fontSize: 22, fontWeight: "700" }}>
+          {gate && state !== "completed" ? "🏆" : state === "completed" ? "✓" : state === "locked" ? "🔒" : "★"}
+        </Text>
       </Pressable>
-      <Text style={{ textAlign: "center", fontSize: 11, color: palette.ink, marginTop: 4 }}>
-        {icon} {word}
+      <Text numberOfLines={2} style={{ textAlign: "center", fontSize: 13, lineHeight: 17, color: open ? palette.ink : palette.inkSoft, marginTop: 6, fontWeight: state === "current" ? "700" : "500", width: 112, alignSelf: "center", backgroundColor: palette.sand, borderRadius: 8, paddingHorizontal: 4 }}>
+        {loc(node.title, lang)}
       </Text>
+      {state === "current" ? (
+        <Text style={{ textAlign: "center", fontSize: 13, color: palette.olive, fontWeight: "700" }}>{word}</Text>
+      ) : null}
     </View>
   );
 }

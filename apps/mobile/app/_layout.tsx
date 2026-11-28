@@ -25,7 +25,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
         testID="error-retry"
         accessibilityRole="button"
         onPress={retry}
-        style={{ backgroundColor: "#9A3412", borderRadius: 999, paddingVertical: 12, paddingHorizontal: 24 }}
+        style={{ backgroundColor: "#0C5F58", borderRadius: 999, paddingVertical: 14, paddingHorizontal: 28 }}
       >
         <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{t(lang, "lesson.retry")}</Text>
       </Pressable>

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
@@ -7,16 +7,18 @@ import { HandwritingCanvas } from "@/components/HandwritingCanvas";
 import { HebrewText } from "@/components/HebrewText";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { LessonHud } from "@/components/LessonHud";
-import { Shell } from "@/components/Shell";
+import { Shell, useWide } from "@/components/Shell";
 import { Translit } from "@/components/Translit";
-import { api, connectionState, userFacingError, type Exercise, type Lesson } from "@/lib/api";
+import { api, remoteEnabled, userFacingError, type Exercise, type Lesson } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { flag } from "@/lib/flags";
+import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { hebrewRuns, translitOf } from "@/lib/translit";
-import { usePalette } from "@/lib/theme";
+import { usePalette, type Palette } from "@/lib/theme";
 
 type Grade = {
   result: string;
@@ -32,13 +34,19 @@ type CompleteResult = {
   review?: Array<{ id: string; source_slug?: string; prompt?: Record<string, string>; he?: string }>;
   badge?: { stage_id: string; title: Record<string, string> } | null;
   next_stage_unlocked?: string | null;
+  streak?: number;
+  streak_extended?: boolean;
+  streak_froze?: boolean;
+  daily?: { lessons: number; goal_lessons: number };
+  new_cards?: number;
 };
 
 const COURSE_LANG: Record<string, string> = { "he-ru": "ru", "he-uk": "uk", "he-en": "en", "he-es": "es", "he-fr": "fr" };
+const GATE_KINDS = new Set(["checkpoint", "boss", "legendary"]);
 
 export default function LessonScreen() {
   return (
-    <Shell>
+    <Shell focused wideContent>
       <Player />
     </Shell>
   );
@@ -46,8 +54,9 @@ export default function LessonScreen() {
 
 function Player() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { lang, user } = useAuth();
+  const { lang, user, refresh } = useAuth();
   const palette = usePalette();
+  const wide = useWide();
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [attempt, setAttempt] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
@@ -58,13 +67,13 @@ function Player() {
   const [done, setDone] = useState<CompleteResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(true);
+  const [phase, setPhase] = useState<"teach" | "quiz">("teach");
+  const [showReading, setShowReading] = useState(false);
   const prefs = usePrefs();
   const niqqud = prefs.niqqud;
   const translit = prefs.translit;
-  const setNiqqud = (fn: (v: boolean) => boolean) => void setPrefs({ niqqud: fn(prefs.niqqud) });
-  const setTranslit = (fn: (v: boolean) => boolean) => void setPrefs({ translit: fn(prefs.translit) });
   const [explain, setExplain] = useState<string | null>(null);
-  const [offline, setOffline] = useState(false);
+  const [queued, setQueued] = useState(false);
   const [hearts, setHearts] = useState<number | null>(null);
   const [combo, setCombo] = useState(0);
   const [expected, setExpected] = useState<string | null>(null);
@@ -78,14 +87,16 @@ function Player() {
         const data = await api<Lesson>(`/lessons/${slug}`);
         if (cancelled) return;
         setLesson(data);
-        const gate = data.kind === "checkpoint" || data.kind === "boss" || data.kind === "legendary";
+        const gate = GATE_KINDS.has(String(data.kind));
         setGateOpen(gate);
+        // Teach before testing: new material is shown first (skippable); stage tests go straight to questions.
+        setPhase(gate || !teachable(data) ? "quiz" : "teach");
         if (!gate) {
           const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, { method: "POST" });
           if (!cancelled) setAttempt(started.attempt_id);
         }
       } catch (err) {
-        if (!cancelled) setError(userFacingError(err, lang));
+        if (!cancelled) setError(err instanceof Error && err.message === "no_hearts" ? "no_hearts" : userFacingError(err, lang));
       }
     })();
     return () => {
@@ -94,12 +105,22 @@ function Player() {
   }, [slug, nonce, lang]);
 
   const exercises = useMemo(
-    () => (lesson?.exercises || []).filter((e) => !(e.requires_audio && lesson?.audio.capability === "unavailable")),
+    () =>
+      (lesson?.exercises || []).filter(
+        (e) => !(e.requires_audio && lesson?.audio.capability === "unavailable") && !(e.type === "speak" && lesson?.speech.capability === "unavailable"),
+      ),
     [lesson],
   );
   const current = exercises[idx];
   const courseLang = COURSE_LANG[user?.course_id || ""] || "en";
   const glossFallback = Boolean(lesson?.l10n_fallback?.includes(courseLang));
+
+  function ready(): boolean {
+    if (!current) return false;
+    if (current.type === "match" || current.type === "match_tap") return Object.keys(pairs).length >= (current.left?.length || 1);
+    if (current.type === "order_rtl" || current.type === "tiles") return order.length > 0;
+    return value.trim().length > 0;
+  }
 
   async function check() {
     if (!attempt || !current) return;
@@ -118,10 +139,10 @@ function Player() {
       if (typeof res.hearts === "number") setHearts(res.hearts);
       setCombo(res.combo || 0);
       setExpected(res.expected || null);
-      setOffline(false);
+      setQueued(false);
     } catch {
       await enqueueSubmit(attempt, payload);
-      setOffline(true);
+      setQueued(true);
     }
   }
 
@@ -140,6 +161,7 @@ function Player() {
     if (!attempt) return;
     const res = await api<CompleteResult>(`/attempts/${attempt}/complete`, { method: "POST" });
     setDone(res);
+    void refresh();
   }
 
   async function beginGate() {
@@ -147,6 +169,7 @@ function Player() {
     const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, { method: "POST" });
     setAttempt(started.attempt_id);
     setGateOpen(false);
+    setShownAt(Date.now());
   }
 
   async function askExplain() {
@@ -158,292 +181,462 @@ function Player() {
     setExplain(res.summary);
   }
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+
+  if (error === "no_hearts") {
+    return (
+      <View testID="no-hearts" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
+        <BitiMascot lang={lang} mood="sad" />
+        <Text style={{ fontSize: 20, lineHeight: 28, color: palette.ink, textAlign: "center" }}>{t(lang, "states.noHearts", { time: "4 h" })}</Text>
+        <PrimaryButton testID="no-hearts-practice" label={t(lang, "practice.startReview")} onPress={() => router.replace("/practice")} />
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+      </View>
+    );
+  }
   if (error && !lesson) {
     return (
       <View style={{ gap: 12 }}>
-        <Text testID="lesson-error" style={{ color: palette.incorrect }}>
+        <TopBar onClose={close} lang={lang} />
+        <Text testID="lesson-error" style={{ color: palette.incorrect, fontSize: 16 }}>
           {error}
         </Text>
-        <Pressable
+        <SecondaryButton
           testID="lesson-retry"
-          accessibilityRole="button"
-          accessibilityLabel={t(lang, "states.retry")}
+          label={t(lang, "states.retry")}
           onPress={() => {
             setError(null);
             setNonce((n) => n + 1);
           }}
-          style={pill(palette, false)}
-        >
-          <Text style={{ color: palette.ink, textAlign: "center" }}>{t(lang, "states.retry")}</Text>
-        </Pressable>
-      </View>
-    );
-  }
-  if (!lesson) return <Text>{t(lang, "states.loading")}</Text>;
-  const stageTitle = lesson.stage ? loc(lesson.stage.title, lang) : lesson.level;
-  if (gateOpen && (lesson.kind === "checkpoint" || lesson.kind === "boss" || lesson.kind === "legendary")) {
-    return (
-      <View testID="checkpoint-start" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 8 }}>
-        <Text style={{ fontSize: 40 }}>🏆</Text>
-        <Text style={{ color: palette.inkSoft, textTransform: "uppercase" }}>
-          {stageTitle} · {lesson.cefr}
-        </Text>
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "checkpoint.startTitle")}</Text>
-        <Text style={{ color: palette.inkSoft }}>{t(lang, "checkpoint.startBody")}</Text>
-        <Text style={{ color: palette.ink }}>✓ {t(lang, "checkpoint.passNeed")}</Text>
-        <Text style={{ color: palette.ink }}>
-          × {t(lang, "checkpoint.mistakes")}
-          {lesson.mistake_limit != null ? ` · ${lesson.mistake_limit}` : ""}
-        </Text>
-        <Pressable
-          testID="checkpoint-begin"
-          accessibilityRole="button"
-          accessibilityLabel={t(lang, "checkpoint.begin")}
-          onPress={beginGate}
-          style={[pill(palette, true), { backgroundColor: palette.pomegranate, alignSelf: "flex-start" }]}
-        >
-          <Text style={{ color: palette.paper, fontWeight: "600" }}>{t(lang, "checkpoint.begin")}</Text>
-        </Pressable>
-      </View>
-    );
-  }
-  if (!current) return <Text>{t(lang, "states.loading")}</Text>;
-  if (done) {
-    const gate = done.kind === "checkpoint" || lesson.kind === "checkpoint";
-    if (gate && done.passed) {
-      return (
-        <View testID="checkpoint-pass" style={{ backgroundColor: palette.correctBg, borderRadius: 24, padding: 20, gap: 8, borderWidth: 2, borderColor: palette.correct }}>
-          <BitiMascot lang={lang} mood="happy" />
-          <Text testID="feedback-result" style={{ fontSize: 22, fontWeight: "700", color: palette.correct }}>
-            ✓ {t(lang, "checkpoint.passed")}
-          </Text>
-          <Text>{t(lang, "checkpoint.badgeAwarded")}</Text>
-          {done.badge ? <Text style={{ fontSize: 18, fontWeight: "600" }}>{loc(done.badge.title, lang)}</Text> : null}
-          {done.next_stage_unlocked ? <Text>{t(lang, "checkpoint.nextOpen")}</Text> : null}
-          <Text>
-            {t(lang, "lesson.scoreLine", { percent: Math.round(done.accuracy * 100), xp: done.xp_awarded })}
-          </Text>
-        </View>
-      );
-    }
-    if (gate && !done.passed) {
-      return (
-        <View testID="checkpoint-fail" style={{ backgroundColor: palette.incorrectBg, borderRadius: 24, padding: 20, gap: 8, borderWidth: 2, borderColor: palette.incorrect }}>
-          <BitiMascot lang={lang} mood="sad" />
-          <Text testID="feedback-result" style={{ fontSize: 22, fontWeight: "700", color: palette.incorrect }}>
-            × {t(lang, "checkpoint.failed")}
-          </Text>
-          <Text>{t(lang, "lesson.accuracy", { percent: Math.round(done.accuracy * 100) })}</Text>
-          <Text style={{ fontWeight: "600" }}>{t(lang, "checkpoint.reviewThese")}</Text>
-          <View testID="checkpoint-review">
-            {(done.review || []).map((item) => (
-              <View key={item.id} style={{ backgroundColor: palette.paper, borderRadius: 16, padding: 10, marginBottom: 8 }}>
-                <Text>{item.prompt ? loc(item.prompt, lang) : item.id}</Text>
-                {item.he ? <Text {...({ lang: "he" } as object)}>{item.he}</Text> : null}
-                {item.he ? <Translit he={item.he} show={translit} /> : null}
-              </View>
-            ))}
-          </View>
-        </View>
-      );
-    }
-    return (
-      <View testID="lesson-complete" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 8 }}>
-        <BitiMascot lang={lang} mood="happy" />
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "lesson.finish")}</Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "lesson.scoreLine", { percent: Math.round(done.accuracy * 100), xp: done.xp_awarded })}
-        </Text>
-      </View>
-    );
-  }
-
-  const tutorOffline = offline || connectionState() === "offline";
-
-  return (
-    <View testID="lesson-player" style={{ gap: 12 }}>
-      <View style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 16, gap: 10 }}>
-        <LessonHud lang={lang} index={idx + (grade ? 1 : 0)} total={exercises.length} hearts={hearts} combo={combo} />
-        <Text style={{ color: palette.inkSoft, fontSize: 13 }}>
-          {stageTitle} · {lesson.cefr}
-        </Text>
-        <Text style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{loc(lesson.title, lang)}</Text>
-        <Text style={{ color: palette.inkSoft }}>{loc(lesson.explanation, lang)}</Text>
-        {glossFallback ? (
-          <Text testID="l10n-fallback" style={{ color: palette.inkSoft }}>
-            {t(lang, "lesson.enFallback")}
-          </Text>
-        ) : null}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          <Pressable
-            testID="toggle-niqqud"
-            accessibilityRole="button"
-            accessibilityLabel={t(lang, "lesson.niqqud")}
-            onPress={() => setNiqqud((v) => !v)}
-            style={chip(palette)}
-          >
-            <Text style={{ color: palette.ink }}>
-              {t(lang, "lesson.niqqud")}: {niqqud ? t(lang, "lesson.niqqudOn") : t(lang, "lesson.niqqudOff")}
-            </Text>
-          </Pressable>
-          <Pressable
-            testID="toggle-translit"
-            accessibilityRole="button"
-            accessibilityLabel={t(lang, "lesson.translit")}
-            onPress={() => setTranslit((v) => !v)}
-            style={chip(palette)}
-          >
-            <Text style={{ color: palette.ink }}>
-              {t(lang, "lesson.translit")}: {translit ? t(lang, "lesson.niqqudOn") : t(lang, "lesson.niqqudOff")}
-            </Text>
-          </Pressable>
-        </View>
-        {offline ? <Text style={{ color: palette.almost }}>{t(lang, "lesson.offline")}</Text> : null}
-        {current.context?.length ? (
-          <View style={{ gap: 8 }}>
-            {current.context.map((line, i) => (
-              <View key={`${line.he}-${i}`} style={{ gap: 2 }}>
-                {line.speaker ? (
-                  <Text style={{ color: palette.inkSoft }}>{t(lang, "lesson.speaker", { name: line.speaker })}</Text>
-                ) : null}
-                <HebrewText showNiqqud={niqqud}>{line.he}</HebrewText>
-                <Translit he={line.he} text={line.translit} show={translit} align="right" />
-                {grade && line.tr ? <Text style={{ color: palette.ink }}>{loc(line.tr, lang)}</Text> : null}
-                {line.source ? (
-                  <Text style={{ color: palette.inkSoft }}>
-                    {t(lang, "lesson.source")}: {loc(line.source, lang)}
-                  </Text>
-                ) : null}
-              </View>
-            ))}
-          </View>
-        ) : null}
-        <Text testID="exercise-prompt" style={{ fontSize: 18, color: palette.ink }}>
-          {loc(current.prompt, lang)}
-        </Text>
-        <PromptReading exercise={current} lang={lang} show={translit} />
-        <ExerciseBody
-          exercise={current}
-          value={value}
-          setValue={setValue}
-          pairs={pairs}
-          setPairs={setPairs}
-          order={order}
-          setOrder={setOrder}
-          niqqud={niqqud}
-          translit={translit}
-          revealed={Boolean(grade)}
         />
-        {grade ? <Feedback grade={grade} label={gradeLabel(grade.result, lang)} expected={expected} lang={lang} niqqud={niqqud} translit={translit} /> : null}
-        {explain ? <Text style={{ backgroundColor: palette.sandDeep, padding: 10, borderRadius: 16 }}>{explain}</Text> : null}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          <Pressable
-            testID="check-answer"
-            accessibilityRole="button"
-            accessibilityLabel={t(lang, "lesson.check")}
-            onPress={check}
-            style={[pill(palette, true), { backgroundColor: palette.indigo }]}
-          >
-            <Text style={{ color: palette.paper }}>{t(lang, "lesson.check")}</Text>
-          </Pressable>
-          {grade ? (
-            <Pressable
-              testID="next-exercise"
-              accessibilityRole="button"
-              accessibilityLabel={idx + 1 < exercises.length ? t(lang, "lesson.next") : t(lang, "lesson.finish")}
-              onPress={next}
-              style={[pill(palette, true), { backgroundColor: palette.olive }]}
-            >
-              <Text style={{ color: palette.paper }}>{idx + 1 < exercises.length ? t(lang, "lesson.next") : t(lang, "lesson.finish")}</Text>
-            </Pressable>
-          ) : null}
-          {grade && grade.result !== "correct" && !tutorOffline ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(lang, "lesson.explain")}
-              onPress={askExplain}
-              style={pill(palette, false)}
-            >
-              <Text style={{ color: palette.ink }}>{t(lang, "lesson.explain")}</Text>
-            </Pressable>
-          ) : null}
+      </View>
+    );
+  }
+  if (!lesson) return <Text style={{ color: palette.inkSoft }}>{t(lang, "states.loading")}</Text>;
+  const stageTitle = lesson.stage ? loc(lesson.stage.title, lang) : lesson.level;
+
+  if (gateOpen && GATE_KINDS.has(String(lesson.kind))) {
+    return (
+      <View style={{ gap: 14 }}>
+        <TopBar onClose={close} lang={lang} />
+        <View testID="checkpoint-start" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 10 }}>
+          <Text style={{ fontSize: 44 }}>🏆</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 14, fontWeight: "600" }}>
+            {stageTitle} · {lesson.cefr}
+          </Text>
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "checkpoint.startTitle")}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 24 }}>{t(lang, "checkpoint.startBody")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 16 }}>✓ {t(lang, "checkpoint.passNeed")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 16 }}>
+            × {t(lang, "checkpoint.mistakes")}
+            {lesson.mistake_limit != null ? ` · ${lesson.mistake_limit}` : ""}
+          </Text>
+          <PrimaryButton testID="checkpoint-begin" label={t(lang, "checkpoint.begin")} onPress={beginGate} />
         </View>
       </View>
-      <VocabPanel
-        lesson={lesson}
-        lang={lang}
+    );
+  }
+
+  if (phase === "teach") {
+    return <Teach lesson={lesson} lang={lang} niqqud={niqqud} translit={translit} onClose={close} onStart={() => { setPhase("quiz"); setShownAt(Date.now()); }} glossFallback={glossFallback} />;
+  }
+
+  if (done) return <Complete done={done} lesson={lesson} lang={lang} translit={translit} onClose={close} />;
+  if (!current) return <Text style={{ color: palette.inkSoft }}>{t(lang, "states.loading")}</Text>;
+
+  const tutorOn = flag("tutor") && remoteEnabled();
+  const bigHebrew = promptWord(current, lang);
+  const review = Boolean((current as { review?: boolean }).review);
+
+  const quiz = (
+    <View testID="lesson-player" style={{ gap: 16, flex: 1 }}>
+      {review ? (
+        <Text testID="review-question-tag" style={{ alignSelf: "flex-start", color: palette.paper, backgroundColor: palette.indigo, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, fontSize: 13, fontWeight: "700", overflow: "hidden" }}>
+          {t(lang, "lesson.reviewQuestion")}
+        </Text>
+      ) : null}
+      {current.context?.length ? <ContextLines lines={current.context} lang={lang} niqqud={niqqud} translit={translit} graded={Boolean(grade)} /> : null}
+      {bigHebrew ? (
+        <View style={{ gap: 6 }}>
+          <Text testID="exercise-prompt" style={{ fontSize: 18, color: palette.inkSoft, fontWeight: "600" }}>
+            {t(lang, "lesson.whatMeans")}
+          </Text>
+          <View testID="big-prompt" style={{ alignItems: "center", paddingVertical: 12 }}>
+            <HebrewText pointed={bigHebrew} showNiqqud={niqqud} style={{ fontSize: 56, lineHeight: 84, textAlign: "center", fontFamily: "NotoSansHebrew_700Bold" }}>
+              {bigHebrew.replace(/[\u0591-\u05C7]/g, "")}
+            </HebrewText>
+            <Translit he={bigHebrew} show={translit} align="center" style={{ fontSize: 18, lineHeight: 26 }} />
+          </View>
+        </View>
+      ) : (
+        <View style={{ gap: 4 }}>
+          <Text testID="exercise-prompt" style={{ fontSize: 22, lineHeight: 32, color: palette.ink, fontWeight: "700" }}>
+            {isolateHebrew(loc(current.prompt, lang))}
+          </Text>
+          <PromptReading exercise={current} lang={lang} show={translit} />
+        </View>
+      )}
+      <ExerciseBody
+        exercise={current}
+        value={value}
+        setValue={setValue}
+        pairs={pairs}
+        setPairs={setPairs}
+        order={order}
+        setOrder={setOrder}
         niqqud={niqqud}
         translit={translit}
-        mood={grade?.result === "correct" ? "happy" : grade?.result === "almost" ? "think" : grade ? "sad" : "idle"}
+        revealed={Boolean(grade)}
+        grade={grade}
+        expected={expected}
       />
+    </View>
+  );
+
+  return (
+    <View style={{ gap: 16 }}>
+      <TopBar onClose={close} lang={lang} onReading={() => setShowReading((v) => !v)}>
+        <LessonHud lang={lang} index={idx + (grade ? 1 : 0)} total={exercises.length} hearts={hearts ?? user?.hearts ?? null} combo={combo} />
+      </TopBar>
+      {showReading ? <ReadingToggles lang={lang} /> : null}
+      {glossFallback ? (
+        <Text testID="l10n-fallback" style={{ color: palette.inkSoft, fontSize: 14 }}>
+          {t(lang, "lesson.enFallback")}
+        </Text>
+      ) : null}
+      {wide ? (
+        <View style={{ flexDirection: "row", gap: 24, alignItems: "flex-start" }}>
+          <View style={{ flex: 3 }}>{quiz}</View>
+          <View style={{ flex: 2 }}>
+            <WordList lesson={lesson} lang={lang} niqqud={niqqud} translit={translit} />
+          </View>
+        </View>
+      ) : (
+        quiz
+      )}
+      {queued && remoteEnabled() ? <Text style={{ color: palette.almost }}>{t(lang, "lesson.offline")}</Text> : null}
+      <ActionBar>
+        {grade ? (
+          <Feedback grade={grade} label={gradeLabel(grade.result, lang)} expected={expected} lang={lang} niqqud={niqqud} translit={translit}>
+            {explain ? <Text style={{ backgroundColor: palette.paper, padding: 10, borderRadius: 12, color: palette.ink }}>{explain}</Text> : null}
+            {grade.result !== "correct" && tutorOn ? <SecondaryButton label={t(lang, "lesson.explain")} onPress={askExplain} /> : null}
+            <PrimaryButton
+              testID="next-exercise"
+              tone={grade.result === "correct" ? "olive" : grade.result === "almost" ? "gold" : "rust"}
+              label={idx + 1 < exercises.length ? t(lang, "lesson.next") : t(lang, "lesson.finish")}
+              onPress={next}
+            />
+          </Feedback>
+        ) : (
+          <PrimaryButton testID="check-answer" label={t(lang, "lesson.check")} onPress={check} disabled={!ready()} />
+        )}
+      </ActionBar>
     </View>
   );
 }
 
-function VocabPanel({
+/**
+ * The Hebrew word a "what does X mean?" question is about, shown big on its own line.
+ * Only when the question text itself contains that word (legacy lessons keep a Hebrew translation of the whole question in prompt.he).
+ */
+function promptWord(exercise: Exercise, lang: UiLang): string | null {
+  const he = exercise.prompt?.he;
+  if (exercise.type !== "mc" || typeof he !== "string" || exercise.context?.length) return null;
+  if (/[A-Za-z?]/.test(he) || he.trim().split(/\s+/).length > 4) return null;
+  const plain = he.replace(/[\u0591-\u05C7]/g, "");
+  return loc(exercise.prompt, lang === "he" ? "en" : lang).includes(plain) ? he : null;
+}
+
+function teachable(lesson: Lesson): boolean {
+  return lesson.vocabulary.length > 0;
+}
+
+/** Close button + optional progress + reading-aid button: the whole chrome of a focused lesson. */
+function TopBar({ onClose, lang, onReading, children }: { onClose: () => void; lang: UiLang; onReading?: () => void; children?: React.ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Pressable testID="lesson-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ fontSize: 26, color: palette.inkSoft }}>✕</Text>
+      </Pressable>
+      <View style={{ flex: 1 }}>{children}</View>
+      {onReading ? (
+        <Pressable testID="reading-aids" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.readingAids")} onPress={onReading} hitSlop={8} style={{ minWidth: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: palette.line }}>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: palette.indigo }} {...({ lang: "he" } as object)}>
+            אָ
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function ReadingToggles({ lang }: { lang: UiLang }) {
+  const palette = usePalette();
+  const prefs = usePrefs();
+  const row = (testID: string, label: string, on: boolean, toggle: () => void) => (
+    <Pressable testID={testID} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={toggle} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, gap: 12 }}>
+      <Text style={{ color: palette.ink, fontSize: 16 }}>{label}</Text>
+      <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? palette.indigo : palette.sandDeep, alignItems: on ? "flex-end" : "flex-start" }}>
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: palette.paper }} />
+      </View>
+    </Pressable>
+  );
+  return (
+    <View testID="reading-toggles" style={{ backgroundColor: palette.paper, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 4 }}>
+      {row("toggle-niqqud", t(lang, "lesson.niqqud"), prefs.niqqud, () => void setPrefs({ niqqud: !prefs.niqqud }))}
+      {row("toggle-translit", t(lang, "lesson.translit"), prefs.translit, () => void setPrefs({ translit: !prefs.translit }))}
+    </View>
+  );
+}
+
+function ActionBar({ children }: { children: React.ReactNode }) {
+  return <View style={{ gap: 10, marginTop: 4 }}>{children}</View>;
+}
+
+export function PrimaryButton({ label, onPress, disabled, testID, tone = "olive" }: { label: string; onPress: () => void; disabled?: boolean; testID?: string; tone?: "olive" | "rust" | "gold" }) {
+  const palette = usePalette();
+  const bg = tone === "rust" ? palette.pomegranate : tone === "gold" ? palette.gold : palette.olive;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
+      onPress={onPress}
+      style={{ minHeight: 54, borderRadius: 999, backgroundColor: bg, opacity: disabled ? 0.45 : 1, justifyContent: "center", paddingHorizontal: 24 }}
+    >
+      <Text style={{ color: palette.paper, fontSize: 18, fontWeight: "700", textAlign: "center" }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function SecondaryButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
+  const palette = usePalette();
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderColor: palette.indigo, justifyContent: "center", paddingHorizontal: 20 }}>
+      <Text style={{ color: palette.indigo, fontSize: 16, fontWeight: "600", textAlign: "center" }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Teach step: the lesson's new material, one card at a time (words) or as a whole (dialogues, verses). */
+function Teach({
   lesson,
   lang,
   niqqud,
   translit,
-  mood,
+  onClose,
+  onStart,
+  glossFallback,
 }: {
   lesson: Lesson;
   lang: UiLang;
   niqqud: boolean;
   translit: boolean;
-  mood: "happy" | "think" | "sad" | "idle";
+  onClose: () => void;
+  onStart: () => void;
+  glossFallback: boolean;
 }) {
+  const palette = usePalette();
+  const rows = lesson.vocabulary;
+  const kind = rows[0]?.kind;
+  const whole = kind === "line" || kind === "verse";
+  const [i, setI] = useState(0);
+  const total = whole ? 1 : rows.length;
+  const last = whole || i >= rows.length - 1;
+  return (
+    <View testID="lesson-teach" style={{ gap: 18 }}>
+      <TopBar onClose={onClose} lang={lang}>
+        <View style={{ height: 14, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+          <View style={{ width: `${Math.round(((i + 1) / Math.max(1, total)) * 100)}%`, height: "100%", backgroundColor: palette.indigo }} />
+        </View>
+      </TopBar>
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: palette.inkSoft, fontSize: 14, fontWeight: "600" }}>{t(lang, "lesson.newMaterial")}</Text>
+        <Text testID="lesson-title" style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{loc(lesson.title, lang)}</Text>
+        {glossFallback ? <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "lesson.enFallback")}</Text> : null}
+      </View>
+      {whole ? (
+        <View style={{ gap: 12 }}>
+          {rows.map((v, n) => (
+            <TeachCard key={`${v.lemma}-${n}`} row={v} lang={lang} niqqud={niqqud} translit={translit} compact />
+          ))}
+        </View>
+      ) : (
+        <TeachCard row={rows[i]} lang={lang} niqqud={niqqud} translit={translit} />
+      )}
+      <View style={{ gap: 10 }}>
+        <PrimaryButton
+          testID={last ? "teach-start" : "teach-next"}
+          label={last ? t(lang, "lesson.startPractice") : t(lang, "lesson.nextWord")}
+          onPress={() => (last ? onStart() : setI(i + 1))}
+        />
+        {!last ? <SecondaryButton testID="teach-skip" label={t(lang, "lesson.skipIntro")} onPress={onStart} /> : null}
+      </View>
+    </View>
+  );
+}
+
+function glossOf(v: Record<string, string | null>, lang: UiLang): string {
+  return String(v[lang] || v.en || v.ru || "");
+}
+
+function TeachCard({ row: v, lang, niqqud, translit, compact = false }: { row: Record<string, string | null>; lang: UiLang; niqqud: boolean; translit: boolean; compact?: boolean }) {
+  const palette = usePalette();
+  const lemma = String(v.lemma || "");
+  const letter = [...lemma.replace(/[\u0591-\u05C7]/g, "")].length === 1;
+  const exampleGloss = String(v[`example_${lang}`] || v.example_en || v.example_ru || "");
+  const usage = String(v[`usage_${lang}`] || v.usage_en || v.usage_ru || "");
+  const ref = v[`ref_${lang}`] || v.ref_en || "";
+  const size = compact ? 28 : letter ? 96 : 56;
+  return (
+    <View testID="teach-card" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: compact ? 16 : 24, gap: 8, alignItems: compact ? "stretch" : "center" }}>
+      <HebrewText pointed={v.pointed} showNiqqud={niqqud} style={{ fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: compact ? "right" : "center", fontFamily: compact ? "NotoSansHebrew_400Regular" : "NotoSansHebrew_700Bold" }}>
+        {lemma}
+      </HebrewText>
+      <Translit he={v.pointed || lemma} text={v.translit} show={translit} align={compact ? "right" : "center"} style={{ fontSize: compact ? 15 : 18, lineHeight: compact ? 22 : 26 }} />
+      <Text style={{ color: palette.ink, fontSize: compact ? 16 : 22, lineHeight: compact ? 23 : 30, fontWeight: compact ? "400" : "600", textAlign: compact ? "left" : "center" }}>{glossOf(v, lang)}</Text>
+      {ref ? <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{ref}</Text> : null}
+      {v.example_he && !compact ? (
+        <View style={{ alignSelf: "stretch", backgroundColor: palette.sand, borderRadius: 16, padding: 14, gap: 4, marginTop: 6 }}>
+          <Text style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "600" }}>{t(lang, "lesson.example")}</Text>
+          <HebrewText showNiqqud={niqqud} style={{ fontSize: 24, lineHeight: 38 }}>{String(v.example_he)}</HebrewText>
+          <Translit he={v.example_he} text={v.example_translit} show={translit} align="right" />
+          {exampleGloss ? <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 23 }}>{exampleGloss}</Text> : null}
+        </View>
+      ) : null}
+      {usage && !compact ? <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 22, textAlign: "center" }}>{usage}</Text> : null}
+    </View>
+  );
+}
+
+/** Dialogue lines as chat bubbles: speaker a on one side, b on the other. */
+function ContextLines({ lines, lang, niqqud, translit, graded }: { lines: NonNullable<Exercise["context"]>; lang: UiLang; niqqud: boolean; translit: boolean; graded: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={{ gap: 10 }}>
+      {lines.map((line, i) => {
+        const b = line.speaker === "b";
+        const speaker = line.speaker ? t(lang, "lesson.speaker", { name: line.speaker === "a" ? "1" : "2" }) : undefined;
+        return (
+          <View
+            key={`${line.he}-${i}`}
+            testID="context-line"
+            accessibilityLabel={speaker}
+            style={{
+              alignSelf: line.speaker ? (b ? "flex-start" : "flex-end") : "stretch",
+              maxWidth: line.speaker ? "88%" : "100%",
+              backgroundColor: line.speaker ? (b ? palette.paper : palette.correctBg) : palette.paper,
+              borderRadius: 20,
+              borderBottomRightRadius: line.speaker && !b ? 6 : 20,
+              borderBottomLeftRadius: b ? 6 : 20,
+              paddingHorizontal: 16,
+              paddingVertical: 10,
+              gap: 2,
+            }}
+          >
+            <HebrewText showNiqqud={niqqud} style={{ fontSize: 26, lineHeight: 42 }}>{line.he}</HebrewText>
+            <Translit he={line.he} text={line.translit} show={translit} align="right" />
+            {graded && line.tr ? <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{loc(line.tr, lang)}</Text> : null}
+            {line.source ? (
+              <Text style={{ color: palette.inkSoft, fontSize: 13 }}>
+                {t(lang, "lesson.source")}: {loc(line.source, lang)}
+              </Text>
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Side pane on wide screens: the lesson's words for reference while answering. */
+function WordList({ lesson, lang, niqqud, translit }: { lesson: Lesson; lang: UiLang; niqqud: boolean; translit: boolean }) {
   const palette = usePalette();
   const kind = lesson.vocabulary[0]?.kind;
   const heading = kind === "line" ? t(lang, "lesson.lines") : kind === "verse" ? t(lang, "lesson.verses") : t(lang, "lesson.vocabulary");
   return (
-    <View style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 16, gap: 8 }}>
-      <BitiMascot lang={lang} mood={mood} />
-      <Text style={{ fontWeight: "600", color: palette.ink }}>{heading}</Text>
-      {lesson.vocabulary.map((v, i) => {
-        const gloss = String((lang === "ru" ? v.ru : v[lang]) || v.en || v.ru || "");
-        const exampleHe = v.example_he || "";
-        const exampleGloss = lang === "ru" ? v.example_ru || v.example_en || "" : v.example_en || v.example_ru || "";
-        const usage = lang === "ru" ? v.usage_ru || v.usage_en || "" : v.usage_en || v.usage_ru || "";
-        const literal = lang === "ru" ? v.literal_ru || v.literal_en || "" : v.literal_en || v.literal_ru || "";
-        const citation = v[`source_${lang}`] || v.source_en || "";
-        const ref = v[`ref_${lang}`] || v.ref_en || "";
-        return (
-          <View key={`${v.lemma}-${i}`} style={{ borderBottomWidth: 1, borderBottomColor: palette.line, paddingBottom: 8, gap: 2 }}>
-            <HebrewText pointed={v.pointed} showNiqqud={niqqud}>
-              {String(v.lemma || "")}
-            </HebrewText>
-            <Translit he={v.pointed || v.lemma} text={v.translit} show={translit} align="right" />
-            {gloss ? <Text style={{ color: palette.ink }}>{gloss}</Text> : null}
-            {exampleHe ? (
-              <View style={{ gap: 2 }}>
-                <Text style={{ color: palette.inkSoft }}>{t(lang, "lesson.example")}</Text>
-                <HebrewText showNiqqud={niqqud}>{exampleHe}</HebrewText>
-                <Translit he={exampleHe} text={v.example_translit} show={translit} align="right" />
-                {exampleGloss ? <Text style={{ color: palette.ink }}>{exampleGloss}</Text> : null}
-              </View>
-            ) : null}
-            {usage ? (
-              <Text style={{ color: palette.inkSoft }}>
-                {t(lang, "lesson.usage")}: {usage}
-              </Text>
-            ) : null}
-            {literal ? (
-              <Text style={{ color: palette.inkSoft }}>
-                {t(lang, "lesson.literal")}: {literal}
-              </Text>
-            ) : null}
-            {ref || citation ? (
-              <Text style={{ color: palette.inkSoft }}>
-                {t(lang, "lesson.source")}
-                {ref ? `: ${ref}` : ""}
-                {citation ? ` · ${citation}` : ""}
-              </Text>
-            ) : null}
-            {v.review === "1" ? <Text style={{ color: palette.almost }}>{t(lang, "lesson.needsReview")}</Text> : null}
-          </View>
-        );
-      })}
+    <View testID="word-list" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 18, gap: 10 }}>
+      <Text style={{ fontWeight: "700", color: palette.ink, fontSize: 17 }}>{heading}</Text>
+      {lesson.vocabulary.map((v, i) => (
+        <View key={`${v.lemma}-${i}`} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: palette.sandDeep, paddingTop: i ? 8 : 0 }}>
+          <HebrewText pointed={v.pointed} showNiqqud={niqqud} style={{ fontSize: 22, lineHeight: 34 }}>{String(v.lemma || "")}</HebrewText>
+          <Translit he={v.pointed || v.lemma} text={v.translit} show={translit} align="right" />
+          <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{glossOf(v, lang)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteResult; lesson: Lesson; lang: UiLang; translit: boolean; onClose: () => void }) {
+  const palette = usePalette();
+  const gate = done.kind ? GATE_KINDS.has(done.kind) : GATE_KINDS.has(String(lesson.kind));
+  const percent = Math.round(done.accuracy * 100);
+  if (gate && !done.passed) {
+    return (
+      <View testID="checkpoint-fail" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 12, borderWidth: 2, borderColor: palette.incorrect }}>
+        <BitiMascot lang={lang} mood="sad" />
+        <Text testID="feedback-result" style={{ fontSize: 24, fontWeight: "700", color: palette.incorrect }}>
+          {t(lang, "checkpoint.failed")}
+        </Text>
+        <Text style={{ fontSize: 16, color: palette.ink }}>{t(lang, "lesson.accuracy", { percent })}</Text>
+        <Text style={{ fontWeight: "700", fontSize: 16, color: palette.ink }}>{t(lang, "checkpoint.reviewThese")}</Text>
+        <View testID="checkpoint-review" style={{ gap: 8 }}>
+          {(done.review || []).map((item) => (
+            <View key={item.id} style={{ backgroundColor: palette.sand, borderRadius: 16, padding: 12 }}>
+              <Text style={{ color: palette.ink, fontSize: 15 }}>{item.prompt ? isolateHebrew(loc(item.prompt, lang)) : item.id}</Text>
+              {item.he ? <HebrewText style={{ fontSize: 26, lineHeight: 40 }}>{item.he}</HebrewText> : null}
+              {item.he ? <Translit he={item.he} show={translit} align="right" /> : null}
+            </View>
+          ))}
+        </View>
+        <PrimaryButton label={t(lang, "review.backToPath")} onPress={onClose} />
+      </View>
+    );
+  }
+  const goal = done.daily;
+  return (
+    <View testID={gate ? "checkpoint-pass" : "lesson-complete"} style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
+      <BitiMascot lang={lang} mood={done.passed === false ? "think" : done.streak_extended ? "streak" : "happy"} size={120} />
+      <Text testID="feedback-result" style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>
+        {gate ? t(lang, "checkpoint.passed") : done.passed === false ? t(lang, "lesson.keepPractising") : t(lang, "lesson.complete")}
+      </Text>
+      {!gate && done.passed === false ? <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 23, textAlign: "center" }}>{t(lang, "lesson.keepPractisingNote")}</Text> : null}
+      {gate && done.badge ? <Text style={{ fontSize: 18, fontWeight: "600", color: palette.indigo }}>{loc(done.badge.title, lang)}</Text> : null}
+      {gate && done.next_stage_unlocked ? <Text style={{ color: palette.ink }}>{t(lang, "checkpoint.nextOpen")}</Text> : null}
+      <View style={{ flexDirection: "row", gap: 12, alignSelf: "stretch" }}>
+        <Stat label={t(lang, "progress.accuracy")} value={`${percent}%`} />
+        <Stat label="XP" value={`+${done.xp_awarded}`} />
+        {done.streak ? <Stat label={t(lang, "progress.streak")} value={`🔥 ${done.streak}`} /> : null}
+      </View>
+      {done.streak_extended && done.streak ? <Text testID="streak-up" style={{ color: palette.gold, fontSize: 18, fontWeight: "700" }}>{t(lang, "lesson.streakUp", { n: done.streak })}</Text> : null}
+      {done.streak_froze ? <Text style={{ color: palette.inkSoft, textAlign: "center" }}>{t(lang, "lesson.streakFroze")}</Text> : null}
+      {goal ? (
+        <Text style={{ color: goal.lessons >= goal.goal_lessons ? palette.olive : palette.inkSoft, fontSize: 16, fontWeight: "600" }}>
+          {goal.lessons >= goal.goal_lessons ? t(lang, "lesson.goalMet") : t(lang, "path.dailyGoal", { done: goal.lessons, goal: goal.goal_lessons })}
+        </Text>
+      ) : null}
+      {done.new_cards ? <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "lesson.newCards", { n: done.new_cards })}</Text> : null}
+      <View style={{ alignSelf: "stretch" }}>
+        <PrimaryButton testID="lesson-continue" label={t(lang, "lesson.continue")} onPress={() => router.replace("/learn")} />
+      </View>
+      {!gate && done.passed === false ? (
+        <View style={{ alignSelf: "stretch" }}>
+          <SecondaryButton testID="lesson-retry-again" label={t(lang, "lesson.retryLesson")} onPress={() => router.replace(`/learn/${lesson.slug}`)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  const palette = usePalette();
+  return (
+    <View style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: palette.sandDeep, padding: 12, alignItems: "center", gap: 2 }}>
+      <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "700" }}>{value}</Text>
     </View>
   );
 }
@@ -458,18 +651,6 @@ function chip(palette: { line: string; paper: string }) {
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
-  };
-}
-
-function pill(palette: { line: string }, filled: boolean) {
-  return {
-    minHeight: 44,
-    justifyContent: "center" as const,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: filled ? 0 : 1,
-    borderColor: palette.line,
   };
 }
 
@@ -497,184 +678,6 @@ function shuffleStable(items: string[], seed: string): string[] {
   return out;
 }
 
-function ExerciseBody({
-  exercise,
-  value,
-  setValue,
-  pairs,
-  setPairs,
-  order,
-  setOrder,
-  niqqud,
-  translit,
-  revealed,
-}: {
-  exercise: Exercise;
-  value: string;
-  setValue: (v: string) => void;
-  pairs: Record<string, string>;
-  setPairs: (v: Record<string, string>) => void;
-  order: string[];
-  setOrder: (v: string[]) => void;
-  niqqud: boolean;
-  translit: boolean;
-  /** True once the answer is graded: reading aids that would give the answer away appear only then. */
-  revealed: boolean;
-}) {
-  const palette = usePalette();
-  const { lang } = useAuth();
-  const { answerMode } = usePrefs();
-  if (exercise.type === "mc" || exercise.type === "identify_root" || exercise.type === "identify_binyan" || exercise.type === "listen_mc") {
-    return (
-      <View style={{ gap: 8 }}>
-        {(exercise.choices || []).map((c) => {
-          const id = c.id;
-          const text = c[lang] || c.en || c.ru || "";
-          const selected = value === id;
-          return (
-            <Pressable
-              key={id}
-              testID={`choice-${id}`}
-              accessibilityRole="button"
-              accessibilityLabel={c.he || text || id}
-              accessibilityState={{ selected }}
-              onPress={() => setValue(id)}
-              style={{
-                minHeight: 44,
-                justifyContent: "center",
-                borderWidth: 1,
-                borderColor: selected ? palette.indigo : palette.line,
-                backgroundColor: selected ? palette.sand : palette.paper,
-                borderRadius: 16,
-                padding: 12,
-              }}
-            >
-              {c.he ? (
-                <>
-                  <HebrewText pointed={c.pointed} showNiqqud={niqqud}>{c.he}</HebrewText>
-                  {/* Recognition: the transliteration would give the answer away, so it shows only after checking. */}
-                  <Translit he={c.pointed || c.he} text={c.translit} show={translit && revealed} align="right" />
-                </>
-              ) : (
-                <Text style={{ color: palette.ink }}>{text || id}</Text>
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
-    );
-  }
-  if (exercise.type === "match" || exercise.type === "match_tap") {
-    return <MatchTap exercise={exercise} pairs={pairs} setPairs={setPairs} niqqud={niqqud} translit={translit} />;
-  }
-  if (exercise.type === "order_rtl" || exercise.type === "tiles") {
-    return (
-      <View {...({ dir: "rtl" } as object)} style={{ gap: 10 }}>
-        <View style={{ minHeight: 48, flexDirection: "row", flexWrap: "wrap", gap: 8, borderWidth: 1, borderColor: palette.line, borderRadius: 16, padding: 8 }}>
-          {order.map((tok, i) => (
-            <Pressable
-              key={`${tok}-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={tok}
-              onPress={() => setOrder(order.filter((_, j) => j !== i))}
-              style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.indigo, borderRadius: 12, paddingHorizontal: 10 }}
-            >
-              <Text style={{ color: palette.paper }} {...({ lang: "he" } as object)}>
-                {tok}
-              </Text>
-              {translit ? <Text style={{ color: palette.paper, fontSize: 12, lineHeight: 16, fontStyle: "italic" }}>{translitOf(tok)}</Text> : null}
-            </Pressable>
-          ))}
-        </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {(exercise.tokens || []).map((tok) => (
-            <Pressable
-              key={tok}
-              testID={`token-${tok}`}
-              accessibilityRole="button"
-              accessibilityLabel={tok}
-              onPress={() => setOrder([...order, tok])}
-              style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingHorizontal: 10 }}
-            >
-              <Text {...({ lang: "he" } as object)}>{tok}</Text>
-              <Translit he={tok} show={translit} align="center" style={{ fontSize: 12, lineHeight: 16 }} />
-            </Pressable>
-          ))}
-        </View>
-      </View>
-    );
-  }
-  if (exercise.type === "trace") {
-    return <TracePad exercise={exercise} value={value} setValue={setValue} />;
-  }
-  if (exercise.type === "speak") {
-    return (
-      <Text testID="speech-unavailable" style={{ backgroundColor: palette.sandDeep, borderRadius: 16, padding: 12 }}>
-        {t(lang, "lesson.speechUnavailable")}
-      </Text>
-    );
-  }
-  const latin = answerMode === "latin";
-  return (
-    <View style={{ gap: 10 }}>
-      <AnswerModeSwitch />
-      {latin ? (
-        <TextInput
-          testID="latin-input"
-          accessibilityLabel={loc(exercise.prompt, lang)}
-          accessibilityLanguage="en"
-          value={value}
-          onChangeText={setValue}
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
-          placeholder={t(lang, "lesson.latinPlaceholder")}
-          placeholderTextColor={palette.inkSoft}
-          style={{
-            borderWidth: 2,
-            borderColor: palette.line,
-            backgroundColor: palette.sand,
-            borderRadius: 16,
-            padding: 12,
-            fontSize: 22,
-            lineHeight: 32,
-            textAlign: "left",
-            writingDirection: "ltr",
-            color: palette.ink,
-          }}
-          {...({ lang: "en", dir: "ltr" } as object)}
-        />
-      ) : (
-        <>
-          <TextInput
-            testID="hebrew-input"
-            accessibilityLabel={loc(exercise.prompt, lang)}
-            accessibilityLanguage="he"
-            value={value}
-            onChangeText={setValue}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={{
-              borderWidth: 2,
-              borderColor: palette.line,
-              backgroundColor: palette.sand,
-              borderRadius: 16,
-              padding: 12,
-              fontSize: 28,
-              lineHeight: 46,
-              textAlign: "right",
-              writingDirection: "rtl",
-              color: palette.ink,
-            }}
-            {...({ lang: "he", dir: "rtl" } as object)}
-          />
-          <HebrewKeyboard value={value} onChange={setValue} niqqud={niqqud} />
-        </>
-      )}
-    </View>
-  );
-}
-
 function MatchTap({
   exercise,
   pairs,
@@ -694,80 +697,74 @@ function MatchTap({
   const left = exercise.left || [];
   const right = useMemo(() => shuffleStable(exercise.right || [], exercise.id), [exercise.id, exercise.right]);
   const used = new Set(Object.values(pairs));
+  const tile = (active: boolean, done: boolean) => ({
+    minHeight: 64,
+    justifyContent: "center" as const,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: active ? palette.indigo : done ? palette.olive : palette.sandDeep,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: active ? palette.sand : done ? palette.correctBg : palette.paper,
+  });
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ color: palette.inkSoft }}>{t(lang, "lesson.matchHint")}</Text>
-      <View style={{ gap: 8 }}>
-        {left.map((item) => {
-          const selected = picked === item;
-          const paired = pairs[item];
-          return (
-            <Pressable
-              key={item}
-              testID={`match-${item}`}
-              accessibilityRole="button"
-              accessibilityLabel={paired ? `${item} ${paired}` : item}
-              accessibilityState={{ selected }}
-              onPress={() => {
-                if (paired) {
-                  const next = { ...pairs };
-                  delete next[item];
-                  setPairs(next);
+      <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "lesson.matchHint")}</Text>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1, gap: 10 }}>
+          {right.map((gloss, i) => {
+            const taken = used.has(gloss);
+            return (
+              <Pressable
+                key={`${gloss}-${i}`}
+                testID={`match-right-${i}`}
+                accessibilityRole="button"
+                accessibilityLabel={gloss}
+                accessibilityState={{ disabled: !picked || taken }}
+                disabled={!picked || taken}
+                onPress={() => {
+                  if (!picked) return;
+                  setPairs({ ...pairs, [picked]: gloss });
                   setPicked(null);
-                  return;
-                }
-                setPicked(item);
-              }}
-              style={{
-                minHeight: 44,
-                justifyContent: "center",
-                borderWidth: 1,
-                borderColor: selected ? palette.indigo : palette.line,
-                borderRadius: 12,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                backgroundColor: selected ? palette.sand : palette.paper,
-              }}
-            >
-              <HebrewText showNiqqud={niqqud}>{item}</HebrewText>
-              <Translit he={item} show={translit} align="right" />
-              {paired ? <Text style={{ color: palette.inkSoft }}>{paired}</Text> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {right.map((gloss, i) => {
-          const taken = used.has(gloss);
-          return (
-            <Pressable
-              key={`${gloss}-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={gloss}
-              accessibilityState={{ disabled: !picked || taken }}
-              disabled={!picked || taken}
-              onPress={() => {
-                if (!picked) return;
-                const next = { ...pairs };
-                next[picked] = gloss;
-                setPairs(next);
-                setPicked(null);
-              }}
-              style={{
-                minHeight: 44,
-                justifyContent: "center",
-                opacity: taken ? 0.4 : 1,
-                borderWidth: 1,
-                borderColor: palette.line,
-                borderRadius: 12,
-                paddingHorizontal: 12,
-                backgroundColor: palette.paper,
-              }}
-            >
-              <Text style={{ color: palette.ink }}>{gloss}</Text>
-            </Pressable>
-          );
-        })}
+                }}
+                style={[tile(false, taken), { opacity: !picked && !taken ? 0.85 : 1 }]}
+              >
+                <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 22, textAlign: "center" }}>{gloss}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={{ flex: 1, gap: 10 }}>
+          {left.map((item) => {
+            const selected = picked === item;
+            const paired = pairs[item];
+            return (
+              <Pressable
+                key={item}
+                testID={`match-${item}`}
+                accessibilityRole="button"
+                accessibilityLabel={paired ? `${item} ${paired}` : item}
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  if (paired) {
+                    const next = { ...pairs };
+                    delete next[item];
+                    setPairs(next);
+                    setPicked(null);
+                    return;
+                  }
+                  setPicked(item);
+                }}
+                style={tile(selected, Boolean(paired))}
+              >
+                <HebrewText showNiqqud={niqqud} style={{ fontSize: 26, lineHeight: 40, textAlign: "center" }}>{item}</HebrewText>
+                <Translit he={item} show={translit} align="center" />
+                {paired ? <Text style={{ color: palette.inkSoft, fontSize: 13, textAlign: "center" }}>{paired}</Text> : null}
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -842,6 +839,182 @@ function TracePad({ exercise, value, setValue }: { exercise: Exercise; value: st
   );
 }
 
+function ExerciseBody({
+  exercise,
+  value,
+  setValue,
+  pairs,
+  setPairs,
+  order,
+  setOrder,
+  niqqud,
+  translit,
+  revealed,
+  grade,
+  expected,
+}: {
+  exercise: Exercise;
+  value: string;
+  setValue: (v: string) => void;
+  pairs: Record<string, string>;
+  setPairs: (v: Record<string, string>) => void;
+  order: string[];
+  setOrder: (v: string[]) => void;
+  niqqud: boolean;
+  translit: boolean;
+  /** True once the answer is graded: reading aids that would give the answer away appear only then. */
+  revealed: boolean;
+  grade: Grade | null;
+  expected: string | null;
+}) {
+  const palette = usePalette();
+  const { lang } = useAuth();
+  const { answerMode } = usePrefs();
+  if (exercise.type === "mc" || exercise.type === "identify_root" || exercise.type === "identify_binyan" || exercise.type === "listen_mc") {
+    const choices = exercise.choices || [];
+    const label = (c: Record<string, string>) => c[lang] || c.en || c.ru || "";
+    const hebrew = choices.some((c) => c.he);
+    // Four short options sit in a 2×2 grid; long sentences stay one per row.
+    const grid = choices.length === 4 && choices.every((c) => (c.he ? c.he.length <= 14 : label(c).length <= 22));
+    return (
+      <View testID={grid ? "choices-grid" : "choices-list"} style={{ flexDirection: grid ? "row" : "column", flexWrap: "wrap", gap: 12 }}>
+        {choices.map((c) => {
+          const id = c.id;
+          const text = label(c);
+          const selected = value === id;
+          const isAnswer = revealed && expected != null && (expected === text || expected === c.he || expected === c.pointed);
+          const wrongPick = revealed && selected && grade?.result !== "correct";
+          const rightPick = revealed && selected && grade?.result === "correct";
+          const border = rightPick || isAnswer ? palette.correct : wrongPick ? palette.incorrect : selected ? palette.indigo : palette.sandDeep;
+          const bg = rightPick || isAnswer ? palette.correctBg : wrongPick ? palette.incorrectBg : selected ? palette.sand : palette.paper;
+          return (
+            <Pressable
+              key={id}
+              testID={`choice-${id}`}
+              accessibilityRole="button"
+              accessibilityLabel={c.he || text || id}
+              accessibilityState={{ selected, disabled: revealed }}
+              disabled={revealed}
+              onPress={() => setValue(id)}
+              style={{
+                ...(grid ? { flexBasis: "47%", flexGrow: 1 } : {}),
+                minHeight: grid ? (hebrew ? 104 : 84) : 60,
+                justifyContent: "center",
+                alignItems: grid ? "center" : "stretch",
+                borderWidth: 2,
+                borderBottomWidth: 4,
+                borderColor: border,
+                backgroundColor: bg,
+                borderRadius: 20,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+              }}
+            >
+              {c.he ? (
+                <>
+                  <HebrewText pointed={c.pointed} showNiqqud={niqqud} style={{ fontSize: 32, lineHeight: 50, textAlign: grid ? "center" : "right" }}>
+                    {c.he}
+                  </HebrewText>
+                  {/* Recognition: the transliteration would give the answer away, so it shows only after checking. */}
+                  <Translit he={c.pointed || c.he} text={c.translit} show={translit && revealed} align={grid ? "center" : "right"} />
+                </>
+              ) : (
+                <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 25, textAlign: grid ? "center" : "left" }}>{text || id}</Text>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+  if (exercise.type === "match" || exercise.type === "match_tap") {
+    return <MatchTap exercise={exercise} pairs={pairs} setPairs={setPairs} niqqud={niqqud} translit={translit} />;
+  }
+  if (exercise.type === "order_rtl" || exercise.type === "tiles") {
+    const tile = { minHeight: 52, justifyContent: "center" as const, borderRadius: 14, paddingHorizontal: 14, borderWidth: 2, borderBottomWidth: 4 };
+    return (
+      <View {...({ dir: "rtl" } as object)} style={{ gap: 14 }}>
+        <View testID="order-answer" style={{ minHeight: 64, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, borderBottomWidth: 2, borderColor: palette.sandDeep, paddingVertical: 8 }}>
+          {order.map((tok, i) => (
+            <Pressable
+              key={`${tok}-${i}`}
+              accessibilityRole="button"
+              accessibilityLabel={tok}
+              disabled={revealed}
+              onPress={() => setOrder(order.filter((_, j) => j !== i))}
+              style={[tile, { backgroundColor: palette.paper, borderColor: palette.indigo }]}
+            >
+              <HebrewText showNiqqud={niqqud} style={{ fontSize: 24, lineHeight: 36, textAlign: "center" }}>{tok}</HebrewText>
+            </Pressable>
+          ))}
+        </View>
+        <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+          {(exercise.tokens || []).map((tok) => {
+            const used = order.includes(tok);
+            return (
+              <Pressable
+                key={tok}
+                testID={`token-${tok}`}
+                accessibilityRole="button"
+                accessibilityLabel={tok}
+                accessibilityState={{ disabled: used || revealed }}
+                disabled={used || revealed}
+                onPress={() => setOrder([...order, tok])}
+                style={[tile, { backgroundColor: used ? palette.sandDeep : palette.paper, borderColor: palette.sandDeep, opacity: used ? 0.35 : 1 }]}
+              >
+                <HebrewText showNiqqud={niqqud} style={{ fontSize: 24, lineHeight: 36, textAlign: "center" }}>{tok}</HebrewText>
+                <Translit he={tok} show={translit} align="center" style={{ fontSize: 12, lineHeight: 16 }} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
+  if (exercise.type === "trace") {
+    return <TracePad exercise={exercise} value={value} setValue={setValue} />;
+  }
+  const latin = answerMode === "latin";
+  return (
+    <View style={{ gap: 12 }}>
+      <AnswerModeSwitch />
+      {latin ? (
+        <TextInput
+          testID="latin-input"
+          accessibilityLabel={loc(exercise.prompt, lang)}
+          accessibilityLanguage="en"
+          value={value}
+          onChangeText={setValue}
+          editable={!revealed}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          placeholder={t(lang, "lesson.latinPlaceholder")}
+          placeholderTextColor={palette.inkSoft}
+          style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 24, lineHeight: 34, textAlign: "left", writingDirection: "ltr", color: palette.ink }}
+          {...({ lang: "en", dir: "ltr" } as object)}
+        />
+      ) : (
+        <>
+          <TextInput
+            testID="hebrew-input"
+            accessibilityLabel={loc(exercise.prompt, lang)}
+            accessibilityLanguage="he"
+            value={value}
+            onChangeText={setValue}
+            editable={!revealed}
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 34, lineHeight: 52, textAlign: "right", writingDirection: "rtl", color: palette.ink, fontFamily: "NotoSansHebrew_400Regular" }}
+            {...({ lang: "he", dir: "rtl" } as object)}
+          />
+          {!revealed ? <HebrewKeyboard value={value} onChange={setValue} preview={false} /> : null}
+        </>
+      )}
+    </View>
+  );
+}
+
 function Feedback({
   grade,
   label,
@@ -849,6 +1022,7 @@ function Feedback({
   lang,
   niqqud,
   translit,
+  children,
 }: {
   grade: Grade;
   label: string;
@@ -856,52 +1030,49 @@ function Feedback({
   lang: UiLang;
   niqqud: boolean;
   translit: boolean;
+  children?: React.ReactNode;
 }) {
   const palette = usePalette();
   const kind = grade.result === "correct" ? "correct" : grade.result === "almost" ? "almost" : "incorrect";
-  const icon = kind === "correct" ? "✓" : kind === "almost" ? "~" : "×";
-  const tone = palette[kind === "correct" ? "correct" : kind === "almost" ? "almost" : "incorrect"];
-  const bg = palette[kind === "correct" ? "correctBg" : kind === "almost" ? "almostBg" : "incorrectBg"];
+  const icon = kind === "correct" ? "✓" : kind === "almost" ? "~" : "✕";
+  const tone = palette[kind];
+  const bg = palette[`${kind}Bg` as "correctBg"];
   return (
-    <View
-      testID="feedback"
-      accessibilityRole="text"
-      style={{ borderWidth: 2, borderColor: tone, backgroundColor: bg, borderRadius: 16, padding: 12 }}
-    >
-      <Text testID="feedback-result" style={{ color: tone, fontWeight: "600" }}>
+    <View testID="feedback" accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ backgroundColor: bg, borderRadius: 24, padding: 18, gap: 10 }}>
+      <Text testID="feedback-result" style={{ color: tone, fontWeight: "700", fontSize: 22 }}>
         {icon} {label}
       </Text>
       {grade.diff?.length
         ? grade.diff.map((d) => (
-            <Text key={`${d.start}-${d.end}`} testID="diff-span" style={{ color: palette.ink }}>
-              {d.got || "∅"} → {d.expected}
+            <Text key={`${d.start}-${d.end}`} testID="diff-span" style={{ color: palette.ink, fontSize: 16 }}>
+              {isolateHebrew(`${d.got || "∅"} → ${d.expected}`)}
             </Text>
           ))
         : null}
       {kind !== "correct" && expected ? (
-        <View testID="feedback-answer" style={{ marginTop: 8, backgroundColor: palette.paper, borderRadius: 12, padding: 10, alignItems: "center", gap: 2 }}>
-          <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "lesson.correctAnswer")}</Text>
+        <View testID="feedback-answer" style={{ gap: 2 }}>
+          <Text style={{ color: palette.inkSoft, fontSize: 14, fontWeight: "600" }}>{t(lang, "lesson.correctAnswer")}</Text>
           {/[\u0590-\u05FF]/.test(expected) ? (
             <>
-              <HebrewText showNiqqud={niqqud}>{expected}</HebrewText>
-              <Translit he={expected} show={translit} align="center" />
+              <HebrewText showNiqqud={niqqud} style={{ fontSize: 32, lineHeight: 50 }}>{expected}</HebrewText>
+              <Translit he={expected} show={translit} align="right" />
             </>
           ) : (
-            <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "600" }}>{expected}</Text>
+            <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "600" }}>{expected}</Text>
           )}
         </View>
       ) : null}
+      {children}
     </View>
   );
 }
 
-/** Reading aid for Hebrew inside the question ("What does שלום mean?"): shows how to say it. */
+/** Reading aid for Hebrew inside the question ("Which is “house”?" has none; "Write “שלום”" has one). */
 function PromptReading({ exercise, lang, show }: { exercise: Exercise; lang: UiLang; show: boolean }) {
   if (!show) return null;
   const shown = loc(exercise.prompt, lang);
   const runs = hebrewRuns(shown);
   if (!runs.length) return null;
-  // Curriculum questions carry the pointed form in prompt.he; use it for a single inline word or phrase.
   const pointed = lang !== "he" ? exercise.prompt?.he : undefined;
   const parts = runs.map((run) => (runs.length === 1 && pointed && /[\u0591-\u05C7]/.test(pointed) ? translitOf(pointed) : translitOf(run))).filter(Boolean);
   if (!parts.length) return null;

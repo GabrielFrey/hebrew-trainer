@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { Shell } from "@/components/Shell";
+import { isolateHebrew } from "@/lib/bidi";
 import { api, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t } from "@/lib/i18n";
@@ -19,7 +20,7 @@ type PlacementResult = {
 
 export default function Placement() {
   return (
-    <Shell>
+    <Shell focused>
       <PlaceInner />
     </Shell>
   );
@@ -73,7 +74,7 @@ function PlaceInner() {
           accessibilityRole="button"
           accessibilityLabel={t(lang, "placement.continue")}
           onPress={() => router.replace("/learn")}
-          style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.indigo, padding: 12, borderRadius: 999 }}
+          style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.olive, padding: 14, borderRadius: 999 }}
         >
           <Text style={{ color: palette.paper, textAlign: "center" }}>{t(lang, "placement.continue")}</Text>
         </Pressable>
@@ -104,7 +105,7 @@ function PlaceInner() {
       <AnswerModeSwitch />
       {items.map((item) => (
         <View key={item.id} style={{ gap: 8 }}>
-          <Text>{loc(item.prompt, lang)}</Text>
+          <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 26 }}>{isolateHebrew(loc(item.prompt, lang))}</Text>
           {prefs.answerMode === "latin" ? (
             <TextInput
               testID={`latin-input-${item.id}`}
@@ -129,7 +130,7 @@ function PlaceInner() {
         accessibilityLabel={t(lang, "placement.submit")}
         disabled={busy}
         onPress={submit}
-        style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.indigo, padding: 12, borderRadius: 999, opacity: busy ? 0.5 : 1 }}
+        style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.olive, padding: 14, borderRadius: 999, opacity: busy ? 0.5 : 1 }}
       >
         <Text style={{ color: palette.paper, textAlign: "center" }}>{t(lang, "placement.submit")}</Text>
       </Pressable>
