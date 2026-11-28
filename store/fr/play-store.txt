@@ -1,8 +1,8 @@
-Title: Biti Ivrit
+Title: Biti
 Short description: Hébreu moderne, de la première lettre à la vie quotidienne en Israël.
 
 Full description:
-Biti Ivrit est un cours d’hébreu israélien moderne : leçons courtes, sentier visuel et porte à la fin de chaque étape. Fonctionne entièrement hors ligne.
+Biti est un cours d’hébreu israélien moderne : leçons courtes, sentier visuel et porte à la fin de chaque étape. Fonctionne entièrement hors ligne.
 
 • Cours hébreu–anglais et hébreu–russe, et en bêta hébreu–ukrainien, hébreu–espagnol et hébreu–français
 • Réponses corrigées sur votre appareil par des règles fixes, sans compte et sans suivi

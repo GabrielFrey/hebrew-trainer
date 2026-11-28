@@ -1,10 +1,10 @@
 {
   "ios": {
-    "CFBundleDisplayName": "ביתי עברית",
-    "CFBundleName": "ביתי עברית",
-    "NSMicrophoneUsageDescription": "ביתי עברית משמיעה הקלטות. המיקרופון אינו בשימוש."
+    "CFBundleDisplayName": "Biti",
+    "CFBundleName": "Biti",
+    "NSMicrophoneUsageDescription": "Biti משמיעה הקלטות. המיקרופון אינו בשימוש."
   },
   "android": {
-    "app_name": "ביתי עברית"
+    "app_name": "Biti"
   }
 }

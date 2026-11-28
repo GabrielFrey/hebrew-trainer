@@ -7,7 +7,7 @@ import { WordTable } from "@/lib/seo/WordTable";
 export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]/slang">): Promise<Metadata> {
   const { lang } = await params;
   const l = labels(lang as SeoLang);
-  return seoMeta(lang as SeoLang, "/slang", `${l.slang} · Biti Hebrew`, l.slangIntro);
+  return seoMeta(lang as SeoLang, "/slang", `${l.slang} · Biti`, l.slangIntro);
 }
 
 export default async function SlangPage({ params }: PageProps<"/hebrew/[lang]/slang">) {

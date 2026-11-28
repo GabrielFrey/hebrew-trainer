@@ -30,7 +30,7 @@ async function onboard(page: Page, lang: "en" | "ru" = "en") {
   await expect(page.getByTestId("onboarding")).toBeVisible();
   await page.getByTestId(`lang-${lang}`).click();
   if (lang === "en") {
-    await expect(page.getByTestId("onboarding-title")).toContainText("Welcome to Biti Hebrew");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Welcome to Biti");
   } else {
     await expect(page.getByTestId("onboarding-title")).toContainText("Добро пожаловать");
   }
@@ -67,15 +67,15 @@ test.describe("acceptance", () => {
   test("1 onboarding through first alphabet lesson (EN + RU copy)", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId("lang-ru").click();
-    await expect(page.getByTestId("onboarding-title")).toContainText("Добро пожаловать в Biti Ivrit");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Добро пожаловать в Biti");
     await page.getByTestId("lang-uk").click();
-    await expect(page.getByTestId("onboarding-title")).toContainText("Ласкаво просимо до Biti Ivrit");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Ласкаво просимо до Biti");
     await page.getByTestId("lang-es").click();
-    await expect(page.getByTestId("onboarding-title")).toContainText("Te damos la bienvenida a Biti Ivrit");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Te damos la bienvenida a Biti");
     await page.getByTestId("lang-fr").click();
-    await expect(page.getByTestId("onboarding-title")).toContainText("Bienvenue dans Biti Ivrit");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Bienvenue dans Biti");
     await page.getByTestId("lang-en").click();
-    await expect(page.getByTestId("onboarding-title")).toContainText("Welcome to Biti Hebrew");
+    await expect(page.getByTestId("onboarding-title")).toContainText("Welcome to Biti");
     const bodies = lessonBodies(page);
     await page.getByTestId("start-alef").click();
     await expect(page.getByTestId("learn-path")).toBeVisible();

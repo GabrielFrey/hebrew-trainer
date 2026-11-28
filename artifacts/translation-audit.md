@@ -1,5 +1,7 @@
 # Translation quality audit — Biti Hebrew / Biti Ivrit
 
+The display name is now **Biti** in every locale. The tables below record the names that were current when this audit was written.
+
 **Date:** 22 Oct 2026  
 **Branch:** `biti-ivrit`  
 **Locales:** `en`, `ru`, `uk`, `es`, `fr` (Hebrew UI `he` checked for parity only)  

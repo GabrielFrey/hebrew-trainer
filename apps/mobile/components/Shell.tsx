@@ -133,11 +133,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         <Text testID="brand-name" style={{ fontSize: wide ? 20 : 18, fontWeight: "700", color: palette.ink }}>
           {t(lang, "brand.name")}
         </Text>
-        {wide ? (
-          <Text style={{ fontSize: 13, color: palette.inkSoft }} {...({ lang: "he" } as object)}>
-            ביתי עברית
-          </Text>
-        ) : null}
       </View>
     </View>
   );

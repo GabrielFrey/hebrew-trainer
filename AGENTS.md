@@ -1,4 +1,4 @@
-# Agent instructions — Biti Ivrit
+# Agent instructions — Biti
 
 Start by reading `CODEX_HANDOFF.md`. It has the full context, remaining work and the stacked PR list.
 
@@ -6,7 +6,7 @@ Start by reading `CODEX_HANDOFF.md`. It has the full context, remaining work and
 
 - GitHub: https://github.com/GabrielFrey/hebrew-trainer
 - `main` is a **different** app ("Иврит с нуля"). Never modify, push to, or open work against `main`.
-- The Biti Ivrit app lives on branch `biti-ivrit`. Never push to it directly.
+- The Biti app lives on branch `biti-ivrit`. Never push to it directly. The display name is Biti. Do not rename the branch, the slug, or the bundle identifier.
 - Open stacked PRs. Merge only in the order listed in `CODEX_HANDOFF.md` (currently #2 then #3, then #4–#10), into `biti-ivrit`, after CI is green and the owner has approved. Do not merge without the owner.
 
 ## Stack

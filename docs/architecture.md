@@ -1,6 +1,6 @@
-# Biti Hebrew architecture
+# Biti architecture
 
-Biti Hebrew is a cross-platform Modern Hebrew learning system: short lessons, deterministic server grading, spaced repetition, ulpan-style conversation, and a native-speaker editorial pipeline. In English the product name is **Biti Hebrew** (`brand.name` in the `en` locale). Other locales keep Biti Ivrit / ביתי עברית. Code identifiers and the `biti-ivrit` branch are unchanged.
+Biti is a cross-platform learning app. The first course is Modern Hebrew: short lessons, deterministic server grading, spaced repetition, ulpan-style conversation, and a native-speaker editorial pipeline. The display name is **Biti** in every locale (`brand.name`). Code identifiers and the `biti-ivrit` branch are unchanged.
 
 ## Shape
 

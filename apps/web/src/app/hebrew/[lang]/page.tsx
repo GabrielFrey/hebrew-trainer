@@ -7,7 +7,7 @@ import { seoMeta } from "@/lib/seo/meta";
 export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const l = labels(lang as SeoLang);
-  return seoMeta(lang as SeoLang, "", `${l.hub} · Biti Hebrew`, l.hubIntro);
+  return seoMeta(lang as SeoLang, "", `${l.hub} · Biti`, l.hubIntro);
 }
 
 export default async function SeoHub({ params }: PageProps<"/hebrew/[lang]">) {
