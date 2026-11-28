@@ -20,6 +20,24 @@
       "expo-font",
       "expo-sqlite",
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Biti Hebrew plays recordings. It does not use the microphone.",
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#184A82",
+          "defaultChannel": "biti-daily",
+          "enableRemoteNotifications": false,
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",

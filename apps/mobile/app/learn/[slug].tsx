@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
+import { ReminderOffer } from "@/components/ReminderOffer";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
 import { HebrewText } from "@/components/HebrewText";
@@ -638,6 +639,7 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
         </Text>
       ) : null}
       {done.new_cards ? <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "lesson.newCards", { n: done.new_cards })}</Text> : null}
+      <ReminderOffer lang={lang} />
       <View style={{ alignSelf: "stretch" }}>
         <PrimaryButton testID="lesson-continue" label={t(lang, "lesson.continue")} onPress={() => router.replace("/learn")} />
       </View>

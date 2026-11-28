@@ -8,7 +8,12 @@ import { t } from "@/lib/i18n";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/lib/auth";
+import { registerRecordedAudio } from "@/lib/audio-native";
+import { registerLocalReminders } from "@/lib/notifications";
 import { usePalette } from "@/lib/theme";
+
+registerLocalReminders();
+registerRecordedAudio();
 
 I18nManager.allowRTL(true);
 

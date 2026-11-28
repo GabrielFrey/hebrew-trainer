@@ -1,4 +1,4 @@
-# Recorded audio (flag `recordedAudio`, off in 1.0)
+# Recorded audio (flag `recordedAudio`, on in the store build)
 
 Biti only plays **human recordings by native speakers**. There is no text-to-speech path in the app, and
 `validRef()` rejects any clip that is not `source: "recorded"` with a named speaker and a licence.
@@ -23,14 +23,13 @@ per-item audio field: one entry per curriculum text, looked up by the text every
 
 - `lib/audio-core.ts` (pure, tested): lookup, validation, `cachePath()` (`audio/<pack>/v<version>/<file>`),
   `downloadPlan()` (what is still missing for offline use, with total bytes), `sha256Matches()`.
-- `lib/audio.ts`: web uses `HTMLAudioElement`. Native needs two adapters registered at startup when packs exist:
-  `setAudioPlayer()` (e.g. expo-audio) and `setAudioStore()` (e.g. expo-file-system download + `has`/`uriFor`/`digest`).
-  A cached clip that declares `sha256` plays only when `digest` returns that hash; a missing or different hash is not played.
-  These modules are deliberately **not** in the 1.0 binary.
+- `lib/audio.ts`: web uses `HTMLAudioElement`. Native playback is `expo-audio`, registered from `lib/audio-native.ts`.
+  The store build plays a clip only when the pack is `bundled`, the file is listed in `lib/audio-bundle.ts`, and `sha256Bytes` of the file matches the index. Remote URLs are not fetched. The play button stays hidden when that clip does not exist.
+- `expo-audio` is configured with `microphonePermission` set only so the binary can explain that the microphone is unused, `recordAudioAndroid: false`, and background recording off. The app never asks to record.
 - `components/AudioButton.tsx` renders only when the flag is on, a player exists and the text has a recording.
 
 ## Before turning it on
 
 1. Record with consenting native speakers; keep signed releases and the licence per clip.
 2. Fill the index (a script can generate it from a folder of files + a CSV of speaker/licence).
-3. Add the native adapters, verify `sha256` after download, and check the privacy label (no microphone use).
+3. Add the file to `BUNDLED_AUDIO` with the sha256 of its bytes, point `setBundledByteReader` at those bytes, and keep the microphone unused.

@@ -300,6 +300,8 @@ export const en = {
     body: "Biti is waiting: one short lesson keeps your streak going.",
     setting: "Daily reminder",
     off: "Off",
+    ask: "Three lessons done. Turn on a daily reminder at 19:00?",
+    enable: "Turn on reminder",
   },
   audio: {
     play: "Play recording",

@@ -7,6 +7,8 @@ import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { considerStreakNudge } from "@/lib/notifications";
+import { getPrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 type PathResponse = {
@@ -46,9 +48,20 @@ function LearnInner() {
         setStages(d.stages || []);
         setNodes(d.nodes);
         setCurrentSlug(d.current_slug || null);
+        const now = new Date();
+        const prefs = getPrefs();
+        const dailyMinute = prefs.reminderHour == null ? null : prefs.reminderHour * 60 + prefs.reminderMinute;
+        void considerStreakNudge({
+          studiedToday: (d.daily?.lessons ?? 0) > 0,
+          minutesNow: now.getHours() * 60 + now.getMinutes(),
+          nudgeAtMinutes: 19 * 60,
+          dailyMinute,
+          title: t(lang, "reminders.title"),
+          body: t(lang, "reminders.body"),
+        });
       })
       .catch((e) => setError(String(e.message)));
-  }, []);
+  }, [lang]);
 
   if (error) {
     return (

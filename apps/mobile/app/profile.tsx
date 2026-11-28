@@ -114,8 +114,24 @@ function ProfileInner() {
         {toggle("translit", t(lang, "lesson.translit"), prefs.translit)}
         {toggle("niqqud", t(lang, "lesson.niqqud"), prefs.niqqud)}
         {flag("reminders") && remindersAvailable() ? (
-          <Pressable testID="pref-reminder" accessibilityRole="button" onPress={() => void applyReminder(19, lang)} style={{ minHeight: 48, justifyContent: "center" }}>
-            <Text style={{ color: palette.indigo, fontSize: 16 }}>{t(lang, "reminders.setting")} · 19:00</Text>
+          <Pressable
+            testID="pref-reminder"
+            accessibilityRole="switch"
+            accessibilityLabel={t(lang, "reminders.setting")}
+            accessibilityState={{ checked: prefs.reminderHour != null }}
+            onPress={() => {
+              if (prefs.reminderHour == null) {
+                void setPrefs({ reminderAsked: true, reminderHour: 19, reminderMinute: 0 });
+                void applyReminder(19, lang, 0);
+              } else {
+                void setPrefs({ reminderAsked: true, reminderHour: null });
+                void applyReminder(null, lang);
+              }
+            }}
+            style={{ minHeight: 48, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
+          >
+            <Text style={{ color: palette.ink, fontSize: 16 }}>{t(lang, "reminders.setting")}</Text>
+            <Text style={{ color: palette.indigo, fontSize: 16 }}>{prefs.reminderHour == null ? t(lang, "reminders.off") : "19:00"}</Text>
           </Pressable>
         ) : null}
       </View>

@@ -133,12 +133,16 @@ test("adaptive hints: offer the stage test after three excellent lessons, review
   assert.equal(adaptiveHint([0.7, 0.8, 0.9]), null);
 });
 
-test("flags: risky features are off by default and can be switched by env", () => {
-  for (const name of ["heartsGate", "reminders", "recordedAudio", "paywall", "tutor"] as const) assert.equal(DEFAULTS[name], false, name);
+test("flags: purchases and the tutor stay off; reminders and recordings are on for the store build", () => {
+  for (const name of ["heartsGate", "paywall", "tutor"] as const) assert.equal(DEFAULTS[name], false, name);
+  assert.equal(DEFAULTS.reminders, true);
+  assert.equal(DEFAULTS.recordedAudio, true);
   assert.ok(Object.keys(DEFAULTS).every((k) => k in FLAG_DOCS));
-  const f = parseFlags("paywall, -adaptive, nonsense");
+  const f = parseFlags("paywall, -adaptive, -reminders, nonsense");
   assert.equal(f.paywall, true);
   assert.equal(f.adaptive, false);
+  assert.equal(f.reminders, false);
+  assert.equal(f.recordedAudio, true);
 });
 
 test("motivation routing: aliyah opens spoken slang right after the beginner stage", () => {

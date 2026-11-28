@@ -300,6 +300,8 @@ export const es = {
     body: "Biti te espera: una lección corta mantiene tu racha.",
     setting: "Recordatorio diario",
     off: "No",
+    ask: "Tres lecciones listas. ¿Activar un recordatorio diario a las 19:00?",
+    enable: "Activar recordatorio",
   },
   audio: {
     play: "Reproducir grabación",
