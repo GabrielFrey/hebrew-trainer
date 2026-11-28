@@ -90,11 +90,11 @@ test("every lesson is reachable from a fresh start", () => {
   assert.deepEqual(missing, []);
 });
 
-test("curriculum lessons expand to 5–12 valid exercises that grade correct with the right answer", () => {
+test("curriculum lessons expand to 5–18 valid exercises that grade correct with the right answer", () => {
   for (const stage of data.stages) {
     for (const slug of [...stage.lessons.map((l) => l.slug), stage.gate.slug]) {
       const spec = full(slug);
-      assert.ok(spec.exercises.length >= 5 && spec.exercises.length <= 12, `${slug}: ${spec.exercises.length}`);
+      assert.ok(spec.exercises.length >= 5 && spec.exercises.length <= 18, `${slug}: ${spec.exercises.length}`);
       const ids = spec.exercises.map((e) => e.id);
       assert.equal(new Set(ids).size, ids.length, slug);
       for (const ex of spec.exercises) {

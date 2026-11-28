@@ -62,3 +62,6 @@ yarn-error.*
 
 # generated SDK snapshots (committed OpenAPI is source of truth)
 apps/api/.openapi-tmp.json
+
+# External lexicon downloads. Pending review only; never part of the course.
+content/review/imports/out/

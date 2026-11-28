@@ -157,6 +157,11 @@ function ProfileInner() {
       ) : null}
       <BackupCard />
       <View style={card}>
+        <Link href="/attribution" asChild>
+          <Pressable testID="attribution-link" accessibilityRole="link" accessibilityLabel={t(lang, "attribution.open")} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "attribution.open")}</Text>
+          </Pressable>
+        </Link>
         <Link href="/privacy" asChild>
           <Pressable testID="privacy-link" accessibilityRole="link" accessibilityLabel={t(lang, "onboarding.privacy")} style={{ minHeight: 44, justifyContent: "center" }}>
             <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "onboarding.privacy")}</Text>

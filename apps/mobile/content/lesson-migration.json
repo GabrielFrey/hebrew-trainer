@@ -1,0 +1,817 @@
+{
+ "slang-1": [
+  "slang-2"
+ ],
+ "slang-2": [
+  "slang-3",
+  "slang-4"
+ ],
+ "slang-3": [
+  "slang-5",
+  "slang-6"
+ ],
+ "slang-4": [
+  "slang-7",
+  "slang-8"
+ ],
+ "slang-5": [
+  "slang-9",
+  "slang-10"
+ ],
+ "slang-6": [
+  "slang-11",
+  "slang-12"
+ ],
+ "slang-7": [
+  "slang-13",
+  "slang-14"
+ ],
+ "slang-8": [
+  "slang-15",
+  "slang-16"
+ ],
+ "slang-9": [
+  "slang-17",
+  "slang-18"
+ ],
+ "slang-10": [
+  "slang-19",
+  "slang-20"
+ ],
+ "slang-11": [
+  "slang-21",
+  "slang-22"
+ ],
+ "slang-12": [
+  "slang-23",
+  "slang-24"
+ ],
+ "slang-13": [
+  "slang-25",
+  "slang-26"
+ ],
+ "slang-14": [
+  "slang-27",
+  "slang-28"
+ ],
+ "slang-15": [
+  "slang-29",
+  "slang-30"
+ ],
+ "slang-16": [
+  "slang-31",
+  "slang-32"
+ ],
+ "slang-17": [
+  "slang-33",
+  "slang-34"
+ ],
+ "slang-18": [
+  "slang-35",
+  "slang-36"
+ ],
+ "slang-19": [
+  "slang-37",
+  "slang-38"
+ ],
+ "slang-20": [
+  "slang-39",
+  "slang-40"
+ ],
+ "slang-21": [
+  "slang-41",
+  "slang-42"
+ ],
+ "slang-22": [
+  "slang-43",
+  "slang-44"
+ ],
+ "slang-23": [
+  "slang-45",
+  "slang-46"
+ ],
+ "slang-24": [
+  "slang-47",
+  "slang-48"
+ ],
+ "slang-25": [
+  "slang-49",
+  "slang-50"
+ ],
+ "slang-26": [
+  "slang-51",
+  "slang-52"
+ ],
+ "slang-27": [
+  "slang-53",
+  "slang-54"
+ ],
+ "slang-28": [
+  "slang-55",
+  "slang-56"
+ ],
+ "slang-29": [
+  "slang-57",
+  "slang-58"
+ ],
+ "slang-30": [
+  "slang-59",
+  "slang-60"
+ ],
+ "slang-31": [
+  "slang-61",
+  "slang-62"
+ ],
+ "slang-32": [
+  "slang-63",
+  "slang-64"
+ ],
+ "slang-33": [
+  "slang-65",
+  "slang-66"
+ ],
+ "slang-34": [
+  "slang-67",
+  "slang-68"
+ ],
+ "slang-35": [
+  "slang-69",
+  "slang-70"
+ ],
+ "slang-36": [
+  "slang-71",
+  "slang-72"
+ ],
+ "slang-37": [
+  "slang-73",
+  "slang-74"
+ ],
+ "slang-38": [
+  "slang-75",
+  "slang-76"
+ ],
+ "slang-39": [
+  "slang-77",
+  "slang-78"
+ ],
+ "slang-40": [
+  "slang-79"
+ ],
+ "slang-41": [
+  "slang-81"
+ ],
+ "slang-42": [
+  "slang-83"
+ ],
+ "slang-43": [
+  "slang-85"
+ ],
+ "slang-44": [
+  "slang-86"
+ ],
+ "dalet-elementary-greetings-2": [
+  "dalet-elementary-greetings-3"
+ ],
+ "dalet-elementary-greetings-3": [
+  "dalet-elementary-greetings-5"
+ ],
+ "dalet-elementary-greetings-4": [
+  "dalet-elementary-greetings-7"
+ ],
+ "dalet-elementary-greetings-5": [
+  "dalet-elementary-greetings-8"
+ ],
+ "dalet-elementary-body-2": [
+  "dalet-elementary-body-3"
+ ],
+ "dalet-elementary-core-1": [
+  "dalet-elementary-core-2"
+ ],
+ "dalet-elementary-core-2": [
+  "dalet-elementary-core-3",
+  "dalet-elementary-core-4"
+ ],
+ "dalet-elementary-core-3": [
+  "dalet-elementary-core-5",
+  "dalet-elementary-core-6"
+ ],
+ "dalet-elementary-core-4": [
+  "dalet-elementary-core-7",
+  "dalet-elementary-core-8"
+ ],
+ "dalet-elementary-core-5": [
+  "dalet-elementary-core-9",
+  "dalet-elementary-core-10"
+ ],
+ "dalet-elementary-core-6": [
+  "dalet-elementary-core-11",
+  "dalet-elementary-core-12"
+ ],
+ "dalet-elementary-core-7": [
+  "dalet-elementary-core-13",
+  "dalet-elementary-core-14"
+ ],
+ "dalet-elementary-core-8": [
+  "dalet-elementary-core-15",
+  "dalet-elementary-core-16"
+ ],
+ "dalet-elementary-core-9": [
+  "dalet-elementary-core-17",
+  "dalet-elementary-core-18"
+ ],
+ "dalet-elementary-core-10": [
+  "dalet-elementary-core-19",
+  "dalet-elementary-core-20"
+ ],
+ "dalet-elementary-core-11": [
+  "dalet-elementary-core-21",
+  "dalet-elementary-core-22"
+ ],
+ "dalet-elementary-core-12": [
+  "dalet-elementary-core-23",
+  "dalet-elementary-core-24"
+ ],
+ "dalet-elementary-core-13": [
+  "dalet-elementary-core-25",
+  "dalet-elementary-core-26"
+ ],
+ "dalet-elementary-core-14": [
+  "dalet-elementary-core-27",
+  "dalet-elementary-core-28"
+ ],
+ "dalet-elementary-core-15": [
+  "dalet-elementary-core-29",
+  "dalet-elementary-core-30"
+ ],
+ "dalet-elementary-core-16": [
+  "dalet-elementary-core-31",
+  "dalet-elementary-core-32"
+ ],
+ "dalet-elementary-core-17": [
+  "dalet-elementary-core-33",
+  "dalet-elementary-core-34"
+ ],
+ "dalet-elementary-core-18": [
+  "dalet-elementary-core-35",
+  "dalet-elementary-core-36"
+ ],
+ "dalet-elementary-core-19": [
+  "dalet-elementary-core-37",
+  "dalet-elementary-core-38"
+ ],
+ "dalet-elementary-core-20": [
+  "dalet-elementary-core-39",
+  "dalet-elementary-core-40"
+ ],
+ "dalet-elementary-core-21": [
+  "dalet-elementary-core-41",
+  "dalet-elementary-core-42"
+ ],
+ "dalet-elementary-core-22": [
+  "dalet-elementary-core-43",
+  "dalet-elementary-core-44"
+ ],
+ "dalet-elementary-core-23": [
+  "dalet-elementary-core-45",
+  "dalet-elementary-core-46"
+ ],
+ "dalet-elementary-core-24": [
+  "dalet-elementary-core-47",
+  "dalet-elementary-core-48"
+ ],
+ "dalet-elementary-core-25": [
+  "dalet-elementary-core-49"
+ ],
+ "dalet-elementary-core-26": [
+  "dalet-elementary-news-1"
+ ],
+ "dalet-basic-core-1": [
+  "dalet-basic-core-2"
+ ],
+ "dalet-basic-core-2": [
+  "dalet-basic-core-3",
+  "dalet-basic-core-4"
+ ],
+ "dalet-basic-core-3": [
+  "dalet-basic-core-5",
+  "dalet-basic-core-6"
+ ],
+ "dalet-basic-core-4": [
+  "dalet-basic-core-7",
+  "dalet-basic-core-8"
+ ],
+ "dalet-basic-core-5": [
+  "dalet-basic-core-9",
+  "dalet-basic-core-10"
+ ],
+ "dalet-basic-core-6": [
+  "dalet-basic-core-11",
+  "dalet-basic-core-12"
+ ],
+ "dalet-basic-core-7": [
+  "dalet-basic-core-13",
+  "dalet-basic-core-14"
+ ],
+ "dalet-basic-core-8": [
+  "dalet-basic-core-15",
+  "dalet-basic-core-16"
+ ],
+ "dalet-basic-core-9": [
+  "dalet-basic-core-17",
+  "dalet-basic-core-18"
+ ],
+ "dalet-basic-core-10": [
+  "dalet-basic-core-19",
+  "dalet-basic-core-20"
+ ],
+ "dalet-basic-core-11": [
+  "dalet-basic-core-21",
+  "dalet-basic-core-22"
+ ],
+ "dalet-basic-core-12": [
+  "dalet-basic-core-23",
+  "dalet-basic-core-24"
+ ],
+ "dalet-basic-core-13": [
+  "dalet-basic-core-25",
+  "dalet-basic-core-26"
+ ],
+ "dalet-basic-core-14": [
+  "dalet-basic-core-27",
+  "dalet-basic-core-28"
+ ],
+ "dalet-basic-core-15": [
+  "dalet-basic-core-29",
+  "dalet-basic-core-30"
+ ],
+ "dalet-basic-core-16": [
+  "dalet-basic-core-31",
+  "dalet-basic-core-32"
+ ],
+ "dalet-basic-core-17": [
+  "dalet-basic-core-33",
+  "dalet-basic-core-34"
+ ],
+ "dalet-basic-core-18": [
+  "dalet-basic-core-35",
+  "dalet-basic-core-36"
+ ],
+ "dalet-basic-core-19": [
+  "dalet-basic-core-37",
+  "dalet-basic-core-38"
+ ],
+ "dalet-basic-core-20": [
+  "dalet-basic-core-39",
+  "dalet-basic-core-40"
+ ],
+ "dalet-basic-core-21": [
+  "dalet-basic-core-41",
+  "dalet-basic-core-42"
+ ],
+ "dalet-basic-core-22": [
+  "dalet-basic-core-43",
+  "dalet-basic-core-44"
+ ],
+ "dalet-basic-core-23": [
+  "dalet-basic-core-45",
+  "dalet-basic-core-46"
+ ],
+ "dalet-basic-core-24": [
+  "dalet-basic-core-47",
+  "dalet-basic-core-48"
+ ],
+ "dalet-basic-core-25": [
+  "dalet-basic-core-49",
+  "dalet-basic-core-50"
+ ],
+ "dalet-basic-core-26": [
+  "dalet-basic-core-51",
+  "dalet-basic-core-52"
+ ],
+ "dalet-basic-core-27": [
+  "dalet-basic-core-53"
+ ],
+ "dalet-basic-core-29": [
+  "dalet-basic-news-1"
+ ],
+ "dalet-basic-core-30": [
+  "dalet-basic-core-57"
+ ],
+ "dalet-basic-core-31": [
+  "dalet-basic-core-58"
+ ],
+ "idioms-1": [
+  "idioms-2"
+ ],
+ "idioms-2": [
+  "idioms-3",
+  "idioms-4"
+ ],
+ "idioms-3": [
+  "idioms-5",
+  "idioms-6"
+ ],
+ "idioms-4": [
+  "idioms-7",
+  "idioms-8"
+ ],
+ "idioms-5": [
+  "idioms-9",
+  "idioms-10"
+ ],
+ "idioms-6": [
+  "idioms-11"
+ ],
+ "hey-intermediate-people-2": [
+  "hey-intermediate-people-3"
+ ],
+ "hey-intermediate-body-1": [
+  "hey-intermediate-body-2"
+ ],
+ "hey-intermediate-body-2": [
+  "hey-intermediate-body-3"
+ ],
+ "hey-intermediate-abstract-1": [
+  "hey-intermediate-abstract-2"
+ ],
+ "hey-intermediate-core-1": [
+  "hey-intermediate-core-2"
+ ],
+ "hey-intermediate-core-2": [
+  "hey-intermediate-core-3",
+  "hey-intermediate-core-4"
+ ],
+ "hey-intermediate-core-3": [
+  "hey-intermediate-core-5",
+  "hey-intermediate-core-6"
+ ],
+ "hey-intermediate-core-4": [
+  "hey-intermediate-core-7",
+  "hey-intermediate-core-8"
+ ],
+ "hey-intermediate-core-5": [
+  "hey-intermediate-core-9",
+  "hey-intermediate-core-10"
+ ],
+ "hey-intermediate-core-6": [
+  "hey-intermediate-core-11",
+  "hey-intermediate-core-12"
+ ],
+ "hey-intermediate-core-7": [
+  "hey-intermediate-core-13",
+  "hey-intermediate-core-14"
+ ],
+ "hey-intermediate-core-8": [
+  "hey-intermediate-core-15",
+  "hey-intermediate-core-16"
+ ],
+ "hey-intermediate-core-9": [
+  "hey-intermediate-core-17",
+  "hey-intermediate-core-18"
+ ],
+ "hey-intermediate-core-10": [
+  "hey-intermediate-core-19",
+  "hey-intermediate-core-20"
+ ],
+ "hey-intermediate-core-11": [
+  "hey-intermediate-core-21",
+  "hey-intermediate-core-22"
+ ],
+ "hey-intermediate-core-12": [
+  "hey-intermediate-core-23",
+  "hey-intermediate-core-24"
+ ],
+ "hey-intermediate-core-13": [
+  "hey-intermediate-core-25",
+  "hey-intermediate-core-26"
+ ],
+ "hey-intermediate-core-14": [
+  "hey-intermediate-core-27",
+  "hey-intermediate-core-28"
+ ],
+ "hey-intermediate-core-15": [
+  "hey-intermediate-core-29",
+  "hey-intermediate-core-30"
+ ],
+ "hey-intermediate-core-16": [
+  "hey-intermediate-core-31",
+  "hey-intermediate-core-32"
+ ],
+ "hey-intermediate-core-17": [
+  "hey-intermediate-core-33",
+  "hey-intermediate-core-34"
+ ],
+ "hey-intermediate-core-18": [
+  "hey-intermediate-core-35",
+  "hey-intermediate-core-36"
+ ],
+ "hey-intermediate-core-19": [
+  "hey-intermediate-core-37",
+  "hey-intermediate-core-38"
+ ],
+ "hey-intermediate-core-20": [
+  "hey-intermediate-core-39",
+  "hey-intermediate-core-40"
+ ],
+ "hey-intermediate-core-21": [
+  "hey-intermediate-core-41",
+  "hey-intermediate-core-42"
+ ],
+ "hey-intermediate-core-22": [
+  "hey-intermediate-core-43",
+  "hey-intermediate-core-44"
+ ],
+ "hey-intermediate-core-23": [
+  "hey-intermediate-core-45",
+  "hey-intermediate-core-46"
+ ],
+ "hey-intermediate-core-24": [
+  "hey-intermediate-core-47",
+  "hey-intermediate-core-48"
+ ],
+ "hey-intermediate-core-25": [
+  "hey-intermediate-core-49",
+  "hey-intermediate-core-50"
+ ],
+ "hey-intermediate-core-26": [
+  "hey-intermediate-core-51",
+  "hey-intermediate-core-52"
+ ],
+ "hey-intermediate-core-27": [
+  "hey-intermediate-core-53",
+  "hey-intermediate-core-54"
+ ],
+ "hey-intermediate-core-28": [
+  "hey-intermediate-core-55",
+  "hey-intermediate-core-56"
+ ],
+ "hey-intermediate-core-29": [
+  "hey-intermediate-core-57",
+  "hey-intermediate-core-58"
+ ],
+ "hey-intermediate-core-30": [
+  "hey-intermediate-core-59",
+  "hey-intermediate-core-60"
+ ],
+ "hey-intermediate-core-31": [
+  "hey-intermediate-core-61",
+  "hey-intermediate-core-62"
+ ],
+ "hey-intermediate-core-32": [
+  "hey-intermediate-core-63",
+  "hey-intermediate-core-64"
+ ],
+ "hey-intermediate-core-33": [
+  "hey-intermediate-core-65"
+ ],
+ "hey-intermediate-core-34": [
+  "hey-intermediate-animals-1"
+ ],
+ "hey-intermediate-core-35": [
+  "hey-intermediate-city-1"
+ ],
+ "vav-advanced-people-2": [
+  "vav-advanced-people-3"
+ ],
+ "vav-advanced-people-3": [
+  "vav-advanced-people-5"
+ ],
+ "vav-advanced-city-1": [
+  "vav-advanced-city-2"
+ ],
+ "vav-advanced-news-2": [
+  "vav-advanced-news-3"
+ ],
+ "vav-advanced-news-3": [
+  "vav-advanced-news-5"
+ ],
+ "vav-advanced-abstract-2": [
+  "vav-advanced-abstract-3"
+ ],
+ "vav-advanced-core-1": [
+  "vav-advanced-core-2"
+ ],
+ "vav-advanced-core-2": [
+  "vav-advanced-core-3",
+  "vav-advanced-core-4"
+ ],
+ "vav-advanced-core-3": [
+  "vav-advanced-core-5",
+  "vav-advanced-core-6"
+ ],
+ "vav-advanced-core-4": [
+  "vav-advanced-core-7",
+  "vav-advanced-core-8"
+ ],
+ "vav-advanced-core-5": [
+  "vav-advanced-core-9",
+  "vav-advanced-core-10"
+ ],
+ "vav-advanced-core-6": [
+  "vav-advanced-core-11",
+  "vav-advanced-core-12"
+ ],
+ "vav-advanced-core-7": [
+  "vav-advanced-core-13",
+  "vav-advanced-core-14"
+ ],
+ "vav-advanced-core-8": [
+  "vav-advanced-core-15",
+  "vav-advanced-core-16"
+ ],
+ "vav-advanced-core-9": [
+  "vav-advanced-core-17",
+  "vav-advanced-core-18"
+ ],
+ "vav-advanced-core-10": [
+  "vav-advanced-core-19",
+  "vav-advanced-core-20"
+ ],
+ "vav-advanced-core-11": [
+  "vav-advanced-core-21",
+  "vav-advanced-core-22"
+ ],
+ "vav-advanced-core-12": [
+  "vav-advanced-core-23",
+  "vav-advanced-core-24"
+ ],
+ "vav-advanced-core-13": [
+  "vav-advanced-core-25",
+  "vav-advanced-core-26"
+ ],
+ "vav-advanced-core-14": [
+  "vav-advanced-core-27",
+  "vav-advanced-core-28"
+ ],
+ "vav-advanced-core-15": [
+  "vav-advanced-core-29",
+  "vav-advanced-core-30"
+ ],
+ "vav-advanced-core-16": [
+  "vav-advanced-core-31",
+  "vav-advanced-core-32"
+ ],
+ "vav-advanced-core-17": [
+  "vav-advanced-core-33",
+  "vav-advanced-core-34"
+ ],
+ "vav-advanced-core-18": [
+  "vav-advanced-core-35",
+  "vav-advanced-core-36"
+ ],
+ "vav-advanced-core-19": [
+  "vav-advanced-core-37",
+  "vav-advanced-core-38"
+ ],
+ "vav-advanced-core-20": [
+  "vav-advanced-core-39",
+  "vav-advanced-core-40"
+ ],
+ "vav-advanced-core-21": [
+  "vav-advanced-core-41",
+  "vav-advanced-core-42"
+ ],
+ "vav-advanced-core-22": [
+  "vav-advanced-core-43",
+  "vav-advanced-core-44"
+ ],
+ "vav-advanced-core-23": [
+  "vav-advanced-core-45",
+  "vav-advanced-core-46"
+ ],
+ "vav-advanced-core-24": [
+  "vav-advanced-core-47",
+  "vav-advanced-core-48"
+ ],
+ "vav-advanced-core-25": [
+  "vav-advanced-core-49",
+  "vav-advanced-core-50"
+ ],
+ "vav-advanced-core-26": [
+  "vav-advanced-core-51",
+  "vav-advanced-core-52"
+ ],
+ "vav-advanced-core-27": [
+  "vav-advanced-core-53",
+  "vav-advanced-core-54"
+ ],
+ "vav-advanced-core-28": [
+  "vav-advanced-core-55",
+  "vav-advanced-core-56"
+ ],
+ "vav-advanced-core-29": [
+  "vav-advanced-core-57",
+  "vav-advanced-core-58"
+ ],
+ "vav-advanced-core-30": [
+  "vav-advanced-core-59"
+ ],
+ "vav-advanced-core-31": [
+  "vav-advanced-school-1"
+ ],
+ "vav-advanced-core-32": [
+  "vav-advanced-animals-1"
+ ],
+ "vav-advanced-core-33": [
+  "vav-advanced-core-62"
+ ],
+ "vav-advanced-core-34": [
+  "vav-advanced-core-64"
+ ],
+ "vav-expert-people-1": [
+  "vav-expert-people-2"
+ ],
+ "vav-expert-people-2": [
+  "vav-expert-people-3"
+ ],
+ "vav-expert-abstract-1": [
+  "vav-expert-abstract-2"
+ ],
+ "vav-expert-core-1": [
+  "vav-expert-core-2"
+ ],
+ "vav-expert-core-2": [
+  "vav-expert-core-3",
+  "vav-expert-core-4"
+ ],
+ "vav-expert-core-3": [
+  "vav-expert-core-5",
+  "vav-expert-core-6"
+ ],
+ "vav-expert-core-4": [
+  "vav-expert-core-7",
+  "vav-expert-core-8"
+ ],
+ "vav-expert-core-5": [
+  "vav-expert-core-9",
+  "vav-expert-core-10"
+ ],
+ "vav-expert-core-6": [
+  "vav-expert-core-11",
+  "vav-expert-core-12"
+ ],
+ "vav-expert-core-7": [
+  "vav-expert-core-13",
+  "vav-expert-core-14"
+ ],
+ "vav-expert-core-8": [
+  "vav-expert-core-15",
+  "vav-expert-core-16"
+ ],
+ "vav-expert-core-9": [
+  "vav-expert-core-17",
+  "vav-expert-core-18"
+ ],
+ "vav-expert-core-10": [
+  "vav-expert-core-19",
+  "vav-expert-core-20"
+ ],
+ "vav-expert-core-11": [
+  "vav-expert-core-21",
+  "vav-expert-core-22"
+ ],
+ "vav-expert-core-12": [
+  "vav-expert-core-23",
+  "vav-expert-core-24"
+ ],
+ "vav-expert-core-13": [
+  "vav-expert-core-25",
+  "vav-expert-core-26"
+ ],
+ "vav-expert-core-14": [
+  "vav-expert-core-27",
+  "vav-expert-core-28"
+ ],
+ "vav-expert-core-15": [
+  "vav-expert-core-29",
+  "vav-expert-core-30"
+ ],
+ "vav-expert-core-16": [
+  "vav-expert-core-31",
+  "vav-expert-core-32"
+ ],
+ "vav-expert-core-17": [
+  "vav-expert-core-33",
+  "vav-expert-core-34"
+ ],
+ "vav-expert-core-18": [
+  "vav-expert-core-35",
+  "vav-expert-core-36"
+ ],
+ "vav-expert-core-19": [
+  "vav-expert-colors-1",
+  "vav-expert-core-37"
+ ],
+ "vav-expert-core-20": [
+  "vav-expert-core-38"
+ ],
+ "vav-expert-core-21": [
+  "vav-expert-core-40"
+ ],
+ "vav-expert-core-22": [
+  "vav-expert-greetings-1"
+ ],
+ "vav-expert-core-23": [
+  "vav-expert-core-43"
+ ]
+}

@@ -30,13 +30,14 @@ LEX = ROOT / "legacy" / "ivrit-s-nulya" / "data" / "lexicon"
 PUBLISHED = ROOT / "apps" / "mobile" / "content" / "published.json"
 LITERARY = ROOT / "content" / "literary" / "tanakh.json"
 OUT = ROOT / "apps" / "mobile" / "content" / "curriculum.json"
+MIGRATION = ROOT / "apps" / "mobile" / "content" / "lesson-migration.json"
 REVIEW = ROOT / "content" / "review" / "curriculum-review.json"
 DROPPED = ROOT / "content" / "review" / "curriculum-dropped.json"
 
 LEGACY_LEVELS = ["elementary", "basic", "intermediate", "advanced", "expert"]
 STAGE_OF = {"elementary": "upper", "basic": "upper", "intermediate": "advanced", "advanced": "fluent", "expert": "fluent"}
 SLUG_PREFIX = {"upper": "dalet", "advanced": "hey", "fluent": "vav"}
-LESSON_MIN, LESSON_SIZE = 5, 8
+LESSON_MIN, LESSON_SIZE = 4, 4
 LANGS = ["en", "ru", "uk", "es", "fr"]
 
 # ---------------------------------------------------------------- stages
@@ -508,6 +509,9 @@ def chunk(items: list, size: int = LESSON_SIZE) -> list[list]:
         end = start + base + (1 if i < extra else 0)
         out.append(items[start:end])
         start = end
+    # A tail of one or two items cannot fill a lesson. Fold it into the previous part.
+    if len(out) >= 2 and len(out[-1]) < LESSON_MIN:
+        out[-2].extend(out.pop())
     return out
 
 
@@ -515,7 +519,36 @@ def numbered(title: dict, n: int, total: int) -> dict:
     return {k: (f"{v} · {n}" if total > 1 else v) for k, v in title.items()}
 
 
+def previous_curriculum() -> tuple[dict[str, list[str]], dict]:
+    if not OUT.exists():
+        return {}, {}
+    old = json.loads(OUT.read_text(encoding="utf-8"))
+    found: dict[str, list[str]] = {}
+    for stage in old.get("stages", []):
+        for lesson in stage.get("lessons", []):
+            found[lesson["slug"]] = list(lesson.get("items") or [])
+    return found, old.get("items") or {}
+
+
+def keep_translit(items: dict, previous: dict) -> None:
+    """fill_translit.mjs writes readings onto the built file. A rebuild must not drop them."""
+    for key, row in items.items():
+        prev = previous.get(key)
+        if not prev:
+            continue
+        if prev.get("tr") and row.get("he") == prev.get("he"):
+            row["tr"] = prev["tr"]
+        if row.get("ex") and prev.get("ex") and row["ex"].get("p") == prev["ex"].get("p") and prev["ex"].get("tr"):
+            row["ex"]["tr"] = prev["ex"]["tr"]
+        if row.get("t") == "d" and prev.get("t") == "d":
+            for kind in ("lines", "replies"):
+                for new_line, old_line in zip(row.get(kind) or [], prev.get(kind) or []):
+                    if new_line.get("p") == old_line.get("p") and old_line.get("tr"):
+                        new_line["tr"] = old_line["tr"]
+
+
 def main() -> None:
+    old_lessons, old_items = previous_curriculum()
     published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     taught = {v.get("unpointed") or v.get("lemma") for l in published["lessons"] for v in l["vocabulary"]}
     taught |= {plain_of(v.get("pointed") or "") for l in published["lessons"] for v in l["vocabulary"]}
@@ -713,6 +746,7 @@ def main() -> None:
         row.pop("lv", None)
         if row["t"] in {"w", "s", "i"} and row.get("tr"):
             row["tr"] = degeminate(row["tr"])
+    keep_translit(items, old_items)
 
     stages = []
     for meta in STAGES:
@@ -768,6 +802,21 @@ def main() -> None:
         "items": items,
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    new_items = {lesson["slug"]: set(lesson["items"]) for stage in stages for lesson in stage["lessons"]}
+    migration: dict[str, list[str]] = {}
+    for slug, items_old in old_lessons.items():
+        old_set = set(items_old)
+        children = [new_slug for new_slug, new_set in new_items.items() if new_slug != slug and new_set and new_set <= old_set]
+        if children:
+            migration[slug] = children
+    # Keep maps for slugs that no longer exist. A later rebuild must not forget learners
+    # who passed the previous lesson ids.
+    if MIGRATION.exists():
+        prior = json.loads(MIGRATION.read_text(encoding="utf-8"))
+        for slug, children in prior.items():
+            if slug not in new_items:
+                migration.setdefault(slug, children)
+    MIGRATION.write_text(json.dumps(migration, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     REVIEW.parent.mkdir(parents=True, exist_ok=True)
     REVIEW.write_text(json.dumps({"count": len(review), "items": review}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     reasons = Counter(d["reason"] for d in dropped)
