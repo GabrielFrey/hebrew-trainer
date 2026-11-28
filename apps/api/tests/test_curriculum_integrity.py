@@ -46,7 +46,7 @@ def test_every_item_is_used_once_and_has_hebrew_russian_and_english():
                 assert item["src"][lang], f"{item_id} source {lang}"
         elif re.search(r"#f\d+-", item["src"]) or item["t"] in {"s", "d"}:
             assert item.get("review") == 1, item_id
-    assert counts == {"w": 1512, "s": 347, "i": 47, "d": 124, "v": 31}
+    assert counts == {"w": 1511, "s": 347, "i": 47, "d": 124, "v": 31}
 
 
 def test_excluded_slang_never_ships():

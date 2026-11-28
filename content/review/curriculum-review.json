@@ -1,5 +1,5 @@
 {
- "count": 1972,
+ "count": 1971,
  "items": [
   {
    "id": "i:slang-khaval-al-hazman-6",
@@ -95,8 +95,8 @@
    "id": "i:slang-rosh-gadol-134",
    "kind": "idiom",
    "he": "רֹאשׁ גָּדוֹל",
-   "en": "overdoes it",
-   "ru": "сам себе начальник",
+   "en": "proactive, takes ownership",
+   "ru": "инициативный, берёт на себя больше, чем просили",
    "reasons": [
     "legacy slang entry; meaning and example need native check"
    ]
@@ -405,8 +405,8 @@
    "id": "i:slang-lishbor-shinnayim-240",
    "kind": "idiom",
    "he": "לִשְׁבֹּר שִׁנַּיִם",
-   "en": "to get knocked about",
-   "ru": "набить зубы",
+   "en": "to be really tough",
+   "ru": "очень тяжело (зубы сломаешь)",
    "reasons": [
     "legacy slang entry; meaning and example need native check"
    ]
@@ -1894,7 +1894,7 @@
   {
    "id": "s:slang-nora-veaom-90",
    "kind": "slang",
-   "he": "נוֹרָא וְאַיּוֹם",
+   "he": "נוֹרָא וְאָיֹם",
    "en": "awful (emphatic)",
    "ru": "жуть какая",
    "reasons": [
@@ -12895,16 +12895,6 @@
    ]
   },
   {
-   "id": "w:f2959-va-eilakh",
-   "kind": "word",
-   "he": "וָאֵילָךְ",
-   "en": "on",
-   "ru": "[с этого момента]",
-   "reasons": [
-    "machine-derived entry; gloss and pointing need native check"
-   ]
-  },
-  {
    "id": "w:f2962-tekes",
    "kind": "word",
    "he": "טֶקֶס",
@@ -18417,7 +18407,7 @@
   {
    "id": "d:elementary-greetings-d0",
    "kind": "dialogue",
-   "he": "שָׁלוֹם, מָה שִׁמְךָ?",
+   "he": "שָׁלוֹם, אֵיךְ קוֹרְאִים לְךָ?",
    "en": "Meeting someone",
    "ru": "Знакомство",
    "reasons": [

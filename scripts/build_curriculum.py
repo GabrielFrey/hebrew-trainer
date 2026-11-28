@@ -48,8 +48,12 @@ STAGES = [
         "gate": {"en": "Slang test", "ru": "Проверка: сленг", "uk": "Перевірка: сленг", "es": "Prueba: jerga", "fr": "Test : argot"},
     },
     {
-        "id": "upper", "opensAfter": "intermediate", "ulpan": "Dalet", "cefr": "B2–C1",
-        "gate": {"en": "Dalet gate", "ru": "Врата далета", "uk": "Брама далету", "es": "Puerta de Dálet", "fr": "Porte de Dalet"},
+        # The three word stages hold the legacy lexicon by its own level (elementary/basic,
+        # intermediate, advanced/expert). They used to be labelled Dalet/Hey/Vav with B2–C2, which
+        # put A1 words such as מָה and סְלִיחָה under "B2–C1". They are now named for what they hold.
+        "id": "upper", "opensAfter": "intermediate", "ulpan": "Vocabulary I", "cefr": "A1–A2",
+        "title": {"en": "Vocabulary I: everyday words", "ru": "Словарь I: повседневные слова", "he": "אוצר מילים א", "uk": "Словник I: повсякденні слова", "es": "Vocabulario I: palabras cotidianas", "fr": "Vocabulaire I : mots du quotidien"},
+        "gate": {"en": "Vocabulary I test", "ru": "Проверка: словарь I", "uk": "Перевірка: словник I", "es": "Prueba: vocabulario I", "fr": "Test : vocabulaire I"},
     },
     {
         "id": "idioms", "section": True, "opensAfter": "upper", "ulpan": "Idioms", "cefr": "B2+",
@@ -57,8 +61,9 @@ STAGES = [
         "gate": {"en": "Idioms test", "ru": "Проверка: идиомы", "uk": "Перевірка: ідіоми", "es": "Prueba: modismos", "fr": "Test : expressions"},
     },
     {
-        "id": "advanced", "opensAfter": "upper", "ulpan": "Hey", "cefr": "C1–C2",
-        "gate": {"en": "Hey gate", "ru": "Врата Һе", "uk": "Брама Һе", "es": "Puerta de He", "fr": "Porte de Hé"},
+        "id": "advanced", "opensAfter": "upper", "ulpan": "Vocabulary II", "cefr": "B1",
+        "title": {"en": "Vocabulary II: frequent words", "ru": "Словарь II: частые слова", "he": "אוצר מילים ב", "uk": "Словник II: часті слова", "es": "Vocabulario II: palabras frecuentes", "fr": "Vocabulaire II : mots fréquents"},
+        "gate": {"en": "Vocabulary II test", "ru": "Проверка: словарь II", "uk": "Перевірка: словник II", "es": "Prueba: vocabulario II", "fr": "Test : vocabulaire II"},
     },
     {
         "id": "literary", "section": True, "opensAfter": "advanced", "ulpan": "Tanakh", "cefr": "C1+",
@@ -66,9 +71,9 @@ STAGES = [
         "gate": {"en": "Tanakh test", "ru": "Проверка: Танах", "uk": "Перевірка: Танах", "es": "Prueba: Tanaj", "fr": "Test : Tanakh"},
     },
     {
-        "id": "fluent", "opensAfter": "advanced", "ulpan": "Vav", "cefr": "C2", "gateKind": "legendary",
-        "title": {"en": "Vav", "ru": "Вав", "he": "וו", "uk": "Вав", "es": "Vav", "fr": "Vav"},
-        "gate": {"en": "Vav gate", "ru": "Врата вава", "uk": "Брама вав", "es": "Puerta de Vav", "fr": "Porte de Vav"},
+        "id": "fluent", "opensAfter": "advanced", "ulpan": "Vocabulary III", "cefr": "B2", "gateKind": "legendary",
+        "title": {"en": "Vocabulary III: advanced words", "ru": "Словарь III: продвинутые слова", "he": "אוצר מילים ג", "uk": "Словник III: просунуті слова", "es": "Vocabulario III: palabras avanzadas", "fr": "Vocabulaire III : mots avancés"},
+        "gate": {"en": "Vocabulary III test", "ru": "Проверка: словарь III", "uk": "Перевірка: словник III", "es": "Prueba: vocabulario III", "fr": "Test : vocabulaire III"},
     },
 ]
 GATE_TEXT = {
@@ -201,8 +206,54 @@ FIXES = [
     ("slang-yalla-lehitraot-247", "example.nikud", "שָׁמוֹר", "שְׁמוֹר"),
     ("slang-kal-tuv-252", "example.nikud", "שָׁמוֹר", "שְׁמוֹר"),
     ("elementary-clothes-d0", "replies.0.nikud", "הִיא עַל הַכִּסֵּא", "הוּא עַל הַכִּסֵּא"),
+    # Audit 2026-11: "it hurts" is the present-tense verb כּוֹאֵב; כְּאֵב is the noun "pain".
+    ("elementary-body-d0", "lines.1.nikud", "כְּאֵב לִי", "כּוֹאֵב לִי"),
+    ("elementary-body-d0", "lines.1.hebrew", "כאב לי", "כואב לי"),
+    ("elementary-body-d0", "lines.1.transcription", "keev li", "koev li"),
+    ("basic-body-d0", "lines.1.nikud", "כְּאֵב לִי", "כּוֹאֵב לִי"),
+    ("basic-body-d0", "lines.1.hebrew", "כאב לי", "כואב לי"),
+    ("basic-body-d0", "lines.1.transcription", "keev li", "koev li"),
+    ("elementary-abstract-d0", "replies.2.nikud", "כְּאֵב לִי", "כּוֹאֵב לִי"),
+    # Challah is חַלָּה, plural חַלּוֹת (the gloss already says "two challahs").
+    ("elementary-feelings-d0", "replies.1.nikud", "חַפּוֹת", "חַלּוֹת"),
+    # Spoken Hebrew asks a name with אֵיךְ קוֹרְאִים לְךָ; מָה שִׁמְךָ is form-filling register.
+    ("elementary-greetings-d0", "lines.0.nikud", "מָה שִׁמְךָ", "אֵיךְ קוֹרְאִים לְךָ"),
+    ("elementary-greetings-d0", "lines.0.hebrew", "מה שמך", "איך קוראים לך"),
+    ("elementary-greetings-d0", "lines.0.transcription", "ma shimkha", "ekh korim lekha"),
+    # Examples for question words are questions: restore the question mark.
+    ("ma", "example.nikud", "הַשֻּׁלְחָן.", "הַשֻּׁלְחָן?"),
+    ("mi", "example.nikud", "דָּנִי.", "דָּנִי?"),
+    ("eifo", "example.nikud", "הַתַּחֲנָה.", "הַתַּחֲנָה?"),
+    ("matai", "example.nikud", "נִפְגָּשִׁים.", "נִפְגָּשִׁים?"),
+    ("lama", "example.nikud", "מְאַחֵר.", "מְאַחֵר?"),
+    ("eikh", "example.nikud", "זֶה.", "זֶה?"),
+    ("kama", "example.nikud", "עוֹלֶה.", "עוֹלֶה?"),
+    ("slikha", "example.nikud", "לַעֲבֹר.", "לַעֲבֹר?"),
+    # מֶזֶג הָאֲוִיר: the article goes on the second noun of a construct; אָיֹם is the adjective.
+    ("slang-nora-veaom-90", "nikud", "וְאַיּוֹם", "וְאָיֹם"),
+    ("slang-nora-veaom-90", "transcription", "nora veaom", "nora veayom"),
+    ("slang-nora-veaom-90", "example.nikud", "הַמֶּזֶג אֲוִיר נוֹרָא וְאַיּוֹם", "מֶזֶג הָאֲוִיר נוֹרָא וְאָיֹם"),
+    ("slang-nora-veaom-90", "example.hebrew", "המזג אויר", "מזג האויר"),
+    # Transliteration: מָתַי is matay; פרייר is frayer; צ'יק צ'ק is chik chak (צ' = ch).
+    ("matai", "transcription", "mata", "matay"),
+    ("slang-perayer-113", "transcription", "perayer", "frayer"),
+    ("slang-tsik-tsak-109", "transcription", "tsik tsak", "chik chak"),
+    # Glosses (translations only; Hebrew unchanged).
+    ("slang-rosh-gadol-134", "ru", "сам себе начальник", "инициативный, берёт на себя больше, чем просили"),
+    ("slang-rosh-gadol-134", "en", "overdoes it", "proactive, takes ownership"),
+    ("slang-rosh-gadol-134", "usage.ru", "Берёт на себя лишнее, не просили.", "Похвала: человек сам видит, что надо сделать. Противоположность — רֹאשׁ קָטָן."),
+    ("slang-rosh-gadol-134", "usage.en", "Takes extra initiative unasked.", "Praise for someone who takes initiative. Opposite: רֹאשׁ קָטָן."),
+    ("slang-khatsi-khinnam-137", "example.ru", "Этот курс", "Это кресло"),
+    ("slang-khatsi-khinnam-137", "example.en", "This course", "This armchair"),
+    ("slang-lishbor-shinnayim-240", "ru", "набить зубы", "очень тяжело (зубы сломаешь)"),
+    ("slang-lishbor-shinnayim-240", "en", "to get knocked about", "to be really tough"),
+    ("slang-lishbor-shinnayim-240", "example.ru", "Там набивают зубы.", "Там очень тяжело."),
+    ("slang-lishbor-shinnayim-240", "example.en", "You get knocked about there.", "It's really tough there."),
 ]
-DROP_EXAMPLE = {"slang-lakhtof-194": "example verb form is garbled (לָחַטְפְתִּי)"}
+DROP_EXAMPLE = {
+    "slang-lakhtof-194": "example verb form is garbled (לָחַטְפְתִּי)",
+    "slang-rosh-gadol-134": "example used the expression in the opposite sense; replacement in NATIVE_REVIEW.md",
+}
 EXAMPLE_REVIEW = {"slang-magniv-beteruf-339": "agreement: הַהוֹפָעָה הָיְתָה מַגְנִיב (expected מַגְנִיבָה)"}
 
 # Single-sense English glosses that are homographs: the Russian was produced from the
@@ -360,6 +411,8 @@ def word_drop_reason(w: dict, plain_set: set[str], taught: set[str]) -> str | No
         return "already taught in Aleph–Gimel"
     if is_gold(w):
         return None
+    if "[" in ru or "[" in en:
+        return "placeholder gloss in brackets (machine translation gap)"
     if re.match(r"(and|the|that|which|who|whom|whose)\b", en, re.I):
         return "prefixed form (ו/ה/ש), not a dictionary entry"
     if re.match(r"(my|your|his|her|its|our|their)\b", en, re.I):
@@ -422,6 +475,15 @@ def translit(w: dict) -> str:
     if is_gold(w):
         return w.get("transcription") or ""
     return slug_of(w).replace("-", "'")
+
+
+# Modern Israeli Hebrew does not geminate: dagesh forte is not heard, so the reading
+# aid writes one consonant (lisgor pina, not lisgor pinna). "yalla" keeps its usual spelling.
+GEMINATION_KEEP = {"yalla"}
+
+
+def degeminate(tr: str) -> str:
+    return " ".join(w if w in GEMINATION_KEEP else re.sub(r"([bcdfgklmnprstvz])\1", r"\1", w) for w in tr.split(" "))
 
 
 def pos_of(w: dict) -> str | None:
@@ -577,7 +639,9 @@ def main() -> None:
     verse_lessons: dict[str, list[str]] = defaultdict(list)
     for v in lit["verses"]:
         vid = f"v:{v['id']}"
-        row = {"t": "v", "p": v["text"]["he"], "he": plain_of(v["text"]["he"]), "ref": v["ref"], "src": v["source"]}
+        pointed = v["text"]["he"].replace("\u034F", "")  # combining grapheme joiner: invisible, breaks matching
+        # Maqaf joins words; the unpointed reading form keeps them apart with a space.
+        row = {"t": "v", "p": pointed, "he": plain_of(pointed.replace("\u05BE", " ")), "ref": v["ref"], "src": v["source"]}
         for lang in LANGS:
             row[lang] = v["text"][lang]
         if v.get("note"):
@@ -601,7 +665,13 @@ def main() -> None:
             for theme in sorted(by_theme, key=THEME_ORDER.index):
                 parts = chunk(by_theme[theme])
                 for n, part in enumerate(parts, 1):
-                    out.append({"slug": f"{prefix}-{level}-{theme}-{n}", "kind": "words", "title": numbered(THEMES.get(theme, THEMES["core"]), n, len(parts)), "items": part})
+                    title = numbered(THEMES.get(theme, THEMES["core"]), n, len(parts))
+                    out.append({"slug": f"{prefix}-{level}-{theme}-{n}", "kind": "words", "title": title, "items": part})
+        # Frequency-list entries (ids `f####-`) carry a legacy theme that does not describe them
+        # (a "Greetings" lesson of תּוֹפָעוֹת, מְאוּמָה, …). Such lessons are titled "Frequent words · n".
+        freq = [lesson for lesson in out if sum(1 for i in lesson["items"] if re.search(r"^w:f\d+-", i)) * 2 > len(lesson["items"])]
+        for n, lesson in enumerate(freq, 1):
+            lesson["title"] = numbered(THEMES["core"], n, len(freq))
         return out
 
     def dialogue_lessons(stage: str, levels: list[str]) -> list[dict]:
@@ -641,6 +711,8 @@ def main() -> None:
     ]
     for row in items.values():
         row.pop("lv", None)
+        if row["t"] in {"w", "s", "i"} and row.get("tr"):
+            row["tr"] = degeminate(row["tr"])
 
     stages = []
     for meta in STAGES:
