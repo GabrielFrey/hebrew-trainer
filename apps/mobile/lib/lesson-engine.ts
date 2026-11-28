@@ -1,0 +1,768 @@
+/**
+ * Lesson engine v2. Pure: no React Native imports, so node:test can run it.
+ *
+ * Challenges are assembled only from the lesson's own vocabulary and exercises,
+ * plus an optional pool of other verified items the caller already trusts.
+ * Nothing here invents a Hebrew word, ending, or sentence. Listening is emitted
+ * only when the caller confirms a real recording. There is no TTS fallback.
+ */
+import { gradeExercise, type GradeResult } from "@biti/grading";
+
+export const ENGINE_MIN = 10;
+export const ENGINE_MAX = 14;
+
+export type ChallengeKind =
+  | "newWord"
+  | "multipleChoice"
+  | "wordBank"
+  | "listening"
+  | "matchPairs"
+  | "clozeDialogue"
+  | "freeInput";
+
+export type EnginePhase = "answering" | "checking" | "feedbackShown" | "completed";
+
+export type ChallengeChoice = {
+  id: string;
+  he?: string;
+  label?: Record<string, string>;
+  /** Pos marker already on the lexeme (`noun`, `verb`, …). The UI maps it to a glyph. */
+  icon?: string;
+};
+
+export type LessonChallenge = {
+  id: string;
+  kind: ChallengeKind;
+  graded: boolean;
+  prompt: Record<string, string>;
+  lexemeId?: string;
+  hebrewClean?: string;
+  hebrewNikud?: string;
+  transliteration?: string | null;
+  translation?: Record<string, string>;
+  example?: { he: string; tr: Record<string, string>; translit?: string | null } | null;
+  /** Set only when a verified recording exists. Never a synthesised voice. */
+  audioUrl?: string | null;
+  choices?: ChallengeChoice[];
+  accepted?: string[];
+  bank?: string[];
+  solution?: string[];
+  left?: string[];
+  right?: string[];
+  pairs?: Record<string, string>;
+  cloze?: { before: string; after: string; line: string };
+  lines?: Array<{ speaker?: string; he: string }>;
+  gender?: "m" | "f" | null;
+  shoresh?: string | null;
+  shoreshFamily?: Array<{ he: string; label: Record<string, string> }>;
+  registerNote?: Record<string, string> | null;
+  slang?: { he: string; nikud?: string | null; translit?: string | null; label: Record<string, string>; note?: Record<string, string> } | null;
+};
+
+export type Vocab = Record<string, string | null>;
+
+export type SlangEntry = {
+  he: string;
+  pointed?: string | null;
+  translit?: string | null;
+  en: string;
+  ru: string;
+  note?: Record<string, string>;
+};
+
+export type EngineContext = {
+  /** Other verified words used only as wrong answers when the lesson itself has fewer than four. */
+  pool?: Vocab[];
+  /** Verified slang items. A street form is attached only on an exact en+ru gloss match. */
+  slang?: SlangEntry[];
+  /** Root → other verified words that share it. Built by the caller from published vocabulary. */
+  family?: Record<string, Array<{ he: string; label: Record<string, string> }>>;
+  /** True only for a bundled human recording. */
+  audioOk?: (ref: string) => boolean;
+};
+
+export type EngineState = {
+  phase: EnginePhase;
+  queue: string[];
+  cursor: number;
+  first: Record<string, "correct" | "incorrect">;
+  solved: Record<string, true>;
+  combo: number;
+  xp: number;
+  lastBonus: number;
+  /** Result waiting on the feedback sheet. Continue uses this, not the first-try mark. */
+  lastCorrect: boolean;
+  requeued: boolean;
+};
+
+const LANGS = ["en", "ru", "uk", "es", "fr"] as const;
+const EDGE = /^[\s.,!?;:"'״׳()[\]«»“”„—–-]+|[\s.,!?;:"'״׳()[\]«»“”„—–-]+$/g;
+
+const PROMPT: Record<string, Record<string, string>> = {
+  newWord: {
+    en: "New word",
+    ru: "Новое слово",
+    uk: "Нове слово",
+    es: "Palabra nueva",
+    fr: "Mot nouveau",
+    he: "מילה חדשה",
+  },
+  mean: {
+    en: "What does this mean?",
+    ru: "Что это значит?",
+    uk: "Що це означає?",
+    es: "¿Qué significa?",
+    fr: "Que signifie ceci ?",
+    he: "מה זה אומר?",
+  },
+  bank: {
+    en: "Build the sentence",
+    ru: "Соберите фразу",
+    uk: "Складіть речення",
+    es: "Forma la frase",
+    fr: "Construisez la phrase",
+    he: "בנו את המשפט",
+  },
+  match: {
+    en: "Match the pairs",
+    ru: "Сопоставьте пары",
+    uk: "Зіставте пари",
+    es: "Une las parejas",
+    fr: "Associez les paires",
+    he: "התאימו זוגות",
+  },
+  cloze: {
+    en: "Choose the missing word",
+    ru: "Выберите пропущенное слово",
+    uk: "Оберіть пропущене слово",
+    es: "Elige la palabra que falta",
+    fr: "Choisissez le mot manquant",
+    he: "בחרו את המילה החסרה",
+  },
+  type: {
+    en: "Type in Hebrew",
+    ru: "Наберите на иврите",
+    uk: "Наберіть івритом",
+    es: "Escribe en hebreo",
+    fr: "Écrivez en hébreu",
+    he: "הקלידו בעברית",
+  },
+  listen: {
+    en: "What did you hear?",
+    ru: "Что вы услышали?",
+    uk: "Що ви почули?",
+    es: "¿Qué has oído?",
+    fr: "Qu’avez-vous entendu ?",
+    he: "מה שמעתם?",
+  },
+};
+
+function rng(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h += 0x6d2b79f5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle<T>(list: T[], rand: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function gloss(row: Vocab): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const lang of LANGS) if (row[lang]) out[lang] = String(row[lang]);
+  return out;
+}
+
+function tokensOf(pointed: string): string[] | null {
+  const tokens = pointed
+    .trim()
+    .split(/\s+/)
+    .map((tok) => tok.replace(EDGE, ""))
+    .filter(Boolean);
+  if (tokens.length < 3 || tokens.length > 8 || new Set(tokens).size !== tokens.length) return null;
+  return tokens;
+}
+
+function plain(value: string): string {
+  return value.replace(/[\u0591-\u05C7]/g, "");
+}
+
+function sameHe(a: string, b: string): boolean {
+  return plain(a) === plain(b);
+}
+
+function rowHe(row: Vocab): string {
+  return String(row.unpointed || row.lemma || "");
+}
+
+function rowPointed(row: Vocab): string {
+  return String(row.pointed || row.lemma || "");
+}
+
+function isContentWord(row: Vocab): boolean {
+  const he = rowHe(row);
+  if (!he || he.length > 24) return false;
+  if (row.kind === "line" || row.kind === "verse") return false;
+  return Boolean(row.en || row.ru);
+}
+
+function choiceFromRow(row: Vocab, id: string): ChallengeChoice {
+  return {
+    id,
+    he: rowPointed(row),
+    label: gloss(row),
+    ...(row.pos ? { icon: String(row.pos) } : {}),
+  };
+}
+
+function familyFor(row: Vocab, ctx: EngineContext): LessonChallenge["shoreshFamily"] {
+  const root = row.root ? String(row.root) : "";
+  if (!root || !ctx.family?.[root]) return undefined;
+  const own = rowHe(row);
+  const others = ctx.family[root].filter((item) => item.he && !sameHe(item.he, own)).slice(0, 3);
+  return others.length >= 2 ? others : undefined;
+}
+
+function slangFor(row: Vocab, ctx: EngineContext): LessonChallenge["slang"] {
+  if (!ctx.slang?.length || row.kind === "slang") return null;
+  const en = (row.en || "").trim();
+  const ru = (row.ru || "").trim();
+  if (!en || !ru) return null;
+  const hits = ctx.slang.filter((item) => item.en.trim() === en && item.ru.trim() === ru && !sameHe(item.he, rowHe(row)));
+  if (hits.length !== 1) return null;
+  const hit = hits[0];
+  return {
+    he: hit.he,
+    nikud: hit.pointed || null,
+    translit: hit.translit || null,
+    label: { en: hit.en, ru: hit.ru },
+    ...(hit.note ? { note: hit.note } : {}),
+  };
+}
+
+function registerNote(row: Vocab): Record<string, string> | null {
+  const note: Record<string, string> = {};
+  for (const lang of LANGS) {
+    const value = row[`usage_${lang}`];
+    if (value) note[lang] = String(value);
+  }
+  return Object.keys(note).length ? note : null;
+}
+
+function newWord(slug: string, n: number, row: Vocab, ctx: EngineContext): LessonChallenge {
+  const example = row.example_he
+    ? {
+        he: String(row.example_he),
+        tr: {
+          ...(row.example_en ? { en: String(row.example_en) } : {}),
+          ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
+        },
+        translit: row.example_translit || null,
+      }
+    : null;
+  const audio = row.audio && ctx.audioOk?.(String(row.audio)) ? String(row.audio) : null;
+  return {
+    id: `v2:${slug}:new:${n}`,
+    kind: "newWord",
+    graded: false,
+    prompt: PROMPT.newWord,
+    lexemeId: rowHe(row),
+    hebrewClean: rowHe(row),
+    hebrewNikud: rowPointed(row),
+    transliteration: row.translit || null,
+    translation: gloss(row),
+    example,
+    audioUrl: audio,
+    shoresh: row.root ? String(row.root) : null,
+    shoreshFamily: familyFor(row, ctx),
+    registerNote: row.kind === "slang" ? registerNote(row) : null,
+    slang: slangFor(row, ctx),
+    gender: row.gender === "m" || row.gender === "f" ? row.gender : null,
+  };
+}
+
+function meaningChoices(row: Vocab, words: Vocab[], pool: Vocab[], rand: () => number): ChallengeChoice[] | null {
+  const own = rowHe(row);
+  const others = [...words, ...pool].filter((item) => rowHe(item) && !sameHe(rowHe(item), own) && (item.en || "") !== (row.en || ""));
+  const picked: Vocab[] = [];
+  for (const item of shuffle(others, rand)) {
+    if (picked.some((have) => sameHe(rowHe(have), rowHe(item)) || have.en === item.en)) continue;
+    picked.push(item);
+    if (picked.length === 3) break;
+  }
+  if (picked.length < 3) return null;
+  return shuffle([choiceFromRow(row, "right"), ...picked.map((item, i) => choiceFromRow(item, `d${i}`))], rand);
+}
+
+function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => number): LessonChallenge | null {
+  const type = String(ex.type || "");
+  const id = `v2:${slug}:${type}:${String(ex.id || "x")}`;
+  const prompt = (ex.prompt as Record<string, string>) || PROMPT.mean;
+  if (type === "mc" || type === "identify_root" || type === "identify_binyan") {
+    const choices = Array.isArray(ex.choices) ? (ex.choices as Array<Record<string, string>>) : [];
+    if (choices.length < 2 || !Array.isArray(ex.accepted)) return null;
+    return {
+      id,
+      kind: "multipleChoice",
+      graded: true,
+      prompt,
+      choices: choices.map((choice) => ({
+        id: String(choice.id),
+        ...(choice.he ? { he: String(choice.he) } : {}),
+        label: Object.fromEntries(LANGS.filter((lang) => choice[lang]).map((lang) => [lang, String(choice[lang])])),
+      })),
+      accepted: (ex.accepted as string[]).map(String),
+    };
+  }
+  if (type === "type_he") {
+    const accepted = Array.isArray(ex.accepted) ? (ex.accepted as string[]).map(String) : [];
+    if (!accepted.length) return null;
+    return {
+      id,
+      kind: "freeInput",
+      graded: true,
+      prompt,
+      hebrewClean: plain(accepted[0]),
+      hebrewNikud: accepted.find((form) => form !== plain(form)) || accepted[0],
+      transliteration: Array.isArray(ex.accepted_translit) ? String((ex.accepted_translit as string[])[0] || "") : null,
+      accepted,
+    };
+  }
+  if (type === "order_rtl" || type === "tiles") {
+    const solution = Array.isArray(ex.accepted) ? (ex.accepted as string[]).map(String) : [];
+    const bank = Array.isArray(ex.tokens) ? (ex.tokens as string[]).map(String) : [];
+    if (solution.length < 3 || bank.length < 3) return null;
+    return { id, kind: "wordBank", graded: true, prompt, bank: shuffle(bank, rand), solution, accepted: solution };
+  }
+  if (type === "match" || type === "match_tap") {
+    const pairs = (ex.pairs as Record<string, string>) || {};
+    const keys = Object.keys(pairs);
+    if (keys.length < 3) return null;
+    return {
+      id,
+      kind: "matchPairs",
+      graded: true,
+      prompt: prompt.en ? prompt : PROMPT.match,
+      left: shuffle(keys, rand),
+      right: shuffle(keys.map((key) => pairs[key]), rand),
+      pairs,
+    };
+  }
+  return null;
+}
+
+function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () => number): LessonChallenge | null {
+  if (!row.example_he) return null;
+  const solution = tokensOf(String(row.example_he));
+  if (!solution) return null;
+  const extras = words
+    .map(rowHe)
+    .filter((he) => he && !he.includes(" ") && !solution.some((tok) => sameHe(tok, he)))
+    .slice(0, 2);
+  return {
+    id: `v2:${slug}:bank:ex`,
+    kind: "wordBank",
+    graded: true,
+    prompt: {
+      ...PROMPT.bank,
+      ...(row.example_en ? { en: `${PROMPT.bank.en}: ${row.example_en}` } : {}),
+      ...(row.example_ru ? { ru: `${PROMPT.bank.ru}: ${row.example_ru}` } : {}),
+    },
+    bank: shuffle([...solution, ...extras], rand),
+    solution,
+    accepted: solution,
+  };
+}
+
+function clozeFromLines(slug: string, lines: Array<{ speaker?: string; he: string }>, words: Vocab[], rand: () => number): LessonChallenge | null {
+  if (lines.length < 2) return null;
+  const host = lines[lines.length - 1];
+  const parts = host.he.trim().split(/\s+/);
+  if (parts.length < 2) return null;
+  const blankAt = parts.findIndex((tok) => words.some((row) => sameHe(rowHe(row), tok)));
+  const index = blankAt >= 0 ? blankAt : parts.length - 1;
+  const missing = parts[index];
+  const optionRows = words.filter((row) => rowHe(row) && !sameHe(rowHe(row), missing));
+  const options = [missing, ...shuffle(optionRows, rand).map(rowPointed).filter((he, i, all) => all.indexOf(he) === i)].slice(0, 4);
+  if (options.length < 2) return null;
+  const owner = words.find((row) => sameHe(rowHe(row), missing));
+  return {
+    id: `v2:${slug}:cloze:1`,
+    kind: "clozeDialogue",
+    graded: true,
+    prompt: PROMPT.cloze,
+    lines: lines.slice(0, 3).map((line) => ({ speaker: line.speaker, he: line.he })),
+    cloze: { before: parts.slice(0, index).join(" "), after: parts.slice(index + 1).join(" "), line: host.he },
+    choices: shuffle(
+      options.map((he, i) => ({ id: i === 0 ? "right" : `c${i}`, he })),
+      rand,
+    ).map((choice) => (sameHe(choice.he || "", missing) ? { ...choice, id: "right" } : choice)),
+    accepted: ["right"],
+    gender: owner?.gender === "m" || owner?.gender === "f" ? owner.gender : null,
+  };
+}
+
+function listeningFor(slug: string, row: Vocab, words: Vocab[], pool: Vocab[], rand: () => number, audio: string): LessonChallenge | null {
+  const choices = meaningChoices(row, words, pool, rand);
+  if (!choices) return null;
+  return {
+    id: `v2:${slug}:listen:1`,
+    kind: "listening",
+    graded: true,
+    prompt: PROMPT.listen,
+    audioUrl: audio,
+    hebrewClean: rowHe(row),
+    hebrewNikud: rowPointed(row),
+    choices,
+    accepted: ["right"],
+  };
+}
+
+const RANK: Record<ChallengeKind, number> = {
+  newWord: 0,
+  multipleChoice: 1,
+  wordBank: 2,
+  listening: 3,
+  matchPairs: 4,
+  clozeDialogue: 5,
+  freeInput: 6,
+};
+
+function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
+  const seen = new Set<string>();
+  const unique = list.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+  unique.sort((a, b) => RANK[a.kind] - RANK[b.kind]);
+  const capped = unique.slice(0, ENGINE_MAX);
+  const donors = capped.filter((item) => item.graded && (item.kind === "multipleChoice" || item.kind === "freeInput" || item.kind === "wordBank"));
+  let n = 0;
+  while (capped.length < ENGINE_MIN && donors.length && n < 24) {
+    const src = donors[n % donors.length];
+    n += 1;
+    const id = `${src.id}:again:${n}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    capped.push({ ...src, id });
+  }
+  return capped.slice(0, ENGINE_MAX);
+}
+
+export type EngineLesson = {
+  slug: string;
+  kind?: string;
+  vocabulary?: Vocab[];
+  exercises?: Array<Record<string, unknown>>;
+};
+
+/**
+ * 10–14 challenges, or null when the lesson does not contain enough verified material.
+ * Callers then keep the existing player.
+ */
+export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {}): LessonChallenge[] | null {
+  const rand = rng(lesson.slug);
+  const vocab = lesson.vocabulary || [];
+  const words = vocab.filter(isContentWord);
+  const pool = (ctx.pool || []).filter(isContentWord);
+  const out: LessonChallenge[] = [];
+  words.slice(0, 3).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
+  words.slice(0, 4).forEach((row, i) => {
+    const choices = meaningChoices(row, words, pool, rand);
+    if (!choices) return;
+    out.push({
+      id: `v2:${lesson.slug}:mc:${i + 1}`,
+      kind: "multipleChoice",
+      graded: true,
+      prompt: PROMPT.mean,
+      lexemeId: rowHe(row),
+      hebrewClean: rowHe(row),
+      hebrewNikud: rowPointed(row),
+      choices,
+      accepted: ["right"],
+      shoresh: row.root ? String(row.root) : null,
+      shoreshFamily: familyFor(row, ctx),
+    });
+  });
+  const withAudio = words.find((row) => row.audio && ctx.audioOk?.(String(row.audio)));
+  if (withAudio) {
+    const heard = listeningFor(lesson.slug, withAudio, words, pool, rand, String(withAudio.audio));
+    if (heard) out.push(heard);
+  }
+  if (words.length >= 4) {
+    const pair = words.slice(0, 4);
+    const pairs = Object.fromEntries(pair.map((row) => [rowPointed(row), row.en || row.ru || rowHe(row)]));
+    out.push({
+      id: `v2:${lesson.slug}:match:1`,
+      kind: "matchPairs",
+      graded: true,
+      prompt: PROMPT.match,
+      left: shuffle(Object.keys(pairs), rand),
+      right: shuffle(Object.values(pairs), rand),
+      pairs,
+    });
+  }
+  const example = words.find((row) => row.example_he && tokensOf(String(row.example_he)));
+  if (example) {
+    const bank = wordBankFromExample(lesson.slug, example, words, rand);
+    if (bank) out.push(bank);
+  }
+  const dialogueLines = vocab
+    .filter((row) => row.kind === "line" && row.lemma)
+    .slice(0, 3)
+    .map((row) => ({ he: String(row.pointed || row.lemma) }));
+  const fromContext = (lesson.exercises || []).find((ex) => Array.isArray(ex.context) && (ex.context as unknown[]).length >= 2);
+  const lines = dialogueLines.length >= 2
+    ? dialogueLines
+    : ((fromContext?.context as Array<{ speaker?: string; he: string }> | undefined) || []).slice(0, 3);
+  const cloze = clozeFromLines(lesson.slug, lines, words, rand);
+  if (cloze) out.push(cloze);
+  words.slice(0, 2).forEach((row, i) => {
+    const accepted = [rowHe(row), rowPointed(row)].filter((value, index, all) => value && all.indexOf(value) === index);
+    out.push({
+      id: `v2:${lesson.slug}:type:${i + 1}`,
+      kind: "freeInput",
+      graded: true,
+      prompt: {
+        ...PROMPT.type,
+        ...(row.en ? { en: `${PROMPT.type.en}: ${row.en}` } : {}),
+        ...(row.ru ? { ru: `${PROMPT.type.ru}: ${row.ru}` } : {}),
+        ...(row.uk ? { uk: `${PROMPT.type.uk}: ${row.uk}` } : {}),
+        ...(row.es ? { es: `${PROMPT.type.es}: ${row.es}` } : {}),
+        ...(row.fr ? { fr: `${PROMPT.type.fr}: ${row.fr}` } : {}),
+      },
+      hebrewClean: rowHe(row),
+      hebrewNikud: rowPointed(row),
+      transliteration: row.translit || null,
+      translation: gloss(row),
+      accepted,
+    });
+  });
+  for (const ex of lesson.exercises || []) {
+    if (ex.type === "speak" || ex.type === "listen_mc" || ex.type === "listen_type" || ex.requires_audio || ex.type === "trace") continue;
+    const built = fromExercise(lesson.slug, ex, rand);
+    if (built) out.push(built);
+  }
+  const fitted = fit(lesson.slug, out);
+  if (fitted.length < ENGINE_MIN) return null;
+  return fitted;
+}
+
+/** Strip answer keys before a challenge is sent to the device. */
+export function publicChallenge(challenge: LessonChallenge): LessonChallenge {
+  const copy: LessonChallenge = { ...challenge };
+  delete copy.accepted;
+  delete copy.solution;
+  delete copy.pairs;
+  return copy;
+}
+
+export function expectedText(challenge: LessonChallenge, lang: string): string | null {
+  if (challenge.kind === "wordBank") return (challenge.solution || []).join(" ");
+  if (challenge.kind === "freeInput") return challenge.hebrewNikud || challenge.hebrewClean || null;
+  if (challenge.kind === "matchPairs") return null;
+  const right = challenge.choices?.find((choice) => (challenge.accepted || []).includes(choice.id));
+  return right?.he || right?.label?.[lang] || right?.label?.en || null;
+}
+
+export function gradeChallenge(
+  challenge: LessonChallenge,
+  payload: { value?: unknown; pairs?: Record<string, string>; answer_mode?: "he" | "latin" },
+): GradeResult {
+  if (challenge.kind === "newWord") {
+    return { result: "correct", score: 1, rule_ids: ["seen"], diff: [], normalized_answer: "", hint_level_applied: 0 };
+  }
+  if (challenge.kind === "wordBank") {
+    return gradeExercise(
+      { type: "order_rtl", accepted: challenge.solution || [], mode: "relaxed" },
+      { value: payload.value },
+      "en",
+    );
+  }
+  if (challenge.kind === "matchPairs") {
+    return gradeExercise({ type: "match_tap", pairs: challenge.pairs || {}, mode: "relaxed" }, { pairs: payload.pairs }, "en");
+  }
+  if (challenge.kind === "freeInput") {
+    return gradeExercise(
+      {
+        type: "type_he",
+        accepted: challenge.accepted || [],
+        accepted_translit: challenge.transliteration ? [challenge.transliteration] : [],
+        mode: "relaxed",
+      },
+      payload,
+      "en",
+    );
+  }
+  return gradeExercise(
+    { type: "mc", accepted: challenge.accepted || [], mode: "relaxed" },
+    { value: payload.value },
+    "en",
+  );
+}
+
+export function startEngine(ids: string[]): EngineState {
+  return {
+    phase: "answering",
+    queue: [...ids],
+    cursor: 0,
+    first: {},
+    solved: {},
+    combo: 0,
+    xp: 0,
+    lastBonus: 0,
+    lastCorrect: false,
+    requeued: false,
+  };
+}
+
+/** Consecutive-correct bonus. First-try correct is worth 10 XP; a cleared retry is worth 0. */
+export function scoreAnswer(prev: { combo: number; xp: number }, correct: boolean, firstTry: boolean): { combo: number; xp: number; bonus: number } {
+  if (!correct) return { combo: 0, xp: prev.xp, bonus: 0 };
+  const combo = prev.combo + 1;
+  const bonus = combo === 3 ? 5 : combo === 5 ? 10 : combo === 10 ? 15 : 0;
+  return { combo, xp: prev.xp + (firstTry ? 10 : 0) + bonus, bonus };
+}
+
+export function stepEngine(
+  state: EngineState,
+  event: { type: "check"; correct: boolean } | { type: "show" } | { type: "continue" },
+  challenges: LessonChallenge[],
+): EngineState {
+  const current = state.queue[state.cursor];
+  if (!current || state.phase === "completed") return state;
+  if (event.type === "check") {
+    if (state.phase !== "answering") return state;
+    const spec = challenges.find((item) => item.id === current);
+    const graded = Boolean(spec?.graded);
+    const correct = graded ? event.correct : true;
+    const firstTry = state.first[current] == null;
+    const first = firstTry ? { ...state.first, [current]: correct ? "correct" : "incorrect" } : state.first;
+    const scored = graded ? scoreAnswer(state, correct, firstTry && correct) : { combo: state.combo, xp: state.xp, bonus: 0 };
+    return {
+      ...state,
+      phase: "checking",
+      first: first as EngineState["first"],
+      combo: scored.combo,
+      xp: scored.xp,
+      lastBonus: scored.bonus,
+      lastCorrect: correct,
+      requeued: false,
+    };
+  }
+  if (event.type === "show") {
+    if (state.phase !== "checking") return state;
+    return { ...state, phase: "feedbackShown" };
+  }
+  if (state.phase !== "feedbackShown") return state;
+  if (!state.lastCorrect) {
+    const queue = [...state.queue.slice(0, state.cursor), ...state.queue.slice(state.cursor + 1), current];
+    const cursor = Math.min(state.cursor, Math.max(0, queue.length - 1));
+    return { ...state, phase: "answering", queue, cursor, requeued: true, lastBonus: 0 };
+  }
+  const solved = { ...state.solved, [current]: true as const };
+  const cursor = state.cursor + 1;
+  const graded = challenges.filter((item) => item.graded);
+  const allSolved = graded.every((item) => solved[item.id]);
+  if (cursor >= state.queue.length && allSolved) {
+    return { ...state, phase: "completed", solved, cursor, requeued: false, lastBonus: 0 };
+  }
+  return { ...state, phase: "answering", solved, cursor, requeued: false, lastBonus: 0 };
+}
+
+export function engineAccuracy(state: EngineState, challenges: LessonChallenge[]): number {
+  const graded = challenges.filter((item) => item.graded);
+  if (!graded.length) return 1;
+  const right = graded.filter((item) => state.first[item.id] === "correct").length;
+  return right / graded.length;
+}
+
+export function engineProgress(state: EngineState, challenges: LessonChallenge[]): number {
+  const graded = challenges.filter((item) => item.graded);
+  if (!graded.length) return 1;
+  return graded.filter((item) => state.solved[item.id]).length / graded.length;
+}
+
+/** Hide niqqud once FSRS stability says the word is sticking. Long-press still reveals it. */
+export function nikudFaded(stability: number | undefined): boolean {
+  return (stability ?? 0) >= 4;
+}
+
+/** Every Hebrew string on a challenge must already exist on the lesson, its exercises, or the verified pool. */
+export function hebrewOutsideSources(challenges: LessonChallenge[], lesson: EngineLesson, pool: Vocab[] = []): string[] {
+  const allowed = new Set<string>();
+  const add = (value: unknown) => {
+    if (typeof value !== "string" || !value.trim()) return;
+    allowed.add(value);
+    allowed.add(plain(value));
+    for (const piece of value.split(/\s+/)) {
+      const bare = piece.replace(EDGE, "");
+      if (bare) {
+        allowed.add(bare);
+        allowed.add(plain(bare));
+      }
+    }
+  };
+  for (const row of [...(lesson.vocabulary || []), ...pool]) {
+    add(row.lemma);
+    add(row.pointed);
+    add(row.unpointed);
+    add(row.example_he);
+    if (row.example_he) tokensOf(String(row.example_he))?.forEach(add);
+    add(row.root);
+  }
+  for (const ex of lesson.exercises || []) {
+    if (Array.isArray(ex.accepted)) ex.accepted.forEach(add);
+    if (Array.isArray(ex.tokens)) ex.tokens.forEach(add);
+    if (Array.isArray(ex.choices)) {
+      for (const choice of ex.choices as Array<Record<string, string>>) add(choice.he);
+    }
+    if (Array.isArray(ex.context)) {
+      for (const line of ex.context as Array<{ he?: string }>) {
+        add(line.he);
+        if (line.he) line.he.split(/\s+/).forEach(add);
+      }
+    }
+    const pairs = ex.pairs as Record<string, string> | undefined;
+    if (pairs) Object.keys(pairs).forEach(add);
+  }
+  const found: string[] = [];
+  const check = (value: unknown) => {
+    if (typeof value !== "string" || !/[\u0590-\u05FF]/.test(value)) return;
+    const pieces = value.split(/\s+/).filter(Boolean);
+    for (const piece of pieces) {
+      const bare = piece.replace(EDGE, "");
+      if (!bare || !/[\u0590-\u05FF]/.test(bare)) continue;
+      if (!allowed.has(bare) && !allowed.has(plain(bare))) found.push(bare);
+    }
+  };
+  for (const challenge of challenges) {
+    check(challenge.hebrewClean);
+    check(challenge.hebrewNikud);
+    check(challenge.example?.he);
+    check(challenge.shoresh);
+    challenge.bank?.forEach(check);
+    challenge.solution?.forEach(check);
+    challenge.left?.forEach(check);
+    challenge.choices?.forEach((choice) => check(choice.he));
+    challenge.lines?.forEach((line) => check(line.he));
+    check(challenge.cloze?.before);
+    check(challenge.cloze?.after);
+    check(challenge.slang?.he);
+    check(challenge.slang?.nikud);
+    challenge.shoreshFamily?.forEach((item) => check(item.he));
+  }
+  return found;
+}

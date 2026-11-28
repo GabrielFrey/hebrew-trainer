@@ -12,6 +12,19 @@ import { t, type UiLang } from "./i18n";
 import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { ratingFor } from "./fsrs";
 import { flag } from "./flags";
+import {
+  buildLessonScript,
+  expectedText,
+  gradeChallenge,
+  publicChallenge,
+  scoreAnswer,
+  type LessonChallenge,
+  type SlangEntry,
+  type Vocab,
+} from "./lesson-engine";
+import indexData from "@/content/audio/index.json";
+import { BUNDLED_AUDIO } from "./audio-bundle";
+import { findAudio, isBundledRecording, sha256Matches, type AudioIndex } from "./audio-core";
 import { lessonNeedsPlus } from "./entitlements";
 import {
   adaptiveHint,
@@ -51,6 +64,81 @@ function sourceLang(courseId?: string): string {
 
 function lessonBySlug(slug: string): CatalogLesson | undefined {
   return merged.lesson(slug);
+}
+
+const audioIndex = indexData as unknown as AudioIndex;
+
+function recordingFor(he: string): string | null {
+  const hit = findAudio(audioIndex, he);
+  if (!hit || !isBundledRecording(hit.pack, hit.ref)) return null;
+  const clip = BUNDLED_AUDIO[hit.ref.file];
+  if (!clip || !sha256Matches(clip.sha256, hit.ref.sha256)) return null;
+  return hit.ref.file;
+}
+
+function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ he: string; label: Record<string, string> }>> } {
+  const data = curriculumData as unknown as Curriculum;
+  const slang: SlangEntry[] = [];
+  for (const item of Object.values(data.items)) {
+    if (item.t !== "s") continue;
+    slang.push({
+      he: item.he,
+      pointed: item.p,
+      translit: item.tr || null,
+      en: item.en,
+      ru: item.ru,
+      ...(item.usage ? { note: item.usage } : {}),
+    });
+  }
+  const family: Record<string, Array<{ he: string; label: Record<string, string> }>> = {};
+  for (const lesson of catalog.lessons) {
+    for (const row of lesson.vocabulary || []) {
+      if (!row.root || !row.lemma) continue;
+      const root = String(row.root);
+      const he = String(row.pointed || row.lemma);
+      family[root] = family[root] || [];
+      if (family[root].some((entry) => entry.he === he)) continue;
+      family[root].push({ he, label: { en: String(row.en || ""), ru: String(row.ru || "") } });
+    }
+  }
+  return { slang, family };
+}
+
+let cachedExtras: ReturnType<typeof engineExtras> | null = null;
+
+function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
+  if (!flag("lessonEngineV2")) return null;
+  const extras = cachedExtras || (cachedExtras = engineExtras());
+  const data = curriculumData as unknown as Curriculum;
+  const pool: Vocab[] = [];
+  const stage = data.stages.find((row) => row.id === spec.level);
+  if (stage) {
+    for (const lesson of stage.lessons) {
+      if (lesson.slug === spec.slug) continue;
+      for (const id of lesson.items) {
+        const item = data.items[id];
+        if (!item || item.t === "d" || item.t === "v") continue;
+        pool.push({
+          lemma: item.he,
+          pointed: item.p,
+          unpointed: item.he,
+          en: item.en,
+          ru: item.ru,
+          translit: item.tr || null,
+          pos: item.pos || null,
+        });
+      }
+    }
+  }
+  const vocabulary = (spec.vocabulary || []).map((row) => {
+    const he = String(row.unpointed || row.lemma || "");
+    const audio = he ? recordingFor(he) : null;
+    return audio ? { ...row, audio } : row;
+  });
+  return buildLessonScript(
+    { slug: spec.slug, kind: spec.kind, vocabulary, exercises: spec.exercises },
+    { pool, slang: extras.slang, family: extras.family, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
+  );
 }
 
 
@@ -319,7 +407,12 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const session = sessionOrThrow();
     const lesson = publicLesson(spec, session.user.course_id);
     const extra = reviewExercises(session, spec, sourceLang(session.user.course_id));
-    return (extra.length ? { ...lesson, exercises: [...lesson.exercises, ...extra] } : lesson) as T;
+    const script = scriptFor(spec);
+    return {
+      ...lesson,
+      ...(extra.length ? { exercises: [...lesson.exercises, ...extra] } : {}),
+      ...(script ? { engine: "v2" as const, challenges: script.map(publicChallenge) } : {}),
+    } as T;
   }
 
   const start = path.match(/^\/lessons\/([^/]+)\/start$/);
@@ -331,7 +424,15 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!unlocked(slug, session.done, stageOverrides(session.user.motivation)) && !(slug in session.done)) throw new Error("locked");
     if (lessonNeedsPlus(spec.level, slug in session.done)) throw new Error("plus_required");
     if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && !(slug in session.done)) throw new Error("no_hearts");
-    const attempt: LocalAttempt = { id: newId("att"), slug, results: {}, combo: 0, hint_level: 0 };
+    const script = scriptFor(spec);
+    const attempt: LocalAttempt = {
+      id: newId("att"),
+      slug,
+      results: {},
+      combo: 0,
+      hint_level: 0,
+      ...(script && body.engine === "v2" ? { engine: "v2" as const, first: {}, banked_xp: 0 } : {}),
+    };
     session.attempts[attempt.id] = attempt;
     await saveSession(session);
     return { attempt_id: attempt.id, version_id: spec.slug } as T;
@@ -360,6 +461,24 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       attempt.results[reviewId] = g;
       await saveSession(session);
       return { grade: g, replayed: false, hearts: session.user.hearts, combo: attempt.combo, expected: g.result === "correct" ? null : card.accepted[0] } as T;
+    }
+    if (attempt.engine === "v2" && reviewId.startsWith("v2:")) {
+      const challenge = (scriptFor(spec) || []).find((item) => item.id === reviewId);
+      if (!challenge) throw new Error("exercise_missing");
+      const existing = attempt.results[reviewId];
+      if (existing?.result === "correct") return { grade: existing, replayed: true, hearts: session.user.hearts, combo: attempt.combo } as T;
+      const answerMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
+      const grade = gradeChallenge(challenge, { value: body.value, pairs: body.pairs as Record<string, string> | undefined, answer_mode: answerMode });
+      const firstTry = attempt.first?.[reviewId] == null;
+      attempt.first = { ...(attempt.first || {}), ...(firstTry ? { [reviewId]: grade.result === "correct" ? "correct" : "incorrect" } : {}) };
+      const scored = challenge.graded ? scoreAnswer({ combo: attempt.combo, xp: attempt.banked_xp || 0 }, grade.result === "correct", firstTry && grade.result === "correct") : { combo: attempt.combo, xp: attempt.banked_xp || 0, bonus: 0 };
+      attempt.combo = scored.combo;
+      attempt.banked_xp = scored.xp;
+      if (grade.result !== "correct" && challenge.graded) setHearts(session, loseHeart(heartState(session)));
+      attempt.results[reviewId] = grade;
+      await saveSession(session);
+      const lang = sourceLang(session.user.course_id);
+      return { grade, replayed: false, hearts: session.user.hearts, combo: attempt.combo, bonus: scored.bonus, expected: grade.result === "correct" ? null : expectedText(challenge, lang) } as T;
     }
     const exercise = (spec.exercises as Record<string, unknown>[]).find((e) => e.id === body.exercise_id);
     if (!exercise) throw new Error("exercise_missing");
@@ -406,12 +525,18 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!attempt) throw new Error("attempt_missing");
     const spec = lessonBySlug(attempt.slug);
     if (!spec) throw new Error("version_missing");
-    const mandatory = (spec.exercises as Array<{ id: string; optional?: boolean; type?: string; requires_audio?: boolean; xp?: number }>).filter(
-      (e) => !e.optional && e.type !== "speak" && !e.requires_audio,
-    );
+    const v2 = attempt.engine === "v2" ? scriptFor(spec) : null;
+    const mandatory = v2
+      ? v2.filter((item) => item.graded).map((item) => ({ id: item.id }))
+      : (spec.exercises as Array<{ id: string; optional?: boolean; type?: string; requires_audio?: boolean; xp?: number }>).filter(
+          (e) => !e.optional && e.type !== "speak" && !e.requires_audio,
+        );
     const grades = mandatory.map((e) => attempt.results[e.id]);
-    if (grades.some((g) => !g)) throw new Error("incomplete");
-    const correct = grades.filter((g) => g.result === "correct").length;
+    if (grades.some((g) => !g || (v2 && g.result !== "correct"))) throw new Error("incomplete");
+    const firstCorrect = v2
+      ? v2.filter((item) => item.graded && attempt.first?.[item.id] === "correct").length
+      : grades.filter((g) => g.result === "correct").length;
+    const correct = v2 ? firstCorrect : grades.filter((g) => g.result === "correct").length;
     const accuracy = correct / Math.max(1, grades.length);
     session.done[attempt.slug] = Math.max(session.done[attempt.slug] || 0, accuracy);
     // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
@@ -435,7 +560,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     let nextStage: string | null = null;
     const review: Array<{ id: string; prompt?: Record<string, string>; he?: string }> = [];
     if (passed) {
-      xp = correct * 10;
+      xp = v2 ? attempt.banked_xp || 0 : correct * 10;
       session.user = { ...session.user, xp_total: session.user.xp_total + xp };
       session.daily = addDailyXp(session.daily, xp);
       if (isGate(spec.kind)) {

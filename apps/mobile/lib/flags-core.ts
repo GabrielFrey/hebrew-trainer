@@ -11,6 +11,7 @@ export const FLAG_DOCS = {
   tutor: "Explain button after a mistake, calling POST /tutor/item on the Biti API (needs EXPO_PUBLIC_API_URL; server keeps any model keys). Off: no tutor UI and no network calls.",
   adaptive: "On-device adaptive hints on the path (offer the stage test after three ≥95% lessons, suggest review after weak ones).",
   lessonReviews: "Mix up to two due review words into each lesson as optional extra questions.",
+  lessonEngineV2: "Play lessons as 10–14 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
 } as const;
 
 export type Flag = keyof typeof FLAG_DOCS;
@@ -28,6 +29,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   tutor: false,
   adaptive: true,
   lessonReviews: true,
+  lessonEngineV2: true,
 };
 
 export function parseFlags(env: string | undefined, defaults: Record<Flag, boolean> = DEFAULTS): Record<Flag, boolean> {

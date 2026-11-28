@@ -89,6 +89,9 @@ export type Lesson = {
   l10n_fallback?: string[];
   audio: { capability: string };
   speech: { capability: string };
+  /** Present when `lessonEngineV2` built a 10–14 challenge script for this lesson. */
+  engine?: "v2";
+  challenges?: Array<Record<string, unknown>>;
 };
 
 export type Exercise = {
