@@ -45,7 +45,7 @@ export function HebrewKeyboard({
     borderRadius: 10,
     borderWidth: 1,
     borderBottomWidth: 3,
-    borderColor: palette.sandDeep,
+    borderColor: palette.line,
     backgroundColor: palette.paper,
     alignItems: "center" as const,
     justifyContent: "center" as const,
@@ -68,7 +68,7 @@ export function HebrewKeyboard({
       >
         <Text
           accessibilityLanguage="he"
-          style={{ fontSize: 28, lineHeight: 44, writingDirection: "rtl", textAlign: "right" }}
+          style={{ fontSize: 28, lineHeight: 44, writingDirection: "rtl", textAlign: "right", color: palette.ink }}
           {...({ lang: "he", dir: "rtl" } as object)}
         >
           {value || "…"}
@@ -108,7 +108,7 @@ export function HebrewKeyboard({
               onPress={() => onChange(value + n.mark)}
               style={[keyStyle, { backgroundColor: palette.sandDeep }]}
             >
-              <Text style={{ fontSize: 18 }} {...({ lang: "he" } as object)}>
+              <Text style={{ fontSize: 18, color: palette.ink }} {...({ lang: "he" } as object)}>
                 א{n.mark}
               </Text>
             </Pressable>
@@ -117,13 +117,13 @@ export function HebrewKeyboard({
       ) : null}
       <View style={{ flexDirection: "row", gap: 6 }}>
         <Pressable testID="key-space" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.space")} onPress={() => onChange(value + " ")} style={[keyStyle, { flex: 4, maxWidth: undefined }]}>
-          <Text>{t(lang, "keyboard.space")}</Text>
+          <Text style={{ color: palette.ink }}>{t(lang, "keyboard.space")}</Text>
         </Pressable>
         <Pressable testID="key-backspace" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.backspace")} onPress={() => onChange(value.slice(0, -1))} style={[keyStyle, { maxWidth: undefined }]}>
-          <Text>⌫</Text>
+          <Text style={{ color: palette.ink }}>⌫</Text>
         </Pressable>
         <Pressable testID="key-clear" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.clear")} onPress={() => onChange("")} style={[keyStyle, { flex: 1.6, maxWidth: undefined }]}>
-          <Text>{t(lang, "keyboard.clear")}</Text>
+          <Text style={{ color: palette.ink }}>{t(lang, "keyboard.clear")}</Text>
         </Pressable>
       </View>
     </View>

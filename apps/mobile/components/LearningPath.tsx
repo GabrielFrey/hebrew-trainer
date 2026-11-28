@@ -101,7 +101,7 @@ export function LearningPath({
               </Text>
               <Text style={{ color: palette.ink, fontSize: 22, fontWeight: "700" }}>{loc(stage.title, lang)}</Text>
               {stage.plus ? (
-                <Pressable testID={`plus-badge-${stage.id}`} accessibilityRole="button" onPress={() => router.push("/plus")} style={{ alignSelf: "flex-start", backgroundColor: palette.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+                <Pressable testID={`plus-badge-${stage.id}`} accessibilityRole="button" onPress={() => router.push("/plus")} style={{ alignSelf: "flex-start", backgroundColor: palette.gold, borderRadius: 999, minHeight: 44, justifyContent: "center", paddingHorizontal: 16 }}>
                   <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "700" }}>{t(lang, "plus.badge")}</Text>
                 </Pressable>
               ) : null}
@@ -117,7 +117,7 @@ export function LearningPath({
                   {t(lang, "path.opensAfter", { stage: loc(opener?.title, lang) || stage.opens_after })}
                 </Text>
               ) : null}
-              <View style={{ height: 8, borderRadius: 99, backgroundColor: palette.sandDeep, marginTop: 10, overflow: "hidden" }}>
+              <View style={{ height: 8, borderRadius: 99, backgroundColor: palette.track, marginTop: 10, overflow: "hidden" }}>
                 <View style={{ width: `${pct}%`, height: "100%", backgroundColor: palette.olive }} />
               </View>
               <Pressable

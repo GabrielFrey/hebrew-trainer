@@ -1,12 +1,14 @@
 import { usePathname, useRouter } from "expo-router";
 import { createContext, type ComponentRef, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
 import { NavIcon, type NavKey } from "@/components/NavIcon";
 import { StorageBanner } from "@/components/StorageBanner";
+import { useA11y } from "@/lib/a11y";
 import { api, connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
 
@@ -52,9 +54,13 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const router = useRouter();
   const wide = useWide();
   const { user, ready, lang } = useAuth();
+  const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
   const [offline, setOffline] = useState(false);
   const [due, setDue] = useState(0);
+  const tabShift = useRef(new Animated.Value(0)).current;
+  const scrollY = useRef(0);
+  const tabHidden = useRef(false);
 
   useEffect(() => {
     // The connection badge only matters when a server is configured; the offline 1.0 build never shows it.
@@ -87,14 +93,36 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
   const maxWidth = wideContent ? 1100 : 760;
+  const bottomPad = focused || wide ? 32 + bottomInset : bottomInset + 96;
+
+  const setTabHidden = (next: boolean) => {
+    if (tabHidden.current === next) return;
+    tabHidden.current = next;
+    const toValue = next ? 140 : 0;
+    if (reduceMotion) {
+      tabShift.setValue(toValue);
+      return;
+    }
+    Animated.spring(tabShift, { toValue, useNativeDriver: true, speed: 18, bounciness: 4 }).start();
+  };
 
   const content = (
     <ShellScrollCtx.Provider value={scrollRef}>
       <ScrollView
         ref={scrollRef}
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: wide ? 28 : 16, paddingBottom: focused ? 32 + bottomInset : 32, gap: 14, width: "100%", maxWidth, alignSelf: "center" }}
+        contentContainerStyle={{ padding: wide ? 28 : 16, paddingBottom: bottomPad, gap: 16, width: "100%", maxWidth, alignSelf: "center" }}
         keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          if (focused || wide) return;
+          const y = event.nativeEvent.contentOffset.y;
+          const dy = y - scrollY.current;
+          scrollY.current = y;
+          if (y < 12) setTabHidden(false);
+          else if (dy > 12) setTabHidden(true);
+          else if (dy < -12) setTabHidden(false);
+        }}
       >
         {children}
       </ScrollView>
@@ -140,7 +168,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   if (wide) {
     return (
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
-        <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 6, borderRightWidth: 1, borderRightColor: palette.sandDeep }}>
+        <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
           <View style={{ marginBottom: 18 }}>{brand}</View>
           {TABS.map((tab) => {
             const active = current === tab.key;
@@ -152,11 +180,11 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={t(lang, tab.label)}
                 onPress={() => go(tab.href)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: 14, backgroundColor: active ? palette.indigo : "transparent" }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: active ? palette.sandDeep : "transparent" }}
               >
-                <NavIcon name={tab.key} color={active ? palette.paper : palette.inkSoft} />
-                <Text style={{ fontSize: 16, fontWeight: active ? "700" : "500", color: active ? palette.paper : palette.ink, flex: 1 }}>{t(lang, tab.label)}</Text>
-                {tab.key === "practice" && due ? <Badge n={due} active={active} /> : null}
+                <NavIcon name={tab.key} color={active ? palette.indigo : palette.inkSoft} />
+                <Text allowFontScaling maxFontSizeMultiplier={1.4} style={{ fontSize: 16, fontWeight: active ? "700" : "500", color: active ? palette.indigo : palette.ink, flex: 1 }}>{t(lang, tab.label)}</Text>
+                {tab.key === "practice" && due ? <Badge n={due} /> : null}
               </Pressable>
             );
           })}
@@ -173,54 +201,54 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
-      <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 8 }}>
+      <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, minHeight: 44 }}>
         {brand}
         {stats}
       </View>
       <StorageBanner lang={lang} />
       {content}
-      <View
-        testID="tab-bar"
-        accessibilityRole="tablist"
-        style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: palette.sandDeep, backgroundColor: palette.paper, paddingBottom: Math.max(bottomInset, 6), paddingTop: 6 }}
-      >
-        {TABS.map((tab) => {
-          const active = current === tab.key;
-          const color = active ? palette.indigo : palette.inkSoft;
-          return (
-            <Pressable
-              key={tab.key}
-              testID={`tab-${tab.key}`}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t(lang, tab.label)}
-              onPress={() => go(tab.href)}
-              style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 50, gap: 2 }}
-            >
-              <View>
-                <NavIcon name={tab.key} color={color} />
-                {tab.key === "practice" && due ? (
-                  <View style={{ position: "absolute", top: -4, right: -12 }}>
-                    <Badge n={due} active={false} />
+      <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
+        <GlassSurface testID="tab-bar" style={{ borderRadius: 28 }}>
+          <View accessibilityRole="tablist" style={{ flexDirection: "row", paddingVertical: 4, paddingHorizontal: 4 }}>
+            {TABS.map((tab) => {
+              const active = current === tab.key;
+              const color = active ? palette.indigo : palette.inkSoft;
+              return (
+                <Pressable
+                  key={tab.key}
+                  testID={`tab-${tab.key}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={t(lang, tab.label)}
+                  onPress={() => go(tab.href)}
+                  style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, gap: 2 }}
+                >
+                  <View>
+                    <NavIcon name={tab.key} color={color} />
+                    {tab.key === "practice" && due ? (
+                      <View style={{ position: "absolute", top: -4, right: -12 }}>
+                        <Badge n={due} />
+                      </View>
+                    ) : null}
                   </View>
-                ) : null}
-              </View>
-              <Text numberOfLines={1} style={{ fontSize: 12, lineHeight: 15, color, fontWeight: active ? "700" : "500" }}>
-                {t(lang, tab.label)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+                  <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
+                    {t(lang, tab.label)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </GlassSurface>
+      </Animated.View>
     </View>
   );
 }
 
-function Badge({ n, active }: { n: number; active: boolean }) {
+function Badge({ n }: { n: number }) {
   const palette = usePalette();
   return (
-    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: active ? palette.paper : palette.olive }}>
-      <Text style={{ fontSize: 11, fontWeight: "700", color: active ? palette.indigo : palette.paper }}>{n > 99 ? "99+" : n}</Text>
+    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: palette.olive }}>
+      <Text style={{ fontSize: 11, fontWeight: "700", color: palette.paper }}>{n > 99 ? "99+" : n}</Text>
     </View>
   );
 }

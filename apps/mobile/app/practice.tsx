@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -55,13 +56,13 @@ function PracticeInner() {
       .catch(() => undefined);
   }, []);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  if (!data) return <Text>{t(lang, "states.loading")}</Text>;
+  if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const card = { backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 10 } as const;
   const primary = { minHeight: 52, justifyContent: "center" as const, borderRadius: 999, paddingHorizontal: 20, backgroundColor: palette.olive };
   const max = data.max_hearts ?? 5;
   return (
     <View testID="practice" style={{ gap: 16 }}>
-      <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.title")}</Text>
+      <ScreenTitle>{t(lang, "practice.title")}</ScreenTitle>
 
       <View testID="practice-review" style={card}>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.reviewDue", { count: data.due_cards })}</Text>

@@ -6,6 +6,7 @@ import { BitiMascot } from "@/components/BitiMascot";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { Translit } from "@/components/Translit";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -55,12 +56,12 @@ function ReviewInner() {
   }, [focus]);
 
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  if (!cards) return <Text>{t(lang, "states.loading")}</Text>;
+  if (!cards) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   if (!cards.length) {
     return (
       <View testID="review-empty" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 10, alignItems: "flex-start" }}>
         <BitiMascot lang={lang} mood={seen ? "happy" : "idle"} />
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "nav.review")}</Text>
+        <ScreenTitle>{t(lang, "nav.review")}</ScreenTitle>
         <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 24 }}>
           {seen ? t(lang, "review.sessionDone", { right, total: seen }) : t(lang, "review.allCaughtUp")}
         </Text>
@@ -129,9 +130,9 @@ function ReviewInner() {
             accessibilityLabel={t(lang, "lesson.check")}
             disabled={!value.trim()}
             onPress={send}
-            style={{ minHeight: 52, justifyContent: "center", backgroundColor: palette.olive, opacity: value.trim() ? 1 : 0.5, padding: 12, borderRadius: 999 }}
+            style={{ minHeight: 48, justifyContent: "center", backgroundColor: value.trim() ? palette.olive : palette.sandDeep, padding: 12, borderRadius: 999 }}
           >
-            <Text style={{ color: palette.paper, textAlign: "center", fontWeight: "700", fontSize: 17 }}>{t(lang, "lesson.check")}</Text>
+            <Text style={{ color: value.trim() ? palette.paper : palette.ink, textAlign: "center", fontWeight: "700", fontSize: 17 }}>{t(lang, "lesson.check")}</Text>
           </Pressable>
         </>
       ) : (
