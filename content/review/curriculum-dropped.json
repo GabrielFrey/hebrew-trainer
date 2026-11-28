@@ -1,5 +1,5 @@
 {
- "count": 3500,
+ "count": 3501,
  "by_reason": {
   "prefixed form (ו/ה/ש), not a dictionary entry": 1300,
   "three or more mixed senses": 402,
@@ -20,7 +20,8 @@
   "finance term (cash flow), not slang": 1,
   "not slang": 1,
   "Latin script inside Hebrew": 1,
-  "ungrammatical (נגמרה לי הסוללה)": 1
+  "ungrammatical (נגמרה לי הסוללה)": 1,
+  "placeholder gloss in brackets (machine translation gap)": 1
  },
  "items": [
   {
@@ -10567,6 +10568,11 @@
    "id": "f2957-mamlekhet",
    "he": "מַמְלֶכֶת",
    "reason": "prefixed form (ו/ה/ש), not a dictionary entry"
+  },
+  {
+   "id": "f2959-va-eilakh",
+   "he": "וָאֵילָךְ",
+   "reason": "placeholder gloss in brackets (machine translation gap)"
   },
   {
    "id": "f2960-shekiblu",
