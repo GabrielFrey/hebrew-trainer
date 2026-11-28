@@ -120,6 +120,30 @@
       "accepted": ["shalom"],
       "expect": "correct",
       "rule": "latin_case"
+    },
+    {
+      "id": "maqaf-as-space",
+      "mode": "relaxed",
+      "input": "בית ספר",
+      "accepted": ["בית־ספר"],
+      "expect": "correct",
+      "rule": "maqaf"
+    },
+    {
+      "id": "punctuation-ignored",
+      "mode": "relaxed",
+      "input": "שלום, מה שלומך?",
+      "accepted": ["שלום מה שלומך"],
+      "expect": "correct",
+      "rule": "strip_punctuation"
+    },
+    {
+      "id": "niqqud-final-punctuation",
+      "mode": "relaxed",
+      "input": "מָה שְׁלוֹמֵךְ.",
+      "accepted": ["מה שלומך"],
+      "expect": "correct",
+      "rule": "strip_niqqud"
     }
   ]
 }

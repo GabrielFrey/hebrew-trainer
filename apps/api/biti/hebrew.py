@@ -14,6 +14,7 @@ BIDI_AND_ZW = dict.fromkeys(
 GERESH = dict.fromkeys(map(ord, "'\u05F3\u2018\u2019\u02BC"), "׳")
 GERSHAYIM = dict.fromkeys(map(ord, '"\u05F4\u201C\u201D'), "״")
 MAQAF = dict.fromkeys(map(ord, "-\u05BE\u2010\u2011\u2012\u2013\u2014"), "־")
+SENTENCE_PUNCT = dict.fromkeys(map(ord, '.,;:!?()[]{}"\u201c\u201d\u201e\u00ab\u00bb\u2026\u05c3\u2013\u2014'), " ")
 SOFIT_TO_REG = {"ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"}
 REG_TO_SOFIT = {"כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ"}
 
@@ -44,11 +45,15 @@ def apply_finals(text: str) -> str:
 def normalize_hebrew(raw: str, mode: NormalizeMode = "relaxed", max_len: int = 500) -> str:
     text = unicodedata.normalize("NFC", strip_bidi_and_zw(raw))[:max_len]
     text = text.translate(GERESH).translate(GERSHAYIM).translate(MAQAF)
+    if mode == "relaxed":
+        text = text.replace("\u05BE", " ")  # maqaf is inside the niqqud range: make it a word break first
     if mode != "strict_niqqud":
         text = strip_niqqud(text)
     if mode == "strict_root":
         text = "".join(ch for ch in text if "\u05D0" <= ch <= "\u05EA")
         return apply_finals(text)
+    if mode == "relaxed":
+        text = text.translate(SENTENCE_PUNCT)
     if mode != "strict_finals":
         text = apply_finals(text)
     if mode == "relaxed":
