@@ -1,6 +1,6 @@
 /** On-device mirror of apps/api/biti/grading.py. Server remains authoritative when online. */
 
-import { normalizeHebrew, type NormalizeMode } from "../../hebrew-text/src/index.ts";
+import { gradeTranslit, hasHebrew, normalizeHebrew, type NormalizeMode } from "../../hebrew-text/src/index.ts";
 
 export type DiffSpan = { start: number; end: number; expected: string; got: string };
 
@@ -115,9 +115,28 @@ export function gradeOrder(answer: unknown, accepted: string[], mode: NormalizeM
   return result("incorrect", 0, ["order_mismatch"], { normalized_answer: normA.join(" ") });
 }
 
+/**
+ * Latin-letter answer for a typing exercise. Accepts any reasonable spelling of the stored
+ * transliteration (case, apostrophes, hyphens, kh/ch/h, ts/tz, doubled letters, ...).
+ */
+export function gradeLatin(answer: string, acceptedTranslit: string[]): GradeResult {
+  if (answer.length > 500) return result("incorrect", 0, ["too_long"]);
+  const g = gradeTranslit(answer, acceptedTranslit);
+  if (g.result === "correct") return result("correct", 1, ["translit_exact_after_norm"], { normalized_answer: g.normalized });
+  if (g.result === "almost") return result("almost", 0, ["translit_near_miss"], { normalized_answer: g.normalized });
+  return result("incorrect", 0, [g.normalized ? "translit_mismatch" : "empty"], { normalized_answer: g.normalized });
+}
+
+export function acceptedTranslitFor(exercise: Record<string, unknown>): string[] {
+  const raw = exercise.accepted_translit;
+  return Array.isArray(raw) ? raw.map(String).filter(Boolean) : [];
+}
+
+export type AnswerMode = "he" | "latin";
+
 export function gradeExercise(
   exercise: Record<string, unknown>,
-  payload: { value?: unknown; pairs?: Record<string, string> },
+  payload: { value?: unknown; pairs?: Record<string, string>; answer_mode?: AnswerMode },
   sourceLang = "en",
 ): GradeResult {
   const kind = String(exercise.type || "");
@@ -139,7 +158,13 @@ export function gradeExercise(
   if ((kind === "listen" || kind === "listen_type") && exercise.requires_audio) {
     return result("incorrect", 0, ["audio_unavailable"]);
   }
-  return gradeText(String(payload.value ?? ""), accepted, mode);
+  const typed = String(payload.value ?? "");
+  // Hebrew letters are always graded as Hebrew; anything else is read as transliteration when the learner chose Latin.
+  if (payload.answer_mode === "latin" && !hasHebrew(typed)) {
+    const translits = acceptedTranslitFor(exercise);
+    if (translits.length) return gradeLatin(typed, translits);
+  }
+  return gradeText(typed, accepted, mode);
 }
 
 export const PLACEMENT_ORDER = ["starter", "beginner", "elementary", "intermediate"] as const;
@@ -152,12 +177,21 @@ export const PLACEMENT_ORDER = ["starter", "beginner", "elementary", "intermedia
 export function gradePlacement(
   answers: Record<string, string>,
   accepted: Record<string, string[]>,
-  opts: { levels?: Record<string, string>; passRatio?: number; maxLevel?: string } = {},
+  opts: {
+    levels?: Record<string, string>;
+    passRatio?: number;
+    maxLevel?: string;
+    answerMode?: AnswerMode;
+    /** Accepted Latin spellings per placement item, used when answerMode is "latin". */
+    translits?: Record<string, string[]>;
+  } = {},
 ): { score: number; level: string; skipped: boolean; passed: string[] } {
   let score = 0;
   const right: Record<string, boolean> = {};
   for (const [id, forms] of Object.entries(accepted)) {
-    right[id] = gradeText(answers[id] || "", forms).result === "correct";
+    const typed = answers[id] || "";
+    const latin = opts.answerMode === "latin" && typed && !hasHebrew(typed) && opts.translits?.[id]?.length;
+    right[id] = (latin ? gradeLatin(typed, opts.translits![id]) : gradeText(typed, forms)).result === "correct";
     if (right[id]) score += 1;
   }
   if (!opts.levels) return { score, level: score <= 1 ? "starter" : "beginner", skipped: false, passed: [] };
