@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
+import { BackupCard } from "@/components/BackupCard";
 import { Shell } from "@/components/Shell";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -90,6 +91,7 @@ function ProfileInner() {
           </Pressable>
         ))}
       </View>
+      <BackupCard />
       <Link href="/privacy" asChild>
         <Pressable
           testID="privacy-link"

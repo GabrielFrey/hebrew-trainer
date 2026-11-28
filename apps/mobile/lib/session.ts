@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import type { User } from "./api";
 import { newId } from "./id";
+import { kvGet, kvSet } from "./storage";
+import { pruneAttempts } from "./storage-core";
 
 export { newId };
 
@@ -66,10 +68,12 @@ async function writeRaw(key: string, value: string | null): Promise<void> {
 
 export async function loadSession(): Promise<LocalSession | null> {
   if (memory) return memory;
-  const raw = await readRaw(KEY);
+  const raw = await kvGet(KEY);
   if (raw) {
     try {
-      memory = JSON.parse(raw) as LocalSession;
+      const parsed = JSON.parse(raw) as LocalSession;
+      parsed.attempts = pruneAttempts(parsed.attempts || {});
+      memory = parsed;
       return memory;
     } catch {
       /* ignore */
@@ -83,10 +87,15 @@ export async function loadSession(): Promise<LocalSession | null> {
   return null;
 }
 
-export async function saveSession(next: LocalSession | null): Promise<void> {
+/**
+ * Persist progress. Returns false when the device refused the write: the in-memory copy stays
+ * current and the shell shows a "progress not saved" banner (see lib/storage health).
+ */
+export async function saveSession(next: LocalSession | null): Promise<boolean> {
   memory = next;
-  await writeRaw(KEY, next ? JSON.stringify(next) : null);
+  const ok = await kvSet(KEY, next ? JSON.stringify(next) : null);
   await writeRaw(LEGACY_TOKEN, next?.token || null);
+  return ok;
 }
 
 export function peekSession(): LocalSession | null {
@@ -103,7 +112,7 @@ export async function saveToken(value: string | null): Promise<void> {
   if (!value) {
     if (memory) {
       memory = { ...memory, token: null, source: "local" };
-      await writeRaw(KEY, JSON.stringify(memory));
+      await kvSet(KEY, JSON.stringify(memory));
     }
     await writeRaw(LEGACY_TOKEN, null);
     return;

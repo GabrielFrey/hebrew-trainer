@@ -1,13 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
-import * as SecureStore from "expo-secure-store";
 import { DEFAULTS, parsePrefs, type AnswerMode, type Prefs } from "./prefs-core";
+import { kvGet, kvSet } from "./storage";
 
 export type { AnswerMode, Prefs };
 
 /**
  * Learner preferences that outlive a session: how typed answers are entered and which reading aids
- * show. Stored on the device only (localStorage on web, the keychain on native).
+ * show. Stored on the device only (localStorage on web, SQLite on native).
  */
 
 const KEY = "biti_prefs_v1";
@@ -16,36 +15,12 @@ let state: Prefs = DEFAULTS;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function webStore(): Storage | null {
-  if (Platform.OS !== "web") return null;
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 async function readRaw(): Promise<string | null> {
-  const web = webStore();
-  if (web) return web.getItem(KEY);
-  try {
-    return await SecureStore.getItemAsync(KEY);
-  } catch {
-    return null;
-  }
+  return kvGet(KEY);
 }
 
 async function writeRaw(value: string): Promise<void> {
-  const web = webStore();
-  if (web) {
-    web.setItem(KEY, value);
-    return;
-  }
-  try {
-    await SecureStore.setItemAsync(KEY, value);
-  } catch {
-    /* keychain unavailable: the choice then lasts until the app closes */
-  }
+  await kvSet(KEY, value);
 }
 
 export async function loadPrefs(): Promise<Prefs> {
