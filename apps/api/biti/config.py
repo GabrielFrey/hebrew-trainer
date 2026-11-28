@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "gpt-4.1-mini"
     llm_daily_token_budget: int = 80_000
+    llm_completion_token_reserve: int = 200
+    llm_requests_per_hour: int = 30
+    tutor_cache_entries: int = 256
     llm_timeout_seconds: int = 12
     # Feature flag for the mobile "ask the tutor" button on offline curriculum items (POST /tutor/item). Off by default.
     tutor_items_enabled: bool = False

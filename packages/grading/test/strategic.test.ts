@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { audioKey, downloadPlan, findAudio, validatePack, validRef, type AudioIndex, type AudioPack } from "../../../apps/mobile/lib/audio-core.ts";
+import { audioKey, downloadPlan, findAudio, sha256Matches, validatePack, validRef, type AudioIndex, type AudioPack } from "../../../apps/mobile/lib/audio-core.ts";
+import { reminderMinute, shouldAskReminderPermission, streakAtRisk } from "../../../apps/mobile/lib/reminders-core.ts";
 import { FREE, StubEntitlementProvider, isActive, needsPlus, parseState, PREMIUM_STAGES } from "../../../apps/mobile/lib/entitlements-core.ts";
 import { DEFAULTS } from "../../../apps/mobile/lib/flags-core.ts";
 
@@ -66,6 +67,42 @@ test("entitlements: with the paywall on only B1+ stages need Plus, finished less
   const plus = { plus: true, expiresAt: "2027-01-01T00:00:00Z", source: "store" as const };
   assert.equal(needsPlus({ paywall: true, stageId: "advanced", state: plus, now: new Date("2026-12-01") }), false);
   assert.equal(isActive(plus, new Date("2027-02-01")), false);
+});
+
+test("audio: a cached clip plays only when its sha256 matches", () => {
+  const hash = "a".repeat(64);
+  assert.equal(sha256Matches(hash, null), true);
+  assert.equal(sha256Matches(hash, undefined), true);
+  assert.equal(sha256Matches(hash, hash), true);
+  assert.equal(sha256Matches(hash.toUpperCase(), `sha256:${hash}`), true);
+  assert.equal(sha256Matches("b".repeat(64), hash), false);
+  assert.equal(sha256Matches(null, hash), false);
+  assert.equal(sha256Matches(hash, "not-a-hash"), false);
+  const playback = readFileSync(join(root, "apps/mobile/lib/audio.ts"), "utf8");
+  assert.match(playback, /sha256Matches/);
+});
+
+test("audio: 1.0 does not link a native player or a notification module", () => {
+  const pkg = JSON.parse(readFileSync(join(root, "apps/mobile/package.json"), "utf8")) as { dependencies?: Record<string, string> };
+  for (const name of ["expo-audio", "expo-av", "expo-notifications", "expo-file-system"]) {
+    assert.equal(pkg.dependencies?.[name], undefined, name);
+  }
+});
+
+test("reminders: permission waits until the third lesson, and the streak nudge is evening-only", () => {
+  const base = { flagOn: true, adapterReady: true, lessonsDone: 3, alreadyAsked: false };
+  assert.equal(shouldAskReminderPermission(base), true);
+  assert.equal(shouldAskReminderPermission({ ...base, lessonsDone: 2 }), false);
+  assert.equal(shouldAskReminderPermission({ ...base, alreadyAsked: true }), false);
+  assert.equal(shouldAskReminderPermission({ ...base, flagOn: false }), false);
+  assert.equal(shouldAskReminderPermission({ ...base, adapterReady: false }), false);
+  assert.equal(reminderMinute(19, 30), 19 * 60 + 30);
+  assert.equal(reminderMinute(24, 0), null);
+  assert.equal(reminderMinute(19, 1.5), null);
+  assert.equal(streakAtRisk({ flagOn: true, studiedToday: false, minutesNow: 19 * 60, nudgeAtMinutes: 19 * 60 }), true);
+  assert.equal(streakAtRisk({ flagOn: true, studiedToday: false, minutesNow: 18 * 60, nudgeAtMinutes: 19 * 60 }), false);
+  assert.equal(streakAtRisk({ flagOn: true, studiedToday: true, minutesNow: 20 * 60, nudgeAtMinutes: 19 * 60 }), false);
+  assert.equal(streakAtRisk({ flagOn: false, studiedToday: false, minutesNow: 20 * 60, nudgeAtMinutes: 19 * 60 }), false);
 });
 
 test("entitlements: the stub provider never charges and exposes no prices", async () => {

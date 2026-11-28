@@ -35,3 +35,14 @@ test("phone uses a bottom tab bar, wide screens a side navigation, lessons are f
   assert.ok(shell.includes('testID="tab-bar"') && shell.includes('testID="side-nav"'));
   assert.match(src("app/learn/[slug].tsx"), /<Shell focused wideContent>/);
 });
+
+test("recognition choices hide transliteration until the answer is revealed", () => {
+  const lesson = src("app/learn/[slug].tsx");
+  const choice = lesson.split("\n").filter((line) => line.includes("<Translit") && line.includes("c.translit"));
+  assert.equal(choice.length, 1);
+  assert.match(choice[0], /show=\{translit && revealed\}/);
+});
+
+test("the 56px Hebrew prompt keeps line height room for niqqud", () => {
+  assert.match(src("app/learn/[slug].tsx"), /fontSize: 56, lineHeight: 84/);
+});
