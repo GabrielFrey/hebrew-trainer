@@ -163,6 +163,7 @@ export const he = {
     empty: "אין מה להציג.",
     retry: "לנסות שוב",
     unreachable: "לא הצלחנו להתחבר לשרת השיעורים. השיעורים שבמכשיר עדיין פועלים.",
+    saveFailed: "לא הצלחנו לשמור את ההתקדמות במכשיר. פנו מקום; התשובות נשמרות בזיכרון עד שהאפליקציה נסגרת.",
   },
   keyboard: { space: "רווח", backspace: "מחיקה", niqqud: "ניקוד", clear: "ניקוי" },
   practice: {
@@ -196,6 +197,14 @@ export const he = {
     offline: "כל השיעורים שמורים במכשיר ופועלים בלי אינטרנט.",
     version: "גרסה {version}",
     loadingCapabilities: "טוען יכולות…",
+    backupTitle: "גיבוי התקדמות",
+    backupNote: "אין חשבון, לכן ההתקדמות נשמרת רק במכשיר הזה. ייצאו גיבוי לפני החלפת טלפון או התנתקות.",
+    backupExport: "ייצוא התקדמות",
+    backupRestore: "שחזור מגיבוי",
+    backupPaste: "הדביקו כאן את טקסט הגיבוי",
+    backupApply: "שחזור",
+    backupRestored: "ההתקדמות שוחזרה.",
+    backupFailed: "זה לא גיבוי של ביתי, או שלא הצלחנו לשמור אותו.",
   },
   verbs: {
     title: "פעלים",

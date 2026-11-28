@@ -163,6 +163,7 @@ export const fr = {
     empty: "Rien ici pour l’instant.",
     retry: "Réessayer",
     unreachable: "Impossible de joindre le serveur de leçons. Les leçons sur cet appareil fonctionnent toujours.",
+    saveFailed: "Impossible d’enregistrer la progression sur l’appareil. Libérez de l’espace ; vos réponses restent en mémoire jusqu’à la fermeture de l’app.",
   },
   keyboard: { space: "Espace", backspace: "Effacer", niqqud: "Niqqud", clear: "Effacer tout" },
   practice: {
@@ -196,6 +197,14 @@ export const fr = {
     offline: "Toutes les leçons sont sur cet appareil et fonctionnent sans internet.",
     version: "Version {version}",
     loadingCapabilities: "Chargement des fonctions…",
+    backupTitle: "Sauvegarde de la progression",
+    backupNote: "Il n’y a pas de compte : la progression reste sur cet appareil. Exportez une sauvegarde avant de changer de téléphone ou de vous déconnecter.",
+    backupExport: "Exporter la progression",
+    backupRestore: "Restaurer une sauvegarde",
+    backupPaste: "Collez ici le texte de la sauvegarde",
+    backupApply: "Restaurer",
+    backupRestored: "Progression restaurée.",
+    backupFailed: "Ce n’est pas une sauvegarde Biti, ou elle n’a pas pu être enregistrée.",
   },
   verbs: {
     title: "Verbes",

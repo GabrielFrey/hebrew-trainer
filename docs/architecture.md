@@ -60,3 +60,11 @@ This workspace has no Docker daemon. The API therefore supports a **documented S
 ## What is not invented
 
 No iOS 27-only APIs, no fabricated Expo Glass APIs, no fake TTS, no fabricated pronunciation scores, no silent LLM. Missing providers return a typed `unavailable` capability.
+
+## On-device progress storage (1.0)
+
+Offline progress (`biti_session_v1`) and preferences (`biti_prefs_v1`) live in SQLite (`biti.db`, table `kv`) on iOS and Android, and in `localStorage` on web (`apps/mobile/lib/storage*.ts`). Builds before 1.0 kept them in SecureStore; on first launch the values are copied to SQLite and removed from the keychain only after they read back. SecureStore keeps only a remote session token, if one ever exists.
+
+- Every write reports success. Two failed attempts turn the storage health red and the shell shows a "progress could not be saved" banner; the in-memory copy stays current.
+- Finished lesson attempts are deleted on completion and at most 10 unfinished ones are kept, so the stored JSON stays small.
+- Profile → "Back up progress" exports a JSON backup (share sheet, or a download on web) without the session token, and restores one by pasting it back.

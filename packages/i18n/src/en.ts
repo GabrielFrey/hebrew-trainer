@@ -163,6 +163,7 @@ export const en = {
     empty: "Nothing here yet.",
     retry: "Try again",
     unreachable: "Could not reach the lesson server. Lessons on this device still work.",
+    saveFailed: "Progress could not be saved on this device. Free up some space; your answers stay in memory until the app closes.",
   },
   keyboard: { space: "Space", backspace: "Backspace", niqqud: "Niqqud", clear: "Clear" },
   practice: {
@@ -196,6 +197,14 @@ export const en = {
     offline: "All lessons are on this device and work without internet.",
     version: "Version {version}",
     loadingCapabilities: "Loading capabilities…",
+    backupTitle: "Back up progress",
+    backupNote: "There is no account, so progress lives only on this device. Export a backup before you change phones or sign out.",
+    backupExport: "Export progress",
+    backupRestore: "Restore from backup",
+    backupPaste: "Paste the backup text here",
+    backupApply: "Restore",
+    backupRestored: "Progress restored.",
+    backupFailed: "This is not a Biti backup, or it could not be saved.",
   },
   verbs: {
     title: "Verb explorer",

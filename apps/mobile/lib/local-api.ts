@@ -300,6 +300,8 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
         review.push({ id: e.id, prompt: (e as { prompt?: Record<string, string> }).prompt, he: acc[0] });
       }
     }
+    // A finished attempt is never replayed; dropping it keeps the stored progress small.
+    delete session.attempts[attempt.id];
     await saveSession(session);
     return {
       accuracy,
