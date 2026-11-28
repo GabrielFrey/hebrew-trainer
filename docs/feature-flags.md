@@ -9,3 +9,12 @@ For a development build set `EXPO_PUBLIC_FLAGS`, e.g. `EXPO_PUBLIC_FLAGS="paywal
 | `lessonReviews` | on | Up to two due review words appear as optional extra questions in a lesson. |
 | `heartsGate` | off | At 0 hearts a new lesson asks the learner to practise or wait for regen. Off: hearts regenerate but never block. |
 | `reminders` | off | Daily local reminder. Needs `expo-notifications` installed and an adapter registered (see `lib/reminders.ts`); 1.0 ships without the module so the iOS build gets no push entitlement. |
+| `recordedAudio` | off | Speaker buttons on the teach card, the big prompt and dialogue lines, only for items that have a **recorded native-speaker** clip in `content/audio/index.json`. 1.0 ships an empty index, so even with the flag on nothing appears. Web plays through `HTMLAudioElement`; native playback/offline downloads need an adapter (`setAudioPlayer`, `setAudioStore`). No TTS. See `docs/audio.md`. |
+| `paywall` | off | Biti Plus: `/plus` screen, a "Plus" chip on B1+ stages (Vocabulary II/III, Idioms, Literary), `plus_required` on starting such a lesson, a Plus row in Profile. Uses `StubEntitlementProvider`: no products, no prices, purchase always answers "not available". See `docs/monetization.md`. |
+| `tutor` | off | "Explain" button after a wrong answer, calling `POST /tutor/item` on the Biti API. Needs `EXPO_PUBLIC_API_URL` too, so the offline 1.0 build never calls it. The server endpoint is itself off unless `BITI_TUTOR_ITEMS_ENABLED=true`, and uses an LLM only when `BITI_LLM_BASE_URL` and `BITI_LLM_API_KEY` are set on the server (otherwise a static explanation). No keys live in the app. |
+
+## On-device intelligence (no flag needed, no network)
+
+- **FSRS-4.5 scheduling** for every learned word (`lib/fsrs.ts`), 90 % target retention.
+- **Error-pattern personalisation**: typed mistakes are classified (missing letter, similar letters, final forms…) and Practice offers drills on the weakest patterns.
+- **Adaptive difficulty** (`adaptive` flag, on): stage-test offer after strong lessons, review nudge after weak ones; distractors are picked by look-alike score.

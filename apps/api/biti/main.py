@@ -128,6 +128,17 @@ class TutorBody(BaseModel):
     message: str = ""
 
 
+class TutorItemBody(BaseModel):
+    """An exercise the learner got wrong on the device (the mobile app grades offline, so it sends the context)."""
+
+    ui_language: str = "en"
+    exercise_type: str = Field(default="type_he", max_length=40)
+    prompt: str = Field(default="", max_length=400)
+    expected: str = Field(default="", max_length=200)
+    answer: str = Field(default="", max_length=200)
+    result: str = Field(default="incorrect", pattern="^(correct|almost|incorrect)$")
+
+
 class EditorialBody(BaseModel):
     action: str
     comment: str = ""
@@ -818,6 +829,22 @@ async def tutor_explain(body: TutorBody, user: User = Depends(get_current_user),
         ]
     payload["awards_xp"] = False
     return payload
+
+
+@app.post("/tutor/item")
+async def tutor_item(body: TutorItemBody, user: User = Depends(get_current_user)) -> dict[str, Any]:
+    """Tutor feedback for an offline curriculum item. Behind BITI_TUTOR_ITEMS_ENABLED (off); LLM only when configured."""
+    if not get_settings().tutor_items_enabled:
+        raise HTTPException(404, "tutor_disabled")
+    grade = {"result": body.result, "diff": []}
+    prompt = (
+        f"Learner language={body.ui_language or user.ui_language}. Exercise type={body.exercise_type}. "
+        f"Question={body.prompt}. Expected={body.expected}. Learner answered={body.answer}. Explain the mistake briefly."
+    )
+    fb = await llm_feedback(prompt, body.answer)
+    if fb is None:
+        fb = static_explain(grade, {}, body.ui_language or user.ui_language)
+    return {**fb.model_dump(), "awards_xp": False}
 
 
 @app.post("/tutor/chat")

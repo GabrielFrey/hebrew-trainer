@@ -134,6 +134,8 @@ export type PathStage = {
   /** Optional side track (slang, idioms, literary) that does not block the main path. */
   section?: boolean;
   opens_after?: string;
+  /** Paywall flag only: this stage needs Biti Plus. */
+  plus?: boolean;
 };
 
 function unreachableMessage(): string {

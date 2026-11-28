@@ -12,6 +12,7 @@ import { t, type UiLang } from "./i18n";
 import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { ratingFor } from "./fsrs";
 import { flag } from "./flags";
+import { lessonNeedsPlus } from "./entitlements";
 import {
   adaptiveHint,
   addDailyLesson,
@@ -296,8 +297,10 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "GET" && path === "/curriculum/path") {
     const session = sessionOrThrow();
+    const built = buildPath(session);
     return {
-      ...buildPath(session),
+      ...built,
+      stages: built.stages.map((stage) => (lessonNeedsPlus(stage.id) ? { ...stage, plus: true } : stage)),
       daily: {
         xp: dailyXp(session.daily),
         goal: session.user.daily_goal_xp || 20,
@@ -326,6 +329,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!spec) throw new Error("not_found");
     const session = sessionOrThrow();
     if (!unlocked(slug, session.done, stageOverrides(session.user.motivation)) && !(slug in session.done)) throw new Error("locked");
+    if (lessonNeedsPlus(spec.level, slug in session.done)) throw new Error("plus_required");
     if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && !(slug in session.done)) throw new Error("no_hearts");
     const attempt: LocalAttempt = { id: newId("att"), slug, results: {}, combo: 0, hint_level: 0 };
     session.attempts[attempt.id] = attempt;
