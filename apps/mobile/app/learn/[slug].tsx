@@ -69,6 +69,7 @@ function Player() {
   const [combo, setCombo] = useState(0);
   const [expected, setExpected] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [shownAt, setShownAt] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +108,7 @@ function Player() {
     else if (current.type === "order_rtl" || current.type === "tiles") payload.value = order;
     else payload.value = value;
     payload.answer_mode = prefs.answerMode ?? "he";
+    payload.ms = Date.now() - shownAt;
     try {
       const res = await api<{ grade: Grade; hearts?: number; combo?: number; expected?: string | null }>(`/attempts/${attempt}/submit`, {
         method: "POST",
@@ -132,6 +134,7 @@ function Player() {
     setExplain(null);
     if (idx + 1 < exercises.length) {
       setIdx(idx + 1);
+      setShownAt(Date.now());
       return;
     }
     if (!attempt) return;
@@ -329,6 +332,7 @@ function Player() {
           setOrder={setOrder}
           niqqud={niqqud}
           translit={translit}
+          revealed={Boolean(grade)}
         />
         {grade ? <Feedback grade={grade} label={gradeLabel(grade.result, lang)} expected={expected} lang={lang} niqqud={niqqud} translit={translit} /> : null}
         {explain ? <Text style={{ backgroundColor: palette.sandDeep, padding: 10, borderRadius: 16 }}>{explain}</Text> : null}
@@ -503,6 +507,7 @@ function ExerciseBody({
   setOrder,
   niqqud,
   translit,
+  revealed,
 }: {
   exercise: Exercise;
   value: string;
@@ -513,6 +518,8 @@ function ExerciseBody({
   setOrder: (v: string[]) => void;
   niqqud: boolean;
   translit: boolean;
+  /** True once the answer is graded: reading aids that would give the answer away appear only then. */
+  revealed: boolean;
 }) {
   const palette = usePalette();
   const { lang } = useAuth();
@@ -545,7 +552,8 @@ function ExerciseBody({
               {c.he ? (
                 <>
                   <HebrewText pointed={c.pointed} showNiqqud={niqqud}>{c.he}</HebrewText>
-                  <Translit he={c.pointed || c.he} text={c.translit} show={translit} align="right" />
+                  {/* Recognition: the transliteration would give the answer away, so it shows only after checking. */}
+                  <Translit he={c.pointed || c.he} text={c.translit} show={translit && revealed} align="right" />
                 </>
               ) : (
                 <Text style={{ color: palette.ink }}>{text || id}</Text>

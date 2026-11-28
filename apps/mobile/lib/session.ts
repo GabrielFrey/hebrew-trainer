@@ -27,6 +27,14 @@ export type LocalSession = {
   badges: string[];
   srs?: Record<string, import("./offline-content").SrsCard>;
   daily?: import("./offline-content").DailyXp;
+  daily_lessons?: import("./progress-core").DailyLessons;
+  streak?: import("./progress-core").StreakState;
+  /** Heart regeneration clock (ms epoch of the last heart change). */
+  heart_clock?: number;
+  /** Accuracy of recent lessons (adaptive difficulty), newest last. */
+  history?: number[];
+  /** Error-pattern counts for personalised practice. */
+  errors?: Record<string, number>;
   apiBase?: string;
 };
 

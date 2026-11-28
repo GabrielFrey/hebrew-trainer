@@ -63,6 +63,8 @@ export type User = {
   league: string;
   level: string;
   daily_goal_xp: number;
+  /** Daily goal in lessons (1–3), chosen in onboarding. */
+  daily_goal_lessons?: number;
   niqqud_default: boolean;
   translit_default: boolean;
   course_id?: string;

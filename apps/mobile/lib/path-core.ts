@@ -1,6 +1,10 @@
 /** Pure path + placement logic (no React Native imports) so it runs under node:test. */
 import type { PathNode, PathStage, User } from "./api";
 import type { LocalSession } from "./session";
+import { stageOverrides } from "./progress-core.ts";
+
+/** Per-learner stage openers, e.g. { slang: "beginner" } for learners moving to Israel. */
+export type Overrides = Record<string, string>;
 
 export type PathCatalog = {
   gateKinds: string[];
@@ -26,19 +30,20 @@ function lessonBySlug(slug: string): CatalogLesson | undefined {
   return bySlug.get(slug);
 }
 
-function opener(stageId: string): string | null {
+function opener(stageId: string, overrides: Overrides = {}): string | null {
   const idx = catalog.levels.findIndex((row) => row.id === stageId);
   if (idx <= 0) return null;
+  if (overrides[stageId] && catalog.levels.some((row) => row.id === overrides[stageId])) return overrides[stageId];
   const level = catalog.levels[idx];
   if (level.opensAfter) return level.opensAfter;
   for (let i = idx - 1; i >= 0; i--) if (!catalog.levels[i].section) return catalog.levels[i].id;
   return null;
 }
 
-function stageOpen(stageId: string, done: Record<string, number>): boolean {
+function stageOpen(stageId: string, done: Record<string, number>, overrides: Overrides = {}): boolean {
   const idx = catalog.levels.findIndex((row) => row.id === stageId);
   if (idx <= 0) return true;
-  const prev = opener(stageId);
+  const prev = opener(stageId, overrides);
   const gate = prev ? (catalog.checkpointSlugs as Record<string, string>)[prev] : undefined;
   if (!gate) return false;
   return (done[gate] || 0) + 1e-9 >= PASS;
@@ -49,15 +54,15 @@ function opensNext(stageId: string): string[] {
   return catalog.levels.filter((row) => opener(row.id) === stageId).map((row) => row.id);
 }
 
-function unlocked(slug: string, done: Record<string, number>): boolean {
+function unlocked(slug: string, done: Record<string, number>, overrides: Overrides = {}): boolean {
   const spec = lessonBySlug(slug);
   if (!spec) return false;
-  if (!stageOpen(spec.level, done)) return false;
+  if (!stageOpen(spec.level, done, overrides)) return false;
   if (isGate(spec.kind)) return true;
   for (const prereq of spec.prerequisites || []) {
     if (prereq in done) continue;
     const prev = lessonBySlug(prereq);
-    if (prev && prev.level !== spec.level && stageOpen(spec.level, done)) continue;
+    if (prev && prev.level !== spec.level && stageOpen(spec.level, done, overrides)) continue;
     return false;
   }
   return true;
@@ -66,6 +71,7 @@ function unlocked(slug: string, done: Record<string, number>): boolean {
 
 function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStage[]; current_slug: string | null } {
   const { done } = session;
+  const ov = stageOverrides(session.user?.motivation);
   const titles = catalog.stageTitles as Record<string, Record<string, string>>;
   const nodes: PathNode[] = catalog.lessons.map((spec) => ({
     slug: spec.slug,
@@ -73,7 +79,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
     track: spec.track,
     level: spec.level,
     kind: spec.kind,
-    unlocked: unlocked(spec.slug, done),
+    unlocked: unlocked(spec.slug, done, ov),
     completed: (done[spec.slug] || 0) + 1e-9 >= PASS,
     accuracy: done[spec.slug],
     prerequisites: spec.prerequisites,
@@ -95,7 +101,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
     };
     const publishedTotal = lessons.length + (checkpoint.status === "published" ? 1 : 0);
     const completedN = lessons.filter((n) => n.completed).length + (checkpoint.completed ? 1 : 0);
-    const opensAfter = opener(level.id);
+    const opensAfter = opener(level.id, ov);
     return {
       id: level.id,
       ulpan: level.ulpan,
@@ -103,7 +109,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
       title: titles[level.id] || { en: level.id },
       progress: { completed: completedN, published: publishedTotal },
       planned_count: 0,
-      open: stageOpen(level.id, done),
+      open: stageOpen(level.id, done, ov),
       badge: session.badges.includes(level.id),
       nodes: lessons,
       checkpoint,

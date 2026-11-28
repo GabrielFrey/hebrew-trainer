@@ -47,8 +47,9 @@ test("review + practice tabs work from local SRS store", () => {
   const g = gradeExercise({ type: "type_he", accepted: card.accepted, mode: "relaxed" }, { value: "שלום" }, "en");
   assert.equal(g.result, "correct");
   const next = scheduleCard(card, true, "2026-10-23");
-  assert.equal(next.due_day, "2026-10-26");
-  assert.equal(scheduleCard(next, false, "2026-10-26").due_day, "2026-10-27");
+  // FSRS-4.5 default parameters: first "good" review → stability 3.71 days → due in 4 days.
+  assert.equal(next.due_day, "2026-10-27");
+  assert.equal(scheduleCard(next, false, "2026-10-27").due_day, "2026-10-28");
 });
 
 test("local-api serves every tab path offline", () => {
