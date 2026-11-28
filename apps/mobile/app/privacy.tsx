@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, Text } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { usePalette } from "@/lib/theme";
 
 const UPDATED = "2026-11-28";
@@ -25,7 +26,7 @@ export default function Privacy() {
         backgroundColor: palette.sand,
       }}
     >
-      <Text style={{ fontSize: 32, fontWeight: "700", color: palette.ink }}>{t(lang, "privacy.title")}</Text>
+      <ScreenTitle>{t(lang, "privacy.title")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "privacy.updated", { date: UPDATED })}</Text>
       <Text style={block}>{t(lang, "privacy.intro")}</Text>
       <Text style={block}>{t(lang, "privacy.device")}</Text>

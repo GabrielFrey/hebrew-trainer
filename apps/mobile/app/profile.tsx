@@ -5,6 +5,7 @@ import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
 import { BitiMascot } from "@/components/BitiMascot";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell, useWide } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -45,7 +46,7 @@ function ProfileInner() {
     refresh().catch(() => undefined);
     api<Stats>("/me/stats").then(setStats).catch(() => undefined);
   }, [refresh]);
-  if (!user) return <Text>{t(lang, "states.loading")}</Text>;
+  if (!user) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const version = Constants.expoConfig?.version || "1.0.0";
   const courseKey = COURSE_KEY[user.course_id || "he-en"] || "onboarding.courseHeEn";
   const currentGoal = goal ?? user.daily_goal_lessons ?? 1;
@@ -68,7 +69,7 @@ function ProfileInner() {
       style={{ minHeight: 48, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}
     >
       <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{label}</Text>
-      <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: on ? palette.indigo : palette.sandDeep, alignItems: on ? "flex-end" : "flex-start" }}>
+      <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: on ? palette.indigo : palette.track, alignItems: on ? "flex-end" : "flex-start" }}>
         <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: palette.paper }} />
       </View>
     </Pressable>
@@ -83,7 +84,7 @@ function ProfileInner() {
         ["🧠", String(stats?.words ?? "–"), t(lang, "profile.statWords")],
       ].map(([icon, value, label]) => (
         <View key={label} style={{ flexBasis: "46%", flexGrow: 1, backgroundColor: palette.paper, borderRadius: 20, padding: 16, gap: 4 }}>
-          <Text style={{ fontSize: 22 }}>{icon}</Text>
+          <Text style={{ fontSize: 22, color: palette.ink }}>{icon}</Text>
           <Text style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{value}</Text>
           <Text style={{ fontSize: 14, color: palette.inkSoft }}>{label}</Text>
         </View>
@@ -104,7 +105,7 @@ function ProfileInner() {
               accessibilityRole="radio"
               accessibilityState={{ selected: currentGoal === n }}
               onPress={() => void chooseGoal(n)}
-              style={{ flex: 1, minHeight: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: currentGoal === n ? palette.indigo : palette.sandDeep, backgroundColor: currentGoal === n ? palette.sand : palette.paper }}
+              style={{ flex: 1, minHeight: 44, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: currentGoal === n ? palette.indigo : palette.line, backgroundColor: currentGoal === n ? palette.sand : palette.paper }}
             >
               <Text style={{ color: palette.ink, fontWeight: currentGoal === n ? "700" : "500" }}>{t(lang, "profile.goalN", { n })}</Text>
             </Pressable>
@@ -177,7 +178,7 @@ function ProfileInner() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <BitiMascot size={72} mood="happy" lang={lang} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{user.display_name}</Text>
+          <ScreenTitle>{user.display_name}</ScreenTitle>
           <Text style={{ color: palette.inkSoft, fontSize: 15 }}>
             {t(lang, courseKey)}
             {["he-uk", "he-es", "he-fr"].includes(user.course_id || "") ? ` · ${t(lang, "onboarding.betaBadge")}` : ""}

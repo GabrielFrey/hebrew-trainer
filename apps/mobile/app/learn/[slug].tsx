@@ -12,6 +12,7 @@ import { LessonHud } from "@/components/LessonHud";
 import { Shell, useWide } from "@/components/Shell";
 import { Translit } from "@/components/Translit";
 import { api, remoteEnabled, userFacingError, type Exercise, type Lesson } from "@/lib/api";
+import { GlassSurface } from "@/lib/glass";
 import { useAuth } from "@/lib/auth";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, type UiLang } from "@/lib/i18n";
@@ -265,7 +266,7 @@ function Player() {
       <View style={{ gap: 14 }}>
         <TopBar onClose={close} lang={lang} />
         <View testID="checkpoint-start" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 10 }}>
-          <Text style={{ fontSize: 44 }}>🏆</Text>
+          <Text style={{ fontSize: 44, color: palette.ink }}>🏆</Text>
           <Text style={{ color: palette.inkSoft, fontSize: 14, fontWeight: "600" }}>
             {stageTitle} · {lesson.cefr}
           </Text>
@@ -402,16 +403,20 @@ function TopBar({ onClose, lang, onReading, children }: { onClose: () => void; l
   const palette = usePalette();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-      <Pressable testID="lesson-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 26, color: palette.inkSoft }}>✕</Text>
-      </Pressable>
+      <GlassSurface style={{ width: 44, height: 44, borderRadius: 22 }}>
+        <Pressable testID="lesson-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ fontSize: 22, color: palette.ink }}>✕</Text>
+        </Pressable>
+      </GlassSurface>
       <View style={{ flex: 1 }}>{children}</View>
       {onReading ? (
-        <Pressable testID="reading-aids" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.readingAids")} onPress={onReading} hitSlop={8} style={{ minWidth: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: palette.line }}>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: palette.indigo }} {...({ lang: "he" } as object)}>
-            אָ
-          </Text>
-        </Pressable>
+        <GlassSurface style={{ width: 44, height: 44, borderRadius: 22 }}>
+          <Pressable testID="reading-aids" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.readingAids")} onPress={onReading} hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: palette.ink }} {...({ lang: "he" } as object)}>
+              אָ
+            </Text>
+          </Pressable>
+        </GlassSurface>
       ) : null}
     </View>
   );
@@ -423,7 +428,7 @@ function ReadingToggles({ lang }: { lang: UiLang }) {
   const row = (testID: string, label: string, on: boolean, toggle: () => void) => (
     <Pressable testID={testID} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={toggle} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, gap: 12 }}>
       <Text style={{ color: palette.ink, fontSize: 16 }}>{label}</Text>
-      <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? palette.indigo : palette.sandDeep, alignItems: on ? "flex-end" : "flex-start" }}>
+      <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? palette.indigo : palette.track, alignItems: on ? "flex-end" : "flex-start" }}>
         <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: palette.paper }} />
       </View>
     </Pressable>
@@ -442,7 +447,7 @@ function ActionBar({ children }: { children: React.ReactNode }) {
 
 export function PrimaryButton({ label, onPress, disabled, testID, tone = "olive" }: { label: string; onPress: () => void; disabled?: boolean; testID?: string; tone?: "olive" | "rust" | "gold" }) {
   const palette = usePalette();
-  const bg = tone === "rust" ? palette.pomegranate : tone === "gold" ? palette.gold : palette.olive;
+  const bg = disabled ? palette.sandDeep : tone === "rust" ? palette.pomegranate : tone === "gold" ? palette.gold : palette.olive;
   return (
     <Pressable
       testID={testID}
@@ -451,9 +456,9 @@ export function PrimaryButton({ label, onPress, disabled, testID, tone = "olive"
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      style={{ minHeight: 54, borderRadius: 999, backgroundColor: bg, opacity: disabled ? 0.45 : 1, justifyContent: "center", paddingHorizontal: 24 }}
+      style={{ minHeight: 48, borderRadius: 999, backgroundColor: bg, justifyContent: "center", paddingHorizontal: 24 }}
     >
-      <Text style={{ color: palette.paper, fontSize: 18, fontWeight: "700", textAlign: "center" }}>{label}</Text>
+      <Text style={{ color: disabled ? palette.ink : palette.paper, fontSize: 18, fontWeight: "700", textAlign: "center" }}>{label}</Text>
     </Pressable>
   );
 }
@@ -461,8 +466,8 @@ export function PrimaryButton({ label, onPress, disabled, testID, tone = "olive"
 export function SecondaryButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   const palette = usePalette();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderColor: palette.indigo, justifyContent: "center", paddingHorizontal: 20 }}>
-      <Text style={{ color: palette.indigo, fontSize: 16, fontWeight: "600", textAlign: "center" }}>{label}</Text>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.paper, justifyContent: "center", paddingHorizontal: 20 }}>
+      <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "600", textAlign: "center" }}>{label}</Text>
     </Pressable>
   );
 }
@@ -495,7 +500,7 @@ function Teach({
   return (
     <View testID="lesson-teach" style={{ gap: 18 }}>
       <TopBar onClose={onClose} lang={lang}>
-        <View style={{ height: 14, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+        <View style={{ height: 14, borderRadius: 999, backgroundColor: palette.track, overflow: "hidden" }}>
           <View style={{ width: `${Math.round(((i + 1) / Math.max(1, total)) * 100)}%`, height: "100%", backgroundColor: palette.indigo }} />
         </View>
       </TopBar>
@@ -609,7 +614,7 @@ function WordList({ lesson, lang, niqqud, translit }: { lesson: Lesson; lang: Ui
     <View testID="word-list" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 18, gap: 10 }}>
       <Text style={{ fontWeight: "700", color: palette.ink, fontSize: 17 }}>{heading}</Text>
       {lesson.vocabulary.map((v, i) => (
-        <View key={`${v.lemma}-${i}`} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: palette.sandDeep, paddingTop: i ? 8 : 0 }}>
+        <View key={`${v.lemma}-${i}`} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: palette.line, paddingTop: i ? 8 : 0 }}>
           <HebrewText pointed={v.pointed} showNiqqud={niqqud} style={{ fontSize: 22, lineHeight: 34 }}>{String(v.lemma || "")}</HebrewText>
           <Translit he={v.pointed || v.lemma} text={v.translit} show={translit} align="right" />
           <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{glossOf(v, lang)}</Text>
@@ -684,7 +689,7 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
 function Stat({ label, value }: { label: string; value: string }) {
   const palette = usePalette();
   return (
-    <View style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: palette.sandDeep, padding: 12, alignItems: "center", gap: 2 }}>
+    <View style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: palette.line, padding: 12, alignItems: "center", gap: 2 }}>
       <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{label}</Text>
       <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "700" }}>{value}</Text>
     </View>
@@ -752,7 +757,7 @@ function MatchTap({
     justifyContent: "center" as const,
     borderWidth: 2,
     borderBottomWidth: 4,
-    borderColor: active ? palette.indigo : done ? palette.olive : palette.sandDeep,
+    borderColor: active ? palette.indigo : done ? palette.olive : palette.line,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -778,7 +783,7 @@ function MatchTap({
                   setPairs({ ...pairs, [picked]: gloss });
                   setPicked(null);
                 }}
-                style={[tile(false, taken), { opacity: !picked && !taken ? 0.85 : 1 }]}
+                style={tile(false, taken)}
               >
                 <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 22, textAlign: "center" }}>{gloss}</Text>
               </Pressable>
@@ -852,7 +857,7 @@ function TracePad({ exercise, value, setValue }: { exercise: Exercise; value: st
   }
   return (
     <View testID="trace-pad" style={{ gap: 8 }}>
-      <Text style={{ color: palette.inkSoft, textAlign: "center", fontSize: 48 }} {...({ lang: "he" } as object)}>
+      <Text style={{ color: palette.ink, textAlign: "center", fontSize: 48 }} {...({ lang: "he" } as object)}>
         {glyph.char}
       </Text>
       <HandwritingCanvas onChange={onStrokes} hint={t(lang, "lesson.writeHint")} resetKey={`${exercise.id}-${reset}`} />
@@ -935,7 +940,7 @@ function ExerciseBody({
           const isAnswer = revealed && expected != null && (expected === text || expected === c.he || expected === c.pointed);
           const wrongPick = revealed && selected && grade?.result !== "correct";
           const rightPick = revealed && selected && grade?.result === "correct";
-          const border = rightPick || isAnswer ? palette.correct : wrongPick ? palette.incorrect : selected ? palette.indigo : palette.sandDeep;
+          const border = rightPick || isAnswer ? palette.correct : wrongPick ? palette.incorrect : selected ? palette.indigo : palette.line;
           const bg = rightPick || isAnswer ? palette.correctBg : wrongPick ? palette.incorrectBg : selected ? palette.sand : palette.paper;
           return (
             <Pressable
@@ -984,7 +989,7 @@ function ExerciseBody({
     const tile = { minHeight: 52, justifyContent: "center" as const, borderRadius: 14, paddingHorizontal: 14, borderWidth: 2, borderBottomWidth: 4 };
     return (
       <View {...({ dir: "rtl" } as object)} style={{ gap: 14 }}>
-        <View testID="order-answer" style={{ minHeight: 64, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, borderBottomWidth: 2, borderColor: palette.sandDeep, paddingVertical: 8 }}>
+        <View testID="order-answer" style={{ minHeight: 64, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, borderBottomWidth: 2, borderColor: palette.line, paddingVertical: 8 }}>
           {order.map((tok, i) => (
             <Pressable
               key={`${tok}-${i}`}
@@ -1010,7 +1015,7 @@ function ExerciseBody({
                 accessibilityState={{ disabled: used || revealed }}
                 disabled={used || revealed}
                 onPress={() => setOrder([...order, tok])}
-                style={[tile, { backgroundColor: used ? palette.sandDeep : palette.paper, borderColor: palette.sandDeep, opacity: used ? 0.35 : 1 }]}
+                style={[tile, { backgroundColor: used ? palette.sandDeep : palette.paper, borderColor: palette.line }]}
               >
                 <HebrewText showNiqqud={niqqud} style={{ fontSize: 24, lineHeight: 36, textAlign: "center" }}>{tok}</HebrewText>
                 <Translit he={tok} show={translit} align="center" style={{ fontSize: 12, lineHeight: 16 }} />
@@ -1041,7 +1046,7 @@ function ExerciseBody({
           spellCheck={false}
           placeholder={t(lang, "lesson.latinPlaceholder")}
           placeholderTextColor={palette.inkSoft}
-          style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 24, lineHeight: 34, textAlign: "left", writingDirection: "ltr", color: palette.ink }}
+          style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 24, lineHeight: 34, textAlign: "left", writingDirection: "ltr", color: palette.ink }}
           {...({ lang: "en", dir: "ltr" } as object)}
         />
       ) : (
@@ -1055,7 +1060,7 @@ function ExerciseBody({
             editable={!revealed}
             autoCapitalize="none"
             autoCorrect={false}
-            style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 34, lineHeight: 52, textAlign: "right", writingDirection: "rtl", color: palette.ink, fontFamily: "NotoSansHebrew_400Regular" }}
+            style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 34, lineHeight: 52, textAlign: "right", writingDirection: "rtl", color: palette.ink, fontFamily: "NotoSansHebrew_400Regular" }}
             {...({ lang: "he", dir: "rtl" } as object)}
           />
           {!revealed ? <HebrewKeyboard value={value} onChange={setValue} preview={false} /> : null}

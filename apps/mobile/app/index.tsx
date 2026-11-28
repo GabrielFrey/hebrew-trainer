@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
@@ -92,7 +93,7 @@ export default function Onboarding() {
     backgroundColor: active ? palette.correctBg : palette.paper,
     borderWidth: 2,
     borderBottomWidth: 4,
-    borderColor: active ? palette.olive : palette.sandDeep,
+    borderColor: active ? palette.olive : palette.line,
   });
 
   const primary = (label: string, onPress: () => void, testID: string, disabled = false) => (
@@ -102,16 +103,14 @@ export default function Onboarding() {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ minHeight: 56, justifyContent: "center", backgroundColor: palette.olive, borderRadius: 999, opacity: disabled ? 0.45 : 1, paddingHorizontal: 24 }}
+      style={{ minHeight: 48, justifyContent: "center", backgroundColor: disabled ? palette.sandDeep : palette.olive, borderRadius: 999, paddingHorizontal: 24 }}
     >
-      <Text style={{ color: palette.paper, textAlign: "center", fontWeight: "700", fontSize: 18 }}>{label}</Text>
+      <Text style={{ color: disabled ? palette.ink : palette.paper, textAlign: "center", fontWeight: "700", fontSize: 18 }}>{label}</Text>
     </Pressable>
   );
 
   const title = (text: string) => (
-    <Text testID={`onboarding-q-${step}`} style={{ fontSize: 28, lineHeight: 36, fontWeight: "700", color: palette.ink }}>
-      {text}
-    </Text>
+    <ScreenTitle testID={`onboarding-q-${step}`}>{text}</ScreenTitle>
   );
 
   let body: React.ReactNode = null;
@@ -189,7 +188,7 @@ export default function Onboarding() {
         {title(t(lang, "onboarding.motivation"))}
         {MOTIVATIONS.map(([id, icon]) => (
           <Pressable key={id} testID={`motivation-${id}`} accessibilityRole="radio" accessibilityState={{ selected: motivation === id }} onPress={() => setMotivation(id)} style={option(motivation === id)}>
-            <Text style={{ fontSize: 26 }}>{icon}</Text>
+            <Text style={{ fontSize: 26, color: palette.ink }}>{icon}</Text>
             <Text style={{ color: palette.ink, fontSize: 18, flex: 1 }}>{t(lang, `onboarding.${id}`)}</Text>
           </Pressable>
         ))}
@@ -223,7 +222,7 @@ export default function Onboarding() {
           placeholder={t(lang, "onboarding.learner")}
           placeholderTextColor={palette.inkSoft}
           accessibilityLabel={t(lang, "onboarding.namePrompt")}
-          style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 16, fontSize: 20, color: palette.ink }}
+          style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.paper, borderRadius: 18, padding: 16, fontSize: 20, color: palette.ink }}
         />
         <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "onboarding.nameOptional")}</Text>
       </View>
@@ -251,9 +250,9 @@ export default function Onboarding() {
           accessibilityRole="button"
           disabled={busy}
           onPress={() => go("/placement")}
-          style={{ minHeight: 52, justifyContent: "center", borderWidth: 1.5, borderColor: palette.indigo, padding: 14, borderRadius: 999 }}
+          style={{ minHeight: 48, justifyContent: "center", borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.paper, padding: 14, borderRadius: 999 }}
         >
-          <Text style={{ color: palette.indigo, textAlign: "center", fontSize: 17, fontWeight: "600" }}>{t(lang, "onboarding.placement")}</Text>
+          <Text style={{ color: palette.ink, textAlign: "center", fontSize: 17, fontWeight: "600" }}>{t(lang, "onboarding.placement")}</Text>
         </Pressable>
       </>
     );
@@ -267,7 +266,7 @@ export default function Onboarding() {
             <Pressable testID="onboarding-back" accessibilityRole="button" accessibilityLabel={t(lang, "onboarding.back")} onPress={back} hitSlop={8} style={{ width: 44, height: 44, justifyContent: "center" }}>
               <Text style={{ fontSize: 26, color: palette.inkSoft }}>‹</Text>
             </Pressable>
-            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: STEPS.length - 1, now: index }} style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: STEPS.length - 1, now: index }} style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: palette.track, overflow: "hidden" }}>
               <View style={{ width: `${Math.round((index / (STEPS.length - 1)) * 100)}%`, height: "100%", backgroundColor: palette.indigo }} />
             </View>
           </View>

@@ -10,7 +10,7 @@ import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-c
 import { AuthProvider } from "@/lib/auth";
 import { registerRecordedAudio } from "@/lib/audio-native";
 import { registerLocalReminders } from "@/lib/notifications";
-import { usePalette } from "@/lib/theme";
+import { usePalette, useScheme } from "@/lib/theme";
 
 registerLocalReminders();
 registerRecordedAudio();
@@ -20,19 +20,20 @@ I18nManager.allowRTL(true);
 /** Friendly crash screen with retry (main-branch error-screen pattern), Biti palette + mascot. */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
   const lang = deviceUiLang();
+  const palette = usePalette();
   return (
-    <View testID="error-screen" style={{ flex: 1, backgroundColor: "#EEF2F7", alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }}>
+    <View testID="error-screen" style={{ flex: 1, backgroundColor: palette.sand, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }}>
       <BitiMascot lang={lang} mood="sad" />
-      <Text style={{ fontSize: 22, fontWeight: "700", color: "#142033", textAlign: "center" }}>{t(lang, "lesson.errorTitle")}</Text>
-      <Text style={{ color: "#3A4A5E", textAlign: "center" }}>{t(lang, "lesson.errorBody")}</Text>
-      {__DEV__ ? <Text style={{ color: "#5C6674", fontSize: 12, textAlign: "center" }}>{error.message}</Text> : null}
+      <Text style={{ fontSize: 22, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, "lesson.errorTitle")}</Text>
+      <Text style={{ color: palette.inkSoft, textAlign: "center" }}>{t(lang, "lesson.errorBody")}</Text>
+      {__DEV__ ? <Text style={{ color: palette.line, fontSize: 12, textAlign: "center" }}>{error.message}</Text> : null}
       <Pressable
         testID="error-retry"
         accessibilityRole="button"
         onPress={retry}
-        style={{ backgroundColor: "#0C5F58", borderRadius: 999, paddingVertical: 14, paddingHorizontal: 28 }}
+        style={{ backgroundColor: palette.olive, borderRadius: 999, minHeight: 44, justifyContent: "center", paddingVertical: 14, paddingHorizontal: 28 }}
       >
-        <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{t(lang, "lesson.retry")}</Text>
+        <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, "lesson.retry")}</Text>
       </Pressable>
     </View>
   );
@@ -51,12 +52,14 @@ function StackNav() {
 }
 
 export default function Layout() {
+  const scheme = useScheme();
+  const palette = usePalette();
   const [loaded] = useFonts({ NotoSansHebrew_400Regular, NotoSansHebrew_700Bold });
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: "#EEF2F7" }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: palette.sand }} />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
           <StackNav />
         </AuthProvider>

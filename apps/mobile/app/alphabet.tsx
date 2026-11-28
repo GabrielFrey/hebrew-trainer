@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -44,7 +45,7 @@ function AlphaInner() {
   const card = { backgroundColor: palette.paper, borderRadius: 18, padding: 12, gap: 4 } as const;
   return (
     <View testID="alphabet" style={{ gap: 12 }}>
-      <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "nav.alphabet")}</Text>
+      <ScreenTitle>{t(lang, "nav.alphabet")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "alphabet.cursiveNote")}</Text>
       {data.print.map((l) => (
         <View key={l.glyph} testID={`letter-${l.glyph}`} style={card}>
@@ -97,7 +98,7 @@ function AlphaInner() {
       ) : null}
       <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.lookalikes")}</Text>
       {data.lookalikes.map((g) => (
-        <Text key={g.join()} accessibilityLanguage="he" style={{ backgroundColor: palette.paper, borderRadius: 16, padding: 12, fontSize: 24 }} {...({ lang: "he", dir: "rtl" } as object)}>
+        <Text key={g.join()} accessibilityLanguage="he" style={{ backgroundColor: palette.paper, borderRadius: 16, padding: 12, fontSize: 24, color: palette.ink }} {...({ lang: "he", dir: "rtl" } as object)}>
           {g.join(" · ")}
         </Text>
       ))}

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { DailyGoal } from "@/components/DailyGoal";
 import { LearningPath } from "@/components/LearningPath";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -87,11 +88,11 @@ function LearnInner() {
       </View>
     );
   }
-  if (!nodes.length && !stages.length) return <Text>{t(lang, "states.loading")}</Text>;
+  if (!nodes.length && !stages.length) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
 
   return (
     <View testID="learn-path" style={{ gap: 12 }}>
-      <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "nav.learn")}</Text>
+      <ScreenTitle>{t(lang, "nav.learn")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "path.intro")}</Text>
       {daily ? <DailyGoal lang={lang} lessons={daily.lessons ?? 0} goal={daily.goal_lessons ?? 1} streak={streak} /> : null}
       {hint ? (
