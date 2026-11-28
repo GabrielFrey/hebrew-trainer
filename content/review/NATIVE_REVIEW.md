@@ -165,3 +165,15 @@ address (בואו, התחילו) as the app's register, and the Plus/paywall str
 | `verbs.json` future, plain spelling | `nikhnas`: `future_3ms` ייכנס but `future.3ms` יכנס, `2ms` תכנס | Plain (unpointed) future forms of nif'al verbs mix full and defective spelling; pick full spelling (ייכנס, תיכנס) throughout |
 | `verbs.json` pu'al of שבר | infinitive "—", no id | Hidden on the website; check whether the paradigm should be kept |
 
+## Needed for longer lessons (not written)
+
+The lesson engine builds 10–14 challenges from Hebrew that is already in the course. It does not add sentences. These gaps are why some challenge types are missing or repeated:
+
+| Gap | Why it is empty | What a native speaker would add |
+| --- | --- | --- |
+| Grammatical distractors | Word banks may add other real words from the same lesson. They do not add a wrong gender or number (no invented form such as a feminine verb the corpus does not contain). | Two or three wrong-agreement tokens per sentence that should be drilled, each marked as a distractor. |
+| Listening | No human recording is bundled (`BUNDLED_AUDIO` is empty). The listening challenge is skipped. Tatoeba audio is not copied unless that recording's own licence allows commercial use. | Short recordings of the existing lesson lines, with a licence that allows the App Store. |
+| Slang equivalents | A street form is shown only when one verified slang item has the same English and Russian gloss as the ulpan word. There is no `slang_equivalent` field. | Explicit pairs: ulpan word → slang word, plus a one-line register note. |
+| Cloze dialogues | A gap is cut only from a sentence or dialogue line that already exists. Gender (זכר/נקבה) is shown only when that word's `gender` is `m` or `f` (10 published rows). | Two- and three-line dialogues with the blank marked, and gender on the missing word. |
+| Vocalization check | Dicta and MILA are not called. Their terms do not clearly allow storing automated niqqud in a commercial app. | A native pass on any future import's `hebrew_nikud` before it can leave `review_status: pending`. |
+

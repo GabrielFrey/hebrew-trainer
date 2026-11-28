@@ -22,7 +22,8 @@ def test_stages_cover_dalet_through_vav_and_the_side_tracks():
             assert lesson["items"], lesson["slug"]
             slugs.append(lesson["slug"])
     assert len(slugs) == len(set(slugs))
-    assert sum(len(stage["lessons"]) for stage in stages) == 302
+    # Packs are about four items (was eight), so the same 2,060 items fill 503 lessons.
+    assert sum(len(stage["lessons"]) for stage in stages) == 503
 
 
 def test_every_item_is_used_once_and_has_hebrew_russian_and_english():

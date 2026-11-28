@@ -11,7 +11,7 @@ import { BUNDLED_AUDIO } from "./audio-bundle";
 import { cachePath, findAudio, isBundledRecording, sha256Matches, type AudioIndex, type AudioRef } from "./audio-core";
 import { flag } from "./flags";
 
-export type AudioPlayer = { play(uri: string): Promise<void>; stop?(): void };
+export type AudioPlayer = { play(uri: string, rate?: number): Promise<void>; stop?(): void };
 export type AudioStore = {
   has(path: string): Promise<boolean>;
   uriFor(path: string): string;
@@ -30,10 +30,12 @@ function webPlayer(): AudioPlayer | null {
   if (!AudioCtor) return null;
   let current: { pause(): void } | null = null;
   return {
-    async play(uri) {
+    async play(uri, rate) {
       current?.pause();
       const el = new AudioCtor(uri);
       current = el;
+      const withRate = el as { play(): Promise<void>; playbackRate?: number };
+      if (typeof rate === "number") withRate.playbackRate = rate;
       await el.play();
     },
     stop() {
@@ -66,7 +68,7 @@ export function hasAudio(he: string | null | undefined): boolean {
 }
 
 /** Plays the bundled recording after its sha256 matches. Remote audio is never fetched. */
-export async function playAudio(he: string): Promise<boolean> {
+export async function playAudio(he: string, rate = 1): Promise<boolean> {
   const hit = findAudio(index, he);
   const p = activePlayer();
   if (!flag("recordedAudio") || !hit || !p || !isBundledRecording(hit.pack, hit.ref) || !bundledClip(hit.ref)) return false;
@@ -75,7 +77,7 @@ export async function playAudio(he: string): Promise<boolean> {
   try {
     const actual = await store.digest(path);
     if (!sha256Matches(actual, hit.ref.sha256)) return false;
-    await p.play(store.uriFor(path));
+    await p.play(store.uriFor(path), rate);
     return true;
   } catch {
     return false;

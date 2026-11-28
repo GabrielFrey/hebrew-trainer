@@ -4,6 +4,8 @@ import type { User } from "./api";
 import { newId } from "./id";
 import { kvGet, kvSet } from "./storage";
 import { pruneAttempts } from "./storage-core";
+import { applyLessonMigration } from "./lesson-migration";
+import lessonMigration from "../content/lesson-migration.json";
 
 export { newId };
 
@@ -16,6 +18,12 @@ export type LocalAttempt = {
   results: Record<string, { result: string; score?: number; rule_ids?: string[]; diff?: unknown[] }>;
   combo: number;
   hint_level: number;
+  /** Set when this attempt is played by lesson engine v2. Absent on older saves. */
+  engine?: "v2";
+  /** First answer for each challenge. Later retries do not overwrite it. */
+  first?: Record<string, "correct" | "incorrect">;
+  /** XP earned inside the lesson, including combo bonuses. Awarded on pass. */
+  banked_xp?: number;
 };
 
 export type LocalSession = {
@@ -81,6 +89,13 @@ export async function loadSession(): Promise<LocalSession | null> {
     try {
       const parsed = JSON.parse(raw) as LocalSession;
       parsed.attempts = pruneAttempts(parsed.attempts || {});
+      const migrated = applyLessonMigration(parsed.done || {}, lessonMigration as Record<string, string[]>);
+      if (migrated.changed) {
+        parsed.done = migrated.done;
+        memory = parsed;
+        await saveSession(parsed);
+        return memory;
+      }
       memory = parsed;
       return memory;
     } catch {

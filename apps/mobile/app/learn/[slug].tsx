@@ -19,6 +19,9 @@ import { loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
 import { askTutor, tutorAvailable } from "@/lib/tutor";
+import { flag } from "@/lib/flags";
+import { peekSession } from "@/lib/session";
+import { LessonEngine } from "@/components/LessonEngine";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { hebrewRuns, translitOf } from "@/lib/translit";
 import { usePalette, type Palette } from "@/lib/theme";
@@ -95,7 +98,10 @@ function Player() {
         // Teach before testing: new material is shown first (skippable); stage tests go straight to questions.
         setPhase(gate || !teachable(data) ? "quiz" : "teach");
         if (!gate) {
-          const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, { method: "POST" });
+          const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, {
+            method: "POST",
+            ...(flag("lessonEngineV2") ? { body: JSON.stringify({ engine: "v2" }) } : {}),
+          });
           if (!cancelled) setAttempt(started.attempt_id);
         }
       } catch (err) {
@@ -189,6 +195,29 @@ function Player() {
   }
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+
+  if (lesson?.engine === "v2" && lesson.challenges?.length) {
+    if (!attempt) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
+    return (
+      <LessonEngine
+        lesson={lesson}
+        attempt={attempt}
+        lang={lang}
+        niqqud={niqqud}
+        translit={translit}
+        stabilityFor={(lexeme) => {
+          const cards = peekSession()?.srs || {};
+          const card = Object.values(cards).find((row) => row.accepted?.some((form) => form.replace(/[\u0591-\u05C7]/g, "") === lexeme));
+          return card?.fsrs?.s;
+        }}
+        onClose={close}
+        onFinished={() => {
+          void refresh();
+          close();
+        }}
+      />
+    );
+  }
 
   if (error === "plus_required") {
     return (

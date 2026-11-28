@@ -25,11 +25,15 @@ export function registerRecordedAudio(): void {
   void import("expo-audio")
     .then(({ createAudioPlayer }) => {
       setAudioPlayer({
-        async play(uri) {
+        async play(uri, rate) {
           current?.pause?.();
           current?.release?.();
           const player = createAudioPlayer({ uri });
           current = player;
+          if (typeof rate === "number" && rate > 0 && rate !== 1) {
+            const paced = player as { playbackRate?: number };
+            paced.playbackRate = rate;
+          }
           player.play();
         },
         stop() {
