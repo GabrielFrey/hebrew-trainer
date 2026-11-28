@@ -87,6 +87,7 @@ function PlaceInner() {
     <View testID="placement" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 }}>
       <ScreenTitle>{t(lang, "placement.title")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "placement.hint")}</Text>
+      <Text style={{ color: palette.ink, fontSize: 15, lineHeight: 22 }}>{t(lang, "placement.rule")}</Text>
       {error ? (
         <View style={{ gap: 8 }}>
           <Text testID="placement-error" style={{ color: palette.incorrect }}>
@@ -139,7 +140,15 @@ function PlaceInner() {
         testID="placement-skip"
         accessibilityRole="button"
         accessibilityLabel={t(lang, "placement.skip")}
-        onPress={() => router.replace("/learn")}
+        disabled={busy}
+        onPress={() => {
+          setBusy(true);
+          setError(null);
+          api("/placement", { method: "POST", body: JSON.stringify({ skip: true }) })
+            .then(() => router.replace("/learn"))
+            .catch((err) => setError(userFacingError(err, lang)))
+            .finally(() => setBusy(false));
+        }}
         style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, padding: 12, borderRadius: 999 }}
       >
         <Text style={{ textAlign: "center", color: palette.ink, fontWeight: "600" }}>{t(lang, "placement.skip")}</Text>

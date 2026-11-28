@@ -217,6 +217,7 @@ export function canServeLocally(path: string, method: string): boolean {
   if (m === "POST" && path === "/auth/demo") return true;
   if (m === "GET" && path === "/auth/me") return true;
   if (path === "/placement") return true;
+  if (m === "POST" && path === "/level") return true;
   if (m === "GET" && path === "/curriculum/path") return true;
   if (m === "GET" && path.startsWith("/lessons/") && !path.endsWith("/start")) return true;
   if (m === "POST" && /\/lessons\/[^/]+\/start$/.test(path)) return true;
@@ -278,6 +279,11 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "POST" && path === "/placement") {
     const session = sessionOrThrow();
+    if (body.skip === true) {
+      const placed = applyPlacement(session, "starter");
+      await saveSession(session);
+      return { score: 0, level: "starter", skipped: true, passed: [], total: Object.keys(catalog.placement.accepted).length, stage: placed } as T;
+    }
     const answers = (body.answers as Record<string, string>) || {};
     const answerMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
     const result = gradePlacement(answers, catalog.placement.accepted, {
@@ -293,6 +299,16 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const placed = applyPlacement(session, result.level);
     await saveSession(session);
     return { ...result, total: Object.keys(catalog.placement.accepted).length, stage: placed } as T;
+  }
+
+  if (method === "POST" && path === "/level") {
+    const session = sessionOrThrow();
+    const level = String(body.level || "");
+    const allowed = catalog.levels.filter((row) => !row.section).map((row) => row.id).slice(0, 4);
+    if (!allowed.includes(level)) throw new Error("bad_level");
+    const placed = applyPlacement(session, level);
+    await saveSession(session);
+    return { level: placed.id, stage: placed, user: session.user } as T;
   }
 
   if (method === "GET" && path === "/curriculum/path") {

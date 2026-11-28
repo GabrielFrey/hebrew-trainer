@@ -4,13 +4,21 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { gradePlacement } from "../src/index.ts";
+import { review as fsrsReview } from "../../../apps/mobile/lib/fsrs.ts";
+import { today } from "../../../apps/mobile/lib/offline-content.ts";
 import { makePath, type PathCatalog } from "../../../apps/mobile/lib/path-core.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
 
 const catalog = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content/published.json"), "utf8"),
 ) as PathCatalog & {
-  placement: { accepted: Record<string, string[]>; levels: Record<string, string>; passRatio: number; maxLevel: string };
+  placement: {
+    items: Array<{ id: string; prompt: Record<string, string> }>;
+    accepted: Record<string, string[]>;
+    levels: Record<string, string>;
+    passRatio: number;
+    maxLevel: string;
+  };
 };
 const opts = { levels: catalog.placement.levels, passRatio: catalog.placement.passRatio, maxLevel: catalog.placement.maxLevel };
 function answersUpTo(stages: string[]): Record<string, string> {
@@ -84,6 +92,96 @@ for (const [answered, expected] of [
     assert.ok(path.stages.find((s) => s.id === expected)!.open);
   });
 }
+
+test("75 percent is not rounded up to 80 percent", () => {
+  const five = ["a", "b", "c", "d", "e"];
+  const accepted = Object.fromEntries(five.map((id) => [id, ["yes"]]));
+  const levels = Object.fromEntries(five.map((id) => [id, "starter"]));
+  const opts75 = { levels, passRatio: 0.75, maxLevel: "intermediate" };
+  assert.equal(gradePlacement({ a: "yes", b: "yes", c: "yes" }, accepted, opts75).level, "beginner");
+  assert.equal(gradePlacement({ a: "yes", b: "yes" }, accepted, opts75).level, "starter");
+  const four = ["a", "b", "c", "d"];
+  const accepted4 = Object.fromEntries(four.map((id) => [id, ["yes"]]));
+  const levels4 = Object.fromEntries(four.map((id) => [id, "starter"]));
+  const opts4 = { levels: levels4, passRatio: 0.75, maxLevel: "intermediate" };
+  assert.equal(gradePlacement({ a: "yes", b: "yes", c: "yes" }, accepted4, opts4).level, "beginner");
+  assert.equal(gradePlacement({ a: "yes", b: "yes" }, accepted4, opts4).level, "starter");
+});
+
+test("three of five elementary answers pass that stage", () => {
+  const answers = answersUpTo(["starter", "beginner"]);
+  const elementary = Object.entries(catalog.placement.levels).filter(([, level]) => level === "elementary").map(([id]) => id);
+  assert.equal(elementary.length, 5);
+  for (const id of elementary.slice(0, 3)) answers[id] = catalog.placement.accepted[id][0];
+  const graded = gradePlacement(answers, catalog.placement.accepted, opts);
+  assert.equal(graded.level, "intermediate");
+  assert.ok(graded.passed.includes("elementary"));
+});
+
+test("hebrew placement prompts do not contain the answer", () => {
+  const niqqud = /[\u0591-\u05C7]/g;
+  const bare = (value: string) => value.replace(niqqud, "");
+  for (const item of catalog.placement.items) {
+    const he = bare(item.prompt.he || "");
+    for (const form of catalog.placement.accepted[item.id]) {
+      const token = bare(form);
+      if (token.length >= 2) assert.equal(he.includes(token), false, `${item.id} shows ${token}`);
+    }
+  }
+});
+
+test("skip records starter without deleting progress", () => {
+  const session = fresh();
+  session.user = { ...session.user, level: "intermediate" };
+  session.done["kept-lesson"] = 1;
+  session.badges = ["starter"];
+  session.srs = {
+    "v:keep": {
+      id: "v:keep",
+      kind: "word",
+      prompt: { en: "keep" },
+      accepted: ["שמור"],
+      step: 2,
+      due_day: "2099-01-01",
+      fsrs: { s: 9, d: 5, reps: 3, lapses: 0, last: "2026-01-01" },
+    },
+  };
+  core.applyPlacement(session, "starter");
+  assert.equal(session.user.level, "starter");
+  assert.equal(session.done["kept-lesson"], 1);
+  assert.equal(session.srs?.["v:keep"].due_day, "2099-01-01");
+  assert.equal(session.srs?.["v:keep"].fsrs?.s, 9);
+  assert.ok(session.badges.includes("starter"));
+});
+
+test("credited lessons seed FSRS cards and a lower level keeps them", () => {
+  const session = fresh();
+  core.applyPlacement(session, "beginner");
+  const cards = Object.values(session.srs || {});
+  assert.ok(cards.length >= 1);
+  const day = today();
+  const expected = fsrsReview(undefined, 3, day);
+  for (const card of cards) {
+    assert.equal(card.fsrs?.reps, 1);
+    assert.equal(card.fsrs?.s, expected.state.s);
+    assert.equal(card.due_day, day);
+  }
+  const kept = cards[0];
+  kept.fsrs = { ...kept.fsrs!, s: 42 };
+  core.applyPlacement(session, "elementary");
+  assert.equal(session.srs?.[kept.id].fsrs?.s, 42);
+  const doneBefore = JSON.stringify(session.done);
+  const idsBefore = Object.keys(session.srs || {}).sort();
+  core.applyPlacement(session, "starter");
+  assert.equal(session.user.level, "starter");
+  assert.equal(JSON.stringify(session.done), doneBefore);
+  for (const id of idsBefore) assert.ok(session.srs?.[id], id);
+});
+
+test("skip control posts a recorded starter level", () => {
+  const screen = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/app/placement.tsx"), "utf8");
+  assert.match(screen, /skip:\s*true/);
+});
 
 test("skipping a lower stage blocks higher placement", () => {
   const graded = gradePlacement(answersUpTo(["elementary", "intermediate"]), catalog.placement.accepted, opts);

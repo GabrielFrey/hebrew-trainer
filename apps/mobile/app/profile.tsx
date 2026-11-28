@@ -96,6 +96,19 @@ function ProfileInner() {
     <View style={{ gap: 14 }}>
       <View testID="profile-settings" style={card}>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.settings")}</Text>
+        <Pressable
+          testID="change-level"
+          accessibilityRole="button"
+          accessibilityLabel={t(lang, "profile.changeLevel")}
+          onPress={() => router.push("/level?next=profile")}
+          style={{ minHeight: 48, justifyContent: "center", gap: 2 }}
+        >
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.level")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>
+            {t(lang, `level.${user.level}`).startsWith("level.") ? user.level : t(lang, `level.${user.level}`)}
+          </Text>
+          <Text style={{ color: palette.indigo, fontSize: 15, fontWeight: "600" }}>{t(lang, "profile.changeLevel")}</Text>
+        </Pressable>
         <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
           {[1, 2, 3].map((n) => (

@@ -234,7 +234,11 @@ def main() -> None:
     def from_lesson(pid, slug, exid, level):
         les = next(l for l in cat["lessons"] if l["slug"] == slug)
         e = next(x for x in les["exercises"] if x["id"] == exid)
-        items.append({"id": pid, "prompt": e["prompt"], "level": level}); accepted[pid] = e["accepted"]
+        prompt = dict(e["prompt"])
+        he = prompt.get("he") or ""
+        if any(form and form in he for form in e.get("accepted") or []):
+            prompt["he"] = ""
+        items.append({"id": pid, "prompt": prompt, "level": level}); accepted[pid] = e["accepted"]
     from_lesson("p4", "words-yes-no", "y3", "starter")
     from_lesson("p5", "tiles-greetings", "t2", "starter")
     from_lesson("p6", "words-ima-aba", "f4", "starter")

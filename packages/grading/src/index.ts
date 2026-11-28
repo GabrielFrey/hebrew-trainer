@@ -203,7 +203,10 @@ export function gradePlacement(
     const ids = Object.keys(accepted).filter((id) => opts.levels![id] === stage);
     if (!ids.length) break;
     const ok = ids.filter((id) => right[id]).length;
-    if (ok + 1e-9 < Math.ceil(ids.length * ratio - 1e-9)) break;
+    // 75% of the questions, as a whole count that is not rounded up.
+    // Four questions need 3. Five need 3, not 4 (4 of 5 would be 80%).
+    const need = Math.floor(ids.length * ratio + 1e-9);
+    if (ok < need) break;
     passed.push(stage);
   }
   const level = order[Math.min(passed.length, cap)];
