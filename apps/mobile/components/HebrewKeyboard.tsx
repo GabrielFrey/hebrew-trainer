@@ -26,28 +26,34 @@ export function HebrewKeyboard({
   onChange,
   niqqud = false,
   disabled = false,
+  preview = true,
 }: {
   value: string;
   onChange: (next: string) => void;
   niqqud?: boolean;
   disabled?: boolean;
+  /** Show the typed text above the keys (off when the screen has its own input field). */
+  preview?: boolean;
 }) {
   const palette = usePalette();
   const { lang } = useAuth();
+  // Keys share each row (like a system keyboard) so a full row fits a phone without wrapping.
   const keyStyle = {
-    minWidth: 44,
-    minHeight: 44,
-    borderRadius: 12,
+    flex: 1,
+    maxWidth: 52,
+    minHeight: 48,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: palette.line,
+    borderBottomWidth: 3,
+    borderColor: palette.sandDeep,
     backgroundColor: palette.paper,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    paddingHorizontal: 8,
     paddingVertical: 6,
   };
   return (
     <View testID="hebrew-keyboard" style={{ gap: 8 }} {...({ dir: "rtl" } as object)}>
+      {preview ? (
       <View
         testID="keyboard-preview"
         style={{
@@ -68,8 +74,9 @@ export function HebrewKeyboard({
           {value || "…"}
         </Text>
       </View>
+      ) : null}
       {ROWS.map((row) => (
-        <View key={row.join("")} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+        <View key={row.join("")} style={{ flexDirection: "row", justifyContent: "center", gap: 4 }}>
           {row.map((ch) => (
             <Pressable
               key={ch}
@@ -82,7 +89,7 @@ export function HebrewKeyboard({
               style={keyStyle}
               {...({ lang: "he" } as object)}
             >
-              <Text style={{ fontSize: 22 }} {...({ lang: "he" } as object)}>
+              <Text style={{ fontSize: 22, color: palette.ink, fontFamily: "NotoSansHebrew_400Regular" }} {...({ lang: "he" } as object)}>
                 {ch}
               </Text>
             </Pressable>
@@ -90,7 +97,7 @@ export function HebrewKeyboard({
         </View>
       ))}
       {niqqud ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 4 }}>
           {NIQQUD.map((n) => (
             <Pressable
               key={n.name}
@@ -108,14 +115,14 @@ export function HebrewKeyboard({
           ))}
         </View>
       ) : null}
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <Pressable testID="key-space" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.space")} onPress={() => onChange(value + " ")} style={[keyStyle, { flex: 1 }]}>
+      <View style={{ flexDirection: "row", gap: 6 }}>
+        <Pressable testID="key-space" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.space")} onPress={() => onChange(value + " ")} style={[keyStyle, { flex: 4, maxWidth: undefined }]}>
           <Text>{t(lang, "keyboard.space")}</Text>
         </Pressable>
-        <Pressable testID="key-backspace" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.backspace")} onPress={() => onChange(value.slice(0, -1))} style={keyStyle}>
+        <Pressable testID="key-backspace" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.backspace")} onPress={() => onChange(value.slice(0, -1))} style={[keyStyle, { maxWidth: undefined }]}>
           <Text>⌫</Text>
         </Pressable>
-        <Pressable testID="key-clear" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.clear")} onPress={() => onChange("")} style={keyStyle}>
+        <Pressable testID="key-clear" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.clear")} onPress={() => onChange("")} style={[keyStyle, { flex: 1.6, maxWidth: undefined }]}>
           <Text>{t(lang, "keyboard.clear")}</Text>
         </Pressable>
       </View>

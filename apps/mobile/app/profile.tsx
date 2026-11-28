@@ -1,13 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
-import { Shell } from "@/components/Shell";
+import { BitiMascot } from "@/components/BitiMascot";
+import { Shell, useWide } from "@/components/Shell";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { flag } from "@/lib/flags";
 import { t } from "@/lib/i18n";
 import { setPrefs, usePrefs } from "@/lib/prefs";
+import { applyReminder, remindersAvailable } from "@/lib/reminders";
 import { usePalette } from "@/lib/theme";
 
 const COURSE_KEY: Record<string, string> = {
@@ -18,9 +22,11 @@ const COURSE_KEY: Record<string, string> = {
   "he-fr": "onboarding.courseHeFr",
 };
 
+type Stats = { lessons_done: number; words: number; xp: number; streak: number; badges: number };
+
 export default function Profile() {
   return (
-    <Shell>
+    <Shell wideContent>
       <ProfileInner />
     </Shell>
   );
@@ -28,82 +34,99 @@ export default function Profile() {
 
 function ProfileInner() {
   const palette = usePalette();
+  const wide = useWide();
   const { user, signOut, refresh, lang } = useAuth();
   const prefs = usePrefs();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [goal, setGoal] = useState<number | null>(null);
   useEffect(() => {
     refresh().catch(() => undefined);
+    api<Stats>("/me/stats").then(setStats).catch(() => undefined);
   }, [refresh]);
   if (!user) return <Text>{t(lang, "states.loading")}</Text>;
   const version = Constants.expoConfig?.version || "1.0.0";
   const courseKey = COURSE_KEY[user.course_id || "he-en"] || "onboarding.courseHeEn";
-  return (
-    <View testID="profile" style={{ gap: 12 }}>
-      <View style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 8 }}>
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{user.display_name}</Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "progress.xp")}: {user.xp_total}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "progress.streak")}: {user.streak}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "progress.hearts")}: {user.hearts}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "progress.league")}: {user.league}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "profile.level")}: {user.level}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "progress.goal")}: {user.daily_goal_xp} {t(lang, "progress.xp")}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "onboarding.language")}: {user.ui_language}
-        </Text>
-        <Text style={{ color: palette.ink }}>
-          {t(lang, "profile.course")}: {t(lang, courseKey)}
-          {["he-uk", "he-es", "he-fr"].includes(user.course_id || "") ? ` (${t(lang, "onboarding.betaBadge")})` : ""}
-        </Text>
-        <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.offline")}</Text>
-        <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.version", { version })}</Text>
+  const currentGoal = goal ?? user.daily_goal_lessons ?? 1;
+  const card = { backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 } as const;
+
+  async function chooseGoal(n: number) {
+    setGoal(n);
+    await api("/me/settings", { method: "PATCH", body: JSON.stringify({ daily_goal_lessons: n }) }).catch(() => undefined);
+    void refresh();
+  }
+
+  const toggle = (key: "translit" | "niqqud", label: string, on: boolean) => (
+    <Pressable
+      key={key}
+      testID={`pref-${key}`}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: on }}
+      onPress={() => void setPrefs({ [key]: !on })}
+      style={{ minHeight: 48, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}
+    >
+      <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{label}</Text>
+      <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: on ? palette.indigo : palette.sandDeep, alignItems: on ? "flex-end" : "flex-start" }}>
+        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: palette.paper }} />
       </View>
-      <View testID="profile-settings" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 }}>
+    </Pressable>
+  );
+
+  const progress = (
+    <View testID="profile-stats" style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+      {[
+        ["🔥", String(stats?.streak ?? user.streak), t(lang, "profile.statStreak")],
+        ["⭐", String(stats?.xp ?? user.xp_total), t(lang, "progress.xp")],
+        ["📚", String(stats?.lessons_done ?? "–"), t(lang, "profile.statLessons")],
+        ["🧠", String(stats?.words ?? "–"), t(lang, "profile.statWords")],
+      ].map(([icon, value, label]) => (
+        <View key={label} style={{ flexBasis: "46%", flexGrow: 1, backgroundColor: palette.paper, borderRadius: 20, padding: 16, gap: 4 }}>
+          <Text style={{ fontSize: 22 }}>{icon}</Text>
+          <Text style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{value}</Text>
+          <Text style={{ fontSize: 14, color: palette.inkSoft }}>{label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  const settings = (
+    <View style={{ gap: 14 }}>
+      <View testID="profile-settings" style={card}>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.settings")}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
+          {[1, 2, 3].map((n) => (
+            <Pressable
+              key={n}
+              testID={`profile-goal-${n}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: currentGoal === n }}
+              onPress={() => void chooseGoal(n)}
+              style={{ flex: 1, minHeight: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: currentGoal === n ? palette.indigo : palette.sandDeep, backgroundColor: currentGoal === n ? palette.sand : palette.paper }}
+            >
+              <Text style={{ color: palette.ink, fontWeight: currentGoal === n ? "700" : "500" }}>{t(lang, "profile.goalN", { n })}</Text>
+            </Pressable>
+          ))}
+        </View>
         <AnswerModeSwitch showHint={false} />
-        {(
-          [
-            ["translit", "lesson.translit", prefs.translit],
-            ["niqqud", "lesson.niqqud", prefs.niqqud],
-          ] as const
-        ).map(([key, label, on]) => (
-          <Pressable
-            key={key}
-            testID={`pref-${key}`}
-            accessibilityRole="switch"
-            accessibilityLabel={t(lang, label)}
-            accessibilityState={{ checked: on }}
-            onPress={() => void setPrefs({ [key]: !on })}
-            style={{ minHeight: 44, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
-          >
-            <Text style={{ color: palette.ink }}>{t(lang, label)}</Text>
-            <Text style={{ color: palette.ink, fontWeight: "700" }}>{on ? t(lang, "lesson.niqqudOn") : t(lang, "lesson.niqqudOff")}</Text>
+        {toggle("translit", t(lang, "lesson.translit"), prefs.translit)}
+        {toggle("niqqud", t(lang, "lesson.niqqud"), prefs.niqqud)}
+        {flag("reminders") && remindersAvailable() ? (
+          <Pressable testID="pref-reminder" accessibilityRole="button" onPress={() => void applyReminder(19, lang)} style={{ minHeight: 48, justifyContent: "center" }}>
+            <Text style={{ color: palette.indigo, fontSize: 16 }}>{t(lang, "reminders.setting")} · 19:00</Text>
           </Pressable>
-        ))}
+        ) : null}
       </View>
       <BackupCard />
-      <Link href="/privacy" asChild>
-        <Pressable
-          testID="privacy-link"
-          accessibilityRole="link"
-          accessibilityLabel={t(lang, "onboarding.privacy")}
-          style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.paper, borderRadius: 999, paddingHorizontal: 18 }}
-        >
-          <Text style={{ textAlign: "center", color: palette.indigo, fontWeight: "600" }}>{t(lang, "onboarding.privacy")}</Text>
-        </Pressable>
-      </Link>
-      <View style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 8 }}>
-        <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.signOutNote")}</Text>
+      <View style={card}>
+        <Link href="/privacy" asChild>
+          <Pressable testID="privacy-link" accessibilityRole="link" accessibilityLabel={t(lang, "onboarding.privacy")} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "onboarding.privacy")}</Text>
+          </Pressable>
+        </Link>
+        <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.offline")}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.signOutNote")}</Text>
         <Pressable
           testID="sign-out"
           accessibilityRole="button"
@@ -112,11 +135,37 @@ function ProfileInner() {
             signOut();
             router.replace("/");
           }}
-          style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, borderRadius: 999, paddingHorizontal: 12 }}
+          style={{ minHeight: 48, justifyContent: "center", borderWidth: 1.5, borderColor: palette.pomegranate, borderRadius: 999, paddingHorizontal: 12 }}
         >
-          <Text style={{ textAlign: "center", color: palette.ink }}>{t(lang, "profile.signOut")}</Text>
+          <Text style={{ textAlign: "center", color: palette.pomegranate, fontWeight: "600" }}>{t(lang, "profile.signOut")}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+
+  return (
+    <View testID="profile" style={{ gap: 16 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+        <BitiMascot size={72} mood="happy" lang={lang} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{user.display_name}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 15 }}>
+            {t(lang, courseKey)}
+            {["he-uk", "he-es", "he-fr"].includes(user.course_id || "") ? ` · ${t(lang, "onboarding.betaBadge")}` : ""}
+          </Text>
+        </View>
+      </View>
+      {wide ? (
+        <View style={{ flexDirection: "row", gap: 20, alignItems: "flex-start" }}>
+          <View style={{ flex: 1 }}>{progress}</View>
+          <View style={{ flex: 1 }}>{settings}</View>
+        </View>
+      ) : (
+        <>
+          {progress}
+          {settings}
+        </>
+      )}
     </View>
   );
 }

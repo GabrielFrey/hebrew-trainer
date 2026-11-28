@@ -6,6 +6,7 @@ import { api, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
+import { isolateHebrew } from "@/lib/bidi";
 
 type PracticeData = {
   due_cards: number;
@@ -88,7 +89,7 @@ function PracticeInner() {
           <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.patternsTitle")}</Text>
           {data.weak_patterns.map((p) => (
             <View key={p.pattern} style={{ flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "space-between" }}>
-              <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{t(lang, `practice.pattern_${p.pattern}`)}</Text>
+              <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{isolateHebrew(t(lang, `practice.pattern_${p.pattern}`))}</Text>
               {p.pattern === "word_order" || p.pattern === "meaning" ? null : (
                 <Pressable
                   testID={`drill-${p.pattern}`}

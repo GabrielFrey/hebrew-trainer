@@ -224,6 +224,7 @@ export async function demoLogin(body: {
   motivation: string;
   role?: string;
   course_id?: string;
+  daily_goal_lessons?: number;
 }): Promise<User> {
   const payload = {
     ...body,

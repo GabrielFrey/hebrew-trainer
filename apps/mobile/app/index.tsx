@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
-import { connectionState, userFacingError } from "@/lib/api";
+import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
@@ -17,22 +17,45 @@ const LANGS: { code: UiLang; label: string }[] = [
   { code: "fr", label: "Français" },
 ];
 
-const BETA_COURSES = new Set<string>(["he-uk", "he-es", "he-fr"]);
+const COURSES = [
+  ["he-ru", "onboarding.courseHeRu"],
+  ["he-uk", "onboarding.courseHeUk"],
+  ["he-en", "onboarding.courseHeEn"],
+  ["he-es", "onboarding.courseHeEs"],
+  ["he-fr", "onboarding.courseHeFr"],
+] as const;
 
+const MOTIVATIONS = [
+  ["aliyah", "🏠"],
+  ["work", "💼"],
+  ["travel", "✈️"],
+  ["family", "👨‍👩‍👧"],
+] as const;
+
+const BETA_COURSES = new Set<string>(["he-uk", "he-es", "he-fr"]);
+const STEPS = ["welcome", "course", "motivation", "goal", "name", "start"] as const;
+type Step = (typeof STEPS)[number];
+
+/** One question per screen. The interface starts in the phone's language; it can be changed on the first screen. */
 export default function Onboarding() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { enter } = useAuth();
   const initialLang = useMemo(() => deviceUiLang(), []);
   const [lang, setLang] = useState<UiLang>(initialLang);
+  const [langOpen, setLangOpen] = useState(false);
   const [course, setCourse] = useState(COURSE_FOR_LANG[initialLang]);
-  const [motivation, setMotivation] = useState("aliyah");
+  const [motivation, setMotivation] = useState<string | null>(null);
+  const [goal, setGoal] = useState<number | null>(null);
   const [name, setName] = useState("");
+  const [step, setStep] = useState<Step>("welcome");
   const [error, setError] = useState<string | null>(null);
   const [offlineNote, setOfflineNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const index = STEPS.indexOf(step);
 
   async function go(to: "/learn" | "/placement") {
     setBusy(true);
@@ -41,13 +64,12 @@ export default function Onboarding() {
     try {
       await enter({
         ui_language: lang,
-        display_name: name || t(lang, "onboarding.learner"),
-        motivation,
+        display_name: name.trim() || t(lang, "onboarding.learner"),
+        motivation: motivation || "aliyah",
         course_id: course,
+        daily_goal_lessons: goal || 1,
       });
-      if (connectionState() === "offline") {
-        setOfflineNote(t(lang, "onboarding.workingOffline"));
-      }
+      if (remoteEnabled() && connectionState() === "offline") setOfflineNote(t(lang, "onboarding.workingOffline"));
       router.replace(to);
     } catch (err) {
       setError(userFacingError(err, lang));
@@ -56,181 +78,205 @@ export default function Onboarding() {
     }
   }
 
-  const chip = (active: boolean) => ({
-    minHeight: 44,
-    justifyContent: "center" as const,
+  const next = () => setStep(STEPS[Math.min(STEPS.length - 1, index + 1)]);
+  const back = () => setStep(STEPS[Math.max(0, index - 1)]);
+
+  const option = (active: boolean) => ({
+    minHeight: 60,
     flexDirection: "row" as const,
     alignItems: "center" as const,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: active ? palette.indigo : palette.paper,
-    borderWidth: 1,
-    borderColor: palette.line,
+    gap: 14,
+    borderRadius: 20,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    backgroundColor: active ? palette.correctBg : palette.paper,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: active ? palette.olive : palette.sandDeep,
   });
 
-  return (
-    <ScrollView
-      testID="onboarding"
-      contentContainerStyle={{
-        paddingTop: topInset + 20,
-        paddingBottom: bottomInset + 32,
-        paddingHorizontal: 24,
-        gap: 16,
-        backgroundColor: palette.sand,
-      }}
+  const primary = (label: string, onPress: () => void, testID: string, disabled = false) => (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={{ minHeight: 56, justifyContent: "center", backgroundColor: palette.olive, borderRadius: 999, opacity: disabled ? 0.45 : 1, paddingHorizontal: 24 }}
     >
-      <View testID="onboarding-hero" style={{ alignItems: "flex-start", marginTop: 8 }}>
-        <BitiMascot mood="happy" size={96} lang={lang} />
+      <Text style={{ color: palette.paper, textAlign: "center", fontWeight: "700", fontSize: 18 }}>{label}</Text>
+    </Pressable>
+  );
+
+  const title = (text: string) => (
+    <Text testID={`onboarding-q-${step}`} style={{ fontSize: 28, lineHeight: 36, fontWeight: "700", color: palette.ink }}>
+      {text}
+    </Text>
+  );
+
+  let body: React.ReactNode = null;
+  let footer: React.ReactNode = null;
+  if (step === "welcome") {
+    body = (
+      <View style={{ gap: 16, alignItems: "center", paddingTop: 24 }}>
+        <View testID="onboarding-hero">
+          <BitiMascot mood="happy" size={width >= 768 ? 180 : 148} lang={lang} />
+        </View>
+        <Text testID="onboarding-title" style={{ fontSize: 32, lineHeight: 40, fontWeight: "700", color: palette.ink, textAlign: "center" }}>
+          {t(lang, "onboarding.title")}
+        </Text>
+        <Text style={{ fontSize: 18, lineHeight: 26, color: palette.inkSoft, textAlign: "center" }}>{t(lang, "brand.tagline")}</Text>
+        <Pressable testID="change-language" accessibilityRole="button" onPress={() => setLangOpen((v) => !v)} style={{ minHeight: 44, justifyContent: "center" }}>
+          <Text style={{ color: palette.indigo, fontSize: 16, fontWeight: "600" }}>
+            {t(lang, "onboarding.language")}: {LANGS.find((l) => l.code === lang)?.label || "English"} ▾
+          </Text>
+        </Pressable>
+        {langOpen ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+            {LANGS.map(({ code, label }) => (
+              <Pressable
+                key={code}
+                testID={`lang-${code}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: lang === code }}
+                onPress={() => {
+                  setLang(code);
+                  setCourse(COURSE_FOR_LANG[code]);
+                  setLangOpen(false);
+                }}
+                style={{ minHeight: 44, justifyContent: "center", borderRadius: 999, paddingHorizontal: 16, backgroundColor: lang === code ? palette.indigo : palette.paper, borderWidth: 1, borderColor: palette.line }}
+              >
+                <Text style={{ color: lang === code ? palette.paper : palette.ink, fontSize: 15 }}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
       </View>
-      <Text testID="onboarding-title" style={{ fontSize: 32, fontWeight: "700", color: palette.ink }}>
-        {t(lang, "onboarding.title")}
-      </Text>
-      <Text testID="brand-name-start" style={{ fontSize: 18, color: palette.inkSoft }}>
-        {t(lang, "brand.name")}
-      </Text>
-      <Text style={{ fontSize: 18, color: palette.inkSoft }}>{t(lang, "brand.tagline")}</Text>
-      <Text style={{ fontWeight: "600", color: palette.ink }}>{t(lang, "onboarding.language")}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {LANGS.map(({ code, label }) => (
-          <Pressable
-            key={code}
-            testID={`lang-${code}`}
-            accessibilityRole="button"
-            onPress={() => {
-              setLang(code);
-              setCourse(COURSE_FOR_LANG[code]);
-            }}
-            style={chip(lang === code)}
-          >
-            <Text style={{ color: lang === code ? palette.paper : palette.ink }}>{label}</Text>
+    );
+    footer = (
+      <>
+        {primary(t(lang, "onboarding.getStarted"), next, "onboarding-start")}
+        <Pressable testID="privacy-link" accessibilityRole="link" accessibilityLabel={t(lang, "onboarding.privacy")} onPress={() => router.push("/privacy")} style={{ minHeight: 44, justifyContent: "center" }}>
+          <Text style={{ color: palette.indigo, textAlign: "center", fontSize: 15 }}>{t(lang, "onboarding.privacy")}</Text>
+        </Pressable>
+      </>
+    );
+  } else if (step === "course") {
+    body = (
+      <View style={{ gap: 12 }}>
+        {title(t(lang, "onboarding.courseQuestion"))}
+        {COURSES.map(([id, key]) => (
+          <Pressable key={id} testID={`course-${id}`} accessibilityRole="radio" accessibilityState={{ selected: course === id }} onPress={() => setCourse(id)} style={option(course === id)}>
+            <Text style={{ color: palette.ink, fontSize: 18, flex: 1 }}>{t(lang, key)}</Text>
+            {BETA_COURSES.has(id) ? (
+              <View testID={`course-${id}-beta-badge`} style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: palette.sand }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: palette.indigo }}>{t(lang, "onboarding.betaBadge")}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ))}
+        {BETA_COURSES.has(course) ? (
+          <Text testID="course-beta" style={{ fontSize: 15, lineHeight: 22, color: palette.inkSoft }}>
+            {t(lang, "onboarding.betaCourse")}
+          </Text>
+        ) : null}
+      </View>
+    );
+    footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next");
+  } else if (step === "motivation") {
+    body = (
+      <View style={{ gap: 12 }}>
+        {title(t(lang, "onboarding.motivation"))}
+        {MOTIVATIONS.map(([id, icon]) => (
+          <Pressable key={id} testID={`motivation-${id}`} accessibilityRole="radio" accessibilityState={{ selected: motivation === id }} onPress={() => setMotivation(id)} style={option(motivation === id)}>
+            <Text style={{ fontSize: 26 }}>{icon}</Text>
+            <Text style={{ color: palette.ink, fontSize: 18, flex: 1 }}>{t(lang, `onboarding.${id}`)}</Text>
           </Pressable>
         ))}
       </View>
-      <Text style={{ fontWeight: "600", color: palette.ink }}>{t(lang, "onboarding.course")}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {(["he-ru", "he-uk", "he-en", "he-es", "he-fr"] as const).map((id) => {
-          const key =
-            id === "he-ru"
-              ? "onboarding.courseHeRu"
-              : id === "he-uk"
-                ? "onboarding.courseHeUk"
-                : id === "he-en"
-                  ? "onboarding.courseHeEn"
-                  : id === "he-es"
-                    ? "onboarding.courseHeEs"
-                    : "onboarding.courseHeFr";
-          return (
-            <Pressable
-              key={id}
-              testID={`course-${id}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: course === id }}
-              onPress={() => setCourse(id)}
-              style={chip(course === id)}
-            >
-              <Text style={{ color: course === id ? palette.paper : palette.ink }}>{t(lang, key)}</Text>
-              {BETA_COURSES.has(id) ? (
-                <View
-                  testID={`course-${id}-beta-badge`}
-                  style={{
-                    marginLeft: 6,
-                    borderRadius: 999,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    backgroundColor: course === id ? palette.paper : palette.sand,
-                  }}
-                >
-                  <Text style={{ fontSize: 11, fontWeight: "700", color: palette.indigo }}>{t(lang, "onboarding.betaBadge")}</Text>
-                </View>
-              ) : null}
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={{ fontSize: 13, color: palette.inkSoft }}>{t(lang, "onboarding.reviewFlag")}</Text>
-      {BETA_COURSES.has(course) ? (
-        <Text testID="course-beta" style={{ fontSize: 13, color: palette.inkSoft }}>
-          {t(lang, "onboarding.betaCourse")}
-        </Text>
-      ) : null}
-      <Text style={{ color: palette.ink }}>{t(lang, "onboarding.namePrompt")}</Text>
-      <TextInput
-        testID="onboarding-name"
-        value={name}
-        onChangeText={setName}
-        accessibilityLabel={t(lang, "onboarding.namePrompt")}
-        style={{
-          borderWidth: 1,
-          borderColor: palette.line,
-          backgroundColor: palette.paper,
-          borderRadius: 16,
-          padding: 12,
-          color: palette.ink,
-        }}
-      />
-      <Text style={{ color: palette.ink }}>{t(lang, "onboarding.motivation")}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {(["aliyah", "work", "travel", "family"] as const).map((id) => (
-          <Pressable
-            key={id}
-            testID={`motivation-${id}`}
-            accessibilityRole="button"
-            onPress={() => setMotivation(id)}
-            style={[chip(motivation === id), { borderRadius: 16 }]}
-          >
-            <Text style={{ color: motivation === id ? palette.paper : palette.ink }}>{t(lang, `onboarding.${id}`)}</Text>
+    );
+    footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next", !motivation);
+  } else if (step === "goal") {
+    body = (
+      <View style={{ gap: 12 }}>
+        {title(t(lang, "onboarding.goalQuestion"))}
+        {[1, 2, 3].map((n) => (
+          <Pressable key={n} testID={`goal-${n}`} accessibilityRole="radio" accessibilityState={{ selected: goal === n }} onPress={() => setGoal(n)} style={option(goal === n)}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "700" }}>{t(lang, `onboarding.goal${n}`)}</Text>
+              <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "onboarding.goalLessons", { n, min: n * 5 })}</Text>
+            </View>
           </Pressable>
         ))}
       </View>
-      {offlineNote ? (
-        <Text testID="onboarding-offline" style={{ color: palette.almost }}>
-          {offlineNote}
-        </Text>
-      ) : null}
-      {error ? (
-        <View style={{ gap: 8 }}>
-          <Text testID="onboarding-error" style={{ color: palette.incorrect }}>
+    );
+    footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next", !goal);
+  } else if (step === "name") {
+    body = (
+      <View style={{ gap: 12 }}>
+        {title(t(lang, "onboarding.namePrompt"))}
+        <TextInput
+          testID="onboarding-name"
+          value={name}
+          onChangeText={setName}
+          autoFocus={Platform.OS !== "web"}
+          placeholder={t(lang, "onboarding.learner")}
+          placeholderTextColor={palette.inkSoft}
+          accessibilityLabel={t(lang, "onboarding.namePrompt")}
+          style={{ borderWidth: 2, borderColor: palette.sandDeep, backgroundColor: palette.paper, borderRadius: 18, padding: 16, fontSize: 20, color: palette.ink }}
+        />
+        <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "onboarding.nameOptional")}</Text>
+      </View>
+    );
+    footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next");
+  } else {
+    body = (
+      <View style={{ gap: 14, alignItems: "center", paddingTop: 12 }}>
+        <BitiMascot mood="happy" size={120} lang={lang} />
+        {title(t(lang, "onboarding.whereStart"))}
+        <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 24, textAlign: "center" }}>{t(lang, "onboarding.whereStartNote")}</Text>
+      </View>
+    );
+    footer = (
+      <>
+        {offlineNote ? <Text testID="onboarding-offline" style={{ color: palette.almost }}>{offlineNote}</Text> : null}
+        {error ? (
+          <Text testID="onboarding-error" style={{ color: palette.incorrect, fontSize: 15 }}>
             {error}
           </Text>
-          <Pressable
-            testID="onboarding-retry"
-            accessibilityRole="button"
-            onPress={() => go("/learn")}
-            style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, padding: 12, borderRadius: 999 }}
-          >
-            <Text style={{ textAlign: "center", color: palette.ink }}>{t(lang, "onboarding.retry")}</Text>
-          </Pressable>
-        </View>
-      ) : null}
-      <Pressable
-        testID="start-alef"
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={() => go("/learn")}
-        style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.pomegranate, padding: 14, borderRadius: 999, opacity: busy ? 0.5 : 1 }}
-      >
-        <Text style={{ color: palette.paper, textAlign: "center", fontWeight: "600" }}>{t(lang, "onboarding.skip")}</Text>
-      </Pressable>
-      <Pressable
-        testID="start-placement"
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={() => go("/placement")}
-        style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, backgroundColor: palette.paper, padding: 14, borderRadius: 999 }}
-      >
-        <Text style={{ color: palette.ink, textAlign: "center" }}>{t(lang, "onboarding.placement")}</Text>
-      </Pressable>
-      {__DEV__ ? <Text style={{ fontSize: 13, color: palette.inkSoft }}>{t(lang, "onboarding.demoNote")}</Text> : null}
-      <Pressable
-        testID="privacy-link"
-        accessibilityRole="link"
-        accessibilityLabel={t(lang, "onboarding.privacy")}
-        onPress={() => router.push("/privacy")}
-        style={{ minHeight: 44, justifyContent: "center" }}
-      >
-        <Text style={{ color: palette.indigo, textAlign: "center" }}>{t(lang, "onboarding.privacy")}</Text>
-      </Pressable>
-    </ScrollView>
+        ) : null}
+        {primary(t(lang, "onboarding.skip"), () => go("/learn"), "start-alef", busy)}
+        <Pressable
+          testID="start-placement"
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => go("/placement")}
+          style={{ minHeight: 52, justifyContent: "center", borderWidth: 1.5, borderColor: palette.indigo, padding: 14, borderRadius: 999 }}
+        >
+          <Text style={{ color: palette.indigo, textAlign: "center", fontSize: 17, fontWeight: "600" }}>{t(lang, "onboarding.placement")}</Text>
+        </Pressable>
+      </>
+    );
+  }
+
+  return (
+    <View testID="onboarding" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset, paddingBottom: bottomInset + 16 }}>
+      <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", flex: 1, paddingHorizontal: 24 }}>
+        {index > 0 ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }}>
+            <Pressable testID="onboarding-back" accessibilityRole="button" accessibilityLabel={t(lang, "onboarding.back")} onPress={back} hitSlop={8} style={{ width: 44, height: 44, justifyContent: "center" }}>
+              <Text style={{ fontSize: 26, color: palette.inkSoft }}>‹</Text>
+            </Pressable>
+            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: STEPS.length - 1, now: index }} style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+              <View style={{ width: `${Math.round((index / (STEPS.length - 1)) * 100)}%`, height: "100%", backgroundColor: palette.indigo }} />
+            </View>
+          </View>
+        ) : null}
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+          {body}
+        </ScrollView>
+        <View style={{ gap: 10 }}>{footer}</View>
+      </View>
+    </View>
   );
 }
