@@ -1,0 +1,10 @@
+App Store Connect locale: en-US
+
+Subtitle (27/30):
+Learn Modern Hebrew offline
+
+Keywords (95/100, comma-separated, no spaces after commas):
+ivrit,israeli,alphabet,aleph bet,ulpan,niqqud,vocabulary,verbs,conjugation,slang,language,words
+
+Promotional text (168/170, can be changed without a new build):
+Learn Hebrew offline: the alphabet, everyday words, verbs and slang in short lessons. Smart reviews bring back each word right before you forget it. No ads, no account.

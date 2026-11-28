@@ -6,7 +6,7 @@ Biti Hebrew is a Modern Israeli Hebrew course with short lessons, a visual learn
 
 • Hebrew–English and Hebrew–Russian courses, plus Hebrew–Ukrainian, Hebrew–Spanish and Hebrew–French in beta
 • Answers checked on your device by fixed rules, no account and no tracking
-• Spaced repetition on a 1 / 3 / 7 / 14 / 30 day ladder
+• Smart spaced repetition (FSRS) that brings each word back right before you would forget it
 • Stage gates you can pass to unlock the next ulpan level
 • Side tracks for slang, idioms and verses from the Hebrew Bible
 

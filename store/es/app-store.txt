@@ -1,10 +1,10 @@
 Description:
 Biti Ivrit enseña hebreo israelí moderno en lecciones cortas que funcionan por completo en tu dispositivo. Sigue a Biti por un sendero que va de las primeras letras al habla cotidiana.
 
-Empiezas por el alfabeto, las primeras palabras y frases mínimas, y avanzas por los niveles de ulpán (pre-álef, álef, bet, guímel, dálet, he, vav), con senderos laterales de argot, modismos y versículos de la Biblia hebrea. Cada etapa termina en una puerta que también sirve para examinarte antes.
+Empiezas por el alfabeto, las primeras palabras y frases mínimas, y avanzas por los niveles de ulpán (pre-álef, álef, bet, guímel) y tres etapas de vocabulario (de A1 a B2), con senderos laterales de argot, modismos y versículos de la Biblia hebrea. Cada etapa termina en una puerta que también sirve para examinarte antes.
 
-Las lecciones mezclan escritura en hebreo, opción múltiple y emparejamiento. Las respuestas se corrigen al instante con reglas fijas en tu teléfono, y tu progreso, tu racha y tus tarjetas de repaso se quedan en tu dispositivo.
+Las lecciones mezclan escritura en hebreo, opción múltiple y emparejamiento. Las respuestas se corrigen al instante con reglas fijas en tu teléfono, y tu progreso, tu racha y tus tarjetas de repaso se quedan en tu dispositivo. Los repasos inteligentes traen cada palabra justo antes de que la olvides.
 
 Sin cuenta. Sin anuncios. Sin rastreo. No necesita conexión a internet.
 
-Cursos: hebreo para hispanohablantes, ucranianos, rusos y angloparlantes. Los cursos en español, ucraniano y francés están en beta: parte de las traducciones es automática y aún se revisa, y las lecciones posteriores muestran por ahora las glosas en inglés.
+Cursos: hebreo para hispanohablantes, francófonos, ucranianos, rusos y angloparlantes. Los cursos en español, ucraniano y francés están en beta: parte de las traducciones es automática y aún se revisa, y las lecciones posteriores muestran por ahora las glosas en inglés.
