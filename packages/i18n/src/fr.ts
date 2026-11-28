@@ -12,6 +12,7 @@ export const fr = {
   },
   onboarding: {
     betaCourse: "Cours bêta : Alef–Guimel sont traduits automatiquement et en relecture ; les étapes suivantes affichent les traductions en anglais pour l’instant.",
+    betaBadge: "Bêta",
     privacy: "Politique de confidentialité",
     title: "Bienvenue dans Biti Ivrit",
     language: "Langue de l’interface",

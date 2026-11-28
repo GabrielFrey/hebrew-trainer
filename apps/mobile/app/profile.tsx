@@ -30,7 +30,7 @@ function ProfileInner() {
     refresh().catch(() => undefined);
   }, [refresh]);
   if (!user) return <Text>{t(lang, "states.loading")}</Text>;
-  const version = Constants.expoConfig?.version || "0.1.0";
+  const version = Constants.expoConfig?.version || "1.0.0";
   const courseKey = COURSE_KEY[user.course_id || "he-en"] || "onboarding.courseHeEn";
   return (
     <View testID="profile" style={{ gap: 12 }}>
@@ -59,6 +59,7 @@ function ProfileInner() {
         </Text>
         <Text style={{ color: palette.ink }}>
           {t(lang, "profile.course")}: {t(lang, courseKey)}
+          {["he-uk", "he-es", "he-fr"].includes(user.course_id || "") ? ` (${t(lang, "onboarding.betaBadge")})` : ""}
         </Text>
         <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.offline")}</Text>
         <Text style={{ color: palette.inkSoft }}>{t(lang, "profile.version", { version })}</Text>
