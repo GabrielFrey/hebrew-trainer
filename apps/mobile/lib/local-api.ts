@@ -4,12 +4,36 @@ import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import verbsData from "@/content/verbs.json";
 import alphabetData from "@/content/alphabet.json";
-import { addDailyXp, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
+import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
 import type { Exercise, Lesson, PathNode, PathStage, User } from "./api";
 import { mergeCatalog, type Catalog, type CatalogLesson, type Curriculum } from "./curriculum";
 import { makePath, type PathCatalog } from "./path-core";
 import { t, type UiLang } from "./i18n";
 import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
+import { ratingFor } from "./fsrs";
+import { flag } from "./flags";
+import {
+  adaptiveHint,
+  addDailyLesson,
+  addPatterns,
+  cardableRows,
+  cardMatchesPattern,
+  classifyTyped,
+  currentStreak,
+  dailyLessons,
+  gainHeart,
+  loseHeart,
+  MAX_HEARTS,
+  nextHeartIn,
+  patternFromRules,
+  pushHistory,
+  regenHearts,
+  stageOverrides,
+  touchStreak,
+  weakPatterns,
+  wordCardId,
+  type ErrorPattern,
+} from "./progress-core";
 
 type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels: Record<string, string>; passRatio: number; maxLevel: string };
 const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum);
@@ -99,6 +123,7 @@ export function localUser(body: {
   display_name: string;
   motivation: string;
   course_id?: string;
+  daily_goal_lessons?: number;
 }): User {
   return {
     id: newId("user"),
@@ -113,9 +138,11 @@ export function localUser(body: {
     league: "bronze",
     level: "starter",
     daily_goal_xp: 20,
+    daily_goal_lessons: 1,
     niqqud_default: true,
     translit_default: true,
     course_id: body.course_id || "he-en",
+    ...(body.daily_goal_lessons ? { daily_goal_lessons: Math.min(3, Math.max(1, Math.round(body.daily_goal_lessons))) } : {}),
   };
 }
 
@@ -124,6 +151,7 @@ export function createLocalSession(body: {
   display_name: string;
   motivation: string;
   course_id?: string;
+  daily_goal_lessons?: number;
 }): LocalSession {
   return {
     source: "local",
@@ -132,13 +160,55 @@ export function createLocalSession(body: {
     done: {},
     attempts: {},
     badges: [],
+    streak: { count: 0, last_day: null, freeze_week: null },
+    heart_clock: Date.now(),
   };
+}
+
+/** Applies time-based rules (heart regen, streak expiry) to the stored user before it is shown. */
+function refresh(session: LocalSession): LocalSession {
+  const clock = regenHearts({ hearts: session.user.hearts, updated_at: session.heart_clock ?? Date.now() });
+  session.heart_clock = clock.updated_at;
+  session.user = { ...session.user, hearts: clock.hearts, streak: currentStreak(session.streak) };
+  return session;
 }
 
 function sessionOrThrow(): LocalSession {
   const session = peekSession();
   if (!session) throw new Error("offline_session_missing");
-  return session;
+  return refresh(session);
+}
+
+function heartState(session: LocalSession) {
+  return { hearts: session.user.hearts, updated_at: session.heart_clock ?? Date.now() };
+}
+
+function setHearts(session: LocalSession, state: { hearts: number; updated_at: number }) {
+  session.heart_clock = state.updated_at;
+  session.user = { ...session.user, hearts: state.hearts };
+}
+
+/** Optional review questions mixed into a lesson: up to two due cards, never from this lesson's own words. */
+function reviewExercises(session: LocalSession, spec: CatalogLesson, lang: string): Exercise[] {
+  if (!flag("lessonReviews") || isGate(spec.kind)) return [];
+  const own = new Set(((spec.vocabulary as Array<Record<string, unknown>>) || []).map((r) => wordCardId(String(r.lemma || ""))));
+  return dueCards(session.srs || {})
+    .filter((c) => c.kind === "word" && !own.has(c.id))
+    .slice(0, 2)
+    .map((c) => ({
+      id: `srs:${c.id}`,
+      type: "type_he",
+      optional: true,
+      review: true,
+      keyboard: true,
+      prompt: { [lang]: String(c.prompt[lang] || c.prompt.en || ""), en: String(c.prompt.en || "") },
+    }) as unknown as Exercise);
+}
+
+function cardPrompt(row: Record<string, unknown>): Record<string, unknown> {
+  const prompt: Record<string, unknown> = { he: row.pointed || row.lemma, translit: row.translit || null };
+  for (const lang of ["en", "ru", "uk", "es", "fr", "he"]) if (row[lang]) prompt[lang] = row[lang];
+  return prompt;
 }
 
 export function canServeLocally(path: string, method: string): boolean {
@@ -151,7 +221,8 @@ export function canServeLocally(path: string, method: string): boolean {
   if (m === "POST" && /\/lessons\/[^/]+\/start$/.test(path)) return true;
   if (m === "POST" && /\/attempts\/[^/]+\/(submit|complete)$/.test(path)) return true;
   if (m === "POST" && path === "/tutor/explain") return true;
-  if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/srs/due")) return true;
+  if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/srs/due" || path.startsWith("/srs/due?"))) return true;
+  if ((m === "GET" || m === "PATCH") && path === "/me/settings") return true;
   if (m === "POST" && /^\/srs\/[^/]+\/review$/.test(path)) return true;
   return false;
 }
@@ -166,6 +237,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       display_name: String(body.display_name || "Learner"),
       motivation: String(body.motivation || "aliyah"),
       course_id: body.course_id ? String(body.course_id) : undefined,
+      daily_goal_lessons: typeof body.daily_goal_lessons === "number" ? body.daily_goal_lessons : undefined,
     });
     await saveSession(session);
     return { access_token: session.token, user: session.user } as T;
@@ -173,6 +245,17 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "GET" && path === "/auth/me") {
     return sessionOrThrow().user as T;
+  }
+
+  if (path === "/me/settings") {
+    const session = sessionOrThrow();
+    if (method === "PATCH") {
+      const goal = Number(body.daily_goal_lessons);
+      if (goal >= 1 && goal <= 3) session.user = { ...session.user, daily_goal_lessons: Math.round(goal) };
+      if (typeof body.motivation === "string") session.user = { ...session.user, motivation: body.motivation };
+      await saveSession(session);
+    }
+    return session.user as T;
   }
 
   if (method === "GET" && path === "/placement") {
@@ -200,14 +283,27 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "GET" && path === "/curriculum/path") {
     const session = sessionOrThrow();
-    return { ...buildPath(session), daily: { xp: dailyXp(session.daily), goal: session.user.daily_goal_xp || 20 } } as T;
+    return {
+      ...buildPath(session),
+      daily: {
+        xp: dailyXp(session.daily),
+        goal: session.user.daily_goal_xp || 20,
+        lessons: dailyLessons(session.daily_lessons),
+        goal_lessons: session.user.daily_goal_lessons || 1,
+      },
+      streak: session.user.streak,
+      hint: flag("adaptive") ? adaptiveHint(session.history) : null,
+    } as T;
   }
 
   const lessonGet = path.match(/^\/lessons\/([^/]+)$/);
   if (method === "GET" && lessonGet) {
     const spec = lessonBySlug(decodeURIComponent(lessonGet[1]));
     if (!spec) throw new Error("not_found");
-    return publicLesson(spec, sessionOrThrow().user.course_id) as T;
+    const session = sessionOrThrow();
+    const lesson = publicLesson(spec, session.user.course_id);
+    const extra = reviewExercises(session, spec, sourceLang(session.user.course_id));
+    return (extra.length ? { ...lesson, exercises: [...lesson.exercises, ...extra] } : lesson) as T;
   }
 
   const start = path.match(/^\/lessons\/([^/]+)\/start$/);
@@ -216,7 +312,8 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const spec = lessonBySlug(slug);
     if (!spec) throw new Error("not_found");
     const session = sessionOrThrow();
-    if (!unlocked(slug, session.done) && !(slug in session.done)) throw new Error("locked");
+    if (!unlocked(slug, session.done, stageOverrides(session.user.motivation)) && !(slug in session.done)) throw new Error("locked");
+    if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && !(slug in session.done)) throw new Error("no_hearts");
     const attempt: LocalAttempt = { id: newId("att"), slug, results: {}, combo: 0, hint_level: 0 };
     session.attempts[attempt.id] = attempt;
     await saveSession(session);
@@ -230,6 +327,23 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!attempt) throw new Error("attempt_missing");
     const spec = lessonBySlug(attempt.slug);
     if (!spec) throw new Error("version_missing");
+    const reviewId = String(body.exercise_id || "");
+    if (reviewId.startsWith("srs:")) {
+      const existingReview = attempt.results[reviewId];
+      if (existingReview) return { grade: existingReview, replayed: true, hearts: session.user.hearts } as T;
+      const card = session.srs?.[reviewId.slice(4)];
+      if (!card) throw new Error("exercise_missing");
+      const mode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
+      const g = gradeExercise(
+        { type: "type_he", accepted: card.accepted, accepted_translit: mode === "latin" ? translitsFor({}, card.accepted) : undefined, mode: "relaxed" },
+        { value: body.value, answer_mode: mode },
+        "en",
+      );
+      session.srs = { ...session.srs, [card.id]: scheduleCard(card, ratingFor(g.result, Number(body.ms) || undefined)) };
+      attempt.results[reviewId] = g;
+      await saveSession(session);
+      return { grade: g, replayed: false, hearts: session.user.hearts, combo: attempt.combo, expected: g.result === "correct" ? null : card.accepted[0] } as T;
+    }
     const exercise = (spec.exercises as Record<string, unknown>[]).find((e) => e.id === body.exercise_id);
     if (!exercise) throw new Error("exercise_missing");
     const existing = attempt.results[String(body.exercise_id)];
@@ -253,7 +367,11 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
           session.srs = session.srs || {};
           session.srs[id] = { id, kind: "exercise", prompt: { id, he: acc[0], ...((exercise.prompt as object) || {}) }, accepted: acc, step: 0, due_day: today() };
         }
-        session.user = { ...session.user, hearts: Math.max(0, session.user.hearts - 1) };
+        const patterns: ErrorPattern[] = TEXT_TYPES.has(String(exercise.type)) && answerMode === "he" && acc[0]
+          ? classifyTyped(String(body.value ?? ""), acc[0])
+          : [patternFromRules(grade.rule_ids || [])].filter((p): p is ErrorPattern => Boolean(p));
+        if (patterns.length) session.errors = addPatterns(session.errors, patterns);
+        setHearts(session, loseHeart(heartState(session)));
         attempt.combo = 0;
       } else {
         attempt.combo += 1;
@@ -279,6 +397,21 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const correct = grades.filter((g) => g.result === "correct").length;
     const accuracy = correct / Math.max(1, grades.length);
     session.done[attempt.slug] = Math.max(session.done[attempt.slug] || 0, accuracy);
+    // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
+    const before = currentStreak(session.streak);
+    const streak = touchStreak(session.streak);
+    session.streak = { count: streak.count, last_day: streak.last_day, freeze_week: streak.freeze_week ?? null };
+    session.user = { ...session.user, streak: streak.count };
+    session.daily_lessons = addDailyLesson(session.daily_lessons);
+    if (!isGate(spec.kind)) session.history = pushHistory(session.history, accuracy);
+    let newCards = 0;
+    session.srs = session.srs || {};
+    for (const row of cardableRows((spec.vocabulary as Array<Record<string, string | null>>) || [])) {
+      const id = wordCardId(String(row.lemma));
+      if (session.srs[id]) continue;
+      session.srs[id] = { id, kind: "word", prompt: cardPrompt(row), accepted: [String(row.unpointed || row.lemma)], step: 0, due_day: addDaysSafe(1) };
+      newCards += 1;
+    }
     const passed = accuracy + 1e-9 >= (spec.threshold || PASS);
     let xp = 0;
     let badge: { stage_id: string; title: Record<string, string> } | null = null;
@@ -311,6 +444,12 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       review,
       badge,
       next_stage_unlocked: nextStage,
+      streak: streak.count,
+      streak_extended: streak.count > before,
+      streak_froze: streak.froze,
+      daily: { lessons: dailyLessons(session.daily_lessons), goal_lessons: session.user.daily_goal_lessons || 1 },
+      new_cards: newCards,
+      hint: flag("adaptive") && !isGate(spec.kind) ? adaptiveHint(session.history) : null,
     } as T;
   }
 
@@ -318,11 +457,22 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   if (method === "GET" && path === "/verbs") return verbsData as T;
   if (method === "GET" && path === "/practice") {
     const session = sessionOrThrow();
-    return offlinePractice(session.done, session.srs || {}, session.user.hearts) as T;
+    return {
+      ...offlinePractice(session.done, session.srs || {}, session.user.hearts),
+      max_hearts: MAX_HEARTS,
+      next_heart_ms: nextHeartIn(heartState(session)),
+      weak_patterns: weakPatterns(session.errors),
+    } as T;
   }
-  if (method === "GET" && path === "/srs/due") {
-    const cards: SrsCard[] = dueCards(sessionOrThrow().srs || {});
-    return { today: today(), cards: cards.map(({ accepted: _a, ...rest }) => rest) } as T;
+  if (method === "GET" && (path === "/srs/due" || path.startsWith("/srs/due?"))) {
+    const focus = new URLSearchParams(path.split("?")[1] || "").get("focus") as ErrorPattern | null;
+    let cards: SrsCard[] = dueCards(sessionOrThrow().srs || {});
+    if (focus) {
+      // A focused drill may pull cards that are not due yet: the learner asked for this pattern.
+      const all = Object.values(sessionOrThrow().srs || {});
+      cards = all.filter((c) => cardMatchesPattern(c.accepted, focus)).slice(0, 20);
+    }
+    return { today: today(), total: cards.length, cards: cards.slice(0, 20).map(({ accepted: _a, fsrs: _f, ...rest }) => rest) } as T;
   }
   const srsReview = path.match(/^\/srs\/([^/]+)\/review$/);
   if (method === "POST" && srsReview) {
@@ -337,11 +487,27 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       "en",
     );
     const correct = grade.result === "correct";
-    const next = scheduleCard(card, correct);
+    const next = scheduleCard(card, ratingFor(grade.result, Number(body.ms) || undefined));
     session.srs = { ...session.srs, [id]: next };
-    if (correct) session.user = { ...session.user, xp_total: session.user.xp_total + 5 };
+    if (correct) {
+      session.user = { ...session.user, xp_total: session.user.xp_total + 5 };
+      // Practice earns hearts back.
+      setHearts(session, gainHeart(heartState(session)));
+    }
+    const before = currentStreak(session.streak);
+    const streak = touchStreak(session.streak);
+    session.streak = { count: streak.count, last_day: streak.last_day, freeze_week: streak.freeze_week ?? null };
+    session.user = { ...session.user, streak: streak.count };
     await saveSession(session);
-    return { grade, next_due: next.due_day, step: next.step, intervals: [1, 3, 7, 14, 30] } as T;
+    return {
+      grade,
+      next_due: next.due_day,
+      step: next.step,
+      expected: correct ? null : card.accepted[0],
+      hearts: session.user.hearts,
+      streak: streak.count,
+      streak_extended: streak.count > before,
+    } as T;
   }
 
   if (method === "POST" && path === "/tutor/explain") {
@@ -351,6 +517,10 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   }
 
   throw new Error("offline_unsupported");
+}
+
+function addDaysSafe(n: number): string {
+  return addDays(today(), n);
 }
 
 export function firstPublishedSlug(): string {

@@ -159,9 +159,53 @@ function pickDistinct<T>(pool: T[], n: number, rand: () => number, ok: (x: T) =>
   return shuffle(pool.filter(ok), rand).slice(0, n);
 }
 
+/** Letters only (no niqqud), for look-alike distractors. */
+function skeleton(he: string): string {
+  return (he.normalize("NFC").match(/[\u05D0-\u05EA]/g) || []).join("");
+}
+
+/** How confusable two Hebrew words look: shared letters, similar length, same first letter. Higher = closer. */
+export function lookalikeScore(a: string, b: string): number {
+  const x = skeleton(a);
+  const y = skeleton(b);
+  if (!x || !y) return 0;
+  const bag = new Map<string, number>();
+  for (const ch of x) bag.set(ch, (bag.get(ch) || 0) + 1);
+  let shared = 0;
+  for (const ch of y) {
+    const n = bag.get(ch) || 0;
+    if (n > 0) {
+      shared += 1;
+      bag.set(ch, n - 1);
+    }
+  }
+  return shared / Math.max(x.length, y.length) - Math.abs(x.length - y.length) * 0.15 + (x[0] === y[0] ? 0.2 : 0);
+}
+
+/**
+ * Plausible distractors: the closest candidates by `score` (top 3n), then a seeded shuffle so a
+ * lesson keeps some variety while every option stays a real temptation.
+ */
+function pickClosest<T>(pool: T[], n: number, rand: () => number, ok: (x: T) => boolean, score: (x: T) => number): T[] {
+  const ranked = pool
+    .filter(ok)
+    .map((x) => [x, score(x)] as const)
+    .sort((p, q) => q[1] - p[1])
+    .slice(0, n * 3)
+    .map(([x]) => x);
+  return shuffle(ranked, rand).slice(0, n);
+}
+
+/** Punctuation is not something to arrange: strip it from the edges of build tokens. */
+const EDGE_PUNCT = /^[\s.,!?;:"'״׳()\[\]«»“”„—–-]+|[\s.,!?;:"'״׳()\[\]«»“”„—–-]+$/g;
+
 /** Tokens for a build exercise, or null when the sentence repeats a token or is too short/long. */
 function buildTokens(pointed: string, max = 8): string[] | null {
-  const tokens = pointed.trim().split(/\s+/);
+  const tokens = pointed
+    .trim()
+    .split(/\s+/)
+    .map((tok) => tok.replace(EDGE_PUNCT, ""))
+    .filter(Boolean);
   if (tokens.length < 3 || tokens.length > max || new Set(tokens).size !== tokens.length) return null;
   return tokens;
 }
@@ -193,7 +237,14 @@ export function createCurriculum(data: Curriculum) {
   }
 
   function meaningChoice(id: string, item: WordItem, stage: CurriculumStage, rand: () => number): CatalogExercise["choices"] {
-    const distractors = pickDistinct(pool(stage, item.t), 3, rand, ([oid, o]) => oid !== id && (o as WordItem).en !== item.en && (o as WordItem).ru !== item.ru);
+    // Same part of speech first (a noun is answered with nouns), so the right meaning is not guessable by grammar.
+    const distractors = pickClosest(
+      pool(stage, item.t),
+      3,
+      rand,
+      ([oid, o]) => oid !== id && (o as WordItem).en !== item.en && (o as WordItem).ru !== item.ru,
+      ([, o]) => ((o as WordItem).pos && (o as WordItem).pos === item.pos ? 1 : 0) + rand() * 0.5,
+    );
     return shuffle(
       [[id, item] as [string, CurriculumItem], ...distractors].map(([cid, c]) => ({ id: cid, ...glossRecord(c as WordItem) })),
       rand,
@@ -255,11 +306,13 @@ export function createCurriculum(data: Curriculum) {
     const order = shuffle([...rows], rand);
     order.slice(0, 4).forEach(([id, item], i) => out.push(meanExercise(slug, i + 1, id, item, stage, rand)));
     order.slice(4, 6).forEach(([id, item], i) => {
-      const others = pickDistinct(
+      // Hebrew options that look alike, so the learner has to read the word rather than spot its length.
+      const others = pickClosest(
         [...rows.filter(([oid]) => oid !== id), ...pool(stage, item.t).filter(([oid]) => !ids.includes(oid))] as Array<readonly [string, CurriculumItem]>,
         3,
         rand,
         ([, o]) => (o as WordItem).he !== item.he && (o as WordItem).en !== item.en && (o as WordItem).ru !== item.ru,
+        ([, o]) => lookalikeScore(item.he, (o as WordItem).he),
       );
       out.push({
         id: `${slug}-pick-${i + 1}`,

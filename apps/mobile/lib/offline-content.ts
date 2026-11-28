@@ -1,14 +1,18 @@
 /** Pure, dependency-free offline data for tabs when the API is unreachable (testable in Node). */
+import { review as fsrsReview, type FsrsState, type Rating } from "./fsrs.ts";
 
 export type SrsCard = {
   id: string;
   kind: string;
   prompt: Record<string, unknown>;
   accepted: string[];
+  /** Legacy fixed-step index (kept for old progress; FSRS state below drives scheduling). */
   step: number;
   due_day: string;
+  fsrs?: FsrsState;
 };
 
+/** Legacy ladder, shown only for cards created before FSRS. */
 export const SRS_STEPS = [1, 3, 7, 14, 30];
 
 export type AlphabetData = {
@@ -50,14 +54,22 @@ export function addDays(day: string, n: number): string {
   return today(new Date(y, m - 1, d + n));
 }
 
+/** Due cards, most overdue first. */
 export function dueCards(cards: Record<string, SrsCard>, day = today()): SrsCard[] {
-  return Object.values(cards).filter((c) => c.due_day <= day);
+  return Object.values(cards)
+    .filter((c) => c.due_day <= day)
+    .sort((a, b) => (a.due_day < b.due_day ? -1 : a.due_day > b.due_day ? 1 : 0));
 }
 
-/** Correct: advance one step; wrong: back to step 0 (due tomorrow). */
-export function scheduleCard(card: SrsCard, correct: boolean, day = today()): SrsCard {
-  const step = correct ? Math.min(card.step + 1, SRS_STEPS.length - 1) : 0;
-  return { ...card, step, due_day: addDays(day, SRS_STEPS[step]) };
+/**
+ * FSRS-4.5 scheduling. `outcome` is a boolean (right/wrong) or an FSRS rating 1–4.
+ * Wrong: due tomorrow. A legacy card without FSRS state starts from its first review.
+ */
+export function scheduleCard(card: SrsCard, outcome: boolean | Rating, day = today()): SrsCard {
+  const rating: Rating = typeof outcome === "boolean" ? (outcome ? 3 : 1) : outcome;
+  const { state, interval } = fsrsReview(card.fsrs, rating, day);
+  const step = rating === 1 ? 0 : Math.min(card.step + 1, SRS_STEPS.length - 1);
+  return { ...card, step, fsrs: state, due_day: addDays(day, interval) };
 }
 
 export function offlinePractice(
