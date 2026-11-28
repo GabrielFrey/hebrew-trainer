@@ -1,9 +1,35 @@
+import { Platform } from "react-native";
+import { SymbolView } from "expo-symbols";
+import type { SFSymbol } from "expo-symbols";
 import Svg, { Circle, Path, Rect, SvgText } from "./svg";
 
 export type NavKey = "learn" | "practice" | "alphabet" | "verbs" | "profile";
 
-/** Simple line icons for the tab bar / side nav (24×24). */
+const SF: Record<NavKey, SFSymbol> = {
+  learn: "book.fill",
+  practice: "arrow.triangle.2.circlepath",
+  alphabet: "textformat",
+  verbs: "list.bullet.rectangle",
+  profile: "person.crop.circle",
+};
+
+/** SF Symbol on iOS. Android and web keep the line icon (no SF Symbol font). */
 export function NavIcon({ name, color, size = 24 }: { name: NavKey; color: string; size?: number }) {
+  if (Platform.OS === "ios") {
+    return (
+      <SymbolView
+        name={SF[name]}
+        size={size}
+        tintColor={color}
+        weight="semibold"
+        fallback={<LineIcon name={name} color={color} size={size} />}
+      />
+    );
+  }
+  return <LineIcon name={name} color={color} size={size} />;
+}
+
+function LineIcon({ name, color, size }: { name: NavKey; color: string; size: number }) {
   const stroke = { stroke: color, strokeWidth: 2, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">

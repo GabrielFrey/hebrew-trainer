@@ -1,8 +1,9 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
-import { type ReactNode, useEffect, useState } from "react";
-import { AccessibilityInfo, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { usePalette } from "./theme";
+import { type ReactNode } from "react";
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { useA11y } from "./a11y";
+import { usePalette, useScheme } from "./theme";
 
 function callFlag(fn: unknown): boolean {
   try {
@@ -12,14 +13,20 @@ function callFlag(fn: unknown): boolean {
   }
 }
 
+/**
+ * SwiftUI `glassEffect` → `GlassView` on iOS 26+.
+ * Older iOS uses `BlurView` (UIBlurEffect) plus an opaque scrim so labels stay AA
+ * without a vibrancy API. Android and web use a solid surface: there is no Liquid Glass.
+ * Reduce Transparency and Increase Contrast always take the solid path.
+ */
 export function glassBackend(): "liquid" | "blur" | "solid" {
   const liquid = Platform.OS === "ios" && (callFlag(isLiquidGlassAvailable) || callFlag(isGlassEffectAPIAvailable));
   if (liquid) return "liquid";
-  if (Platform.OS === "ios" || Platform.OS === "android") return "blur";
+  if (Platform.OS === "ios") return "blur";
   return "solid";
 }
 
-/** Chrome only — never put dense Hebrew lesson text on glass (ADR 0004 / Apple HIG). */
+/** Chrome only. Lesson text, cards, and choice rows stay on opaque `paper` / `sand`. */
 export function GlassSurface({
   children,
   style,
@@ -30,50 +37,34 @@ export function GlassSurface({
   testID?: string;
 }) {
   const palette = usePalette();
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    const info = AccessibilityInfo as typeof AccessibilityInfo & {
-      isReduceTransparencyEnabled?: () => Promise<boolean>;
-    };
-    info.isReduceTransparencyEnabled?.().then(setReduce).catch(() => setReduce(false));
-  }, []);
-
-  const backend = reduce ? "solid" : glassBackend();
+  const scheme = useScheme();
+  const { reduceTransparency, increaseContrast } = useA11y();
+  const backend = reduceTransparency || increaseContrast ? "solid" : glassBackend();
 
   if (backend === "liquid") {
     return (
-      <GlassView testID={testID} style={style} glassEffectStyle="regular">
+      <GlassView testID={testID} style={style} glassEffectStyle="regular" colorScheme={scheme}>
         {children}
       </GlassView>
     );
   }
   if (backend === "blur") {
+    const scrim = scheme === "dark" ? "rgba(16, 24, 32, 0.82)" : "rgba(255, 255, 255, 0.82)";
     return (
-      <BlurView testID={testID} intensity={36} tint="default" style={[styles.blur, { overflow: "hidden" }, style]}>
+      <BlurView testID={testID} intensity={48} tint={scheme === "dark" ? "dark" : "light"} style={[styles.clip, style]}>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} />
         {children}
       </BlurView>
     );
   }
   return (
-    <View
-      testID={testID}
-      style={[
-        styles.solid,
-        { backgroundColor: palette.glass, borderColor: palette.line },
-        Platform.OS === "web" ? styles.webGlass : null,
-        style,
-      ]}
-    >
+    <View testID={testID} style={[styles.solid, { backgroundColor: palette.paper, borderColor: palette.line }, style]}>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  blur: { borderRadius: 22 },
-  solid: { borderRadius: 22, borderWidth: 1 },
-  webGlass: {
-    // CSS backdrop-filter is applied via className on web export screenshots.
-    ...(Platform.OS === "web" ? ({ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" } as object) : {}),
-  },
+  clip: { overflow: "hidden" },
+  solid: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
 });

@@ -42,7 +42,7 @@
         {
           "image": "./assets/splash.png",
           "resizeMode": "contain",
-          "backgroundColor": "#EEF2F7",
+          "backgroundColor": "#F5F7FB",
           "imageWidth": 200,
           "dark": {
             "image": "./assets/splash.png",

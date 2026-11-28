@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { isolateHebrew } from "@/lib/bidi";
 import { api, userFacingError } from "@/lib/api";
@@ -64,7 +65,7 @@ function PlaceInner() {
     const stage = result.stage ? `${loc(result.stage.title, lang) || result.stage.ulpan} (${result.stage.cefr})` : result.level;
     return (
       <View testID="placement-result" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 }}>
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "placement.resultTitle")}</Text>
+        <ScreenTitle>{t(lang, "placement.resultTitle")}</ScreenTitle>
         <Text testID="placement-level" style={{ fontSize: 22, color: palette.indigo, fontWeight: "600" }}>{stage}</Text>
         <Text style={{ color: palette.inkSoft }}>
           {t(lang, "placement.resultBody", { score: result.score, total: result.total ?? items.length, stage })}
@@ -84,7 +85,7 @@ function PlaceInner() {
 
   return (
     <View testID="placement" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 }}>
-      <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "placement.title")}</Text>
+      <ScreenTitle>{t(lang, "placement.title")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "placement.hint")}</Text>
       {error ? (
         <View style={{ gap: 8 }}>
@@ -98,7 +99,7 @@ function PlaceInner() {
             onPress={load}
             style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, padding: 12, borderRadius: 999 }}
           >
-            <Text style={{ textAlign: "center" }}>{t(lang, "onboarding.retry")}</Text>
+            <Text style={{ textAlign: "center", color: palette.ink, fontWeight: "600" }}>{t(lang, "onboarding.retry")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -130,9 +131,9 @@ function PlaceInner() {
         accessibilityLabel={t(lang, "placement.submit")}
         disabled={busy}
         onPress={submit}
-        style={{ minHeight: 44, justifyContent: "center", backgroundColor: palette.olive, padding: 14, borderRadius: 999, opacity: busy ? 0.5 : 1 }}
+        style={{ minHeight: 48, justifyContent: "center", backgroundColor: busy ? palette.sandDeep : palette.olive, padding: 14, borderRadius: 999 }}
       >
-        <Text style={{ color: palette.paper, textAlign: "center" }}>{t(lang, "placement.submit")}</Text>
+        <Text style={{ color: busy ? palette.ink : palette.paper, textAlign: "center", fontWeight: "700" }}>{t(lang, "placement.submit")}</Text>
       </Pressable>
       <Pressable
         testID="placement-skip"
@@ -141,7 +142,7 @@ function PlaceInner() {
         onPress={() => router.replace("/learn")}
         style={{ minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: palette.line, padding: 12, borderRadius: 999 }}
       >
-        <Text style={{ textAlign: "center" }}>{t(lang, "placement.skip")}</Text>
+        <Text style={{ textAlign: "center", color: palette.ink, fontWeight: "600" }}>{t(lang, "placement.skip")}</Text>
       </Pressable>
     </View>
   );

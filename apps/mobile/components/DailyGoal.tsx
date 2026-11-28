@@ -19,7 +19,7 @@ export function DailyGoal({ lang, lessons, goal, streak }: { lang: UiLang; lesso
           </Text>
         ) : null}
       </View>
-      <View style={{ height: 10, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+      <View style={{ height: 10, borderRadius: 999, backgroundColor: palette.track, overflow: "hidden" }}>
         <View style={{ width: `${Math.round(pct * 100)}%`, height: "100%", backgroundColor: palette.olive }} />
       </View>
     </View>

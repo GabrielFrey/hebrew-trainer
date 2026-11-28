@@ -13,7 +13,7 @@ export function LessonHud({ lang, index, total, hearts, combo }: { lang: UiLang;
         accessibilityRole="progressbar"
         accessibilityLabel={t(lang, "lesson.progress", { n: Math.min(total, index + 1), total })}
         accessibilityValue={{ min: 0, max: total, now: index }}
-        style={{ flex: 1, height: 14, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}
+        style={{ flex: 1, height: 14, borderRadius: 999, backgroundColor: palette.track, overflow: "hidden" }}
       >
         <View style={{ width: `${Math.round(pct * 100)}%`, height: "100%", borderRadius: 999, backgroundColor: palette.olive }} />
       </View>

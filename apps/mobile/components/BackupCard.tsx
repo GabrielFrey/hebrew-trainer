@@ -70,9 +70,9 @@ export function BackupCard() {
             accessibilityRole="button"
             disabled={!text.trim()}
             onPress={() => void doRestore()}
-            style={[button, { backgroundColor: palette.olive, borderColor: palette.olive, opacity: text.trim() ? 1 : 0.5 }]}
+            style={[button, { backgroundColor: text.trim() ? palette.olive : palette.sandDeep, borderColor: text.trim() ? palette.olive : palette.line }]}
           >
-            <Text style={{ color: palette.paper, fontWeight: "700", textAlign: "center" }}>{t(lang, "profile.backupApply")}</Text>
+            <Text style={{ color: text.trim() ? palette.paper : palette.ink, fontWeight: "700", textAlign: "center" }}>{t(lang, "profile.backupApply")}</Text>
           </Pressable>
         </View>
       ) : null}

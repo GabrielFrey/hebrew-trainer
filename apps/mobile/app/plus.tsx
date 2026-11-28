@@ -2,6 +2,7 @@ import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { useAuth } from "@/lib/auth";
 import { entitlementProvider, paywallOn, purchase, restorePurchases, useEntitlement } from "@/lib/entitlements";
@@ -45,7 +46,7 @@ export default function Plus() {
         </Pressable>
         <View style={{ alignItems: "center", gap: 8 }}>
           <BitiMascot lang={lang} mood="happy" size={120} />
-          <Text style={{ color: palette.ink, fontSize: 28, fontWeight: "800", textAlign: "center" }}>{t(lang, "plus.title")}</Text>
+          <ScreenTitle center>{t(lang, "plus.title")}</ScreenTitle>
           <Text style={{ color: palette.inkSoft, fontSize: 17, lineHeight: 24, textAlign: "center" }}>{t(lang, active ? "plus.active" : "plus.subtitle")}</Text>
         </View>
         <View style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 18, gap: 10 }}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
 import { Translit } from "@/components/Translit";
+import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -44,7 +45,7 @@ function VerbsInner() {
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   return (
     <View testID="verbs" style={{ gap: 10 }}>
-      <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "verbs.title")}</Text>
+      <ScreenTitle>{t(lang, "verbs.title")}</ScreenTitle>
       <Text testID="verbs-count" style={{ color: palette.inkSoft }}>{t(lang, "verbs.count", { count: items.length })}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {BINYANIM.map((b) => (
@@ -72,7 +73,7 @@ function VerbsInner() {
               onPress={() => setOpen(open === key ? null : key)}
               style={{ minHeight: 44, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
             >
-              <Text accessibilityLanguage="he" style={{ fontSize: 22 }} {...({ lang: "he", dir: "rtl" } as object)}>
+              <Text accessibilityLanguage="he" style={{ fontSize: 22, color: palette.ink }} {...({ lang: "he", dir: "rtl" } as object)}>
                 {p.root}
               </Text>
               <Text style={{ color: palette.inkSoft }}>{p.binyan}</Text>
