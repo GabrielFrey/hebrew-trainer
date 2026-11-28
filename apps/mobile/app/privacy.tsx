@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
 
-const UPDATED = "2026-11-18";
+const UPDATED = "2026-11-28";
 
 export default function Privacy() {
   const palette = usePalette();

@@ -17,6 +17,8 @@ const LANGS: { code: UiLang; label: string }[] = [
   { code: "fr", label: "Français" },
 ];
 
+const BETA_COURSES = new Set<string>(["he-uk", "he-es", "he-fr"]);
+
 export default function Onboarding() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
@@ -57,6 +59,8 @@ export default function Onboarding() {
   const chip = (active: boolean) => ({
     minHeight: 44,
     justifyContent: "center" as const,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -126,12 +130,26 @@ export default function Onboarding() {
               style={chip(course === id)}
             >
               <Text style={{ color: course === id ? palette.paper : palette.ink }}>{t(lang, key)}</Text>
+              {BETA_COURSES.has(id) ? (
+                <View
+                  testID={`course-${id}-beta-badge`}
+                  style={{
+                    marginLeft: 6,
+                    borderRadius: 999,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    backgroundColor: course === id ? palette.paper : palette.sand,
+                  }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: palette.indigo }}>{t(lang, "onboarding.betaBadge")}</Text>
+                </View>
+              ) : null}
             </Pressable>
           );
         })}
       </View>
       <Text style={{ fontSize: 13, color: palette.inkSoft }}>{t(lang, "onboarding.reviewFlag")}</Text>
-      {course === "he-uk" || course === "he-es" || course === "he-fr" ? (
+      {BETA_COURSES.has(course) ? (
         <Text testID="course-beta" style={{ fontSize: 13, color: palette.inkSoft }}>
           {t(lang, "onboarding.betaCourse")}
         </Text>

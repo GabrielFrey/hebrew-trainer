@@ -2,12 +2,12 @@ Title: Biti Hebrew
 Short description: Modern Hebrew from the first letter to everyday Israeli life.
 
 Full description:
-Biti Hebrew is a Modern Israeli Hebrew course with short lessons, a visual learning path, and a checkpoint at the end of every stage.
+Biti Hebrew is a Modern Israeli Hebrew course with short lessons, a visual learning path, and a checkpoint at the end of every stage. It runs fully offline.
 
-• Hebrew–English course for English speakers, plus other language pairs
-• Deterministic server grading — the tutor never awards XP
+• Hebrew–English and Hebrew–Russian courses, plus Hebrew–Ukrainian, Hebrew–Spanish and Hebrew–French in beta
+• Answers checked on your device by fixed rules, no account and no tracking
 • Spaced repetition on a 1 / 3 / 7 / 14 / 30 day ladder
 • Stage gates you can pass to unlock the next ulpan level
-• Honest unavailable states when audio or speech is not configured
+• Side tracks for slang, idioms and verses from the Hebrew Bible
 
 The English product name is Biti Hebrew. Native iOS and Android labels use that name in the English locale.
