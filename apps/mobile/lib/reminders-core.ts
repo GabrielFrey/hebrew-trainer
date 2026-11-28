@@ -1,6 +1,6 @@
 /**
  * When a daily reminder may be offered. Pure: the native scheduler stays behind `setReminderScheduler`.
- * 1.0 does not link expo-notifications, so the iOS build has no push entitlement until that module is added.
+ * The store build links expo-notifications with remote push off. Permission is still not requested here.
  */
 
 /** Finished lessons required before the permission prompt. Never ask at launch. */

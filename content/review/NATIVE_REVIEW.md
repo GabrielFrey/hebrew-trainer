@@ -5,7 +5,7 @@ the "Suggested, not applied" table has been changed in the content: each row is 
 The "Applied" table lists corrections that were made because they are standard grammar,
 spelling or translation fixes; please confirm them too.
 
-The 1,964 items flagged `review: 1` in `apps/mobile/content/curriculum.json` (details in
+The 1,963 items flagged `review: 1` in `apps/mobile/content/curriculum.json` (details in
 `curriculum-review.json`) still need the usual pass. This file is the short list to do first.
 
 ## Applied (please confirm)
@@ -131,6 +131,9 @@ address (בואו, התחילו) as the app's register, and the Plus/paywall str
 | `reminders.body` | ביטי מחכה: שיעור קצר אחד ישמור על הרצף. |
 | `reminders.setting` | תזכורת יומית |
 | `reminders.off` | כבוי |
+| `reminders.ask` | שלושה שיעורים הושלמו. להפעיל תזכורת יומית ב־19:00? |
+| `reminders.enable` | להפעיל תזכורת |
+| iOS `NSMicrophoneUsageDescription` | ביתי עברית משמיעה הקלטות. המיקרופון אינו בשימוש. |
 | `audio.play` | השמעת הקלטה |
 | `plus.title` | Biti Plus |
 | `plus.subtitle` | להמשיך מעבר לרמה A2: עוד שלבים ועוד פרקים. |

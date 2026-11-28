@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { audioKey, downloadPlan, findAudio, sha256Matches, validatePack, validRef, type AudioIndex, type AudioPack } from "../../../apps/mobile/lib/audio-core.ts";
+import { audioKey, downloadPlan, findAudio, isBundledRecording, sha256Bytes, sha256Matches, validatePack, validRef, type AudioIndex, type AudioPack } from "../../../apps/mobile/lib/audio-core.ts";
+import { bundledRecordingCount } from "../../../apps/mobile/lib/audio-bundle.ts";
 import { reminderMinute, shouldAskReminderPermission, streakAtRisk } from "../../../apps/mobile/lib/reminders-core.ts";
 import { FREE, StubEntitlementProvider, isActive, needsPlus, parseState, PREMIUM_STAGES } from "../../../apps/mobile/lib/entitlements-core.ts";
 import { DEFAULTS } from "../../../apps/mobile/lib/flags-core.ts";
@@ -82,11 +83,25 @@ test("audio: a cached clip plays only when its sha256 matches", () => {
   assert.match(playback, /sha256Matches/);
 });
 
-test("audio: 1.0 does not link a native player or a notification module", () => {
+test("audio: only a bundled clip with a sha256 may play, and none are bundled today", () => {
+  const hash = "a".repeat(64);
+  const bundled = { ...pack, base: "bundled" };
+  assert.equal(isBundledRecording(bundled, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0", sha256: hash }), true);
+  assert.equal(isBundledRecording(pack, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0", sha256: hash }), false);
+  assert.equal(isBundledRecording(bundled, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0" }), false);
+  assert.equal(sha256Bytes(new TextEncoder().encode("abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  assert.equal(bundledRecordingCount(), 0);
+  const playback = readFileSync(join(root, "apps/mobile/lib/audio.ts"), "utf8");
+  assert.equal(playback.includes("remoteUrl"), false);
   const pkg = JSON.parse(readFileSync(join(root, "apps/mobile/package.json"), "utf8")) as { dependencies?: Record<string, string> };
-  for (const name of ["expo-audio", "expo-av", "expo-notifications", "expo-file-system"]) {
-    assert.equal(pkg.dependencies?.[name], undefined, name);
-  }
+  assert.ok(pkg.dependencies?.["expo-audio"]);
+  assert.ok(pkg.dependencies?.["expo-notifications"]);
+  assert.equal(pkg.dependencies?.["expo-av"], undefined);
+  const appJson = readFileSync(join(root, "apps/mobile/app.json"), "utf8");
+  assert.match(appJson, /"recordAudioAndroid": false/);
+  assert.match(appJson, /"enableRemoteNotifications": false/);
+  const layout = readFileSync(join(root, "apps/mobile/app/_layout.tsx"), "utf8");
+  assert.equal(layout.includes("requestPermissionsAsync"), false);
 });
 
 test("reminders: permission waits until the third lesson, and the streak nudge is evening-only", () => {

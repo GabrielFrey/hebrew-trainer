@@ -5,8 +5,8 @@
  */
 export const FLAG_DOCS = {
   heartsGate: "With 0 hearts a new lesson asks you to practise (or wait for the 4-hour regen) first. Off: hearts regenerate but never block.",
-  reminders: "Daily local reminder notification at a chosen hour (expo-notifications, on-device only). Off: no permission prompt, no reminder setting.",
-  recordedAudio: "Play recorded native-speaker audio for items that carry an audio file and an offline bundle. Off: no audio buttons (no audio is bundled in 1.0).",
+  reminders: "Daily local reminder at 19:00 (expo-notifications, on-device only, no remote push). Off: no permission prompt, no reminder setting.",
+  recordedAudio: "Play a bundled native-speaker recording whose sha256 matches. Off: no audio buttons. No recordings are bundled yet, so the button stays hidden.",
   paywall: "Show the Biti Plus screen and gate B1+ stages (Vocabulary II/III, Idioms, Literary) through the entitlement provider (stub provider, no store products, no prices). Off: everything free, no paywall UI.",
   tutor: "Explain button after a mistake, calling POST /tutor/item on the Biti API (needs EXPO_PUBLIC_API_URL; server keeps any model keys). Off: no tutor UI and no network calls.",
   adaptive: "On-device adaptive hints on the path (offer the stage test after three ≥95% lessons, suggest review after weak ones).",
@@ -15,11 +15,15 @@ export const FLAG_DOCS = {
 
 export type Flag = keyof typeof FLAG_DOCS;
 
-/** Clearly safe, fully offline improvements ship on; anything with UX/monetisation/network risk ships off. */
+/**
+ * The first store build turns on local reminders and bundled recordings.
+ * Purchases, the tutor and the hearts gate stay off. Prefix a name with "-" in
+ * EXPO_PUBLIC_FLAGS to turn a default-on flag off.
+ */
 export const DEFAULTS: Record<Flag, boolean> = {
   heartsGate: false,
-  reminders: false,
-  recordedAudio: false,
+  reminders: true,
+  recordedAudio: true,
   paywall: false,
   tutor: false,
   adaptive: true,

@@ -1,27 +1,13 @@
 /**
- * Daily study reminder (feature flag `reminders`, OFF in 1.0).
+ * Daily study reminder (feature flag `reminders`, on in the first store build).
  *
- * 1.0 ships without a notifications module on purpose: expo-notifications adds a push entitlement
- * to the iOS build. Ask for permission only after the third finished lesson (`shouldAskReminderPermission`
- * in `reminders-core.ts`), never at launch, and use `streakAtRisk` for the evening nudge.
- * To turn reminders on, install it (`npx expo install expo-notifications`) and
- * register an adapter at startup:
- *
- *   import * as Notifications from "expo-notifications";
- *   setReminderScheduler({
- *     requestPermission: async () => (await Notifications.requestPermissionsAsync()).granted,
- *     cancelAll: () => Notifications.cancelAllScheduledNotificationsAsync(),
- *     scheduleDaily: (hour, minute, title, body) =>
- *       Notifications.scheduleNotificationAsync({
- *         content: { title, body },
- *         trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
- *       }).then(() => undefined),
- *   });
- *
- * Everything is local to the device; nothing is sent to a server.
+ * Permission is requested only when the learner turns the reminder on: from the card after the
+ * third finished lesson, or from the Profile switch. Nothing in app startup calls requestPermission.
+ * The native adapter is registered from `lib/notifications.ts`. Everything stays on the device.
  */
 import { flag } from "./flags";
 import { t, type UiLang } from "./i18n";
+import { reminderMinute } from "./reminders-core";
 
 export type ReminderScheduler = {
   requestPermission(): Promise<boolean>;
@@ -30,9 +16,16 @@ export type ReminderScheduler = {
 };
 
 let scheduler: ReminderScheduler | null = null;
+const readyListeners = new Set<() => void>();
 
 export function setReminderScheduler(next: ReminderScheduler | null) {
   scheduler = next;
+  readyListeners.forEach((listener) => listener());
+}
+
+export function onRemindersReady(listener: () => void): () => void {
+  readyListeners.add(listener);
+  return () => readyListeners.delete(listener);
 }
 
 /** True when the flag is on and a notifications adapter is registered. */
@@ -40,12 +33,14 @@ export function remindersAvailable(): boolean {
   return flag("reminders") && scheduler !== null;
 }
 
-/** Schedule (hour 0–23) or cancel (null) the daily reminder. Returns false if not allowed or unavailable. */
-export async function applyReminder(hour: number | null, lang: UiLang): Promise<boolean> {
+/** Schedule a local daily reminder, or cancel it when hour is null. Permission is requested only when scheduling. */
+export async function applyReminder(hour: number | null, lang: UiLang, minute = 0): Promise<boolean> {
   if (!remindersAvailable() || !scheduler) return false;
   await scheduler.cancelAll();
   if (hour === null) return true;
+  const when = reminderMinute(hour, minute);
+  if (when === null) return false;
   if (!(await scheduler.requestPermission())) return false;
-  await scheduler.scheduleDaily(hour, 0, t(lang, "reminders.title"), t(lang, "reminders.body"));
+  await scheduler.scheduleDaily(Math.floor(when / 60), when % 60, t(lang, "reminders.title"), t(lang, "reminders.body"));
   return true;
 }

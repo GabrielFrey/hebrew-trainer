@@ -32,8 +32,8 @@
 4. Done in code: `packages/grading/test/design.test.ts` fails if a recognition choice shows transliteration before the answer (`show={translit && revealed}`). Still look at it once on a phone.
 
 ### B. Native pieces deliberately left as adapter interfaces (flags OFF)
-5. recordedAudio: native playback (expo-audio) and the offline file store are still not in the 1.0 binary. `sha256Matches` plus `AudioStore.digest` now refuse a cached clip whose hash is missing or wrong. The index is still empty. Use only REAL native-speaker recordings. No TTS (owner's standing rule).
-6. reminders: `lib/reminders-core.ts` has the rules (permission only after 3 finished lessons, validated hour/minute, evening streak nudge). `expo-notifications` is still not a dependency, so the iOS build gets no push entitlement. Link it only when the owner asks for a build that includes reminders.
+5. recordedAudio is on for the store build and plays only a bundled clip whose sha256 matches. The index and `BUNDLED_AUDIO` are still empty (0 recordings). No TTS. Sources for real recordings: `docs/native-content-sources.md`.
+6. reminders are on for the store build. Permission is requested after the third finished lesson or from Profile, not at launch. `expo-notifications` is linked with remote push off.
 7. paywall: replace stub provider with a real IAP provider (StoreKit 2 via expo-iap or RevenueCat), restore purchases, entitlement caching offline. Do NOT create products or prices; the owner does App Store Connect himself.
 8. Done on the server: `POST /tutor/item` caches one reply per item and mistake, returns 429 `tutor_rate_limited` after `BITI_LLM_REQUESTS_PER_HOUR` (default 30), and when `BITI_LLM_DAILY_TOKEN_BUDGET` (default 80 000) would be exceeded it skips the model and returns the static explanation with `limit: "budget"`. The cap is in-process, not shared across workers. Prompt tests cover the mistake text, injection, and redaction of a pasted key. The mobile flag and `BITI_TUTOR_ITEMS_ENABLED` stay off. Never put keys in the app or repo.
 

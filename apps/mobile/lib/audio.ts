@@ -1,15 +1,14 @@
 /**
- * Recorded-audio playback (feature flag `recordedAudio`, OFF in 1.0; no audio ships in 1.0).
+ * Recorded-audio playback (feature flag `recordedAudio`, on in the first store build).
  *
- * Web plays through HTMLAudioElement. Native playback and offline downloads need modules the 1.0 binary
- * does not include (expo-audio, expo-file-system); register adapters for them when audio packs exist:
- *
- *   setAudioPlayer({ play: async (uri) => { const p = createAudioPlayer({ uri }); p.play(); } });
- *   setAudioStore({ has, download, uriFor, digest });   // digest is the file's sha256; see docs/audio.md
+ * Only a bundled native-speaker clip whose sha256 matches the file is played. There is no TTS and no
+ * remote stream. The play button stays hidden when the item has no such clip. Web uses HTMLAudioElement;
+ * native playback is registered from `lib/audio-native.ts` (expo-audio).
  */
 import { Platform } from "react-native";
 import indexData from "@/content/audio/index.json";
-import { cachePath, findAudio, remoteUrl, sha256Matches, type AudioIndex } from "./audio-core";
+import { BUNDLED_AUDIO } from "./audio-bundle";
+import { cachePath, findAudio, isBundledRecording, sha256Matches, type AudioIndex, type AudioRef } from "./audio-core";
 import { flag } from "./flags";
 
 export type AudioPlayer = { play(uri: string): Promise<void>; stop?(): void };
@@ -55,33 +54,28 @@ function activePlayer(): AudioPlayer | null {
   return player || webPlayer();
 }
 
-/** True when the flag is on, a player exists and there is a recording for this text. */
-export function hasAudio(he: string | null | undefined): boolean {
-  return flag("recordedAudio") && activePlayer() !== null && findAudio(index, he) !== null;
+function bundledClip(ref: AudioRef): boolean {
+  const listed = BUNDLED_AUDIO[ref.file];
+  return Boolean(listed && ref.sha256 && sha256Matches(listed.sha256, ref.sha256));
 }
 
-/** Plays the recording: from the offline cache when downloaded, otherwise streamed from the pack URL. */
+/** True when the flag is on, a player exists, and this text has a verified bundled recording. */
+export function hasAudio(he: string | null | undefined): boolean {
+  const hit = findAudio(index, he);
+  return flag("recordedAudio") && activePlayer() !== null && hit !== null && isBundledRecording(hit.pack, hit.ref) && bundledClip(hit.ref);
+}
+
+/** Plays the bundled recording after its sha256 matches. Remote audio is never fetched. */
 export async function playAudio(he: string): Promise<boolean> {
   const hit = findAudio(index, he);
   const p = activePlayer();
-  if (!flag("recordedAudio") || !hit || !p) return false;
+  if (!flag("recordedAudio") || !hit || !p || !isBundledRecording(hit.pack, hit.ref) || !bundledClip(hit.ref)) return false;
   const path = cachePath(hit.pack, hit.ref);
-  let uri: string | null = null;
-  if (store && (await store.has(path))) {
-    if (hit.ref.sha256) {
-      if (!store.digest) return false;
-      try {
-        const actual = await store.digest(path);
-        if (!sha256Matches(actual, hit.ref.sha256)) return false;
-      } catch {
-        return false;
-      }
-    }
-    uri = store.uriFor(path);
-  } else uri = remoteUrl(hit.pack, hit.ref);
-  if (!uri) return false;
+  if (!store || !store.digest || !(await store.has(path))) return false;
   try {
-    await p.play(uri);
+    const actual = await store.digest(path);
+    if (!sha256Matches(actual, hit.ref.sha256)) return false;
+    await p.play(store.uriFor(path));
     return true;
   } catch {
     return false;

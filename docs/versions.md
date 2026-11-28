@@ -59,10 +59,11 @@ All `apps/mobile` native modules ship inside Expo Go. There are **no custom nati
 | expo-router, expo-constants, expo-linking, expo-font, expo-splash-screen, expo-status-bar, expo-system-ui | included |
 | expo-glass-effect, expo-blur | included |
 | expo-sqlite, expo-secure-store | included |
+| expo-audio, expo-notifications | included. Playback is bundled clips only. Notifications are local; remote push is off (`enableRemoteNotifications: false`). |
 | react-native-gesture-handler, react-native-safe-area-context, react-native-screens, react-native-svg | included |
 | @expo-google-fonts/noto-sans-hebrew | JS font assets, no native module |
 
-Packages that would **not** work in Expo Go (none are dependencies of `apps/mobile`): custom Expo modules, `expo-dev-client`, push notifications (`expo-notifications` in Expo Go on Android is blocked), anything that needs `npx expo prebuild`.
+Packages that would **not** work in Expo Go are not dependencies of `apps/mobile`: custom Expo modules, `expo-dev-client`, and remote push (Android Expo Go blocks it). Local notifications stay available.
 
 ## Explicitly unverified
 

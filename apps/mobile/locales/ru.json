@@ -1,7 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Biti Ivrit",
-    "CFBundleName": "Biti Ivrit"
+    "CFBundleName": "Biti Ivrit",
+    "NSMicrophoneUsageDescription": "Biti Hebrew проигрывает записи. Микрофон не используется."
   },
   "android": {
     "app_name": "Biti Ivrit"

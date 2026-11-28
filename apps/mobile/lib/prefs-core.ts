@@ -5,9 +5,29 @@ export type Prefs = {
   answerMode: AnswerMode | null;
   translit: boolean;
   niqqud: boolean;
+  /** True after the learner accepts or dismisses the reminder, so the app does not ask again. */
+  reminderAsked: boolean;
+  /** null while the daily reminder is off. */
+  reminderHour: number | null;
+  reminderMinute: number;
 };
 
-export const DEFAULTS: Prefs = { answerMode: null, translit: true, niqqud: true };
+export const DEFAULTS: Prefs = {
+  answerMode: null,
+  translit: true,
+  niqqud: true,
+  reminderAsked: false,
+  reminderHour: null,
+  reminderMinute: 0,
+};
+
+function clockHour(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 23 ? value : null;
+}
+
+function clockMinute(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 59 ? value : 0;
+}
 
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULTS;
@@ -17,6 +37,9 @@ export function parsePrefs(raw: string | null): Prefs {
       answerMode: p.answerMode === "he" || p.answerMode === "latin" ? p.answerMode : null,
       translit: typeof p.translit === "boolean" ? p.translit : true,
       niqqud: typeof p.niqqud === "boolean" ? p.niqqud : true,
+      reminderAsked: p.reminderAsked === true,
+      reminderHour: clockHour(p.reminderHour),
+      reminderMinute: clockMinute(p.reminderMinute),
     };
   } catch {
     return DEFAULTS;

@@ -300,6 +300,8 @@ export const fr = {
     body: "Biti vous attend : une courte leçon garde votre série.",
     setting: "Rappel quotidien",
     off: "Désactivé",
+    ask: "Trois leçons terminées. Activer un rappel chaque jour à 19:00 ?",
+    enable: "Activer le rappel",
   },
   audio: {
     play: "Écouter l’enregistrement",
