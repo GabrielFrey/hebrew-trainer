@@ -344,6 +344,7 @@ export const en = {
     check: "Check",
     checking: "Checking…",
     continue: "Continue",
+    next: "Next",
     correct: "Correct",
     incorrect: "Not quite",
     combo: "Combo ×{n}",

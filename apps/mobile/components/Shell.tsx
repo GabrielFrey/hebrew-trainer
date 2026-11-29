@@ -4,6 +4,7 @@ import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, V
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
 import { NavIcon, type NavKey } from "@/components/NavIcon";
+import { TabDrop } from "@/components/TabDrop";
 import { StorageBanner } from "@/components/StorageBanner";
 import { useA11y } from "@/lib/a11y";
 import { api, connectionState, remoteEnabled } from "@/lib/api";
@@ -209,7 +210,15 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       {content}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
         <GlassSurface testID="tab-bar" style={{ borderRadius: 28 }}>
-          <View accessibilityRole="tablist" style={{ flexDirection: "row", paddingVertical: 4, paddingHorizontal: 4 }}>
+          <TabDrop
+            index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
+            count={TABS.length}
+            reduceMotion={reduceMotion}
+            onCommit={(next) => {
+              const tab = TABS[next];
+              if (tab) go(tab.href);
+            }}
+          >
             {TABS.map((tab) => {
               const active = current === tab.key;
               const color = active ? palette.indigo : palette.inkSoft;
@@ -237,7 +246,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
                 </Pressable>
               );
             })}
-          </View>
+          </TabDrop>
         </GlassSurface>
       </Animated.View>
     </View>

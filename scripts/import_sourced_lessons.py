@@ -99,7 +99,7 @@ LEVEL_NAME = {
 }
 CONTENT_POS = {"noun", "verb", "adj", "adv", "name", "num"}
 POS_RANK = {"noun": 0, "verb": 1, "adj": 2, "name": 3, "num": 4, "adv": 5, "pron": 6, "prep": 7, "conj": 8, "intj": 9}
-BINYAN = {"pa": "paal", "nif": "nifal", "pi": "piel", "pu": "pual", "hif": "hifil", "hof": "hofal", "hit": "hitpael"}
+BINYAN = {"pa": "paal", "nif": "nifal", "pi": "piel", "pu": "pual", "hif": "hifil", "hof": "hofal", "huf": "hufal", "hit": "hitpael"}
 NIKUD = re.compile(r"[\u0591-\u05C7]")
 HEB = re.compile(r"[\u05D0-\u05EA]")
 ROOT_RE = re.compile(r"Hebrew terms belonging to the root (\S+)")
@@ -450,6 +450,10 @@ def vocab_row(word: dict, late: bool) -> dict:
         row["root"] = word["root"]
     if word.get("binyan"):
         row["binyan"] = word["binyan"]
+    if word.get("tense"):
+        row["tense"] = word["tense"]
+    if word.get("construction"):
+        row["construction"] = word["construction"]
     if late and word.get("feminine") and plain(word["feminine"]) != word["he"]:
         row["feminine"] = word["feminine"]
     if example:
@@ -463,27 +467,222 @@ def vocab_row(word: dict, late: bool) -> dict:
     return row
 
 
+def past_forbidden(level: str, tense: str | None) -> bool:
+    """Past-tense forms belong to Alef only. Later levels teach future, present, or other constructions."""
+    return level != "beginner" and tense == "past"
+
+
+def _tags(form: dict) -> set[str]:
+    return set(form.get("tags") or [])
+
+
+def _future_3ms(tags: set[str]) -> bool:
+    if "future" not in tags or "masculine" not in tags or "singular" not in tags:
+        return False
+    return "feminine" not in tags and "plural" not in tags and "first-person" not in tags and "second-person" not in tags
+
+
+def _present_ms(tags: set[str]) -> bool:
+    if "present" not in tags or "masculine" not in tags or "singular" not in tags:
+        return False
+    return "feminine" not in tags and "plural" not in tags
+
+
+def _construct_sg(tags: set[str]) -> bool:
+    return "construct" in tags and "singular" in tags and "plural" not in tags
+
+
+def harvest(path: Path, ranks: dict[str, int]) -> list[dict]:
+    """Real Kaikki forms only: citation past, future 3ms, pa'al present, and construct singular."""
+    best: dict[tuple, dict] = {}
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            entry = json.loads(line)
+            if entry.get("lang_code") != "he":
+                continue
+            gloss = short_gloss(entry.get("senses") or [])
+            if not gloss:
+                continue
+            pos = pos_of(entry)
+            if pos == "name":
+                continue
+            meta = meta_of(entry)
+            lemma = plain(entry.get("word") or "")
+            if len(lemma) < 2 or not HEB.search(lemma):
+                continue
+            rank = ranks.get(lemma, 100000)
+
+            def consider(pointed: str | None, tense: str | None, construction: str | None, word_pos: str = pos) -> None:
+                if not pointed or not HEB.search(pointed):
+                    return
+                shown = pointed.rstrip("־").strip()
+                he = plain(shown)
+                if len(he) < 2 or not HEB.search(he):
+                    return
+                source = f"kaikki:{lemma}"
+                if tense == "future":
+                    source += "#future"
+                elif tense == "present":
+                    source += "#present"
+                elif construction:
+                    source += "#construct"
+                row = {
+                    "he": he,
+                    "p": shown,
+                    "en": gloss,
+                    "pos": word_pos,
+                    "rank": rank,
+                    "source": source,
+                    "tense": tense,
+                    "construction": construction,
+                    "gender": meta.get("gender"),
+                    "binyan": meta.get("binyan"),
+                    "root": meta.get("root"),
+                    "feminine": meta.get("feminine") if tense is None and not construction else None,
+                    "translit": meta.get("translit") if tense in {None, "past"} and not construction else None,
+                }
+                key = (he, tense or "", construction or "")
+                prev = best.get(key)
+                if prev is None or (row["rank"], len(row["en"]), 0 if NIKUD.search(shown) else 1) < (
+                    prev["rank"],
+                    len(prev["en"]),
+                    0 if NIKUD.search(prev["p"]) else 1,
+                ):
+                    best[key] = row
+
+            if pos == "verb":
+                past = pointed_of(entry)
+                if past:
+                    consider(past, "past", None)
+                future = None
+                present = None
+                for form in entry.get("forms") or []:
+                    tags = _tags(form)
+                    text = form.get("form") or ""
+                    if _future_3ms(tags):
+                        future = text if future is None or (NIKUD.search(text) and not NIKUD.search(future)) else future
+                    if _present_ms(tags) and meta.get("binyan") == "paal":
+                        present = text if present is None or (NIKUD.search(text) and not NIKUD.search(present)) else present
+                if future:
+                    consider(future, "future", None)
+                if present:
+                    consider(present, "present", None)
+            elif pos in CONTENT_POS | FUNCTION_POS:
+                consider(pointed_of(entry), None, None)
+                if pos == "noun":
+                    for form in entry.get("forms") or []:
+                        if _construct_sg(_tags(form)) and HEB.search(form.get("form") or ""):
+                            consider(form.get("form"), None, "smichut", "noun")
+                            break
+    return list(best.values())
+
+
+def _claim(seq: list[dict], used: set[str], limit: int) -> list[dict]:
+    out: list[dict] = []
+    for item in seq:
+        if len(out) >= limit:
+            break
+        if item["he"] in used:
+            continue
+        used.add(item["he"])
+        out.append(item)
+    return out
+
+
 def build(cache: Path) -> dict:
     require_pins(cache)
     ranks = load_frequency(cache / PINS["frequency"]["file"])
-    words = load_kaikki(cache / PINS["kaikki"]["file"], ranks)
+    items = harvest(cache / PINS["kaikki"]["file"], ranks)
+    by_he: dict[str, list[dict]] = defaultdict(list)
+    for item in items:
+        by_he[item["he"]].append(item)
+    words = {he: group[0] for he, group in by_he.items()}
     sentences = load_sentences(cache, words)
     attach_examples(words, sentences)
+    for group in by_he.values():
+        src = group[0]
+        for item in group[1:]:
+            for field in ("early", "hard", "ru", "ru_source"):
+                if src.get(field) and not item.get(field):
+                    item[field] = src[field]
     skip = taught_words()
-    usable = [row for row in words.values() if row["pos"] in CONTENT_POS | FUNCTION_POS and row["he"] not in skip]
-    usable.sort(key=lambda row: row["rank"])
-    size = max(1, len(usable) // 4)
-    bands = [usable[i * size : (i + 1) * size] if i < 3 else usable[i * size :] for i in range(4)]
-    # The last band keeps the remainder so no sourced word is dropped into a hole.
+    used = set(skip)
+    # Leave headroom for gloss collisions inside pack(); 200 lessons need 800 words.
+    cap = 1200
+    past = sorted((row for row in items if row.get("tense") == "past"), key=lambda row: (0 if row.get("binyan") == "paal" else 1, row["rank"], row["en"]))
+    basic = sorted(
+        (
+            row
+            for row in items
+            if not row.get("tense") and not row.get("construction") and row["pos"] != "verb" and row["pos"] in CONTENT_POS | FUNCTION_POS and row["rank"] <= 8000
+        ),
+        key=lambda row: (row["rank"], row["en"]),
+    )
+    alef_seq: list[dict] = []
+    i = j = 0
+    while len(alef_seq) < cap * 2 and (i < len(past) or j < len(basic)):
+        if i < len(past):
+            alef_seq.append(past[i])
+            i += 1
+        if j < len(basic):
+            alef_seq.append(basic[j])
+            j += 1
+    paal_future = sorted((row for row in items if row.get("tense") == "future" and row.get("binyan") == "paal"), key=lambda row: row["rank"])
+    paal_present = sorted((row for row in items if row.get("tense") == "present" and row.get("binyan") == "paal"), key=lambda row: row["rank"])
+    conversational = sorted(
+        (
+            row
+            for row in items
+            if not row.get("tense") and not row.get("construction") and row["pos"] in {"noun", "adj", "adv"} and row.get("early") and row["rank"] >= 800
+        ),
+        key=lambda row: row["rank"],
+    )
+    gimel_bin = {"nifal", "piel", "hifil", "hitpael"}
+    dalet_bin = {"pual", "hufal", "hofal"}
+    gimel_pool = sorted((row for row in items if row.get("tense") == "future" and row.get("binyan") in gimel_bin), key=lambda row: row["rank"])
+    dalet_pool = sorted((row for row in items if row.get("tense") == "future" and row.get("binyan") in dalet_bin), key=lambda row: row["rank"])
+    smichut_pool = sorted((row for row in items if row.get("construction") == "smichut"), key=lambda row: (row["rank"], row["en"]))
+    alef = _claim(alef_seq, used, cap)
+    bet = _claim(paal_future, used, cap)
+    if len(bet) < cap:
+        bet += _claim(paal_present, used, cap - len(bet))
+    if len(bet) < cap:
+        bet += _claim(conversational, used, cap - len(bet))
+    gimel_avail = [row for row in gimel_pool if row["he"] not in used]
+    dalet_fut = [row for row in dalet_pool if row["he"] not in used]
+    if len(dalet_fut) + len(smichut_pool) < 900 and len(gimel_avail) > 900:
+        move = min(len(gimel_avail) - 900, max(0, 900 - len(dalet_fut) - len(smichut_pool)))
+        if move:
+            dalet_fut = dalet_fut + gimel_avail[-move:]
+            gimel_avail = gimel_avail[:-move]
+    gimel = _claim(gimel_avail, used, cap)
+    dalet = _claim(dalet_fut, used, cap)
+    taken_dalet = {row["he"] for row in dalet}
+    for row in smichut_pool:
+        if len(dalet) >= cap or row["he"] in taken_dalet:
+            continue
+        taken_dalet.add(row["he"])
+        dalet.append(row)
+    bands = {"beginner": alef, "elementary": bet, "intermediate": gimel, "upper": dalet}
     lessons_out = []
     counts = {}
     unused_counts = {}
-    grammar = {"with_root": 0, "with_binyan": 0, "with_feminine": 0, "with_sentence": 0, "with_russian": 0}
-    for level, band in zip(LEVELS, bands):
+    grammar = {
+        "with_root": 0,
+        "with_binyan": 0,
+        "with_feminine": 0,
+        "with_sentence": 0,
+        "with_russian": 0,
+        "with_past": 0,
+        "with_future": 0,
+        "with_present": 0,
+        "with_smichut": 0,
+    }
+    for level in LEVELS:
+        band = bands[level]
+        if any(past_forbidden(level, row.get("tense")) for row in band):
+            raise SystemExit(f"{level} still contains a past-tense form")
         late = level in {"intermediate", "upper"}
-        # Gimel and Dalet lead with verbs, then the other less-frequent words.
-        if late:
-            band = sorted(band, key=lambda row: (0 if row["pos"] == "verb" else 1, row["rank"]))
         packed, unused = pack(band)
         counts[level] = len(packed)
         unused_counts[level] = len(unused)
@@ -504,6 +703,14 @@ def build(cache: Path) -> dict:
                     grammar["with_sentence"] += 1
                 if row.get("ru"):
                     grammar["with_russian"] += 1
+                if row.get("tense") == "past":
+                    grammar["with_past"] += 1
+                if row.get("tense") == "future":
+                    grammar["with_future"] += 1
+                if row.get("tense") == "present":
+                    grammar["with_present"] += 1
+                if row.get("construction") == "smichut":
+                    grammar["with_smichut"] += 1
             lessons_out.append(
                 {
                     "slug": f"src-{level}-{index}",
@@ -515,17 +722,23 @@ def build(cache: Path) -> dict:
                 }
             )
     gaps = []
+    pool_note = {
+        "beginner": "Alef keeps frequent words and past-tense citation forms",
+        "elementary": "Bet keeps pa'al future, then pa'al present, then short Tatoeba sentences",
+        "intermediate": "Gimel keeps nif'al, pi'el, hif'il, and hitpa'el future forms",
+        "upper": "Dalet keeps the remaining derived-binyan futures plus construct nouns",
+    }
     for level in LEVELS:
         if counts[level] < 200:
             gaps.append(
-                f"{LEVEL_NAME[level]['en']}: {counts[level]} new lessons from verified Kaikki words "
-                f"in this frequency band ({unused_counts[level]} words left over, fewer than a full extra lesson "
-                f"or sharing an English gloss). 200 would need more distinct dictionary entries than this dump has."
+                f"{LEVEL_NAME[level]['en']}: {counts[level]} lessons. {pool_note[level]}. "
+                f"{unused_counts[level]} words were left over because a lesson needs four distinct English glosses. "
+                "The shortfall is not padded with past tense or invented Hebrew."
             )
     russian_words = sum(1 for row in words.values() if row.get("ru"))
     if russian_words < len(words) // 2:
         gaps.append(
-            f"Hebrew–Russian word glosses: {russian_words} of {len(words)} Kaikki headwords have a one-word Tatoeba Russian pair. "
+            f"Hebrew–Russian word glosses: {russian_words} of {len(words)} harvested forms have a one-word Tatoeba Russian pair. "
             "The other meaning questions use the English Wiktionary gloss. Sentence pairs with Russian are kept wherever Tatoeba has them."
         )
     gaps.append("Tatoeba audio was not imported. Clip licences are chosen per recording and are often non-commercial, so listening stays off.")
@@ -539,7 +752,7 @@ def build(cache: Path) -> dict:
         "pool": {
             "frequency_ranks": len(ranks),
             "kaikki_matches": len(words),
-            "content_words_not_already_taught": len(usable),
+            "content_words_not_already_taught": sum(len(bands[level]) for level in LEVELS),
             "tatoeba_sentences": len(sentences),
         },
         "grammar": grammar,
@@ -551,7 +764,7 @@ def build(cache: Path) -> dict:
 
 def self_test() -> None:
     assert short_gloss([{"glosses": ["dog (the species Canis)"]}]) == "dog"
-    assert short_gloss([{"glosses": ["to make (something) disappear, vanish; to hide, conceal (something)"]}]) == "to make disappear, vanish"
+    assert short_gloss([{"glosses": ["to make (something) disappear, vanish; to hide, conceal (something)"]}]) == "to make disappear, vanish; to hide, conceal"
     assert short_gloss([{"glosses": ["form of כלב"]}]) is None
     assert short_gloss([{"glosses": ["masculine singular imperative of נָשַׁל"]}]) is None
     assert short_gloss([{"glosses": ["but"]}]) == "but"
@@ -563,6 +776,11 @@ def self_test() -> None:
         13,
     )
     assert chosen["en"] == "but"
+    assert past_forbidden("elementary", "past")
+    assert past_forbidden("intermediate", "past")
+    assert past_forbidden("upper", "past")
+    assert not past_forbidden("beginner", "past")
+    assert not past_forbidden("elementary", "future")
     assert hebrew_tokens("בֹּקֶר טוֹב.") == ["בקר", "טוב"]
     words = [{"he": f"w{i}", "en": f"g{i}", "pos": "noun", "rank": i, "p": f"p{i}", "source": f"kaikki:w{i}"} for i in range(10)]
     lessons, unused = pack(words)

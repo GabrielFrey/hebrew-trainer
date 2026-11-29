@@ -18249,11 +18249,11 @@
     {
       "slug": "gimel-verbs-past-1",
       "track": "verbs",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "beginner",
+      "cefr": "A1",
       "kind": "lesson",
       "prerequisites": [
-        "checkpoint-elementary"
+        "verbs-paal-present"
       ],
       "title": {
         "en": "Verbs: past · 1",
@@ -18766,8 +18766,8 @@
     {
       "slug": "gimel-verbs-past-2",
       "track": "verbs",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "beginner",
+      "cefr": "A1",
       "kind": "lesson",
       "prerequisites": [
         "gimel-verbs-past-1"
@@ -19283,11 +19283,11 @@
     {
       "slug": "gimel-verbs-future-1",
       "track": "verbs",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
-        "gimel-verbs-past-2"
+        "gimel-daily-3"
       ],
       "title": {
         "en": "Verbs: future · 1",
@@ -19775,8 +19775,8 @@
     {
       "slug": "gimel-verbs-future-2",
       "track": "verbs",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
         "gimel-verbs-future-1"
@@ -20267,8 +20267,8 @@
     {
       "slug": "gimel-phrases",
       "track": "conversation",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
         "gimel-verbs-future-2"

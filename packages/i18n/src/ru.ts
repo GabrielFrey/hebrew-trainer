@@ -344,6 +344,7 @@ export const ru = {
     check: "Проверить",
     checking: "Проверяем…",
     continue: "Дальше",
+    next: "Дальше",
     correct: "Верно",
     incorrect: "Не совсем",
     combo: "Серия ×{n}",

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { formatDay, isolateHebrew } from "../../../apps/mobile/lib/bidi.ts";
+import { DROP_LEAD, DROP_TRAIL, dropEdges, dropNearestIndex, dropScaleY } from "../../../apps/mobile/lib/tab-drop.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => readFileSync(join(here, "../../../apps/mobile", p), "utf8");
@@ -45,4 +46,35 @@ test("recognition choices hide transliteration until the answer is revealed", ()
 
 test("the 56px Hebrew prompt keeps line height room for niqqud", () => {
   assert.match(src("app/learn/[slug].tsx"), /fontSize: 56, lineHeight: 84/);
+});
+
+test("the tab drop stretches toward the next tab, then settles", () => {
+  const from = dropEdges(0, 80, 4);
+  const to = dropEdges(3, 80, 4);
+  assert.ok(to.left > from.right);
+  const rest = from.right - from.left;
+  assert.equal(dropScaleY(rest, rest), 1);
+  assert.ok(dropScaleY(to.right - from.left, rest) < 1);
+  assert.equal(dropNearestIndex(to.left + rest / 2, 80, 5, 4), 3);
+  assert.equal(dropNearestIndex(-40, 80, 5, 4), 0);
+  assert.ok(DROP_LEAD.stiffness > DROP_TRAIL.stiffness);
+  const drop = src("components/TabDrop.tsx");
+  assert.match(drop, /withSpring/);
+  assert.match(drop, /GlassView/);
+  assert.match(drop, /reduceMotion/);
+  assert.match(src("components/Shell.tsx"), /<TabDrop/);
+  assert.match(src("components/Shell.tsx"), /testID="tab-bar"/);
+});
+
+test("graded answers show the mascot, a new word only offers Next, and a choice fills in when selected", () => {
+  const player = src("components/LessonEngine.tsx");
+  assert.match(player, /selectedBg/);
+  assert.match(player, /engine\.next/);
+  assert.match(player, /BitiReaction/);
+  assert.match(player, /applyMatchTap/);
+  const reaction = src("components/BitiReaction.tsx");
+  assert.match(reaction, /reduceMotion/);
+  assert.match(reaction, /BitiMascot/);
+  assert.match(reaction, /biti-cheer/);
+  assert.match(reaction, /biti-sorry/);
 });

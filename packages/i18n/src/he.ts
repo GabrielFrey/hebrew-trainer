@@ -344,6 +344,7 @@ export const he = {
     check: "בדיקה",
     checking: "בודקים…",
     continue: "המשך",
+    next: "הבא",
     correct: "נכון",
     incorrect: "לא מדויק",
     combo: "רצף ×{n}",
