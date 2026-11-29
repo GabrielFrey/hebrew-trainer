@@ -1,6 +1,6 @@
 # Biti icon concepts
 
-Three candidates drawn from the existing robot (cream face, navy ears, amber antenna, same smile). Nothing in this folder is wired into `app.json`. The 1024 files are opaque squares with square corners. iOS applies the mask.
+Three candidates drawn from the existing robot (cream face, navy ears, amber antenna, same smile). Portrait is the icon wired into the app. The files in this folder stay as the previews. The 1024 files are opaque squares with square corners. iOS applies the mask.
 
 | Concept | File | Idea |
 | --- | --- | --- |

@@ -3,6 +3,7 @@
 Does not write app.json and is not scripts/generate-icons.mjs.
 """
 
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -41,11 +42,13 @@ def quad(p0, p1, p2, steps: int = 28):
 
 
 class Stage:
-    def __init__(self, size: int, background, supersample: int = 4):
+    def __init__(self, size: int, background, supersample: int = 4, alpha: bool = False):
         self.size = size
         self.ss = supersample
         self.background = background
-        self.image = Image.new("RGB", (size * supersample, size * supersample), background)
+        mode = "RGBA" if alpha else "RGB"
+        fill = (0, 0, 0, 0) if alpha and background is None else background
+        self.image = Image.new(mode, (size * supersample, size * supersample), fill)
         self.draw = ImageDraw.Draw(self.image)
         self.scale = 1.0
         self.origin = (0.0, 0.0)
@@ -130,11 +133,24 @@ def paint(stage: Stage, kind: str, ink: str = "color"):
     stage.stroke(quad((46, 72), (60, 85), (74, 72)), 4.6, smile)
 
 
-def render_icon(size: int, kind: str, background, ink: str = "color", margin_ratio: float = 0.12) -> Image.Image:
-    stage = Stage(size, background)
+def render_icon(size: int, kind: str, background, ink: str = "color", margin_ratio: float = 0.12, alpha: bool = False) -> Image.Image:
+    stage = Stage(size, None if alpha else background, alpha=alpha)
     stage.fit(FULL if kind == "full" else FACE, size * margin_ratio)
     paint(stage, kind, ink)
     return stage.finish()
+
+
+def export_app_assets() -> None:
+    """Write the Portrait concept into the Expo asset slots. Leaves the preview board alone."""
+    assets = HERE.parents[1] / "apps" / "mobile" / "assets"
+    icon = render_icon(1024, "full", INDIGO, "color", 0.11)
+    icon.save(assets / "icon.png", "PNG")
+    render_icon(1024, "full", DARK_BG, "color", 0.11).save(assets / "icon-dark.png", "PNG")
+    grayscale(icon).save(assets / "icon-tinted.png", "PNG")
+    # Android keeps the robot inside the 66dp safe zone of the 108dp adaptive layer.
+    render_icon(1024, "full", None, "color", 0.20, alpha=True).save(assets / "adaptive-foreground.png", "PNG")
+    render_icon(1024, "full", None, "color", 0.12, alpha=True).save(assets / "splash.png", "PNG")
+    render_icon(48, "full", INDIGO, "color", 0.11).save(assets / "favicon.png", "PNG")
 
 
 def grayscale(image: Image.Image) -> Image.Image:
@@ -280,4 +296,8 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    if "--app" in sys.argv:
+        export_app_assets()
+        print("wrote app assets")
+    else:
+        build()
