@@ -33,7 +33,9 @@ def complete_lesson(
             continue
         payload: dict = {"exercise_id": ex["id"], "client_key": f"{attempt}-{ex['id']}"}
         if ex["type"] in {"match", "match_tap"}:
-            pairs = ex.get("pairs") or (ex.get("pairs_by_lang") or {}).get("en") or {}
+            # Demo accounts use the default course, Hebrew for Russian speakers.
+            by = ex.get("pairs_by_lang") or {}
+            pairs = by.get("ru") or ex.get("pairs") or by.get("en") or {}
             payload["pairs"] = pairs if correct else {k: "xxx" for k in pairs}
         elif ex["type"] in {"order_rtl", "tiles"}:
             payload["value"] = ex["accepted"] if correct else list(reversed(list(ex["accepted"]))) + ["x"]
