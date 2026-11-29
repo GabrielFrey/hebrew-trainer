@@ -17,6 +17,17 @@ export function dropEdges(index: number, tabWidth: number, inset = 0): { left: n
   return { left, right: left + rest };
 }
 
+/**
+ * Pressed or dragged size of the drop. It grows past the bar, then springs back to 1.
+ * Reduce Motion keeps the drop at rest.
+ */
+export const DROP_LENS_SCALE = 1.22;
+
+export function dropLensScale(active: boolean, reduceMotion: boolean): number {
+  if (reduceMotion || !active) return 1;
+  return DROP_LENS_SCALE;
+}
+
 /** The capsule shortens a little while it is stretched, then returns to 1 at rest. */
 export function dropScaleY(width: number, rest: number): number {
   if (rest <= 0) return 1;

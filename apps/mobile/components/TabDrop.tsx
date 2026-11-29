@@ -5,27 +5,31 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
 import { glassBackend } from "@/lib/glass";
-import { DROP_LEAD, DROP_REST_RATIO, DROP_TRAIL, dropEdges } from "@/lib/tab-drop";
+import { DROP_LEAD, DROP_LENS_SCALE, DROP_REST_RATIO, DROP_TRAIL, dropEdges } from "@/lib/tab-drop";
 import { usePalette, useScheme } from "@/lib/theme";
 
 /**
  * Selection pill for the phone tab bar.
  * Two springs (leading edge, trailing edge) stretch the pill toward the next tab, then let it settle.
  * A horizontal drag slides the same pill and commits to the nearest tab.
- * iOS 26 draws it with Liquid Glass; every other platform uses the sand/indigo palette.
- * Reduce Motion snaps to the new tab with no stretch and no drag.
+ * A press or drag enlarges the drop into a lens, then a spring returns it to rest.
+ * iOS 26 draws it with interactive Liquid Glass; every other platform uses the sand/indigo palette.
+ * Reduce Motion snaps to the new tab with no stretch, no drag, and no lens.
  */
 export function TabDrop({
   index,
   count,
   reduceMotion,
   onCommit,
+  lens,
   children,
 }: {
   index: number;
   count: number;
   reduceMotion: boolean;
   onCommit: (index: number) => void;
+  /** Magnified icon and label, shown only while the drop is enlarged. */
+  lens?: ReactNode;
   children: ReactNode;
 }) {
   const [width, setWidth] = useState(0);
@@ -34,6 +38,13 @@ export function TabDrop({
   const right = useSharedValue(0);
   const drag = useSharedValue(0);
   const tabW = useSharedValue(0);
+  const lensScale = useSharedValue(1);
+  const still = useSharedValue(reduceMotion);
+
+  useEffect(() => {
+    still.value = reduceMotion;
+    if (reduceMotion) lensScale.value = 1;
+  }, [lensScale, reduceMotion, still]);
 
   useEffect(() => {
     const tabWidth = tabW.value;
@@ -62,15 +73,29 @@ export function TabDrop({
     const scaleY = rest > 0 ? Math.max(0.82, 1 - (Math.max(0, span - rest) / rest) * 0.18) : 1;
     return {
       width: span,
-      transform: [{ translateX: left.value + drag.value }, { scaleY }],
+      transform: [{ translateX: left.value + drag.value }, { scaleY }, { scale: lensScale.value }],
     };
   });
+
+  const magnified = useAnimatedStyle(() => ({
+    opacity: lensScale.value > 1.04 ? 1 : 0,
+  }));
 
   const pan = Gesture.Pan()
     .enabled(!reduceMotion && index >= 0)
     .activeOffsetX([-18, 18])
     .failOffsetY([-14, 14])
+    .onTouchesDown(() => {
+      if (!still.value) lensScale.value = withSpring(DROP_LENS_SCALE, DROP_LEAD);
+    })
+    .onTouchesUp(() => {
+      lensScale.value = withSpring(1, DROP_TRAIL);
+    })
+    .onTouchesCancelled(() => {
+      lensScale.value = withSpring(1, DROP_TRAIL);
+    })
     .onUpdate((event) => {
+      if (still.value) return;
       drag.value = event.translationX;
     })
     .onEnd((event) => {
@@ -103,9 +128,16 @@ export function TabDrop({
           <Animated.View
             pointerEvents="none"
             importantForAccessibility="no-hide-descendants"
-            style={[{ position: "absolute", top: 4, height: 48, borderRadius: 999, overflow: "hidden" }, style]}
+            style={[{ position: "absolute", top: 4, height: 48, borderRadius: 999 }, style]}
           >
-            <DropGlass />
+            <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
+              <DropGlass />
+              {lens ? (
+                <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" }, magnified]}>
+                  {lens}
+                </Animated.View>
+              ) : null}
+            </View>
           </Animated.View>
         ) : null}
         {children}
@@ -120,7 +152,7 @@ function DropGlass() {
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
   if (liquid) {
-    return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="clear" colorScheme={scheme} />;
+    return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
   }
   return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999 }]} />;
 }

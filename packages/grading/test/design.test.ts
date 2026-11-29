@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { formatDay, isolateHebrew } from "../../../apps/mobile/lib/bidi.ts";
-import { DROP_LEAD, DROP_TRAIL, dropEdges, dropNearestIndex, dropScaleY } from "../../../apps/mobile/lib/tab-drop.ts";
+import { DROP_LEAD, DROP_LENS_SCALE, DROP_TRAIL, dropEdges, dropLensScale, dropNearestIndex, dropScaleY } from "../../../apps/mobile/lib/tab-drop.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => readFileSync(join(here, "../../../apps/mobile", p), "utf8");
@@ -61,7 +61,12 @@ test("the tab drop stretches toward the next tab, then settles", () => {
   const drop = src("components/TabDrop.tsx");
   assert.match(drop, /withSpring/);
   assert.match(drop, /GlassView/);
+  assert.match(drop, /isInteractive/);
   assert.match(drop, /reduceMotion/);
+  assert.ok(DROP_LENS_SCALE >= 1.15 && DROP_LENS_SCALE <= 1.3);
+  assert.equal(dropLensScale(true, false), DROP_LENS_SCALE);
+  assert.equal(dropLensScale(true, true), 1);
+  assert.equal(dropLensScale(false, false), 1);
   assert.match(src("components/Shell.tsx"), /<TabDrop/);
   assert.match(src("components/Shell.tsx"), /testID="tab-bar"/);
 });

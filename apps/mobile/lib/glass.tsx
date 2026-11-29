@@ -31,10 +31,13 @@ export function GlassSurface({
   children,
   style,
   testID,
+  clip = true,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** False lets a child, such as the tab lens, paint outside the surface. */
+  clip?: boolean;
 }) {
   const palette = usePalette();
   const scheme = useScheme();
@@ -43,7 +46,7 @@ export function GlassSurface({
 
   if (backend === "liquid") {
     return (
-      <GlassView testID={testID} style={style} glassEffectStyle="regular" colorScheme={scheme}>
+      <GlassView testID={testID} style={[clip ? styles.clip : styles.open, style]} glassEffectStyle="regular" colorScheme={scheme}>
         {children}
       </GlassView>
     );
@@ -51,14 +54,14 @@ export function GlassSurface({
   if (backend === "blur") {
     const scrim = scheme === "dark" ? "rgba(16, 24, 32, 0.82)" : "rgba(255, 255, 255, 0.82)";
     return (
-      <BlurView testID={testID} intensity={48} tint={scheme === "dark" ? "dark" : "light"} style={[styles.clip, style]}>
+      <BlurView testID={testID} intensity={48} tint={scheme === "dark" ? "dark" : "light"} style={[clip ? styles.clip : styles.open, style]}>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} />
         {children}
       </BlurView>
     );
   }
   return (
-    <View testID={testID} style={[styles.solid, { backgroundColor: palette.paper, borderColor: palette.line }, style]}>
+    <View testID={testID} style={[styles.solid, clip ? styles.clip : styles.open, { backgroundColor: palette.paper, borderColor: palette.line }, style]}>
       {children}
     </View>
   );
@@ -66,5 +69,6 @@ export function GlassSurface({
 
 const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
-  solid: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  open: { overflow: "visible" },
+  solid: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth },
 });
