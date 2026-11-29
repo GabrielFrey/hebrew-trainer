@@ -828,7 +828,21 @@
             "ג": "Gimel",
             "ד": "Dalet"
           },
-          "xp": 10
+          "xp": 10,
+          "pairs_by_lang": {
+            "en": {
+              "א": "Alef",
+              "ב": "Bet",
+              "ג": "Gimel",
+              "ד": "Dalet"
+            },
+            "ru": {
+              "א": "Алеф",
+              "ב": "Бет",
+              "ג": "Гимель",
+              "ד": "Далет"
+            }
+          }
         },
         {
           "id": "say-letter",
@@ -1351,7 +1365,21 @@
             "ח": "Het",
             "ט": "Tet"
           },
-          "xp": 10
+          "xp": 10,
+          "pairs_by_lang": {
+            "en": {
+              "ו": "Vav",
+              "ז": "Zayin",
+              "ח": "Het",
+              "ט": "Tet"
+            },
+            "ru": {
+              "ו": "Вав",
+              "ז": "Заин",
+              "ח": "Хет",
+              "ט": "Тет"
+            }
+          }
         },
         {
           "id": "say-letter",
@@ -1946,7 +1974,21 @@
             "ס": "Samekh",
             "ע": "Ayin"
           },
-          "xp": 10
+          "xp": 10,
+          "pairs_by_lang": {
+            "en": {
+              "מ": "Mem",
+              "נ": "Nun",
+              "ס": "Samekh",
+              "ע": "Ayin"
+            },
+            "ru": {
+              "מ": "Мем",
+              "נ": "Нун",
+              "ס": "Самех",
+              "ע": "Аин"
+            }
+          }
         },
         {
           "id": "say-letter",
@@ -11098,7 +11140,21 @@
           },
           "xp": 10,
           "source_slug": "script-alef-he",
-          "source_id": "match-names"
+          "source_id": "match-names",
+          "pairs_by_lang": {
+            "en": {
+              "א": "Alef",
+              "ב": "Bet",
+              "ג": "Gimel",
+              "ד": "Dalet"
+            },
+            "ru": {
+              "א": "Алеф",
+              "ב": "Бет",
+              "ג": "Гимель",
+              "ד": "Далет"
+            }
+          }
         },
         {
           "id": "cp-starter-drill-alef-he-d2",

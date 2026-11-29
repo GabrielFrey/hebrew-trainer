@@ -178,7 +178,7 @@ function publicLesson(spec: CatalogLesson, courseId?: string): Lesson {
     const pub = publicExercise(ex);
     const byLang = ex.pairs_by_lang as Record<string, Record<string, string>> | undefined;
     if (byLang) {
-      const pairs = byLang[src] || byLang.en || {};
+      const pairs = src === "ru" ? byLang.ru || {} : byLang[src] || byLang.en || {};
       pub.left = Object.keys(pairs);
       pub.right = Object.values(pairs);
     }
@@ -300,7 +300,10 @@ function reviewExercises(session: LocalSession, spec: CatalogLesson, lang: strin
       optional: true,
       review: true,
       keyboard: true,
-      prompt: { [lang]: String(c.prompt[lang] || c.prompt.en || ""), en: String(c.prompt.en || "") },
+      prompt: {
+        [lang]: String(lang === "ru" ? c.prompt.ru || "" : c.prompt[lang] || c.prompt.en || ""),
+        en: String(c.prompt.en || ""),
+      },
     }) as unknown as Exercise);
 }
 

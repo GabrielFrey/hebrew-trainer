@@ -62,8 +62,15 @@ def _order(eid: str, prompt: dict[str, str], tokens: list[str], accepted: list[s
     }
 
 
-def _match(eid: str, prompt: dict[str, str], left: list[str], right: list[str], pairs: dict[str, str]) -> dict:
-    return {
+def _match(
+    eid: str,
+    prompt: dict[str, str],
+    left: list[str],
+    right: list[str],
+    pairs: dict[str, str],
+    pairs_ru: dict[str, str] | None = None,
+) -> dict:
+    body: dict = {
         "id": eid,
         "type": "match",
         "prompt": prompt,
@@ -72,6 +79,9 @@ def _match(eid: str, prompt: dict[str, str], left: list[str], right: list[str], 
         "pairs": pairs,
         "xp": 10,
     }
+    if pairs_ru:
+        body["pairs_by_lang"] = {"en": dict(pairs), "ru": pairs_ru}
+    return body
 
 
 def _listen(eid: str, prompt: dict[str, str], accepted: str) -> dict:
@@ -192,6 +202,7 @@ def _script_lessons() -> list[dict]:
                 [x[0] for x in letters[:4]],
                 [x[1] for x in letters[:4]],
                 {x[0]: x[1] for x in letters[:4]},
+                {x[0]: x[2] for x in letters[:4]},
             )
         )
         exercises.append(_speak("say-letter", _loc("Say the first letter aloud", "Произнесите первую букву", "אמרו את האות הראשונה")))
@@ -825,7 +836,8 @@ def public_exercises(exercises: list[dict], source_lang: str = "en") -> list[dic
             clone["choices"] = [fill_choice(c) for c in clone["choices"]]
         by_lang = item.get("pairs_by_lang") or {}
         if by_lang:
-            pairs = by_lang.get(source_lang) or by_lang.get("en") or {}
+            # Russian must not silently show the English column.
+            pairs = by_lang.get(source_lang) or ({} if source_lang == "ru" else by_lang.get("en") or {})
             clone["left"] = list(pairs.keys())
             clone["right"] = list(pairs.values())
         public.append(clone)

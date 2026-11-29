@@ -145,12 +145,12 @@ const PROMPT: Record<string, Record<string, string>> = {
     he: "בחרו את המילה החסרה",
   },
   type: {
-    en: "Type in Hebrew",
-    ru: "Наберите на иврите",
-    uk: "Наберіть івритом",
-    es: "Escribe en hebreo",
-    fr: "Écrivez en hébreu",
-    he: "הקלידו בעברית",
+    en: "Write in Hebrew: «{g}»",
+    ru: "Напишите на иврите: «{g}»",
+    uk: "Напишіть івритом: «{g}»",
+    es: "Escribe en hebreo: «{g}»",
+    fr: "Écrivez en hébreu : «{g}»",
+    he: "כתבו בעברית: «{g}»",
   },
   listen: {
     en: "What did you hear?",
@@ -194,6 +194,18 @@ function shuffle<T>(list: T[], rand: () => number): T[] {
 function gloss(row: Vocab): Record<string, string> {
   const out: Record<string, string> = {};
   for (const lang of LANGS) if (row[lang]) out[lang] = String(row[lang]);
+  return out;
+}
+
+/** "Write in Hebrew: «house»" in every language that has a gloss. Russian is omitted when ru is missing. */
+function typePrompt(row: Vocab): Record<string, string> {
+  const words = gloss(row);
+  const out: Record<string, string> = {};
+  for (const lang of Object.keys(PROMPT.type)) {
+    const word = words[lang];
+    if (!word) continue;
+    out[lang] = PROMPT.type[lang].replace("{g}", word);
+  }
   return out;
 }
 
@@ -606,14 +618,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       id: `v2:${lesson.slug}:type:${i + 1}`,
       kind: "freeInput",
       graded: true,
-      prompt: {
-        ...PROMPT.type,
-        ...(row.en ? { en: `${PROMPT.type.en}: ${row.en}` } : {}),
-        ...(row.ru ? { ru: `${PROMPT.type.ru}: ${row.ru}` } : {}),
-        ...(row.uk ? { uk: `${PROMPT.type.uk}: ${row.uk}` } : {}),
-        ...(row.es ? { es: `${PROMPT.type.es}: ${row.es}` } : {}),
-        ...(row.fr ? { fr: `${PROMPT.type.fr}: ${row.fr}` } : {}),
-      },
+      prompt: typePrompt(row),
       hebrewClean: rowHe(row),
       hebrewNikud: rowPointed(row),
       transliteration: row.translit || null,
@@ -640,10 +645,11 @@ export function publicChallenge(challenge: LessonChallenge): LessonChallenge {
   return copy;
 }
 
-/** Gloss shown on the right-hand tile. Russian when the UI is Russian, English only when that gloss is missing. */
+/** Gloss shown on the right-hand tile. Russian never falls back to English. */
 export function matchLabel(labels: Record<string, string> | undefined, lang: string): string {
   if (!labels) return "";
-  return labels[lang] || labels.en || labels.ru || "";
+  if (lang === "ru") return labels.ru || "";
+  return labels[lang] || labels.en || "";
 }
 
 /**
@@ -669,6 +675,7 @@ export function expectedText(challenge: LessonChallenge, lang: string): string |
   if (challenge.kind === "freeInput") return challenge.hebrewNikud || challenge.hebrewClean || null;
   if (challenge.kind === "matchPairs") return null;
   const right = challenge.choices?.find((choice) => (challenge.accepted || []).includes(choice.id));
+  if (lang === "ru") return right?.he || right?.label?.ru || null;
   return right?.he || right?.label?.[lang] || right?.label?.en || null;
 }
 
@@ -870,6 +877,28 @@ function samePrompt(prompt: Record<string, string>, generic: Record<string, stri
   return (prompt.en || "") === generic.en;
 }
 
+/** Text inside the first «...» pair, used to see that a typing prompt names its gloss. */
+function quotedGloss(text: string): string {
+  const match = text.match(/«([^»]+)»/);
+  return match?.[1]?.trim() || "";
+}
+
+/**
+ * A typing prompt names its target when it includes the gloss, a «...» quote,
+ * or a word after the instruction. A bare "Наберите на иврите" does not.
+ */
+function namesTarget(prompt: string | undefined, translation: string | undefined): boolean {
+  const text = (prompt || "").trim();
+  if (!text) return false;
+  const gloss = (translation || "").trim();
+  if (gloss) return text.includes(gloss);
+  if (quotedGloss(text)) return true;
+  const rest = text
+    .replace(/^(?:write in hebrew|type in hebrew|type|напишите на иврите|наберите на иврите|наберите|напишіть івритом|escribe en hebreo|écrivez en hébreu|כתבו בעברית|הקלידו)\s*[:：]?\s*/i, "")
+    .trim();
+  return rest.length > 0;
+}
+
 /** Problems that make a challenge unanswerable. Empty means the item can be shown. */
 export function challengeIssues(challenge: LessonChallenge): string[] {
   const issues: string[] = [];
@@ -881,11 +910,13 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
     if (!accepted.length || accepted.some((id) => !ids.includes(id))) issues.push("correct choice missing");
     if (choices.length < 2) issues.push("too few choices");
   }
+  if (!challenge.prompt?.en?.trim() && !challenge.prompt?.ru?.trim()) issues.push("missing prompt");
   if (challenge.kind === "multipleChoice" && samePrompt(challenge.prompt, PROMPT.mean)) {
     if (!challenge.hebrewClean || !HEBREW_LETTER.test(challenge.hebrewClean)) issues.push("missing Hebrew word");
     if (choices.some((choice) => choice.he)) issues.push("options are Hebrew");
     const labels = choices.map((choice) => choice.label?.en || "");
     if (labels.some((label) => !label.trim())) issues.push("option has no gloss");
+    if (choices.some((choice) => !choice.label?.ru?.trim())) issues.push("option has no Russian gloss");
     if (new Set(labels).size !== labels.length) issues.push("duplicate gloss");
   }
   if (challenge.kind === "multipleChoice" && (challenge.direction === "hebrew" || choices.every((choice) => choice.he))) {
@@ -899,6 +930,7 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   }
   if (challenge.kind === "newWord") {
     if (!challenge.hebrewClean || !challenge.translation?.en) issues.push("new word is missing its gloss");
+    if (!challenge.translation?.ru?.trim()) issues.push("new word is missing its Russian gloss");
   }
   if (challenge.kind === "wordBank") {
     const solution = challenge.solution || [];
@@ -920,9 +952,10 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
     if (left.length < 3 || left.length !== right.length) issues.push("pairs are uneven");
     if (left.some((item) => !HEBREW_LETTER.test(item))) issues.push("pair side is not Hebrew");
     if (right.some((id) => {
-      const glossText = labels[id]?.en || labels[id]?.ru || "";
+      const glossText = labels[id]?.en || "";
       return !glossText.trim() || HEBREW_LETTER.test(glossText);
     })) issues.push("pair gloss is Hebrew");
+    if (right.some((id) => !labels[id]?.ru?.trim() || HEBREW_LETTER.test(labels[id]?.ru || ""))) issues.push("pair gloss is missing in Russian");
     if (!challenge.pairs || Object.keys(challenge.pairs).length !== left.length) issues.push("pairs are missing");
   }
   if (challenge.kind === "clozeDialogue") {
@@ -932,7 +965,8 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   }
   if (challenge.kind === "freeInput") {
     if (!(challenge.accepted || []).some((form) => HEBREW_LETTER.test(form))) issues.push("nothing to type");
-    if (samePrompt(challenge.prompt, PROMPT.type)) issues.push("typing prompt does not name the word");
+    if (!namesTarget(challenge.prompt?.ru, challenge.translation?.ru)) issues.push("typing prompt has no Russian gloss");
+    if (!namesTarget(challenge.prompt?.en, challenge.translation?.en)) issues.push("typing prompt does not name the word");
   }
   return issues;
 }

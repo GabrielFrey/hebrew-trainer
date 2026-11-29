@@ -359,6 +359,8 @@ export const es = {
     done: "Lección completa",
     accuracy: "{pct}% al primer intento",
     finish: "Continuar",
+    typePrompt: "Escribe en hebreo: «{gloss}»",
+    letterHint: { one: "{count} letra", few: "{count} letras", many: "{count} letras", other: "{count} letras" },
   },
   attribution: {
     title: "Fuentes y licencias",

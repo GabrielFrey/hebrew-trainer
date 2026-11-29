@@ -15,7 +15,7 @@ import { api, remoteEnabled, userFacingError, type Exercise, type Lesson } from 
 import { GlassSurface } from "@/lib/glass";
 import { useAuth } from "@/lib/auth";
 import { isolateHebrew } from "@/lib/bidi";
-import { loc, t, type UiLang } from "@/lib/i18n";
+import { glossText, loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
 import { askTutor, tutorAvailable } from "@/lib/tutor";
@@ -531,16 +531,16 @@ function Teach({
 }
 
 function glossOf(v: Record<string, string | null>, lang: UiLang): string {
-  return String(v[lang] || v.en || v.ru || "");
+  return glossText(v, lang);
 }
 
 function TeachCard({ row: v, lang, niqqud, translit, compact = false }: { row: Record<string, string | null>; lang: UiLang; niqqud: boolean; translit: boolean; compact?: boolean }) {
   const palette = usePalette();
   const lemma = String(v.lemma || "");
   const letter = [...lemma.replace(/[\u0591-\u05C7]/g, "")].length === 1;
-  const exampleGloss = String(v[`example_${lang}`] || v.example_en || v.example_ru || "");
-  const usage = String(v[`usage_${lang}`] || v.usage_en || v.usage_ru || "");
-  const ref = v[`ref_${lang}`] || v.ref_en || "";
+  const exampleGloss = lang === "ru" ? String(v.example_ru || "") : String(v[`example_${lang}`] || v.example_en || "");
+  const usage = lang === "ru" ? String(v.usage_ru || "") : String(v[`usage_${lang}`] || v.usage_en || "");
+  const ref = lang === "ru" ? v.ref_ru || "" : v[`ref_${lang}`] || v.ref_en || "";
   const size = compact ? 28 : letter ? 96 : 56;
   return (
     <View testID="teach-card" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: compact ? 16 : 24, gap: 8, alignItems: compact ? "stretch" : "center" }}>
@@ -927,7 +927,7 @@ function ExerciseBody({
   const { answerMode } = usePrefs();
   if (exercise.type === "mc" || exercise.type === "identify_root" || exercise.type === "identify_binyan" || exercise.type === "listen_mc") {
     const choices = exercise.choices || [];
-    const label = (c: Record<string, string>) => c[lang] || c.en || c.ru || "";
+    const label = (c: Record<string, string>) => glossText(c, lang);
     const hebrew = choices.some((c) => c.he);
     // Four short options sit in a 2×2 grid; long sentences stay one per row.
     const grid = choices.length === 4 && choices.every((c) => (c.he ? c.he.length <= 14 : label(c).length <= 22));

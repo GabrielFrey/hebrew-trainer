@@ -77,7 +77,9 @@ export function pairsFor(exercise: Record<string, unknown>, source = "en"): Reco
   if (byLang && typeof byLang === "object") {
     const rec = byLang as Record<string, Record<string, string>>;
     if (rec[source]) return { ...rec[source] };
+    if (source === "ru") return {};
   }
+  if (source === "ru") return {};
   const raw = (exercise.pairs || {}) as Record<string, string>;
   return Object.fromEntries(Object.entries(raw).map(([k, v]) => [String(k), String(v)]));
 }

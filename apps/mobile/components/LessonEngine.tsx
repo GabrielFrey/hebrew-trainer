@@ -4,7 +4,8 @@
  * Glass is limited to the check button. Body text sits on the sand/paper surfaces.
  */
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Text, Vibration, View } from "react-native";
+import { Animated, Platform, Pressable, Text, useWindowDimensions, Vibration, View } from "react-native";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiReaction } from "@/components/BitiReaction";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
@@ -12,7 +13,7 @@ import { AudioButton } from "@/components/AudioButton";
 import { api, type Lesson } from "@/lib/api";
 import { playAudio } from "@/lib/audio";
 import { isolateHebrew } from "@/lib/bidi";
-import { loc, t, type UiLang } from "@/lib/i18n";
+import { glossText, loc, t, tp, type UiLang } from "@/lib/i18n";
 import {
   applyMatchTap,
   engineProgress,
@@ -65,6 +66,8 @@ export function LessonEngine({
   onFinished: () => void;
 }) {
   const palette = usePalette();
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const challenges = (lesson.challenges || []) as LessonChallenge[];
   const [state, setState] = useState<EngineState>(() => startEngine(challenges.map((item) => item.id)));
   const [choice, setChoice] = useState<string | null>(null);
@@ -193,8 +196,17 @@ export function LessonEngine({
     (current.kind === "freeInput" && typed.trim().length > 0) ||
     ((current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue") && Boolean(choice));
 
+  const typing = current.kind === "freeInput";
+  const showKeyboard = typing && state.phase === "answering";
+  const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
+  const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
+  // Focused shell already pads the top inset, 16px of scroll padding, and 32px plus the bottom inset.
+  const available = Math.max(320, windowHeight - topInset - 16 - (32 + bottomInset));
+  const typedGloss = glossText(current.translation, lang);
+  const letterCount = (current.hebrewClean || "").replace(/[^\u05D0-\u05EA]/g, "").length;
+
   return (
-    <View testID="lesson-engine" style={{ flex: 1, gap: 16 }}>
+    <View testID="lesson-engine" style={{ flexGrow: 1, minHeight: showKeyboard ? available : undefined, gap: 16 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Pressable testID="engine-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ color: palette.ink, fontSize: 22 }}>×</Text>
@@ -206,7 +218,25 @@ export function LessonEngine({
       </View>
       {error ? <Text style={{ color: palette.incorrect }}>{error}</Text> : null}
       <View style={{ gap: 12, backgroundColor: palette.paper, borderRadius: 24, padding: 16 }}>
-        <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{isolateHebrew(loc(current.prompt, lang))}</Text>
+        {typing ? (
+          <View testID="engine-type-prompt" style={{ gap: 4 }}>
+            <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 30, fontWeight: "700" }}>
+              {typedGloss ? t(lang, "engine.typePrompt", { gloss: typedGloss }) : isolateHebrew(loc(current.prompt, lang))}
+            </Text>
+            {letterCount > 0 ? (
+              <Text testID="engine-letter-hint" style={{ color: palette.inkSoft, fontSize: 15 }}>{tp(lang, "engine.letterHint", letterCount)}</Text>
+            ) : null}
+          </View>
+        ) : (
+          <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{isolateHebrew(loc(current.prompt, lang))}</Text>
+        )}
+        {typing ? (
+          <View testID="engine-type-input" style={{ minHeight: 52, borderRadius: 16, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, paddingHorizontal: 12, justifyContent: "center" }}>
+            <Text accessibilityLanguage="he" style={{ fontSize: 28, lineHeight: 44, writingDirection: "rtl", textAlign: "right", color: palette.ink }} {...({ lang: "he" } as object)}>
+              {typed || "…"}
+            </Text>
+          </View>
+        ) : null}
         {current.kind === "multipleChoice" && current.hebrewClean ? (
           <HebrewText pointed={current.hebrewNikud || current.hebrewClean} showNiqqud={showPoints} style={{ fontSize: 40, lineHeight: 60, textAlign: "center", color: palette.ink }}>
             {current.hebrewClean}
@@ -245,7 +275,6 @@ export function LessonEngine({
             }}
           />
         ) : null}
-        {current.kind === "freeInput" ? <HebrewKeyboard value={typed} onChange={setTyped} /> : null}
         {current.kind === "clozeDialogue" && current.lines ? (
           <View style={{ gap: 6 }}>
             {current.lines.map((line, i) => (
@@ -257,6 +286,8 @@ export function LessonEngine({
           </View>
         ) : null}
       </View>
+      {showKeyboard ? <View style={{ flexGrow: 1, minHeight: 12 }} /> : null}
+      {showKeyboard ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} /> : null}
       {state.phase === "answering" ? (
         <Pressable
           testID="engine-check"
@@ -284,7 +315,7 @@ export function LessonEngine({
               <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.shoresh")}: {current.shoresh}</Text>
               {current.shoreshFamily.slice(0, 3).map((item) => (
                 <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-                  {item.he} · {item.label[lang] || item.label.en || item.label.ru}
+                  {item.he} · {glossText(item.label, lang)}
                 </Text>
               ))}
             </View>
@@ -336,7 +367,7 @@ function NewWordCard({
         <Text style={{ color: palette.inkSoft, fontSize: 18 }}>{shown?.translit || challenge.transliteration}</Text>
       ) : null}
       <Text style={{ color: palette.ink, fontSize: 18, textAlign: "center" }}>
-        {shown ? shown.label[lang] || shown.label.en : challenge.translation?.[lang] || challenge.translation?.en}
+        {shown ? glossText(shown.label, lang) : glossText(challenge.translation, lang)}
       </Text>
       {challenge.example && !shown ? (
         <Text style={{ color: palette.inkSoft, writingDirection: "rtl", textAlign: "right" }}>{challenge.example.he}</Text>
@@ -346,7 +377,7 @@ function NewWordCard({
           <Text style={{ color: palette.ink, fontWeight: "700", textAlign: "center" }}>{t(lang, "engine.shoresh")}: {challenge.shoresh}</Text>
           {challenge.shoreshFamily?.slice(0, 3).map((item) => (
             <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-              {item.he} · {item.label[lang] || item.label.en || item.label.ru}
+              {item.he} · {glossText(item.label, lang)}
             </Text>
           ))}
         </View>
@@ -363,8 +394,8 @@ function NewWordCard({
           </Pressable>
         </View>
       ) : null}
-      {street && challenge.slang?.note ? <Text style={{ color: palette.inkSoft }}>{challenge.slang.note[lang] || challenge.slang.note.en}</Text> : null}
-      {!street && challenge.registerNote ? <Text style={{ color: palette.inkSoft }}>{challenge.registerNote[lang] || challenge.registerNote.en}</Text> : null}
+      {street && glossText(challenge.slang?.note, lang) ? <Text style={{ color: palette.inkSoft }}>{glossText(challenge.slang?.note, lang)}</Text> : null}
+      {!street && glossText(challenge.registerNote, lang) ? <Text style={{ color: palette.inkSoft }}>{glossText(challenge.registerNote, lang)}</Text> : null}
     </Pressable>
   );
 }
@@ -394,7 +425,7 @@ function ChoiceList({
       {challenge.gender ? <Text style={{ color: palette.inkSoft }}>{challenge.gender === "f" ? t(lang, "engine.feminine") : t(lang, "engine.masculine")}</Text> : null}
       {(challenge.choices || []).map((item) => {
         const selected = choice === item.id;
-        const label = item.label?.[lang] || item.label?.en || item.label?.ru || "";
+        const label = glossText(item.label, lang);
         const isAnswer = item.he ? item.he === expected : label === expected;
         const isRight = revealed && (correct ? selected : isAnswer);
         const isWrong = revealed && selected && correct === false;

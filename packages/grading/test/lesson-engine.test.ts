@@ -165,6 +165,9 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     for (const word of row.vocabulary) {
       assert.ok(String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
       assert.ok(word.en && word.pointed && word.unpointed, row.slug);
+      assert.ok(word.ru && String(word.ru_source || "").length > 0, `${row.slug} ${word.unpointed} has no Russian gloss`);
+      assert.equal(/[\u0400-\u04FF]/.test(String(word.ru)), true, `${row.slug} ${word.unpointed}`);
+      assert.equal(/[\u0590-\u05FF]/.test(String(word.ru)), false, `${row.slug} ${word.unpointed}`);
       if (word.example_he) {
         assert.ok(String(word.example_source || "").startsWith("tatoeba:"), row.slug);
         assert.ok(String(word.example_en || "").length > 0, row.slug);
