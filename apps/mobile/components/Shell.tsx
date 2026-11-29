@@ -7,11 +7,12 @@ import { NavIcon, type NavKey } from "@/components/NavIcon";
 import { TabDrop } from "@/components/TabDrop";
 import { StorageBanner } from "@/components/StorageBanner";
 import { useA11y } from "@/lib/a11y";
-import { api, connectionState, remoteEnabled } from "@/lib/api";
+import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { usePalette } from "@/lib/theme";
+import { TAB_BAR_INSET, TAB_TOUCH_MIN } from "@/lib/tab-drop";
+import { usePalette, useScheme } from "@/lib/theme";
 import { useFoldPosture } from "@/lib/use-fold";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
@@ -49,10 +50,16 @@ function activeTab(path: string): NavKey | null {
  */
 export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
   const palette = usePalette();
+  const scheme = useScheme();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const path = usePathname();
+  const routeKey = activeTab(path);
+  const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
+  const [paint, setPaint] = useState(routeIndex);
+  const flying = useRef(false);
+  const selectRef = useRef<(index: number) => void>(() => {});
   const router = useRouter();
   const wide = useWide();
   const posture = useFoldPosture();
@@ -62,7 +69,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
   const [offline, setOffline] = useState(false);
-  const [due, setDue] = useState(0);
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
   const tabHidden = useRef(false);
@@ -77,15 +83,13 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   }, [path]);
 
   useEffect(() => {
-    if (!user || focused) return;
-    api<{ due_cards: number }>("/practice")
-      .then((d) => setDue(d.due_cards || 0))
-      .catch(() => undefined);
-  }, [path, user, focused]);
-
-  useEffect(() => {
     if (ready && !user) router.replace("/");
   }, [ready, user, router]);
+
+  useEffect(() => {
+    if (flying.current) return;
+    setPaint(routeIndex);
+  }, [routeIndex]);
 
   if (!ready || !user) {
     return (
@@ -174,47 +178,57 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     </View>
   );
 
+  const tabButtons = (vertical: boolean, copy: boolean) =>
+    TABS.map((tab, i) => {
+      const shown = paint < 0 ? -1 : paint;
+      const active = shown === i;
+      const color = active ? palette.indigo : palette.inkSoft;
+      return (
+        <Pressable
+          key={tab.key}
+          testID={copy ? undefined : `tab-${tab.key}`}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: routeIndex === i }}
+          accessibilityLabel={t(lang, tab.label)}
+          onPress={copy ? undefined : () => selectRef.current(i)}
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
+        >
+          <View>
+            <NavIcon name={tab.key} color={color} />
+          </View>
+          {vertical ? null : (
+            <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
+              {t(lang, tab.label)}
+            </Text>
+          )}
+        </Pressable>
+      );
+    });
+
   const tabs = (vertical: boolean) => (
     <TabDrop
       axis={vertical ? "vertical" : "horizontal"}
-      index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
+      index={routeIndex}
       count={TABS.length}
       reduceMotion={reduceMotion}
-      lens={current ? <LensCopy tab={current} /> : null}
+      selectRef={selectRef}
+      stamp={`${scheme}:${lang}:${paint}`}
+      mirror={Platform.OS === "web" && !reduceMotion ? tabButtons(vertical, true) : undefined}
+      onPaint={(next) => {
+        if (next < 0) {
+          flying.current = true;
+          setPaint(-1);
+          return;
+        }
+        flying.current = false;
+        setPaint(next);
+      }}
       onCommit={(next) => {
         const tab = TABS[next];
         if (tab) go(tab.href);
       }}
     >
-      {TABS.map((tab) => {
-        const active = current === tab.key;
-        const color = active ? palette.indigo : palette.inkSoft;
-        return (
-          <Pressable
-            key={tab.key}
-            testID={`tab-${tab.key}`}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={t(lang, tab.label)}
-            onPress={() => go(tab.href)}
-            style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: vertical ? 52 : 48, gap: 2 }}
-          >
-            <View>
-              <NavIcon name={tab.key} color={color} />
-              {tab.key === "practice" && due ? (
-                <View style={{ position: "absolute", top: -4, right: -12 }}>
-                  <Badge n={due} />
-                </View>
-              ) : null}
-            </View>
-            {vertical ? null : (
-              <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
-                {t(lang, tab.label)}
-              </Text>
-            )}
-          </Pressable>
-        );
-      })}
+      {tabButtons(vertical, false)}
     </TabDrop>
   );
 
@@ -261,7 +275,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
               >
                 <NavIcon name={tab.key} color={active ? palette.indigo : palette.inkSoft} />
                 <Text allowFontScaling maxFontSizeMultiplier={1.4} style={{ fontSize: 16, fontWeight: active ? "700" : "500", color: active ? palette.indigo : palette.ink, flex: 1 }}>{t(lang, tab.label)}</Text>
-                {tab.key === "practice" && due ? <Badge n={due} /> : null}
               </Pressable>
             );
           })}
@@ -288,8 +301,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       </View>
       <StorageBanner lang={lang} />
       {content}
-      <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
-        <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 28 }}>
+      <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET, right: TAB_BAR_INSET, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
+        <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 32 }}>
           {tabs(false)}
         </GlassSurface>
       </Animated.View>
@@ -297,16 +310,3 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   );
 }
 
-function LensCopy({ tab }: { tab: NavKey }) {
-  const palette = usePalette();
-  return <NavIcon name={tab} color={palette.indigo} />;
-}
-
-function Badge({ n }: { n: number }) {
-  const palette = usePalette();
-  return (
-    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: palette.olive }}>
-      <Text style={{ fontSize: 11, fontWeight: "700", color: palette.paper }}>{n > 99 ? "99+" : n}</Text>
-    </View>
-  );
-}
