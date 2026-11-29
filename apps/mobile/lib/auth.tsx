@@ -3,6 +3,7 @@ import { AppState, I18nManager, View } from "react-native";
 import { clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
 import { deviceUiLang } from "./device-lang";
 import { type UiLang } from "./i18n";
+import { syncProgressNow } from "./progress-cloud";
 import { saveSession } from "./session";
 import { uiDirection } from "./ui-language";
 
@@ -40,10 +41,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
+    if (ready) void syncProgressNow();
+  }, [ready]);
+
+  useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        void syncProgressNow();
+        return;
+      }
       if (state !== "background" && state !== "inactive") return;
       const current = peekSession();
       if (current) void saveSession(current);
+      void syncProgressNow();
     });
     return () => sub.remove();
   }, []);

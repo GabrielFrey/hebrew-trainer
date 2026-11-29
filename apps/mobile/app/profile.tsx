@@ -4,6 +4,7 @@ import { Link, router } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
+import { CloudSyncCard } from "@/components/CloudSyncCard";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell, useWide } from "@/components/Shell";
@@ -174,6 +175,7 @@ function ProfileInner() {
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, plus.plus ? "plus.active" : "plus.subtitle")}</Text>
         </Pressable>
       ) : null}
+      <CloudSyncCard />
       <BackupCard />
       <View style={card}>
         <Link href="/attribution" asChild>
