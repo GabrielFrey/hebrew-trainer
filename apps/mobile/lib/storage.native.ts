@@ -4,6 +4,7 @@
  */
 import * as SQLite from "expo-sqlite";
 import * as SecureStore from "expo-secure-store";
+import { AppState } from "react-native";
 import { healthy, migrateKey, recordWrite, type KvDriver, type StorageHealth } from "./storage-core";
 
 export type { StorageHealth };
@@ -26,9 +27,27 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
+let checkpointDb: SQLite.SQLiteDatabase | null = null;
+
+/** Copy the WAL into the main database file so a kill cannot drop the latest commit. */
+export async function checkpointProgress(): Promise<void> {
+  if (!checkpointDb) return;
+  try {
+    await checkpointDb.execAsync("PRAGMA wal_checkpoint(FULL);");
+  } catch {
+    /* the statement is already committed */
+  }
+}
+
 async function open(): Promise<KvDriver> {
   const db = await SQLite.openDatabaseAsync("biti.db");
-  await db.execAsync("PRAGMA journal_mode = WAL; CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);");
+  checkpointDb = db;
+  await db.execAsync(
+    "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);",
+  );
+  AppState.addEventListener("change", (state) => {
+    if (state === "background" || state === "inactive") void checkpointProgress();
+  });
   const sqlite: KvDriver = {
     name: "sqlite",
     async get(key) {
@@ -37,9 +56,11 @@ async function open(): Promise<KvDriver> {
     },
     async set(key, value) {
       await db.runAsync("INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
+      await checkpointProgress();
     },
     async remove(key) {
       await db.runAsync("DELETE FROM kv WHERE key = ?", key);
+      await checkpointProgress();
     },
   };
   for (const key of MIGRATED_KEYS) {

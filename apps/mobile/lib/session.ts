@@ -3,14 +3,19 @@ import * as SecureStore from "expo-secure-store";
 import type { User } from "./api";
 import { newId } from "./id";
 import { kvGet, kvSet } from "./storage";
-import { pruneAttempts } from "./storage-core";
 import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "../content/lesson-migration.json";
+import { createSessionCache, SESSION_KEY } from "./session-disk";
 
 export { newId };
 
-const KEY = "biti_session_v1";
 const LEGACY_TOKEN = "biti_token";
+
+const cache = createSessionCache(
+  { get: (key) => kvGet(key), set: (key, value) => kvSet(key, value) },
+  (done) => applyLessonMigration(done, lessonMigration as Record<string, string[]>),
+  SESSION_KEY,
+);
 
 export type LocalAttempt = {
   id: string;
@@ -52,8 +57,6 @@ export type LocalSession = {
   apiBase?: string;
 };
 
-let memory: LocalSession | null = null;
-
 function webStore(): Storage | null {
   if (Platform.OS !== "web") return null;
   try {
@@ -89,30 +92,10 @@ async function writeRaw(key: string, value: string | null): Promise<void> {
 }
 
 export async function loadSession(): Promise<LocalSession | null> {
-  if (memory) return memory;
-  const raw = await kvGet(KEY);
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as LocalSession;
-      parsed.attempts = pruneAttempts(parsed.attempts || {});
-      const migrated = applyLessonMigration(parsed.done || {}, lessonMigration as Record<string, string[]>);
-      if (migrated.changed) {
-        parsed.done = migrated.done;
-        memory = parsed;
-        await saveSession(parsed);
-        return memory;
-      }
-      memory = parsed;
-      return memory;
-    } catch {
-      /* ignore */
-    }
-  }
-  const legacy = await readRaw(LEGACY_TOKEN);
-  if (legacy) {
-    memory = null;
-    return null;
-  }
+  const session = await cache.load();
+  if (session) return session;
+  // A leftover keychain token is not a session. Leave the stored row alone.
+  await readRaw(LEGACY_TOKEN);
   return null;
 }
 
@@ -121,14 +104,13 @@ export async function loadSession(): Promise<LocalSession | null> {
  * current and the shell shows a "progress not saved" banner (see lib/storage health).
  */
 export async function saveSession(next: LocalSession | null): Promise<boolean> {
-  memory = next;
-  const ok = await kvSet(KEY, next ? JSON.stringify(next) : null);
+  const ok = await cache.save(next);
   await writeRaw(LEGACY_TOKEN, next?.token || null);
   return ok;
 }
 
 export function peekSession(): LocalSession | null {
-  return memory;
+  return cache.peek();
 }
 
 export async function loadToken(): Promise<string | null> {
@@ -139,11 +121,9 @@ export async function loadToken(): Promise<string | null> {
 
 export async function saveToken(value: string | null): Promise<void> {
   if (!value) {
-    if (memory) {
-      memory = { ...memory, token: null, source: "local" };
-      await kvSet(KEY, JSON.stringify(memory));
-    }
-    await writeRaw(LEGACY_TOKEN, null);
+    const current = peekSession();
+    if (current) await saveSession({ ...current, token: null, source: "local" });
+    else await writeRaw(LEGACY_TOKEN, null);
     return;
   }
   await writeRaw(LEGACY_TOKEN, value);

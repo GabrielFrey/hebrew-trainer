@@ -1,6 +1,7 @@
 import { drainQueue } from "./offline";
 import { apiHostLabel, defaultApiBase } from "./api-host";
 import { canServeLocally, localHandle } from "./local-api";
+import { deviceFirst } from "./progress-route";
 import { applyUiLanguage } from "./ui-language";
 import { t } from "./i18n";
 import { loadSession, loadToken, peekSession, saveSession, saveToken, newId } from "./session";
@@ -179,13 +180,27 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method || "GET").toUpperCase();
   const base = defaultApiBase();
   lastReachableHost = apiHostLabel(base);
-  if (!remoteEnabled()) {
-    if (canServeLocally(path, method)) {
-      lastConnection = "offline";
-      return localHandle<T>(path, init);
+  // Lesson progress is written on the device first. A reachable dev server used to answer
+  // these routes and leave the on-device session empty, so quitting the app dropped XP.
+  if (deviceFirst(method, path, canServeLocally(path, method))) {
+    try {
+      const data = await localHandle<T>(path, init);
+      if (!remoteEnabled()) lastConnection = "offline";
+      if (remoteEnabled() && method !== "GET" && path !== "/auth/demo") {
+        void remoteFetch<T>(path, init, base).then(
+          () => {
+            lastConnection = "online";
+          },
+          () => undefined,
+        );
+      }
+      return data;
+    } catch (err) {
+      const missing = err instanceof Error && (err.message === "offline_session_missing" || err.message === "attempt_missing");
+      if (!missing || !remoteEnabled()) throw err;
     }
-    throw new ApiError(0, unreachableMessage(), true);
   }
+  if (!remoteEnabled()) throw new ApiError(0, unreachableMessage(), true);
   try {
     const data = await remoteFetch<T>(path, init, base);
     lastConnection = "online";
@@ -252,6 +267,8 @@ export async function demoLogin(body: {
   course_id?: string;
   daily_goal_lessons?: number;
 }): Promise<User> {
+  const existing = await loadSession();
+  if (existing?.user) return existing.user;
   const payload = {
     ...body,
     email: body.role === "editor" ? "demo-editor@biti.local" : `demo-${newId("demo")}@biti.local`,

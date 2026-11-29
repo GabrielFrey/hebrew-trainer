@@ -12,7 +12,8 @@ import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "@/content/lesson-migration.json";
 import { makePath, type PathCatalog } from "./path-core";
 import { t, type UiLang } from "./i18n";
-import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
+import { keptSession } from "./session-keep";
+import { newId, loadSession, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
 import { flag } from "./flags";
@@ -362,14 +363,16 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
 
   if (method === "POST" && path === "/auth/demo") {
-    const session = createLocalSession({
+    const existing = peekSession() ?? (await loadSession());
+    const created = createLocalSession({
       ui_language: String(body.ui_language || "en"),
       display_name: String(body.display_name || "Learner"),
       motivation: String(body.motivation || "aliyah"),
       course_id: body.course_id ? String(body.course_id) : undefined,
       daily_goal_lessons: typeof body.daily_goal_lessons === "number" ? body.daily_goal_lessons : undefined,
     });
-    await saveSession(session);
+    const session = keptSession(existing, created);
+    if (session === created) await saveSession(session);
     return { access_token: session.token, user: session.user } as T;
   }
 
