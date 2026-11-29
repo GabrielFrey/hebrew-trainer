@@ -284,7 +284,7 @@ DRAFTS: dict[str, dict[str, str]] = {
         "es": "El hebreo une הַ al nombre: סֵפֶר → הַסֵּפֶר. No hay una palabra aparte para «the».",
         "fr": "L’hébreu attache הַ au nom\u00a0: סֵפֶר → הַסֵּפֶר. Il n’y a pas de mot séparé pour « the ».",
     },
-    "Adjective agreement": {"uk": "Узгодження прикметника", "es": "Concordancia del adjetivo", "fr": "Accord de l’adjectif"},
+    "Adjective agreement": {"uk": "Рід прикметників", "es": "Concordancia del adjetivo", "fr": "Accord de l’adjectif"},
     "Make adjectives agree in gender and number.": {
         "uk": "Узгоджувати прикметники за родом і числом.",
         "es": "Haz que el adjetivo concuerde en género y número.",

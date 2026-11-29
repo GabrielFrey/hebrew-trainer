@@ -202,9 +202,13 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
-      <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, minHeight: 44 }}>
-        {brand}
-        {stats}
+      <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
+        <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
+          <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 }}>
+            {brand}
+            {stats}
+          </View>
+        </GlassSurface>
       </View>
       <StorageBanner lang={lang} />
       {content}

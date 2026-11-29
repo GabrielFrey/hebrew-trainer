@@ -1,0 +1,197 @@
+/**
+ * Vertical lesson trail. Label height changes the step, so a wrapped title
+ * cannot cover the next node or the line between them.
+ */
+
+export const PATH_LINE = 18;
+export const PATH_GAP = 36;
+export const PATH_FONT = 13;
+
+export type PathLayoutItem = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  status?: string;
+  current?: boolean;
+  gate?: boolean;
+  /** Real block height after layout. Used when the font is larger than the estimate. */
+  measured?: number;
+};
+
+export type PathNodeLayout = {
+  id: string;
+  x: number;
+  y: number;
+  r: number;
+  top: number;
+  height: number;
+  labelWidth: number;
+  labelTop: number;
+  labelHeight: number;
+  mascot: number;
+};
+
+export type PathLayout = {
+  width: number;
+  height: number;
+  labelWidth: number;
+  nodes: PathNodeLayout[];
+  line: string;
+};
+
+function charWidth(font = PATH_FONT): number {
+  return font * 0.62;
+}
+
+/** Lines a string needs. The result is the full wrap, never an ellipsis. */
+export function wrapLines(text: string, labelWidth: number, font = PATH_FONT): number {
+  const per = Math.max(1, Math.floor(Math.max(8, labelWidth - 8) / charWidth(font)));
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 1;
+  let lines = 1;
+  let col = 0;
+  for (const word of words) {
+    const need = [...word].length;
+    if (need > per) {
+      if (col > 0) {
+        lines += 1;
+        col = 0;
+      }
+      lines += Math.ceil(need / per) - 1;
+      const rest = need % per;
+      col = rest === 0 ? 0 : rest;
+      continue;
+    }
+    if (col === 0) col = need;
+    else if (col + 1 + need <= per) col += 1 + need;
+    else {
+      lines += 1;
+      col = need;
+    }
+  }
+  return Math.max(1, lines);
+}
+
+export function labelWidthFor(trailWidth: number): number {
+  return Math.round(Math.min(176, Math.max(140, trailWidth * 0.5)));
+}
+
+function blockEstimate(item: PathLayoutItem, labelWidth: number): { mascot: number; r: number; labelHeight: number; height: number } {
+  const mascot = item.current ? 48 : 0;
+  const r = item.gate ? 38 : 32;
+  const titleLines = wrapLines(item.title || " ", labelWidth);
+  const subLines = item.subtitle ? wrapLines(item.subtitle, labelWidth) : 0;
+  const statusLines = item.status ? 1 : 0;
+  const labelHeight = (titleLines + subLines + statusLines) * PATH_LINE;
+  const height = mascot + r * 2 + 8 + labelHeight;
+  return { mascot, r, labelHeight, height };
+}
+
+export function layoutPath(items: PathLayoutItem[], width: number, rtl = false): PathLayout {
+  const labelWidth = labelWidthFor(width);
+  const amp = Math.max(24, Math.min(88, (width - labelWidth) / 2 - 12));
+  const nodes: PathNodeLayout[] = [];
+  let cursor = 12;
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    const est = blockEstimate(item, labelWidth);
+    const height = Math.max(est.height, item.measured || 0);
+    const side = (index % 2 === 0 ? -1 : 1) * (rtl ? -1 : 1);
+    const x = width / 2 + side * amp;
+    const top = cursor;
+    nodes.push({
+      id: item.id,
+      x,
+      y: top + est.mascot + est.r,
+      r: est.r,
+      top,
+      height,
+      labelWidth,
+      labelTop: top + est.mascot + est.r * 2 + 8,
+      labelHeight: Math.max(PATH_LINE, height - (est.mascot + est.r * 2 + 8)),
+      mascot: est.mascot,
+    });
+    cursor += height + PATH_GAP;
+  }
+  return { width, height: Math.max(cursor, 12), labelWidth, nodes, line: connector(nodes, width, labelWidth) };
+}
+
+function outsideX(x: number, width: number, labelWidth: number): number {
+  const half = labelWidth / 2 + 18;
+  if (x <= width / 2) return Math.max(2, x - half);
+  return Math.min(width - 2, x + half);
+}
+
+/**
+ * Leave from the outer side of the circle, drop in the gutter beside the
+ * label, cross in the gap under the text, and enter the next circle from above.
+ */
+export function connectorSegments(layout: PathLayout): Array<Array<[number, number]>> {
+  const out: Array<Array<[number, number]>> = [];
+  for (let i = 0; i < layout.nodes.length - 1; i++) {
+    const a = layout.nodes[i];
+    const b = layout.nodes[i + 1];
+    const dir = a.x <= layout.width / 2 ? -1 : 1;
+    const x1 = outsideX(a.x, layout.width, layout.labelWidth);
+    const labelBottom = a.labelTop + a.labelHeight;
+    const by = b.y - b.r;
+    const channel = Math.min(by - 6, Math.max(labelBottom + 8, (labelBottom + by) / 2));
+    const raw: Array<[number, number]> = [
+      [a.x + dir * a.r, a.y],
+      [x1, a.y],
+      [x1, channel],
+      [b.x, channel],
+      [b.x, by],
+    ];
+    const points: Array<[number, number]> = [raw[0]];
+    for (let k = 1; k < raw.length - 1; k++) points.push(...fillet(raw[k - 1], raw[k], raw[k + 1], 16).slice(1));
+    points.push(raw[raw.length - 1]);
+    out.push(points);
+  }
+  return out;
+}
+
+function connector(nodes: PathNodeLayout[], width: number, labelWidth: number): string {
+  const layout = { width, labelWidth, nodes, height: 0, line: "" };
+  return connectorSegments(layout)
+    .map((points) => points.map((point, index) => `${index === 0 ? "M" : "L"} ${point[0]} ${point[1]}`).join(" "))
+    .join(" ");
+}
+
+function fillet(prev: [number, number], corner: [number, number], next: [number, number], radius: number): Array<[number, number]> {
+  const vx1 = corner[0] - prev[0];
+  const vy1 = corner[1] - prev[1];
+  const len1 = Math.hypot(vx1, vy1) || 1;
+  const vx2 = next[0] - corner[0];
+  const vy2 = next[1] - corner[1];
+  const len2 = Math.hypot(vx2, vy2) || 1;
+  const r = Math.min(radius, len1 / 2, len2 / 2);
+  if (r < 2) return [corner];
+  const a: [number, number] = [corner[0] - (vx1 / len1) * r, corner[1] - (vy1 / len1) * r];
+  const b: [number, number] = [corner[0] + (vx2 / len2) * r, corner[1] + (vy2 / len2) * r];
+  const center: [number, number] = [a[0] + b[0] - corner[0], a[1] + b[1] - corner[1]];
+  const start = Math.atan2(a[1] - center[1], a[0] - center[0]);
+  let delta = Math.atan2(b[1] - center[1], b[0] - center[0]) - start;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= 6; i++) {
+    const t = start + (delta * i) / 6;
+    pts.push([center[0] + Math.cos(t) * r, center[1] + Math.sin(t) * r]);
+  }
+  return pts;
+}
+
+export type Box = { x: number; y: number; w: number; h: number };
+
+export function boxesOverlap(a: Box, b: Box, pad = 0): boolean {
+  return a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+}
+
+export function nodeBox(n: PathNodeLayout): Box {
+  return { x: n.x - n.labelWidth / 2, y: n.top, w: n.labelWidth, h: n.height };
+}
+
+export function labelBox(n: PathNodeLayout): Box {
+  return { x: n.x - n.labelWidth / 2, y: n.labelTop, w: n.labelWidth, h: n.labelHeight };
+}
