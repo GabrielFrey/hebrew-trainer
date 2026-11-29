@@ -279,6 +279,7 @@ export const he = {
     statStreak: "ימים ברצף",
     statLessons: "שיעורים שהושלמו",
     statWords: "מילים בחזרה",
+    interfaceLanguage: "שפת ממשק",
     goalN: "{n} ביום",
   },
   verbs: {

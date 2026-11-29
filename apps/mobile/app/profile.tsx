@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
 import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
+import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { applyReminder, remindersAvailable } from "@/lib/reminders";
 import { usePalette } from "@/lib/theme";
@@ -38,7 +39,7 @@ function ProfileInner() {
   const palette = usePalette();
   const plus = useEntitlement();
   const wide = useWide();
-  const { user, signOut, refresh, lang } = useAuth();
+  const { user, signOut, refresh, lang, setLanguage } = useAuth();
   const prefs = usePrefs();
   const [stats, setStats] = useState<Stats | null>(null);
   const [goal, setGoal] = useState<number | null>(null);
@@ -109,6 +110,24 @@ function ProfileInner() {
           </Text>
           <Text style={{ color: palette.indigo, fontSize: 15, fontWeight: "600" }}>{t(lang, "profile.changeLevel")}</Text>
         </Pressable>
+        <View testID="profile-language" accessibilityRole="radiogroup" style={{ gap: 8 }}>
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.interfaceLanguage")}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {UI_LANGUAGE_OPTIONS.map((option) => (
+              <Pressable
+                key={option.code}
+                testID={`profile-lang-${option.code}`}
+                accessibilityRole="radio"
+                accessibilityLabel={option.label}
+                accessibilityState={{ selected: lang === option.code }}
+                onPress={() => void setLanguage(option.code)}
+                style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 14, justifyContent: "center", borderWidth: 2, borderColor: lang === option.code ? palette.indigo : palette.line, backgroundColor: lang === option.code ? palette.sand : palette.paper }}
+              >
+                <Text style={{ color: palette.ink, fontWeight: lang === option.code ? "700" : "500" }}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
         <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
           {[1, 2, 3].map((n) => (

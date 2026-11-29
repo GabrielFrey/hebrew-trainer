@@ -279,6 +279,7 @@ export const es = {
     statStreak: "Días de racha",
     statLessons: "Lecciones hechas",
     statWords: "Palabras en repaso",
+    interfaceLanguage: "Idioma de la interfaz",
     goalN: "{n} al día",
   },
   verbs: {

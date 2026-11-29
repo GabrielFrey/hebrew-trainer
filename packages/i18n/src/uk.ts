@@ -279,6 +279,7 @@ export const uk = {
     statStreak: "Днів поспіль",
     statLessons: "Уроків пройдено",
     statWords: "Слів у повторенні",
+    interfaceLanguage: "Мова інтерфейсу",
     goalN: "{n} на день",
   },
   verbs: {

@@ -279,6 +279,7 @@ export const en = {
     statStreak: "Day streak",
     statLessons: "Lessons done",
     statWords: "Words in review",
+    interfaceLanguage: "Interface language",
     goalN: "{n}/day",
   },
   verbs: {
