@@ -121,7 +121,11 @@
       "router": {
         "origin": false
       },
-      "ageRating": "4+"
-    }
+      "ageRating": "4+",
+      "eas": {
+        "projectId": "562dadc1-e6e3-4554-9dc0-058a94bfe71e"
+      }
+    },
+    "owner": "gabrielfreydlin"
   }
 }
