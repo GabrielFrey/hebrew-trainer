@@ -13,11 +13,16 @@ import {
   buildLessonScript,
   challengeIssues,
   engineAccuracy,
+  freshMatchBoard,
   gradeChallenge,
   hebrewOutsideSources,
+  matchLabel,
   nikudFaded,
   startEngine,
   stepEngine,
+  tapMatchTile,
+  type LessonChallenge,
+  type MatchBoard,
 } from "../../../apps/mobile/lib/lesson-engine.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content");
@@ -259,4 +264,100 @@ test("a new word is not an answer, and pairs lock in either order in the UI lang
   assert.equal(/[\u0590-\u05FF]/.test(match.labels[id].ru || ""), false);
   const locked = applyMatchTap(match.pairs, {}, match.right[0], match.left.find((item) => item === match.right[0]) || match.right[0]);
   assert.equal(locked.correct, true);
+});
+
+const HEBREW_LETTER = /[\u0590-\u05FF]/;
+
+/** Select every tile, then lock every pair. A miss throws. `rightFirst` covers the other tap order. */
+function matchEveryPair(challenge: LessonChallenge, lang: "ru" | "en", rightFirst: boolean): MatchBoard {
+  const answer = challenge.pairs || {};
+  const left = challenge.left || [];
+  const right = new Set(challenge.right || []);
+  assert.equal(left.length, Object.keys(answer).length, challenge.id);
+  const seen = new Set<string>();
+  let board = freshMatchBoard();
+  for (const id of left) {
+    const label = matchLabel(challenge.labels?.[id], lang);
+    assert.ok(label.trim(), `${challenge.id} ${lang} ${id} has no gloss`);
+    assert.equal(HEBREW_LETTER.test(label), false, `${challenge.id} ${lang} gloss is Hebrew`);
+    assert.equal(seen.has(label), false, `${challenge.id} ${lang} duplicate gloss ${label}`);
+    seen.add(label);
+    assert.equal(right.has(id), true, `${challenge.id} right tile missing`);
+    assert.equal(answer[id], id, `${challenge.id} pair map`);
+    const before = rightFirst
+      ? tapMatchTile(board, answer, "right", id)
+      : tapMatchTile(board, answer, "left", id);
+    assert.equal(before.pick?.id, id, `${challenge.id} ${lang} tap did not select`);
+    assert.equal(before.solved, false);
+    board = rightFirst
+      ? tapMatchTile(before, answer, "left", id)
+      : tapMatchTile(before, answer, "right", id);
+    assert.equal(board.locked[id], id, `${challenge.id} ${lang} pair did not lock`);
+    assert.equal(board.pick, null);
+  }
+  assert.equal(board.solved, true, challenge.id);
+  const extra = tapMatchTile(board, answer, "left", left[0] || "");
+  assert.equal(extra, board, `${challenge.id} solved board still accepted a tap`);
+  return board;
+}
+
+test("every sourced and published match can be selected and solved in Russian and English", () => {
+  const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as {
+    lessons: Array<{ slug: string }>;
+  };
+  const slugs = [...published.lessons.map((row) => row.slug), ...sourced.lessons.map((row) => row.slug)];
+  const { lesson: full } = mergeCatalog(published, data, sourced);
+  let boards = 0;
+  const problems: string[] = [];
+  for (const slug of slugs) {
+    const spec = full(slug);
+    if (!spec) continue;
+    let script: LessonChallenge[] | null = null;
+    try {
+      script = buildLessonScript(spec);
+    } catch (err) {
+      problems.push(`${slug} threw ${err instanceof Error ? err.message : err}`);
+      continue;
+    }
+    if (!script) continue;
+    script.forEach((item, index) => {
+      if (item.kind !== "matchPairs") return;
+      for (const lang of ["ru", "en"] as const) {
+        try {
+          matchEveryPair(item, lang, index % 2 === 1);
+          boards += 1;
+        } catch (err) {
+          problems.push(`${item.id} ${lang}: ${err instanceof Error ? err.message : err}`);
+        }
+      }
+    });
+  }
+  assert.ok(boards > 100, `only ${boards} match boards`);
+  assert.deepEqual(problems.slice(0, 8), []);
+});
+
+test("the food lesson's second match stays tappable after the first board is solved", () => {
+  const spec = lesson("bet-food-1");
+  assert.ok(spec);
+  const script = buildLessonScript(spec);
+  assert.ok(script);
+  const matches = script.filter((item) => item.kind === "matchPairs");
+  assert.equal(matches.length, 2);
+  assert.equal(matches[1].prompt?.ru, "Сопоставьте пару");
+  assert.deepEqual(matches[1].left, ["עוף", "דג", "אורז", "תפוז"]);
+  const ru = (matches[1].right || []).map((id) => matchLabel(matches[1].labels?.[id], "ru"));
+  assert.deepEqual(ru, ["апельсин", "рыба", "рис", "курица / птица"]);
+  const first = matchEveryPair(matches[0], "ru", false);
+  const stuck = tapMatchTile(first, matches[1].pairs || {}, "left", "עוף");
+  assert.equal(stuck.pick, null);
+  matchEveryPair(matches[1], "ru", false);
+  matchEveryPair(matches[1], "en", true);
+  const engine = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/components/LessonEngine.tsx"), "utf8");
+  assert.match(engine, /key=\{current\.id\}/);
+  assert.match(engine, /freshMatchBoard\(\)/);
+  const shell = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/components/Shell.tsx"), "utf8");
+  const tabBar = shell.indexOf('testID="tab-bar"');
+  assert.ok(tabBar > 0);
+  assert.match(shell.slice(0, tabBar), /if \(focused\)/);
+  assert.match(engine, /const showKeyboard = typing && state\.phase === "answering"/);
 });

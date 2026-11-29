@@ -71,7 +71,8 @@ test("graded answers show the mascot, a new word only offers Next, and a choice 
   assert.match(player, /selectedBg/);
   assert.match(player, /engine\.next/);
   assert.match(player, /BitiReaction/);
-  assert.match(player, /applyMatchTap/);
+  assert.match(player, /tapMatchTile/);
+  assert.match(player, /key=\{current\.id\}/);
   const reaction = src("components/BitiReaction.tsx");
   assert.match(reaction, /reduceMotion/);
   assert.match(reaction, /BitiMascot/);
