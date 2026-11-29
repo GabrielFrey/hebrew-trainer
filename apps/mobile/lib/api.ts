@@ -92,6 +92,8 @@ export type Lesson = {
   speech: { capability: string };
   /** Present when `lessonEngineV2` built a 10–14 challenge script for this lesson. */
   engine?: "v2";
+  /** Skip-ahead exam: section final or the whole level. */
+  exam_scope?: "section" | "level";
   challenges?: Array<Record<string, unknown>>;
 };
 
@@ -122,6 +124,8 @@ export type PathNode = {
   accuracy?: number;
   prerequisites: string[];
   status?: string;
+  /** Set on a skip-ahead exam node. */
+  exam_scope?: "section" | "level";
 };
 
 export type PathStage = {

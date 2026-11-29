@@ -17,6 +17,7 @@ import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
 import { flag } from "./flags";
 import {
+  buildExamScript,
   buildLessonScript,
   expectedText,
   gradeChallenge,
@@ -26,6 +27,8 @@ import {
   type SlangEntry,
   type Vocab,
 } from "./lesson-engine";
+import { examBudget, examBySlug, examCooling, recordExam, seedExamWords, waivedSlugs } from "./section-exam";
+import { replayXpShare, scaleXp } from "./replay-xp";
 import indexData from "@/content/audio/index.json";
 import { BUNDLED_AUDIO } from "./audio-bundle";
 import { findAudio, isBundledRecording, sha256Matches, type AudioIndex } from "./audio-core";
@@ -57,7 +60,7 @@ type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels:
 const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, sourcedLessons as unknown as { lessons: Catalog["lessons"] });
 const catalog = merged.catalog;
 const core = makePath(catalog as unknown as PathCatalog);
-const { PASS, isGate, unlocked } = core;
+const { PASS, isGate, unlocked, stageOpen } = core;
 export const buildPath = core.buildPath;
 export const applyPlacement = core.applyPlacement;
 
@@ -74,7 +77,25 @@ function sourceLang(courseId?: string): string {
 }
 
 function lessonBySlug(slug: string): CatalogLesson | undefined {
-  return merged.lesson(slug);
+  const found = merged.lesson(slug);
+  if (found) return found;
+  const exam = examBySlug(catalog.lessons, slug);
+  if (!exam) return undefined;
+  const level = catalog.levels.find((row) => row.id === exam.level);
+  return {
+    slug: exam.slug,
+    track: "vocabulary",
+    level: exam.level,
+    cefr: level?.cefr || "A1",
+    kind: "exam",
+    prerequisites: [],
+    title: exam.title,
+    objective: exam.title,
+    explanation: exam.title,
+    vocabulary: exam.vocabulary as CatalogLesson["vocabulary"],
+    exercises: [],
+    threshold: 0.8,
+  };
 }
 
 const audioIndex = indexData as unknown as AudioIndex;
@@ -118,6 +139,9 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ h
 let cachedExtras: ReturnType<typeof engineExtras> | null = null;
 
 function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
+  if (spec.kind === "exam") {
+    return buildExamScript({ slug: spec.slug, level: spec.level, kind: spec.kind, vocabulary: spec.vocabulary });
+  }
   if (!flag("lessonEngineV2")) return null;
   const extras = cachedExtras || (cachedExtras = engineExtras());
   const data = curriculumData as unknown as Curriculum;
@@ -328,6 +352,7 @@ export function canServeLocally(path: string, method: string): boolean {
   if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/srs/due" || path.startsWith("/srs/due?"))) return true;
   if ((m === "GET" || m === "PATCH") && path === "/me/settings") return true;
   if (m === "GET" && path === "/me/stats") return true;
+  if ((m === "GET" || m === "POST") && path === "/me/exams") return true;
   if (m === "POST" && /^\/srs\/[^/]+\/review$/.test(path)) return true;
   return false;
 }
@@ -356,6 +381,26 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       return next.user as T;
     }
     return session.user as T;
+  }
+
+  if (path === "/me/exams") {
+    const session = sessionOrThrow();
+    session.exams = session.exams || {};
+    if (method === "POST") {
+      const slug = String(body.slug || "");
+      if (slug) {
+        const prev = session.exams[slug];
+        const passed = Boolean(prev?.passed || body.passed);
+        session.exams[slug] = {
+          best: Math.max(prev?.best || 0, Number(body.best) || 0),
+          passed,
+          attempts: (prev?.attempts || 0) + 1,
+          retry_at: passed ? null : prev?.retry_at ?? null,
+        };
+        await saveSession(session);
+      }
+    }
+    return session.exams as T;
   }
 
   if (method === "GET" && path === "/me/stats") {
@@ -421,6 +466,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "GET" && path === "/curriculum/path") {
     const session = sessionOrThrow();
+    if (core.repairSkippedLevels(session)) await saveSession(session);
     const built = buildPath(session);
     return {
       ...built,
@@ -448,6 +494,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       ...lesson,
       ...(extra.length ? { exercises: [...lesson.exercises, ...extra] } : {}),
       ...(script ? { engine: "v2" as const, challenges: script.map(publicChallenge) } : {}),
+      ...(spec.kind === "exam" && script ? { mistake_limit: examBudget(script.filter((item) => item.graded).length), test_out: true, threshold: 0.8, exam_scope: examBySlug(catalog.lessons, spec.slug)?.scope } : {}),
     } as T;
   }
 
@@ -457,9 +504,13 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const spec = lessonBySlug(slug);
     if (!spec) throw new Error("not_found");
     const session = sessionOrThrow();
-    if (!unlocked(slug, session.done, stageOverrides(session.user.motivation)) && !(slug in session.done)) throw new Error("locked");
+    const waived = waivedSlugs(session.exams, catalog.lessons);
+    if (spec.kind === "exam") {
+      if (examCooling(session.exams?.[slug], Date.now())) throw new Error("exam_cooldown");
+      if (!stageOpen(spec.level, session.done, stageOverrides(session.user.motivation))) throw new Error("locked");
+    } else if (!unlocked(slug, session.done, stageOverrides(session.user.motivation), waived) && !(slug in session.done)) throw new Error("locked");
     if (lessonNeedsPlus(spec.level, slug in session.done)) throw new Error("plus_required");
-    if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && !(slug in session.done)) throw new Error("no_hearts");
+    if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && spec.kind !== "exam" && !(slug in session.done)) throw new Error("no_hearts");
     const script = scriptFor(spec);
     const attempt: LocalAttempt = {
       id: newId("att"),
@@ -514,7 +565,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       const scored = challenge.graded ? scoreAnswer({ combo: attempt.combo, xp: attempt.banked_xp || 0 }, grade.result === "correct", firstTry && grade.result === "correct") : { combo: attempt.combo, xp: attempt.banked_xp || 0, bonus: 0 };
       attempt.combo = scored.combo;
       attempt.banked_xp = scored.xp;
-      if (grade.result !== "correct" && challenge.graded) setHearts(session, loseHeart(heartState(session)));
+      if (grade.result !== "correct" && challenge.graded && spec.kind !== "exam") setHearts(session, loseHeart(heartState(session)));
       attempt.results[reviewId] = grade;
       await saveSession(session);
       const lang = sourceLang(session.user.course_id);
@@ -572,12 +623,14 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
           (e) => !e.optional && e.type !== "speak" && !e.requires_audio,
         );
     const grades = mandatory.map((e) => attempt.results[e.id]);
-    if (grades.some((g) => !g || (v2 && g.result !== "correct"))) throw new Error("incomplete");
+    const exam = spec.kind === "exam";
+    if (!exam && grades.some((g) => !g || (v2 && g.result !== "correct"))) throw new Error("incomplete");
     const firstCorrect = v2
       ? v2.filter((item) => item.graded && attempt.first?.[item.id] === "correct").length
       : grades.filter((g) => g.result === "correct").length;
     const correct = v2 ? firstCorrect : grades.filter((g) => g.result === "correct").length;
     const accuracy = correct / Math.max(1, grades.length);
+    const alreadyPassed = (session.done[attempt.slug] || 0) + 1e-9 >= PASS;
     session.done[attempt.slug] = Math.max(session.done[attempt.slug] || 0, accuracy);
     // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
     const before = currentStreak(session.streak);
@@ -585,22 +638,37 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     session.streak = { count: streak.count, last_day: streak.last_day, freeze_week: streak.freeze_week ?? null };
     session.user = { ...session.user, streak: streak.count };
     session.daily_lessons = addDailyLesson(session.daily_lessons);
-    if (!isGate(spec.kind)) session.history = pushHistory(session.history, accuracy);
+    if (!isGate(spec.kind) && spec.kind !== "exam") session.history = pushHistory(session.history, accuracy);
     let newCards = 0;
     session.srs = session.srs || {};
-    for (const row of cardableRows((spec.vocabulary as Array<Record<string, string | null>>) || [])) {
+    let passed = accuracy + 1e-9 >= (spec.threshold || PASS);
+    if (spec.kind === "exam") {
+      const graded = v2 ? v2.filter((item) => item.graded) : mandatory;
+      const answered = graded.filter((item) => attempt.results[item.id]).length;
+      passed = passed && answered === graded.length;
+      session.exams = session.exams || {};
+      session.exams[attempt.slug] = recordExam(session.exams[attempt.slug], accuracy, passed, Date.now());
+      if (passed) {
+        const descriptor = examBySlug(catalog.lessons, attempt.slug);
+        const rows = descriptor
+          ? catalog.lessons.filter((lesson) => descriptor.slugs.includes(lesson.slug)).flatMap((lesson) => lesson.vocabulary)
+          : spec.vocabulary;
+        newCards += seedExamWords(session, rows);
+      }
+    }
+    for (const row of spec.kind === "exam" ? [] : cardableRows((spec.vocabulary as Array<Record<string, string | null>>) || [])) {
       const id = wordCardId(String(row.lemma));
       if (session.srs[id]) continue;
       session.srs[id] = { id, kind: "word", prompt: cardPrompt(row), accepted: [String(row.unpointed || row.lemma)], step: 0, due_day: addDaysSafe(1) };
       newCards += 1;
     }
-    const passed = accuracy + 1e-9 >= (spec.threshold || PASS);
     let xp = 0;
     let badge: { stage_id: string; title: Record<string, string> } | null = null;
     let nextStage: string | null = null;
     const review: Array<{ id: string; prompt?: Record<string, string>; he?: string }> = [];
     if (passed) {
-      xp = v2 ? attempt.banked_xp || 0 : correct * 10;
+      const share = replayXpShare(session.credited, attempt.slug, alreadyPassed);
+      xp = scaleXp(v2 ? attempt.banked_xp || 0 : correct * 10, share);
       session.user = { ...session.user, xp_total: session.user.xp_total + xp };
       session.daily = addDailyXp(session.daily, xp);
       if (isGate(spec.kind)) {

@@ -116,6 +116,12 @@ export function LessonEngine({
     try {
       const res = await api<Done>(`/attempts/${attempt}/complete`, { method: "POST" });
       setDone(res);
+      if (lesson.kind === "exam") {
+        void api("/me/exams", {
+          method: "POST",
+          body: JSON.stringify({ slug: lesson.slug, best: res.accuracy, passed: Boolean(res.passed) }),
+        }).catch(() => undefined);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, "lesson.error"));
     } finally {
@@ -123,11 +129,16 @@ export function LessonEngine({
     }
   }
 
+  const exam = lesson.kind === "exam";
+  function advance(state: EngineState, event: { type: "check"; correct: boolean } | { type: "show" } | { type: "continue" }) {
+    return stepEngine(state, event, challenges, exam ? { exam: true } : undefined);
+  }
+
   function advanceIntro() {
     if (!current || current.kind !== "newWord" || state.phase !== "answering") return;
-    const checked = stepEngine(state, { type: "check", correct: true }, challenges);
-    const shown = stepEngine(checked, { type: "show" }, challenges);
-    const next = stepEngine(shown, { type: "continue" }, challenges);
+    const checked = advance(state, { type: "check", correct: true });
+    const shown = advance(checked, { type: "show" });
+    const next = advance(shown, { type: "continue" });
     setState(next);
     resetAnswer();
     if (next.phase === "completed") void finishLesson();
@@ -152,8 +163,8 @@ export function LessonEngine({
       Vibration.vibrate(correct ? 12 : [0, 28, 40, 28]);
       playTone(correct);
       setState((prev) => {
-        const checked = stepEngine({ ...prev, phase: "answering" }, { type: "check", correct }, challenges);
-        return stepEngine(checked, { type: "show" }, challenges);
+        const checked = advance({ ...prev, phase: "answering" }, { type: "check", correct });
+        return advance(checked, { type: "show" });
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, "lesson.error"));
@@ -165,7 +176,7 @@ export function LessonEngine({
 
   async function continueOn() {
     if (state.phase !== "feedbackShown") return;
-    const next = stepEngine(state, { type: "continue" }, challenges);
+    const next = advance(state, { type: "continue" });
     setState(next);
     resetAnswer();
     if (next.phase === "completed") void finishLesson();
@@ -177,10 +188,24 @@ export function LessonEngine({
   const sheetOk = grade?.result === "correct";
 
   if (done) {
+    const percent = Math.round((done.accuracy || 0) * 100);
+    if (lesson.kind === "exam") {
+      const ok = done.passed !== false;
+      return (
+        <View testID={ok ? "exam-pass" : "exam-fail"} style={{ gap: 16, backgroundColor: palette.paper, borderRadius: 28, padding: 24, borderWidth: 2, borderColor: ok ? palette.olive : palette.incorrect }}>
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, ok ? "exam.passed" : "exam.failed")}</Text>
+          <Text testID="exam-score" style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "exam.score", { percent })}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 23 }}>{t(lang, ok ? "exam.passedNote" : "exam.failedNote")}</Text>
+          <Pressable testID="engine-finish" accessibilityRole="button" onPress={onFinished} style={{ minHeight: 48, borderRadius: 999, backgroundColor: palette.olive, justifyContent: "center" }}>
+            <Text style={{ textAlign: "center", color: palette.sand, fontWeight: "700" }}>{t(lang, "engine.finish")}</Text>
+          </Pressable>
+        </View>
+      );
+    }
     return (
       <View testID="engine-done" style={{ gap: 16, backgroundColor: palette.paper, borderRadius: 28, padding: 24 }}>
         <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "engine.done")}</Text>
-        <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: Math.round((done.accuracy || 0) * 100) })}</Text>
+        <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
         <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.bonus", { xp: done.xp_awarded })}</Text>
         <Pressable testID="engine-finish" accessibilityRole="button" onPress={onFinished} style={{ minHeight: 48, borderRadius: 999, backgroundColor: palette.olive, justifyContent: "center" }}>
           <Text style={{ textAlign: "center", color: palette.sand, fontWeight: "700" }}>{t(lang, "engine.finish")}</Text>

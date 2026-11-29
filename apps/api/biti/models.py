@@ -283,6 +283,20 @@ class StageBadge(Base):
     __table_args__ = (UniqueConstraint("user_id", "course_id", "stage_id", name="uq_stage_badge"),)
 
 
+class ExamResult(Base):
+    """Best skip-ahead exam score for one user. The device copy stays the source of truth."""
+
+    __tablename__ = "exam_results"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    slug: Mapped[str] = mapped_column(String(80))
+    best: Mapped[float] = mapped_column(Float, default=0)
+    passed: Mapped[bool] = mapped_column(Boolean, default=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (UniqueConstraint("user_id", "slug", name="uq_exam_result"),)
+
+
 class PublishedChunk(Base):
     """RAG corpus — published lesson text only."""
 

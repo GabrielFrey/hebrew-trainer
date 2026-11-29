@@ -4,6 +4,7 @@ import type { LocalSession } from "./session";
 import { review as fsrsReview } from "./fsrs.ts";
 import { today } from "./offline-content.ts";
 import { cardableRows, stageOverrides, wordCardId } from "./progress-core.ts";
+import { examsFor, waivedSlugs, type ExamRecord } from "./section-exam.ts";
 
 /** Per-learner stage openers, e.g. { slang: "beginner" } for learners moving to Israel. */
 export type Overrides = Record<string, string>;
@@ -64,11 +65,13 @@ function opensNext(stageId: string): string[] {
   return catalog.levels.filter((row) => opener(row.id) === stageId).map((row) => row.id);
 }
 
-function unlocked(slug: string, done: Record<string, number>, overrides: Overrides = {}): boolean {
+function unlocked(slug: string, done: Record<string, number>, overrides: Overrides = {}, waived: Set<string> = new Set()): boolean {
   const spec = lessonBySlug(slug);
   if (!spec) return false;
+  if ((done[slug] || 0) + 1e-9 >= PASS) return true;
+  if (waived.has(slug)) return true;
   if (!stageOpen(spec.level, done, overrides)) return false;
-  if (isGate(spec.kind)) return true;
+  if (isGate(spec.kind) || spec.kind === "exam") return true;
   for (const prereq of spec.prerequisites || []) {
     if (prereq in done) continue;
     const prev = lessonBySlug(prereq);
@@ -83,13 +86,14 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   const { done } = session;
   const ov = stageOverrides(session.user?.motivation);
   const titles = catalog.stageTitles as Record<string, Record<string, string>>;
+  const waived = waivedSlugs(session.exams as Record<string, ExamRecord> | undefined, catalog.lessons);
   const nodes: PathNode[] = catalog.lessons.map((spec) => ({
     slug: spec.slug,
     title: spec.title,
     track: spec.track,
     level: spec.level,
     kind: spec.kind,
-    unlocked: unlocked(spec.slug, done, ov),
+    unlocked: unlocked(spec.slug, done, ov, waived),
     completed: (done[spec.slug] || 0) + 1e-9 >= PASS,
     accuracy: done[spec.slug],
     prerequisites: spec.prerequisites,
@@ -97,7 +101,42 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   }));
   const stages: PathStage[] = catalog.levels.map((level) => {
     const published = nodes.filter((n) => n.level === level.id);
-    const lessons = published.filter((n) => !isGate(n.kind));
+    const lessons = published.filter((n) => !isGate(n.kind) && n.kind !== "exam");
+    const sourced = lessons.filter((node) => node.slug.startsWith("src-"));
+    const other = lessons.filter((node) => !node.slug.startsWith("src-"));
+    const exams = examsFor(catalog.lessons.filter((row) => row.level === level.id));
+    const ordered: PathNode[] = [...other];
+    const levelExam = exams.find((exam) => exam.scope === "level");
+    const mainIds = catalog.levels.filter((row) => !row.section).map((row) => row.id);
+    const placedAt = mainIds.indexOf(String(session.user?.level || ""));
+    const stageAt = mainIds.indexOf(level.id);
+    const open = stageOpen(level.id, done, ov) || (placedAt > stageAt && stageAt >= 0);
+    const examNode = (exam: (typeof exams)[number]): PathNode => ({
+      slug: exam.slug,
+      title: exam.title,
+      track: "vocabulary",
+      level: exam.level,
+      kind: "exam",
+      unlocked: open,
+      completed: (done[exam.slug] || 0) + 1e-9 >= PASS,
+      accuracy: done[exam.slug],
+      prerequisites: [],
+      status: "published",
+      exam_scope: exam.scope,
+    });
+    if (levelExam) ordered.push(examNode(levelExam));
+    for (const exam of exams.filter((exam) => exam.scope === "section")) {
+      ordered.push(examNode(exam));
+      for (const slug of exam.slugs) {
+        const node = sourced.find((row) => row.slug === slug);
+        if (node) ordered.push(node);
+      }
+    }
+    if (!exams.length) ordered.push(...sourced);
+    else {
+      const placed = new Set(ordered.map((node) => node.slug));
+      for (const node of sourced) if (!placed.has(node.slug)) ordered.push(node);
+    }
     const checkpoint = published.find((n) => isGate(n.kind)) || {
       slug: (catalog.checkpointSlugs as Record<string, string>)[level.id] || `${level.id}-gate`,
       title: titles[level.id] || { en: level.id },
@@ -119,9 +158,9 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
       title: titles[level.id] || { en: level.id },
       progress: { completed: completedN, published: publishedTotal },
       planned_count: 0,
-      open: stageOpen(level.id, done, ov),
+      open,
       badge: session.badges.includes(level.id),
-      nodes: lessons,
+      nodes: ordered,
       checkpoint,
       ...(level.section ? { section: true } : {}),
       ...(opensAfter ? { opens_after: opensAfter } : {}),
@@ -130,9 +169,10 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   const trailOf = (list: PathStage[]) => list.flatMap((s) => [...s.nodes, s.checkpoint]);
   const main = trailOf(stages.filter((s) => !s.section));
   const all = trailOf(stages);
+  const ready = (n: PathNode) => n.kind !== "exam" && n.status !== "planned" && n.unlocked && !n.completed;
   const current =
-    main.find((n) => n.status !== "planned" && n.unlocked && !n.completed)?.slug ||
-    all.find((n) => n.status !== "planned" && n.unlocked && !n.completed)?.slug ||
+    main.find(ready)?.slug ||
+    all.find(ready)?.slug ||
     [...main].reverse().find((n) => n.completed)?.slug ||
     main.find((n) => n.status !== "planned")?.slug ||
     null;
@@ -178,18 +218,62 @@ function applyPlacement(session: LocalSession, level: string) {
   const titles = catalog.stageTitles as Record<string, Record<string, string>>;
   const gates = catalog.checkpointSlugs as Record<string, string>;
   const credited = ids.slice(0, idx);
+  session.credited = session.credited || {};
   for (const stageId of credited) {
     for (const spec of catalog.lessons) {
-      if (spec.level === stageId && !((session.done[spec.slug] || 0) >= PASS)) session.done[spec.slug] = 1;
+      if (spec.level !== stageId) continue;
+      if ((session.done[spec.slug] || 0) + 1e-9 >= PASS) continue;
+      session.done[spec.slug] = 1;
+      session.credited[spec.slug] = true;
     }
-    if (gates[stageId] && !((session.done[gates[stageId]] || 0) >= PASS)) session.done[gates[stageId]] = 1;
+    const gate = gates[stageId];
+    if (gate && !((session.done[gate] || 0) + 1e-9 >= PASS)) {
+      session.done[gate] = 1;
+      session.credited[gate] = true;
+    }
     if (!session.badges.includes(stageId)) session.badges.push(stageId);
   }
+  session.credited_migrated = true;
   seedCreditedCards(session, credited);
   const meta = main[idx] || main[0];
   session.user = { ...session.user, level: meta.id as User["level"] };
   return { id: meta.id, ulpan: meta.ulpan, cefr: meta.cefr, title: titles[meta.id] || { en: meta.ulpan } };
 }
 
-  return { PASS, isGate, lessonBySlug, stageOpen, opensNext, unlocked, buildPath, applyPlacement };
+/**
+ * Older saves can show skipped levels as finished but locked. Credit the placement
+ * signature (every lesson exactly 1), then fill any remaining gap below the chosen level.
+ */
+function repairSkippedLevels(session: LocalSession): boolean {
+  if (session.credited_migrated) return false;
+  session.credited = session.credited || {};
+  const main = catalog.levels.filter((row) => !row.section);
+  const ids = main.map((row) => row.id);
+  const idx = ids.indexOf(String(session.user?.level || ""));
+  let dirty = false;
+  if (idx > 0) {
+    const prior = new Set(ids.slice(0, idx));
+    for (const stageId of prior) {
+      const lessons = catalog.lessons.filter((spec) => spec.level === stageId);
+      if (lessons.length && lessons.every((spec) => session.done[spec.slug] === 1)) {
+        for (const spec of lessons) {
+          if (session.credited[spec.slug]) continue;
+          session.credited[spec.slug] = true;
+          dirty = true;
+        }
+      }
+    }
+    for (const spec of catalog.lessons) {
+      if (!prior.has(spec.level)) continue;
+      if ((session.done[spec.slug] || 0) + 1e-9 >= PASS) continue;
+      session.done[spec.slug] = 1;
+      session.credited[spec.slug] = true;
+      dirty = true;
+    }
+  }
+  session.credited_migrated = true;
+  return true || dirty;
+}
+
+  return { PASS, isGate, lessonBySlug, stageOpen, opensNext, unlocked, buildPath, applyPlacement, repairSkippedLevels };
 }

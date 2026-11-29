@@ -7,6 +7,7 @@
  * only when the caller confirms a real recording. There is no TTS fallback.
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
+import { examBudget } from "./section-exam.ts";
 
 export const ENGINE_MIN = 10;
 export const ENGINE_MAX = 14;
@@ -746,6 +747,134 @@ export function gradeChallenge(
   );
 }
 
+/**
+ * 15–25 graded questions drawn only from `lesson.vocabulary`.
+ * Choice, typing, one match board, and sentence banks when the lesson already has an example.
+ * No listening and no Hebrew that is not on those rows.
+ */
+export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null {
+  const rand = rng(lesson.slug || "exam");
+  const seen = new Set<string>();
+  const words: Vocab[] = [];
+  for (const row of lesson.vocabulary || []) {
+    if (!isContentWord(row) || !row.en || !row.ru) continue;
+    const key = plain(rowHe(row));
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    words.push(row);
+  }
+  if (words.length < 12) return null;
+  const pool = shuffle(words, rand);
+  const out: LessonChallenge[] = [];
+  const used = new Set<string>();
+  const take = (row: Vocab) => {
+    const key = plain(rowHe(row));
+    if (used.has(key)) return false;
+    used.add(key);
+    return true;
+  };
+  let choiceN = 0;
+  for (const row of pool) {
+    if (choiceN >= 8) break;
+    if (!take(row)) continue;
+    const choices = meaningChoices(row, words, [], rand);
+    if (!choices) {
+      used.delete(plain(rowHe(row)));
+      continue;
+    }
+    choiceN += 1;
+    out.push({
+      id: `v2:${lesson.slug}:mc:${choiceN}`,
+      kind: "multipleChoice",
+      graded: true,
+      direction: "gloss",
+      prompt: PROMPT.mean,
+      lexemeId: rowHe(row),
+      hebrewClean: rowHe(row),
+      hebrewNikud: rowPointed(row),
+      choices,
+      accepted: ["right"],
+    });
+  }
+  let typeN = 0;
+  for (const row of pool) {
+    if (typeN >= 7) break;
+    if (!take(row)) continue;
+    const accepted = [rowHe(row), rowPointed(row)].filter((value, index, all) => value && all.indexOf(value) === index);
+    typeN += 1;
+    out.push({
+      id: `v2:${lesson.slug}:type:${typeN}`,
+      kind: "freeInput",
+      graded: true,
+      prompt: typePrompt(row),
+      lexemeId: rowHe(row),
+      hebrewClean: rowHe(row),
+      hebrewNikud: rowPointed(row),
+      transliteration: row.translit || null,
+      translation: gloss(row),
+      accepted,
+    });
+  }
+  const matchRows: Vocab[] = [];
+  const glosses = new Set<string>();
+  for (const row of pool) {
+    if (matchRows.length >= 4) break;
+    const en = String(row.en || "");
+    if (!en || glosses.has(en) || used.has(plain(rowHe(row)))) continue;
+    glosses.add(en);
+    used.add(plain(rowHe(row)));
+    matchRows.push(row);
+  }
+  if (matchRows.length === 4) {
+    const ids = matchRows.map(rowPointed);
+    out.push({
+      id: `v2:${lesson.slug}:match:1`,
+      kind: "matchPairs",
+      graded: true,
+      prompt: PROMPT.match,
+      left: shuffle(ids, rand),
+      right: shuffle([...ids], rand),
+      labels: Object.fromEntries(matchRows.map((row) => [rowPointed(row), gloss(row)])),
+      pairs: Object.fromEntries(ids.map((id) => [id, id])),
+    });
+  }
+  let bankN = 0;
+  for (const row of pool) {
+    if (bankN >= 4) break;
+    if (!row.example_he || !row.example_en || !row.example_ru) continue;
+    const bank = wordBankFromExample(lesson.slug || "exam", row, words, rand);
+    if (!bank) continue;
+    bankN += 1;
+    bank.id = `v2:${lesson.slug}:bank:${bankN}`;
+    out.push(bank);
+  }
+  let extra = 0;
+  for (const row of pool) {
+    if (out.length >= 20) break;
+    if (!take(row)) continue;
+    const choices = meaningChoices(row, words, [], rand);
+    if (!choices) {
+      used.delete(plain(rowHe(row)));
+      continue;
+    }
+    extra += 1;
+    out.push({
+      id: `v2:${lesson.slug}:mc:x${extra}`,
+      kind: "multipleChoice",
+      graded: true,
+      direction: "gloss",
+      prompt: PROMPT.mean,
+      lexemeId: rowHe(row),
+      hebrewClean: rowHe(row),
+      hebrewNikud: rowPointed(row),
+      choices,
+      accepted: ["right"],
+    });
+  }
+  if (out.length < 15) return null;
+  return shuffle(out, rand).slice(0, 25);
+}
+
 export function startEngine(ids: string[]): EngineState {
   return {
     phase: "answering",
@@ -773,6 +902,7 @@ export function stepEngine(
   state: EngineState,
   event: { type: "check"; correct: boolean } | { type: "show" } | { type: "continue" },
   challenges: LessonChallenge[],
+  options?: { exam?: boolean },
 ): EngineState {
   const current = state.queue[state.cursor];
   if (!current || state.phase === "completed") return state;
@@ -800,6 +930,16 @@ export function stepEngine(
     return { ...state, phase: "feedbackShown" };
   }
   if (state.phase !== "feedbackShown") return state;
+  if (options?.exam) {
+    const misses = Object.values(state.first).filter((value) => value === "incorrect").length;
+    const total = challenges.filter((item) => item.graded).length;
+    const cursor = state.cursor + 1;
+    const solved = state.lastCorrect ? { ...state.solved, [current]: true as const } : state.solved;
+    if (examBudget(total) < misses || cursor >= state.queue.length) {
+      return { ...state, phase: "completed", solved, cursor, requeued: false, lastBonus: 0 };
+    }
+    return { ...state, phase: "answering", solved, cursor, requeued: false, lastBonus: 0 };
+  }
   if (!state.lastCorrect) {
     const queue = [...state.queue.slice(0, state.cursor), ...state.queue.slice(state.cursor + 1), current];
     const cursor = Math.min(state.cursor, Math.max(0, queue.length - 1));

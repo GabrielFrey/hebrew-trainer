@@ -23,6 +23,10 @@ function nodeState(node: PathNode, currentSlug: string | null): NodeState {
 function nodeWord(node: PathNode, currentSlug: string | null, lang: UiLang): string {
   const state = nodeState(node, currentSlug);
   const gate = node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary";
+  if (node.kind === "exam") {
+    if (state === "completed") return t(lang, "exam.passed");
+    return node.exam_scope === "level" ? t(lang, "exam.levelBadge") : t(lang, "exam.badge");
+  }
   if (state === "completed") return t(lang, "path.completed");
   if (state === "current") return t(lang, "path.current");
   if (state === "available") return t(lang, gate ? "path.testOut" : "path.available");
@@ -56,7 +60,7 @@ export function LearningPath({
       id: node.slug,
       title: loc(node.title, lang),
       subtitle: PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en,
-      status: node.slug === currentSlug ? nodeWord(node, currentSlug, lang) : undefined,
+      status: node.kind === "exam" || node.slug === currentSlug ? nodeWord(node, currentSlug, lang) : undefined,
       current: node.slug === currentSlug,
       gate: node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary",
       measured: measured[node.slug],
@@ -202,10 +206,11 @@ function TrailNode({
   const state = nodeState(node, currentSlug);
   const gate = node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary";
   const open = state !== "locked";
+  const exam = node.kind === "exam";
   const word = nodeWord(node, currentSlug, lang);
   const subtitle = PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en;
   // Colour rule: olive = the next thing to do, gold = achieved / tests, indigo = open, grey = locked. Rust is kept for errors.
-  const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (gate ? palette.gold : palette.indigo) : palette.line;
+  const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (exam || gate ? palette.gold : palette.indigo) : palette.line;
   const fill = state === "current" ? palette.olive : open ? palette.paper : palette.sandDeep;
   return (
     <View style={{ width: "100%", alignItems: "center" }}>
@@ -230,7 +235,7 @@ function TrailNode({
         }}
       >
         <Text style={{ color: state === "current" ? palette.paper : palette.ink, fontSize: 22, fontWeight: "700" }}>
-          {gate && state !== "completed" ? "🏆" : state === "completed" ? "✓" : state === "locked" ? "🔒" : "★"}
+          {(exam || gate) && state !== "completed" ? "🏆" : state === "completed" ? "✓" : state === "locked" ? "🔒" : "★"}
         </Text>
       </Pressable>
       <Text style={{ textAlign: "center", fontSize: 13, lineHeight: 18, color: open ? palette.ink : palette.inkSoft, marginTop: 6, fontWeight: state === "current" ? "700" : "500", alignSelf: "stretch" }}>
@@ -239,8 +244,8 @@ function TrailNode({
       {subtitle ? (
         <Text style={{ textAlign: "center", fontSize: 12, lineHeight: 18, color: palette.inkSoft, alignSelf: "stretch" }}>{isolateHebrew(subtitle)}</Text>
       ) : null}
-      {state === "current" ? (
-        <Text style={{ textAlign: "center", fontSize: 13, lineHeight: 18, color: palette.olive, fontWeight: "700", alignSelf: "stretch" }}>{word}</Text>
+      {exam || state === "current" ? (
+        <Text testID={exam ? `exam-badge-${node.slug}` : undefined} style={{ textAlign: "center", fontSize: 13, lineHeight: 18, color: exam ? palette.gold : palette.olive, fontWeight: "700", alignSelf: "stretch" }}>{word}</Text>
       ) : null}
     </View>
   );

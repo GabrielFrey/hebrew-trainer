@@ -94,10 +94,11 @@ function Player() {
         if (cancelled) return;
         setLesson(data);
         const gate = GATE_KINDS.has(String(data.kind));
-        setGateOpen(gate);
-        // Teach before testing: new material is shown first (skippable); stage tests go straight to questions.
-        setPhase(gate || !teachable(data) ? "quiz" : "teach");
-        if (!gate) {
+        const exam = data.kind === "exam";
+        setGateOpen(gate || exam);
+        // Teach before testing: new material is shown first (skippable); stage tests and skip-ahead exams go straight to questions.
+        setPhase(gate || exam || !teachable(data) ? "quiz" : "teach");
+        if (!gate && !exam) {
           const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, {
             method: "POST",
             ...(flag("lessonEngineV2") ? { body: JSON.stringify({ engine: "v2" }) } : {}),
@@ -105,7 +106,7 @@ function Player() {
           if (!cancelled) setAttempt(started.attempt_id);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error && (err.message === "no_hearts" || err.message === "plus_required") ? err.message : userFacingError(err, lang));
+        if (!cancelled) setError(err instanceof Error && (err.message === "no_hearts" || err.message === "plus_required" || err.message === "exam_cooldown") ? err.message : userFacingError(err, lang));
       }
     })();
     return () => {
@@ -175,7 +176,10 @@ function Player() {
 
   async function beginGate() {
     if (!slug) return;
-    const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, { method: "POST" });
+    const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, {
+      method: "POST",
+      ...(lesson?.kind === "exam" && flag("lessonEngineV2") ? { body: JSON.stringify({ engine: "v2" }) } : {}),
+    });
     setAttempt(started.attempt_id);
     setGateOpen(false);
     setShownAt(Date.now());
@@ -195,6 +199,34 @@ function Player() {
   }
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+
+  if (lesson?.kind === "exam" && gateOpen) {
+    return (
+      <View testID="exam-start" style={{ gap: 14 }}>
+        <TopBar onClose={close} lang={lang} />
+        <View style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 10, borderWidth: 2, borderColor: palette.gold }}>
+          <Text testID="exam-badge" style={{ alignSelf: "flex-start", color: palette.ink, backgroundColor: palette.gold, borderRadius: 999, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 4, fontWeight: "700" }}>
+            {t(lang, lesson.exam_scope === "level" ? "exam.levelBadge" : "exam.badge")}
+          </Text>
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, lesson.exam_scope === "level" ? "exam.levelTitle" : "exam.startTitle")}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 24 }}>{t(lang, lesson.exam_scope === "level" ? "exam.levelBody" : "exam.startBody")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 16 }}>✓ {t(lang, "exam.passNeed")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 16 }}>× {t(lang, "exam.mistakes")}{lesson.mistake_limit != null ? ` · ${lesson.mistake_limit}` : ""}</Text>
+          <PrimaryButton testID="exam-begin" label={t(lang, "exam.begin")} onPress={() => void beginGate()} />
+        </View>
+      </View>
+    );
+  }
+
+  if (error === "exam_cooldown") {
+    return (
+      <View testID="exam-cooldown" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 12 }}>
+        <Text style={{ fontSize: 22, fontWeight: "700", color: palette.ink }}>{t(lang, "exam.failed")}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 23 }}>{t(lang, "exam.cooldown")}</Text>
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+      </View>
+    );
+  }
 
   if (lesson?.engine === "v2" && lesson.challenges?.length) {
     if (!attempt) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
