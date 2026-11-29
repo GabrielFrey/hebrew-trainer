@@ -11,7 +11,9 @@ import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content");
 const published = JSON.parse(readFileSync(join(root, "published.json"), "utf8")) as Catalog;
 const data = JSON.parse(readFileSync(join(root, "curriculum.json"), "utf8")) as Curriculum;
-const { catalog, lesson } = mergeCatalog(published, data);
+const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as { lessons: CatalogLesson[] };
+const { catalog, lesson } = mergeCatalog(published, data, sourced);
+const raw = createCurriculum(data);
 const core = makePath(catalog as unknown as PathCatalog);
 const HEB = /[\u05D0-\u05EA]/;
 const GATES = new Set(catalog.gateKinds);
@@ -93,7 +95,8 @@ test("every lesson is reachable from a fresh start", () => {
 test("curriculum lessons expand to 5–18 valid exercises that grade correct with the right answer", () => {
   for (const stage of data.stages) {
     for (const slug of [...stage.lessons.map((l) => l.slug), stage.gate.slug]) {
-      const spec = full(slug);
+      const spec = raw.lesson(slug);
+      assert.ok(spec, slug);
       assert.ok(spec.exercises.length >= 5 && spec.exercises.length <= 18, `${slug}: ${spec.exercises.length}`);
       const ids = spec.exercises.map((e) => e.id);
       assert.equal(new Set(ids).size, ids.length, slug);
@@ -125,14 +128,14 @@ test("expansion is deterministic across app restarts", () => {
   const again = createCurriculum(data);
   for (const stage of data.stages) {
     const slug = stage.lessons[0].slug;
-    assert.deepEqual(again.lesson(slug), full(slug));
-    assert.deepEqual(again.lesson(stage.gate.slug), full(stage.gate.slug));
+    assert.deepEqual(again.lesson(slug), raw.lesson(slug));
+    assert.deepEqual(again.lesson(stage.gate.slug), raw.lesson(stage.gate.slug));
   }
 });
 
 test("uk/es/fr never show English under their own label", () => {
   for (const stage of data.stages) {
-    for (const spec of stage.lessons.map((l) => full(l.slug))) {
+    for (const spec of stage.lessons.map((l) => raw.lesson(l.slug)!)) {
       for (const ex of spec.exercises) {
         for (const c of (ex.choices as Array<Record<string, string>> | undefined) || []) {
           for (const lang of ["uk", "es", "fr"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature", `${ex.id} ${lang}`);
@@ -147,16 +150,20 @@ test("uk/es/fr never show English under their own label", () => {
 });
 
 test("passing the Gimel gate continues the main path into Dalet; sections open as side tracks", () => {
+  const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as { lessons: CatalogLesson[] };
+  const withSources = mergeCatalog(published, data, sourced);
+  const sourcedCore = makePath(withSources.catalog as unknown as PathCatalog);
   const session = fresh();
-  core.applyPlacement(session, "upper");
-  const path = core.buildPath(session);
-  const current = catalog.lessons.find((l) => l.slug === path.current_slug)!;
+  sourcedCore.applyPlacement(session, "upper");
+  const path = sourcedCore.buildPath(session);
+  const current = withSources.catalog.lessons.find((l) => l.slug === path.current_slug)!;
   assert.equal(current.level, "upper");
+  assert.equal(current.slug, "src-upper-1");
   const slang = path.stages.find((s) => s.id === "slang")!;
   assert.ok(slang.open && slang.section);
   assert.ok(!path.stages.find((s) => s.id === "idioms")!.open);
   assert.ok(!path.stages.find((s) => s.id === "advanced")!.open);
   assert.ok(!session.badges.includes("slang"));
-  assert.deepEqual(core.opensNext("upper"), ["idioms", "advanced"]);
-  assert.deepEqual(core.opensNext("advanced"), ["literary", "fluent"]);
+  assert.deepEqual(sourcedCore.opensNext("upper"), ["idioms", "advanced"]);
+  assert.deepEqual(sourcedCore.opensNext("advanced"), ["literary", "fluent"]);
 });

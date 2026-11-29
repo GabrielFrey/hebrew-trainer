@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
 
-const LEVELS = ["starter", "beginner", "elementary", "intermediate"] as const;
+const LEVELS = ["starter", "beginner", "elementary", "intermediate", "upper"] as const;
 
 export default function Level() {
   return (

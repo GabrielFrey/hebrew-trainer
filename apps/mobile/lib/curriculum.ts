@@ -599,27 +599,126 @@ export function createCurriculum(data: Curriculum) {
  * Published catalog + curriculum. Curriculum stages are listed in path order and follow the
  * published-only stages; `lesson(slug)` returns full lessons from either source.
  */
-export function mergeCatalog<C extends Catalog>(published: C, data: Curriculum) {
-  const curriculum = createCurriculum(data);
-  const ids = new Set(data.stages.map((s) => s.id));
+const VOCAB1_TITLE: Loc = {
+  en: "Extra everyday words",
+  ru: "Дополнительные повседневные слова",
+  he: "מילים נוספות",
+  uk: "Додаткові повсякденні слова",
+  es: "Palabras cotidianas extra",
+  fr: "Mots du quotidien en plus",
+};
+
+/** The old "upper" pack is A1 vocabulary. Dalet keeps the published level id `upper`. */
+export function presentCurriculum(data: Curriculum): Curriculum {
+  return {
+    ...data,
+    stages: data.stages.map((stage) =>
+      stage.id === "upper"
+        ? {
+            ...stage,
+            id: "vocab1",
+            section: true,
+            opensAfter: "beginner",
+            ulpan: "Extra words",
+            cefr: "A1–A2",
+            title: VOCAB1_TITLE,
+            gate: { ...stage.gate, slug: "checkpoint-vocab1" },
+          }
+        : stage,
+    ),
+  };
+}
+
+const SOURCED_CEFR: Record<string, string> = {
+  beginner: "A1",
+  elementary: "A2",
+  intermediate: "B1",
+  upper: "B2",
+};
+
+export type SourcedFile = { lessons?: Array<Omit<CatalogLesson, "cefr" | "prerequisites" | "objective" | "explanation" | "exercises"> & { vocabulary: CatalogLesson["vocabulary"] }> };
+
+function attachSourced(publishedLessons: CatalogLesson[], sourced: SourcedFile | undefined): CatalogLesson[] {
+  const rows = sourced?.lessons || [];
+  const byLevel = new Map<string, CatalogLesson[]>();
+  for (const lesson of publishedLessons) {
+    const list = byLevel.get(lesson.level) || [];
+    list.push(lesson);
+    byLevel.set(lesson.level, list);
+  }
+  const previous = new Map<string, string>();
+  for (const [level, list] of byLevel) {
+    const last = [...list].reverse().find((lesson) => lesson.kind === "lesson");
+    if (last) previous.set(level, last.slug);
+  }
+  return rows.map((lesson) => {
+    const prior = previous.get(lesson.level);
+    const full: CatalogLesson = {
+      ...lesson,
+      cefr: SOURCED_CEFR[lesson.level] || "A1",
+      prerequisites: prior ? [prior] : [],
+      objective: lesson.title,
+      explanation: lesson.title,
+      exercises: [],
+    };
+    previous.set(lesson.level, lesson.slug);
+    return full;
+  });
+}
+
+const GATE_TITLE: Record<string, Loc> = {
+  en: "Dalet checkpoint",
+  ru: "Контрольная Далет",
+  he: "מבחן דלת",
+  uk: "Контрольна Далет",
+  es: "Control de Dálet",
+  fr: "Contrôle Dalet",
+};
+
+function daletGate(lessons: CatalogLesson[]): CatalogLesson | null {
+  const dalet = lessons.filter((lesson) => lesson.level === "upper" && lesson.kind === "lesson");
+  if (!dalet.length) return null;
+  const last = dalet[dalet.length - 1];
+  return {
+    slug: "checkpoint-upper",
+    track: "vocabulary",
+    level: "upper",
+    cefr: "B2",
+    kind: "checkpoint",
+    prerequisites: [last.slug],
+    title: GATE_TITLE,
+    objective: GATE_TITLE,
+    explanation: GATE_TITLE,
+    vocabulary: dalet.slice(-2).flatMap((lesson) => lesson.vocabulary).slice(0, 8),
+    exercises: [],
+  };
+}
+
+export function mergeCatalog<C extends Catalog>(published: C, data: Curriculum, sourced?: SourcedFile) {
+  const presented = presentCurriculum(data);
+  const curriculum = createCurriculum(presented);
+  const ids = new Set(presented.stages.map((s) => s.id));
   const levels: CatalogLevel[] = [
     ...published.levels.filter((l) => !ids.has(l.id)),
-    ...data.stages.map((s) => ({ id: s.id, ulpan: s.ulpan, cefr: s.cefr, opensAfter: s.opensAfter, ...(s.section ? { section: true } : {}) })),
+    ...presented.stages.map((s) => ({ id: s.id, ulpan: s.ulpan, cefr: s.cefr, opensAfter: s.opensAfter, ...(s.section ? { section: true } : {}) })),
   ];
   const stageTitles = { ...published.stageTitles };
   const checkpointSlugs = { ...published.checkpointSlugs };
-  for (const stage of data.stages) {
+  for (const stage of presented.stages) {
     stageTitles[stage.id] = stage.title;
     checkpointSlugs[stage.id] = stage.gate.slug;
   }
+  const sourcedLessons = attachSourced(published.lessons, sourced);
+  const gate = daletGate(sourcedLessons);
+  if (gate) sourcedLessons.push(gate);
   const catalog = {
     ...published,
     levels,
     stageTitles,
     checkpointSlugs,
-    lessons: [...published.lessons, ...curriculum.lessonStubs()],
+    lessons: [...published.lessons, ...curriculum.lessonStubs(), ...sourcedLessons],
   };
-  const bySlug = new Map(published.lessons.map((l) => [l.slug, l]));
+  const bySlug = new Map<string, CatalogLesson>([...published.lessons, ...sourcedLessons].map((lesson) => [lesson.slug, lesson]));
   function lesson(slug: string): CatalogLesson | undefined {
     return bySlug.get(slug) || curriculum.lesson(slug);
   }

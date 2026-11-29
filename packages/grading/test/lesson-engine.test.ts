@@ -10,6 +10,7 @@ import {
   ENGINE_MAX,
   ENGINE_MIN,
   buildLessonScript,
+  challengeIssues,
   engineAccuracy,
   gradeChallenge,
   hebrewOutsideSources,
@@ -109,4 +110,78 @@ test("passed lessons migrate onto split slugs without touching a weaker score", 
   const kept = applyLessonMigration({ "slang-1": 0.5, "slang-2": 1 }, map);
   assert.equal(kept.done["slang-3"], undefined);
   assert.equal(kept.done["slang-2"], 1);
+});
+
+test("a meaning question shows the Hebrew word and answers in the UI language", () => {
+  const spec = lesson("gimel-verbs-past-1");
+  assert.ok(spec);
+  assert.equal(spec.level, "intermediate");
+  const script = buildLessonScript(spec);
+  assert.ok(script);
+  const mean = script.find((item) => item.kind === "multipleChoice" && item.direction === "gloss");
+  assert.ok(mean);
+  assert.ok(mean.hebrewClean && /[\u05D0-\u05EA]/.test(mean.hebrewClean));
+  assert.ok(mean.choices && mean.choices.length >= 2);
+  assert.ok(mean.choices.every((choice) => !choice.he && choice.label?.en));
+  assert.ok(mean.choices.some((choice) => choice.id === "right"));
+  assert.equal(script.filter((item) => item.kind === "listening").length, 0);
+});
+
+test("every built challenge is answerable", () => {
+  const slugs = [
+    ...published.lessons.map((row) => row.slug),
+    ...data.stages.flatMap((stage) => [...stage.lessons.map((row) => row.slug), stage.gate.slug]),
+  ];
+  const problems: string[] = [];
+  for (const slug of slugs) {
+    const spec = lesson(slug);
+    if (!spec) continue;
+    const script = buildLessonScript(spec, { pool: spec.vocabulary });
+    if (!script) continue;
+    for (const item of script) {
+      const issues = challengeIssues(item);
+      if (issues.length) problems.push(`${item.id}: ${issues.join(", ")}`);
+    }
+    const outside = hebrewOutsideSources(script, spec);
+    if (outside.length) problems.push(`${slug} outside: ${outside.slice(0, 3).join(", ")}`);
+  }
+  assert.deepEqual(problems.slice(0, 12), []);
+});
+
+test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
+  const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as {
+    counts: Record<string, number>;
+    lessons: Array<{ slug: string; level: string; vocabulary: Array<Record<string, string | null>> }>;
+  };
+  for (const level of ["beginner", "elementary", "intermediate", "upper"]) {
+    assert.ok(sourced.counts[level] >= 200, `${level} ${sourced.counts[level]}`);
+  }
+  const { catalog, lesson: full } = mergeCatalog(published, data, sourced);
+  const seen = new Map<string, Set<string>>();
+  for (const row of sourced.lessons) {
+    assert.ok(row.vocabulary.length >= 4, row.slug);
+    const words = seen.get(row.level) || new Set<string>();
+    for (const word of row.vocabulary) {
+      assert.ok(String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
+      assert.ok(word.en && word.pointed && word.unpointed, row.slug);
+      if (word.example_he) {
+        assert.ok(String(word.example_source || "").startsWith("tatoeba:"), row.slug);
+        assert.ok(String(word.example_en || "").length > 0, row.slug);
+      }
+      assert.equal(words.has(String(word.unpointed)), false, `${row.level} ${word.unpointed}`);
+      words.add(String(word.unpointed));
+    }
+    seen.set(row.level, words);
+    const spec = full(row.slug);
+    assert.ok(spec, row.slug);
+    const script = buildLessonScript(spec);
+    assert.ok(script, row.slug);
+    const issues = script.flatMap((item) => challengeIssues(item).map((issue) => `${item.id}: ${issue}`));
+    assert.deepEqual(issues, [], row.slug);
+    assert.equal(hebrewOutsideSources(script, spec).length, 0, row.slug);
+  }
+  const firstGimel = catalog.lessons.find((row) => row.level === "intermediate" && row.kind === "lesson");
+  assert.equal(firstGimel?.slug, "gimel-verbs-past-1");
+  const daily = catalog.lessons.find((row) => row.slug === "gimel-daily-1");
+  assert.equal(daily?.level, "elementary");
 });

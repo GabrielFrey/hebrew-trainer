@@ -2,6 +2,7 @@ import { acceptedFor, acceptedTranslitFor, gradeExercise, gradePlacement, type A
 import { translitVariants } from "./translit";
 import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
+import sourcedLessons from "@/content/sourced-lessons.json";
 import verbsData from "@/content/verbs.json";
 import alphabetData from "@/content/alphabet.json";
 import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
@@ -52,7 +53,7 @@ import {
 } from "./progress-core";
 
 type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels: Record<string, string>; passRatio: number; maxLevel: string };
-const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum);
+const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, sourcedLessons as unknown as { lessons: Catalog["lessons"] });
 const catalog = merged.catalog;
 const core = makePath(catalog as unknown as PathCatalog);
 const { PASS, isGate, unlocked } = core;
@@ -401,7 +402,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   if (method === "POST" && path === "/level") {
     const session = sessionOrThrow();
     const level = String(body.level || "");
-    const allowed = catalog.levels.filter((row) => !row.section).map((row) => row.id).slice(0, 4);
+    const allowed = ["starter", "beginner", "elementary", "intermediate", "upper"].filter((id) => catalog.levels.some((row) => row.id === id && !row.section));
     if (!allowed.includes(level)) throw new Error("bad_level");
     const placed = rememberPlacement(session, level);
     await saveSession(session);

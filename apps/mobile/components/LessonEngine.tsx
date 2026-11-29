@@ -193,6 +193,11 @@ export function LessonEngine({
       {error ? <Text style={{ color: palette.incorrect }}>{error}</Text> : null}
       <View style={{ gap: 12, backgroundColor: palette.paper, borderRadius: 24, padding: 16 }}>
         <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{isolateHebrew(loc(current.prompt, lang))}</Text>
+        {current.kind === "multipleChoice" && current.hebrewClean ? (
+          <HebrewText pointed={current.hebrewNikud || current.hebrewClean} showNiqqud={showPoints} style={{ fontSize: 40, lineHeight: 60, textAlign: "center", color: palette.ink }}>
+            {current.hebrewClean}
+          </HebrewText>
+        ) : null}
         {current.kind === "newWord" ? <NewWordCard challenge={current} showPoints={showPoints} translit={translit} lang={lang} street={street} setStreet={setStreet} onXray={setXray} faded={faded} /> : null}
         {current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue" ? (
           <ChoiceList challenge={current} choice={choice} setChoice={setChoice} lang={lang} showPoints={showPoints} />
@@ -347,12 +352,12 @@ function ChoiceList({
             style={{ minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderColor: selected ? palette.indigo : palette.line, backgroundColor: palette.paper, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 }}
           >
             <Text style={{ color: palette.indigo, width: 22 }}>{iconFor(item.icon)}</Text>
-            {item.he ? (
+            {challenge.direction === "gloss" || challenge.kind === "listening" || !item.he ? (
+              <Text style={{ color: palette.ink, fontSize: 17, flex: 1 }}>{item.label?.[lang] || item.label?.en || item.label?.ru}</Text>
+            ) : (
               <HebrewText pointed={item.he} showNiqqud={showPoints} style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl" }}>
                 {item.he}
               </HebrewText>
-            ) : (
-              <Text style={{ color: palette.ink, fontSize: 17, flex: 1 }}>{item.label?.[lang] || item.label?.en || item.label?.ru}</Text>
             )}
           </Pressable>
         );
