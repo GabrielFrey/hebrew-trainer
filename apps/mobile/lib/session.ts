@@ -43,6 +43,12 @@ export type LocalSession = {
   history?: number[];
   /** Error-pattern counts for personalised practice. */
   errors?: Record<string, number>;
+  /** Skip-ahead exam scores. Passing does not mark the section's lessons finished. */
+  exams?: Record<string, { best: number; passed: boolean; attempts: number; retry_at: string | null }>;
+  /** Lessons marked done without a real play. Replays of these pay a reduced XP share. */
+  credited?: Record<string, boolean>;
+  /** Set once the stored placement credit has been repaired. */
+  credited_migrated?: boolean;
   apiBase?: string;
 };
 

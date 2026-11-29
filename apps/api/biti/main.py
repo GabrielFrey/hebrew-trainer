@@ -46,6 +46,7 @@ from biti.models import (
     Outbox,
     SRSCard,
     SRSReview,
+    ExamResult,
     StageBadge,
     Track,
     User,
@@ -309,6 +310,38 @@ def patch_me(body: ProfilePatch, user: User = Depends(get_current_user), db: Ses
     db.commit()
     db.refresh(user)
     return _user_public(user)
+
+
+class ExamIn(BaseModel):
+    slug: str
+    best: float = 0
+    passed: bool = False
+
+
+def _exam_public(row: ExamResult) -> dict[str, Any]:
+    return {"slug": row.slug, "best": row.best, "passed": row.passed, "attempts": row.attempts}
+
+
+@app.get("/me/exams")
+def list_exams(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
+    rows = db.query(ExamResult).filter(ExamResult.user_id == user.id).all()
+    return {"exams": [_exam_public(row) for row in rows]}
+
+
+@app.post("/me/exams")
+def save_exam(body: ExamIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
+    row = db.query(ExamResult).filter(ExamResult.user_id == user.id, ExamResult.slug == body.slug).one_or_none()
+    if row is None:
+        row = ExamResult(user_id=user.id, slug=body.slug, best=body.best, passed=body.passed, attempts=1, updated_at=utcnow())
+        db.add(row)
+    else:
+        row.passed = bool(row.passed or body.passed)
+        row.best = max(row.best or 0, body.best)
+        row.attempts = (row.attempts or 0) + 1
+        row.updated_at = utcnow()
+    db.commit()
+    db.refresh(row)
+    return _exam_public(row)
 
 
 @app.post("/auth/demo")
