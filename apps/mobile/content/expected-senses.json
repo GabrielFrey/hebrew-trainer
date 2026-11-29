@@ -1,608 +1,1398 @@
 {
-  "n": 100,
-  "note": "Everyday sense of each sourced spelling with frequency rank 1–100. The lesson test requires these glosses.",
+  "n": 200,
+  "note": "Everyday sense of each sourced spelling with frequency rank 1–200. The lesson test requires these glosses.",
   "words": [
     {
       "he": "את",
       "rank": 2,
       "en": "object marker",
       "ru": "показатель дополнения",
-      "sense_source": "frequency"
+      "sense_source": "frequency",
+      "example_en": "I don't know how I did it. The important thing is that I did it."
     },
     {
       "he": "זה",
       "rank": 4,
       "en": "this",
       "ru": "этот",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Think about it."
     },
     {
       "he": "יאתה",
       "rank": 5,
       "en": "to come",
       "ru": "приходить",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "מה",
       "rank": 6,
       "en": "what",
       "ru": "что",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "What are you doing?"
     },
     {
       "he": "על",
       "rank": 8,
       "en": "about",
       "ru": "о, об",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Think about it."
     },
     {
       "he": "של",
       "rank": 10,
       "en": "of",
       "ru": "принадлежащий",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Whose guitar is this?"
     },
     {
       "he": "אבל",
       "rank": 13,
       "en": "but",
       "ru": "но",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "But life is short!"
+    },
+    {
+      "he": "אבל",
+      "rank": 13,
+      "en": "but",
+      "ru": "но",
+      "sense_source": "tatoeba",
+      "example_en": "I can't walk fast, but I can walk for a long time."
     },
     {
       "he": "יאבל",
       "rank": 13,
       "en": "to bewail; to lament, to mourn",
       "ru": "оплакивать, стенать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "יש",
       "rank": 14,
       "en": "there is",
       "ru": "есть",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Then there is a problem..."
+    },
+    {
+      "he": "יש",
+      "rank": 14,
+      "en": "there is",
+      "ru": "есть",
+      "sense_source": "tatoeba",
+      "example_en": "Everyone is a moon, and has a dark side which he never shows to anybody."
     },
     {
       "he": "יש!",
       "rank": 14,
       "en": "Yes",
       "ru": "да",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "כל",
       "rank": 16,
       "en": "all",
       "ru": "весь, всё",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "With all due respect."
+    },
+    {
+      "he": "כל",
+      "rank": 16,
+      "en": "all",
+      "ru": "весь, всё",
+      "sense_source": "tatoeba",
+      "example_en": "She was so scared that she couldn't speak."
     },
     {
       "he": "בסדר",
       "rank": 17,
       "en": "okay",
       "ru": "хорошо",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I'm fine too."
     },
     {
       "he": "עם",
       "rank": 18,
       "en": "with",
       "ru": "с",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Stop that!"
+    },
+    {
+      "he": "עם",
+      "rank": 18,
+      "en": "with",
+      "ru": "с",
+      "sense_source": "tatoeba",
+      "example_en": "We repress the fact that we eat animals rather than barcoded containers from the supermarket."
     },
     {
       "he": "שלך",
       "rank": 20,
       "en": "your",
       "ru": "твой",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Your answer is wrong."
     },
     {
       "he": "אם",
       "rank": 21,
       "en": "if",
       "ru": "если",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "If you want."
+    },
+    {
+      "he": "אם",
+      "rank": 21,
+      "en": "if",
+      "ru": "если",
+      "sense_source": "tatoeba",
+      "example_en": "I don't know whether I've got the chutzpah to try it."
     },
     {
       "he": "טוב",
       "rank": 22,
       "en": "good",
       "ru": "хороший",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "That's better."
+    },
+    {
+      "he": "טוב",
+      "rank": 22,
+      "en": "good",
+      "ru": "хороший",
+      "sense_source": "tatoeba",
+      "example_en": "We stayed and sat a while longer, since it was so good and nice here."
     },
     {
       "he": "הווה",
       "rank": 23,
       "en": "present tense",
       "ru": "настоящее время",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "This sentence is in the present tense."
     },
     {
       "he": "היה",
       "rank": 23,
       "en": "to be",
       "ru": "быть",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "He was brave."
     },
     {
       "he": "יהיה",
       "rank": 23,
       "en": "to be",
       "ru": "быть",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Whatever will be, will be."
     },
     {
       "he": "אז",
       "rank": 26,
       "en": "then",
       "ru": "тогда",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Then there is a problem..."
     },
     {
       "he": "יידע",
       "rank": 27,
       "en": "to know",
       "ru": "знать",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "No one will know."
     },
     {
       "he": "רק",
       "rank": 28,
       "en": "only, just",
       "ru": "только",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I'm just saying!"
     },
     {
       "he": "הם",
       "rank": 29,
       "en": "they",
       "ru": "они",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "They decided to get married."
     },
     {
       "he": "יוכל",
       "rank": 30,
       "en": "can",
       "ru": "мочь",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "The baby will be able to walk soon."
     },
     {
       "he": "יכול",
       "rank": 30,
       "en": "can",
       "ru": "мочь",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Can I help?"
     },
     {
       "he": "יכל",
       "rank": 30,
       "en": "can",
       "ru": "мочь",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Tom could see nothing."
     },
     {
       "he": "אותו",
       "rank": 31,
       "en": "him",
       "ru": "его",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Betty killed him."
     },
     {
       "he": "יותר",
       "rank": 33,
       "en": "more",
       "ru": "больше",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "That's better."
     },
     {
       "he": "כאן",
       "rank": 34,
       "en": "Here, this place",
       "ru": "это место",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Everything is expensive here."
     },
     {
       "he": "הוזה",
       "rank": 36,
       "en": "to hallucinate",
       "ru": "галлюцинировать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "He lives in a world of fantasy."
     },
     {
       "he": "הזה",
       "rank": 36,
       "en": "this",
       "ru": "этот",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Who is that man?"
     },
     {
       "he": "יהזה",
       "rank": 36,
       "en": "to hallucinate",
       "ru": "галлюцинировать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "יזה",
       "rank": 36,
       "en": "to spray",
       "ru": "распылять",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "למה",
       "rank": 38,
       "en": "why",
       "ru": "почему",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Why do you ask?"
     },
     {
       "he": "למת",
       "rank": 38,
       "en": "meth",
       "ru": "мет",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Yanni is a meth addict."
     },
     {
       "he": "עכשו",
       "rank": 40,
       "en": "now",
       "ru": "сейчас",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "או",
       "rank": 41,
       "en": "or",
       "ru": "или",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Victory, or death!"
     },
     {
       "he": "אחד",
       "rank": 42,
       "en": "one",
       "ru": "один",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "A man drew near."
     },
     {
       "he": "משהו",
       "rank": 43,
       "en": "something",
       "ru": "что-то",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Did you forget something?"
     },
     {
       "he": "צריך",
       "rank": 45,
       "en": "should, need to",
       "ru": "нужно",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "You should sleep."
     },
     {
       "he": "כמו",
       "rank": 46,
       "en": "like, as",
       "ru": "как, подобно",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "He's like an eel."
     },
     {
       "he": "אל",
       "rank": 47,
       "en": "don't",
       "ru": "не",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Don't forget us!"
+    },
+    {
+      "he": "אל",
+      "rank": 47,
+      "en": "don't",
+      "ru": "не",
+      "sense_source": "tatoeba",
+      "example_en": "Don't walk so fast! I can't keep up with you."
     },
     {
       "he": "כך",
       "rank": 48,
       "en": "so",
       "ru": "так",
-      "sense_source": "frequency"
+      "sense_source": "frequency",
+      "example_en": "I'll see you later."
     },
     {
       "he": "איך",
       "rank": 49,
       "en": "how",
       "ru": "как",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "How did it happen?"
     },
     {
       "he": "אין",
       "rank": 50,
       "en": "there is not",
       "ru": "нет",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "There isn't a table in the room."
     },
     {
       "he": "נכון",
       "rank": 51,
       "en": "true, correct",
       "ru": "верно",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "It is unfortunately true."
     },
     {
       "he": "לו",
       "rank": 54,
       "en": "to him",
       "ru": "ему",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Give him time."
     },
     {
       "he": "מי",
       "rank": 57,
       "en": "who, what person or persons",
       "ru": "кто, какое лицо",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Who is that man?"
     },
     {
       "he": "ישום",
       "rank": 59,
       "en": "to assess, appraise",
       "ru": "оценивать, расценивать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "ישים",
       "rank": 59,
       "en": "to put, place",
       "ru": "класть, помещать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Who would notice?"
     },
     {
       "he": "שם",
       "rank": 59,
       "en": "there",
       "ru": "там",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Who's there?"
+    },
+    {
+      "he": "שם",
+      "rank": 59,
+      "en": "there",
+      "ru": "там",
+      "sense_source": "tatoeba",
+      "example_en": "What's important isn't which university you've graduated from, but what you learned while you were there."
     },
     {
       "he": "יחשב",
       "rank": 60,
       "en": "to be calculated",
       "ru": "быть вычисленным",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "What is considered impolite in one language may not be considered impolite in another language."
     },
     {
       "he": "כדי",
       "rank": 61,
-      "en": "while",
-      "ru": "во время",
-      "sense_source": "tatoeba"
+      "en": "in order to",
+      "ru": "чтобы",
+      "sense_source": "opus",
+      "example_en": "I fell asleep while reading."
     },
     {
       "he": "יכמה",
       "rank": 63,
       "en": "to long, yearn",
       "ru": "тосковать, жаждать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "כמה",
       "rank": 63,
       "en": "how many",
       "ru": "сколько",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "How many books did you read?"
     },
     {
       "he": "פשוט",
       "rank": 64,
       "en": "just, simply",
       "ru": "просто",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Just get to work."
     },
     {
       "he": "אותה",
       "rank": 66,
       "en": "her",
       "ru": "её",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I sent her home."
     },
     {
       "he": "אולי",
       "rank": 67,
       "en": "maybe",
       "ru": "возможно",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Maybe that's right."
     },
     {
       "he": "באמת",
       "rank": 68,
       "en": "Really?",
       "ru": "Правда?",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I'm really sorry!"
     },
     {
       "he": "כי",
       "rank": 69,
       "en": "because",
       "ru": "потому что",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I eat because I'm hungry."
     },
     {
       "he": "גם",
       "rank": 72,
       "en": "Also, too, additionally",
       "ru": "также, тоже",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "I'm fine too."
     },
     {
       "he": "זו",
       "rank": 73,
       "en": "This",
       "ru": "этот",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Is it a recent picture?"
     },
     {
       "he": "האם",
       "rank": 75,
-      "en": "mother",
-      "ru": "мать",
-      "sense_source": "tatoeba"
+      "en": "whether",
+      "ru": "ли",
+      "sense_source": "opus",
+      "example_en": "The mother fell into deep thought."
     },
     {
       "he": "דבר",
       "rank": 77,
       "en": "thing",
       "ru": "вещь",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Don't mention it."
+    },
+    {
+      "he": "דבר",
+      "rank": 77,
+      "en": "thing",
+      "ru": "вещь",
+      "sense_source": "kaikki_first",
+      "example_en": "Whenever we met, we never agreed on anything."
     },
     {
       "he": "עוד",
       "rank": 79,
       "en": "more, yet",
       "ru": "ещё",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I want more."
+    },
+    {
+      "he": "עוד",
+      "rank": 79,
+      "en": "more, yet",
+      "ru": "ещё",
+      "sense_source": "tatoeba",
+      "example_en": "She needs a bone marrow transplant, but she has not found a donor yet."
     },
     {
       "he": "יכבר",
       "rank": 80,
       "en": "to sift",
       "ru": "просеивать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "כבר",
       "rank": 80,
       "en": "already",
       "ru": "уже",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I am coming."
     },
     {
       "he": "כובר",
       "rank": 80,
       "en": "to sift",
       "ru": "просеивать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "נראה",
       "rank": 82,
       "en": "looks, seems",
       "ru": "выглядит",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "You look bored."
     },
     {
       "he": "מאוד",
       "rank": 84,
       "en": "very",
       "ru": "очень",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I was very tired."
+    },
+    {
+      "he": "מאוד",
+      "rank": 84,
+      "en": "very",
+      "ru": "очень",
+      "sense_source": "tatoeba",
+      "example_en": "The entire world is a very narrow bridge. The important thing is to fear nothing."
     },
     {
       "he": "לפני",
       "rank": 85,
       "en": "before",
       "ru": "перед",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Shake before using."
     },
     {
       "he": "הרבה",
       "rank": 86,
       "en": "a lot",
       "ru": "много",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "He is screaming a lot."
     },
     {
       "he": "ירבה",
       "rank": 86,
       "en": "to increase",
       "ru": "увеличивать",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "קדימה",
       "rank": 89,
       "en": "forward",
       "ru": "вперёд",
-      "sense_source": "frequency"
+      "sense_source": "frequency",
+      "example_en": "Here we go."
     },
     {
       "he": "אומר",
       "rank": 90,
       "en": "says",
       "ru": "говорит",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Tom doesn't really like Mary, even though he says he does."
     },
     {
       "he": "יפעם",
       "rank": 93,
       "en": "To beat, to strike, to knock",
       "ru": "бить, ударять",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": ""
     },
     {
       "he": "פועם",
       "rank": 93,
       "en": "throbbing",
       "ru": "пульсирующий",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I have a throbbing pain here."
     },
     {
       "he": "פעם",
       "rank": 93,
       "en": "once",
       "ru": "раз",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "I have been to Kyoto once."
+    },
+    {
+      "he": "פעם",
+      "rank": 93,
+      "en": "once",
+      "ru": "раз",
+      "sense_source": "tatoeba",
+      "example_en": "Tom never lets his children watch TV after 10:00 p.m."
     },
     {
       "he": "זמן",
       "rank": 94,
       "en": "time",
       "ru": "время",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Give him time."
+    },
+    {
+      "he": "זמן",
+      "rank": 94,
+      "en": "time",
+      "ru": "время",
+      "sense_source": "tatoeba",
+      "example_en": "I can't walk fast, but I can walk for a long time."
     },
     {
       "he": "אתם",
       "rank": 95,
       "en": "You, y'all, you guys",
       "ru": "ты, вы все",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Where are you going?"
     },
     {
       "he": "עדין",
       "rank": 96,
       "en": "gentle",
       "ru": "нежный",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "He is gentle by nature."
     },
     {
       "he": "עד",
       "rank": 97,
       "en": "until",
       "ru": "до",
-      "sense_source": "tatoeba"
+      "sense_source": "tatoeba",
+      "example_en": "Wait till six."
+    },
+    {
+      "he": "עד",
+      "rank": 97,
+      "en": "until",
+      "ru": "до",
+      "sense_source": "tatoeba",
+      "example_en": "She was so scared that she couldn't speak."
     },
     {
       "he": "ממש",
       "rank": 98,
       "en": "really, very, truly",
       "ru": "действительно, очень",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "This is really weird."
     },
     {
       "he": "אלהים",
       "rank": 99,
       "en": "a god",
       "ru": "бог",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Heaven knows why."
     },
     {
       "he": "אלוהי",
       "rank": 99,
       "en": "a god",
       "ru": "бог",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "You are blessed, oh Lord, our God and God of our fathers, God of Abraham, God of Isaac and God of Jacob."
     },
     {
       "he": "ובכן",
       "rank": 100,
       "en": "well, then, in that case",
       "ru": "итак, тогда",
-      "sense_source": "kaikki_first"
+      "sense_source": "kaikki_first",
+      "example_en": "Now, go have a good time."
+    },
+    {
+      "he": "איפה",
+      "rank": 101,
+      "en": "where; at what place",
+      "ru": "где, в каком месте",
+      "sense_source": "kaikki_first",
+      "example_en": "Where is my watch?"
+    },
+    {
+      "he": "קצת",
+      "rank": 103,
+      "en": "some",
+      "ru": "немного",
+      "sense_source": "opus",
+      "example_en": "How about some milk?"
+    },
+    {
+      "he": "מישהו",
+      "rank": 104,
+      "en": "someone, somebody",
+      "ru": "кто-то, кто-нибудь",
+      "sense_source": "kaikki_first",
+      "example_en": "Somebody is watching me."
+    },
+    {
+      "he": "לעזאזל",
+      "rank": 106,
+      "en": "Damn!, Hell!",
+      "ru": "Чёрт!, Ад!",
+      "sense_source": "kaikki_first",
+      "example_en": "They simply need to find a scapegoat."
+    },
+    {
+      "he": "הנה",
+      "rank": 109,
+      "en": "here is, here’s",
+      "ru": "вот",
+      "sense_source": "kaikki_first",
+      "example_en": "Here is your bill."
+    },
+    {
+      "he": "פה",
+      "rank": 111,
+      "en": "here",
+      "ru": "здесь",
+      "sense_source": "tatoeba",
+      "example_en": "What is going on?"
+    },
+    {
+      "he": "פי",
+      "rank": 111,
+      "en": "times",
+      "ru": "раз",
+      "sense_source": "tatoeba",
+      "example_en": "The number of English words exceeds twenty times Shakespeare's prodigious vocabulary."
+    },
+    {
+      "he": "צריכה",
+      "rank": 117,
+      "en": "needs",
+      "ru": "нуждается",
+      "sense_source": "tatoeba",
+      "example_en": "Do you need money?"
+    },
+    {
+      "he": "צריכת",
+      "rank": 117,
+      "en": "Consumption, demand",
+      "ru": "потребление, спрос",
+      "sense_source": "kaikki_first",
+      "example_en": "Alcohol consumption is increasing every year."
+    },
+    {
+      "he": "בדיוק",
+      "rank": 118,
+      "en": "just, exactly",
+      "ru": "как раз",
+      "sense_source": "tatoeba",
+      "example_en": "I just got a job."
+    },
+    {
+      "he": "אף",
+      "rank": 120,
+      "en": "even, any",
+      "ru": "даже",
+      "sense_source": "tatoeba",
+      "example_en": "There's no one in the garden."
+    },
+    {
+      "he": "אף",
+      "rank": 120,
+      "en": "even, any",
+      "ru": "даже",
+      "sense_source": "tatoeba",
+      "example_en": "Tom never lets his children watch TV after 10:00 p.m."
+    },
+    {
+      "he": "חיב",
+      "rank": 122,
+      "en": "debtor",
+      "ru": "должник",
+      "sense_source": "kaikki_first",
+      "example_en": "You must be careful."
+    },
+    {
+      "he": "חייב",
+      "rank": 122,
+      "en": "must",
+      "ru": "должен",
+      "sense_source": "opus",
+      "example_en": "You don't have to go there if you don't want to."
+    },
+    {
+      "he": "יחיב",
+      "rank": 122,
+      "en": "to force, coerce",
+      "ru": "принуждать, заставлять",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "שוב",
+      "rank": 123,
+      "en": "again",
+      "ru": "снова",
+      "sense_source": "tatoeba",
+      "example_en": "It's raining again!"
+    },
+    {
+      "he": "היום",
+      "rank": 126,
+      "en": "today",
+      "ru": "сегодня",
+      "sense_source": "tatoeba",
+      "example_en": "It's insanely hot today."
+    },
+    {
+      "he": "מר",
+      "rank": 129,
+      "en": "Mr.",
+      "ru": "мистер",
+      "sense_source": "opus",
+      "example_en": "It wasn't long before Mr. Yamazaki recovered."
+    },
+    {
+      "he": "שאת",
+      "rank": 133,
+      "en": "tumor",
+      "ru": "опухоль",
+      "sense_source": "kaikki_first",
+      "example_en": "I admit you're right."
+    },
+    {
+      "he": "יקרה",
+      "rank": 135,
+      "en": "To happen, occur, go on",
+      "ru": "происходить, случаться",
+      "sense_source": "kaikki_first",
+      "example_en": "You're dear to me."
+    },
+    {
+      "he": "קורה",
+      "rank": 135,
+      "en": "To happen, occur, go on",
+      "ru": "происходить, случаться",
+      "sense_source": "kaikki_first",
+      "example_en": "What is going on?"
+    },
+    {
+      "he": "קרה",
+      "rank": 135,
+      "en": "To happen, occur, go on",
+      "ru": "происходить, случаться",
+      "sense_source": "kaikki_first",
+      "example_en": "How did it happen?"
+    },
+    {
+      "he": "ישלה",
+      "rank": 138,
+      "en": "to pull out, to draw out",
+      "ru": "вытаскивать, извлекать",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "שולה",
+      "rank": 138,
+      "en": "to pull out, to draw out",
+      "ru": "вытаскивать, извлекать",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "שלה",
+      "rank": 138,
+      "en": "her",
+      "ru": "её",
+      "sense_source": "tatoeba",
+      "example_en": "Here's a photo of her."
+    },
+    {
+      "he": "שום",
+      "rank": 141,
+      "en": "garlic",
+      "ru": "чеснок",
+      "sense_source": "kaikki_first",
+      "example_en": "No problem at all!"
+    },
+    {
+      "he": "אחר",
+      "rank": 142,
+      "en": "else",
+      "ru": "другой",
+      "sense_source": "opus",
+      "example_en": "I'll see you later."
+    },
+    {
+      "he": "אפלו",
+      "rank": 143,
+      "en": "even",
+      "ru": "даже",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "אדוני",
+      "rank": 144,
+      "en": "sir, my lord",
+      "ru": "сэр, мой господин",
+      "sense_source": "kaikki_first",
+      "example_en": "Anything else, sir?"
+    },
+    {
+      "he": "תמיד",
+      "rank": 145,
+      "en": "Always, ever",
+      "ru": "всегда, когда-либо",
+      "sense_source": "kaikki_first",
+      "example_en": "I'm always hungry."
+    },
+    {
+      "he": "תמיד",
+      "rank": 145,
+      "en": "Always, ever",
+      "ru": "всегда, когда-либо",
+      "sense_source": "kaikki_first",
+      "example_en": "I can't always understand what you write."
+    },
+    {
+      "he": "יום",
+      "rank": 147,
+      "en": "Day",
+      "ru": "день",
+      "sense_source": "tatoeba",
+      "example_en": "It's a nice day."
+    },
+    {
+      "he": "יום",
+      "rank": 147,
+      "en": "Day",
+      "ru": "день",
+      "sense_source": "tatoeba",
+      "example_en": "I help Tom with his homework almost every day."
+    },
+    {
+      "he": "חבר",
+      "rank": 148,
+      "en": "friend",
+      "ru": "друг",
+      "sense_source": "opus",
+      "example_en": "Tom is my friend."
+    },
+    {
+      "he": "חבר",
+      "rank": 148,
+      "en": "A friend",
+      "ru": "друг",
+      "sense_source": "kaikki_first",
+      "example_en": "I'm dating my sister's boyfriend's sister."
+    },
+    {
+      "he": "חובר",
+      "rank": 148,
+      "en": "to join",
+      "ru": "присоединяться",
+      "sense_source": "tatoeba",
+      "example_en": "Why don't you join us?"
+    },
+    {
+      "he": "יחבר",
+      "rank": 148,
+      "en": "to join",
+      "ru": "присоединяться",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "בטוח",
+      "rank": 150,
+      "en": "Confident, sure, certain",
+      "ru": "уверенный, убеждённый",
+      "sense_source": "kaikki_first",
+      "example_en": "Are you sure?"
+    },
+    {
+      "he": "בגלל",
+      "rank": 151,
+      "en": "Because of, due to [with noun phrase]",
+      "ru": "из-за, вследствие",
+      "sense_source": "kaikki_first",
+      "example_en": "It's because you're an idiot."
+    },
+    {
+      "he": "שלום",
+      "rank": 152,
+      "en": "peace",
+      "ru": "мир",
+      "sense_source": "tatoeba",
+      "example_en": "War is peace. Freedom is slavery. Ignorance is strength."
+    },
+    {
+      "he": "בוטח",
+      "rank": 154,
+      "en": "trust",
+      "ru": "доверяю",
+      "sense_source": "opus",
+      "example_en": "I trust him."
+    },
+    {
+      "he": "בטח",
+      "rank": 154,
+      "en": "sure",
+      "ru": "конечно",
+      "sense_source": "opus",
+      "example_en": "You must be starving."
+    },
+    {
+      "he": "יבטח",
+      "rank": 154,
+      "en": "To rely on, to have faith in, to depend on",
+      "ru": "полагаться, верить",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "אחרי",
+      "rank": 157,
+      "en": "after",
+      "ru": "после",
+      "sense_source": "tatoeba",
+      "example_en": "I'll be lonely after you've gone."
+    },
+    {
+      "he": "מדי",
+      "rank": 159,
+      "en": "too",
+      "ru": "слишком",
+      "sense_source": "tatoeba",
+      "example_en": "You've arrived too early."
+    },
+    {
+      "he": "רואה",
+      "rank": 160,
+      "en": "see",
+      "ru": "вижу",
+      "sense_source": "opus",
+      "example_en": "It's a thing which you use when you watch films."
+    },
+    {
+      "he": "כלם",
+      "rank": 163,
+      "en": "everyone",
+      "ru": "все",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "אומר",
+      "rank": 165,
+      "en": "says",
+      "ru": "говорит",
+      "sense_source": "tatoeba",
+      "example_en": "I'm just saying!"
+    },
+    {
+      "he": "אמר",
+      "rank": 165,
+      "en": "to say, tell",
+      "ru": "говорить, рассказывать",
+      "sense_source": "kaikki_first",
+      "example_en": "Tom said no."
+    },
+    {
+      "he": "יאמר",
+      "rank": 165,
+      "en": "to say, tell",
+      "ru": "говорить, рассказывать",
+      "sense_source": "kaikki_first",
+      "example_en": "I wonder what he will say."
+    },
+    {
+      "he": "רגע",
+      "rank": 166,
+      "en": "a moment",
+      "ru": "момент",
+      "sense_source": "kaikki_first",
+      "example_en": "Do you have a minute?"
+    },
+    {
+      "he": "רגע",
+      "rank": 166,
+      "en": "a moment",
+      "ru": "момент",
+      "sense_source": "kaikki_first",
+      "example_en": "I can start anytime."
+    },
+    {
+      "he": "בן",
+      "rank": 167,
+      "en": "son",
+      "ru": "сын",
+      "sense_source": "kaikki_first",
+      "example_en": "Explain it to me like I'm 7."
+    },
+    {
+      "he": "יבין",
+      "rank": 167,
+      "en": "to understand",
+      "ru": "понимать",
+      "sense_source": "tatoeba",
+      "example_en": "Even a child can understand it."
+    },
+    {
+      "he": "איזה",
+      "rank": 170,
+      "en": "What, which; used in forming questions",
+      "ru": "что, который; для вопросов",
+      "sense_source": "kaikki_first",
+      "example_en": "What a long cucumber!"
+    },
+    {
+      "he": "טובה",
+      "rank": 176,
+      "en": "good",
+      "ru": "хороший",
+      "sense_source": "opus",
+      "example_en": "It's a good question."
+    },
+    {
+      "he": "בשביל",
+      "rank": 177,
+      "en": "For",
+      "ru": "для",
+      "sense_source": "tatoeba",
+      "example_en": "That's what friends are for."
+    },
+    {
+      "he": "בזה",
+      "rank": 178,
+      "en": "To be degraded",
+      "ru": "быть униженным",
+      "sense_source": "kaikki_first",
+      "example_en": "It has its benefits."
+    },
+    {
+      "he": "יבזה",
+      "rank": 178,
+      "en": "To be degraded",
+      "ru": "быть униженным",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "דורך",
+      "rank": 179,
+      "en": "to step on, to walk on",
+      "ru": "наступать, ходить по",
+      "sense_source": "kaikki_first",
+      "example_en": "Be careful where you step."
+    },
+    {
+      "he": "דרך",
+      "rank": 179,
+      "en": "Through",
+      "ru": "сквозь",
+      "sense_source": "tatoeba",
+      "example_en": "He walked through the forest."
+    },
+    {
+      "he": "דרך",
+      "rank": 179,
+      "en": "a road, a path, a way",
+      "ru": "дорога, путь",
+      "sense_source": "kaikki_first",
+      "example_en": "I feel there is just no way out."
+    },
+    {
+      "he": "ידרך",
+      "rank": 179,
+      "en": "to step on, to walk on",
+      "ru": "наступать, ходить по",
+      "sense_source": "kaikki_first",
+      "example_en": ""
+    },
+    {
+      "he": "מספיק",
+      "rank": 185,
+      "en": "Enough, sufficiently",
+      "ru": "достаточно, довольно",
+      "sense_source": "kaikki_first",
+      "example_en": "I have had enough of sweets."
+    },
+    {
+      "he": "הכי",
+      "rank": 188,
+      "en": "Most, the most",
+      "ru": "наиболее, больше всего",
+      "sense_source": "kaikki_first",
+      "example_en": "I like autumn best."
+    },
+    {
+      "he": "תן",
+      "rank": 190,
+      "en": "jackal",
+      "ru": "шакал",
+      "sense_source": "kaikki_first",
+      "example_en": "Give him time."
+    },
+    {
+      "he": "לדעת",
+      "rank": 191,
+      "en": "know",
+      "ru": "знать",
+      "sense_source": "opus",
+      "example_en": "I must know."
+    },
+    {
+      "he": "כלום",
+      "rank": 192,
+      "en": "anything",
+      "ru": "что угодно",
+      "sense_source": "kaikki_first",
+      "example_en": "There's no hurry."
+    },
+    {
+      "he": "מקום",
+      "rank": 193,
+      "en": "place",
+      "ru": "место",
+      "sense_source": "kaikki_first",
+      "example_en": "I waited nearby."
+    },
+    {
+      "he": "מקום",
+      "rank": 193,
+      "en": "place",
+      "ru": "место",
+      "sense_source": "tatoeba",
+      "example_en": "Can you recommend a place to stay in London?"
+    },
+    {
+      "he": "כזה",
+      "rank": 194,
+      "en": "such",
+      "ru": "такой",
+      "sense_source": "tatoeba",
+      "example_en": "You're such a nerd."
+    },
+    {
+      "he": "מזה",
+      "rank": 196,
+      "en": "from this",
+      "ru": "из этого",
+      "sense_source": "kaikki_first",
+      "example_en": "He has been sick for a week."
+    },
+    {
+      "he": "ככה",
+      "rank": 199,
+      "en": "thus",
+      "ru": "так",
+      "sense_source": "kaikki_first",
+      "example_en": "Tom's always like this."
+    },
+    {
+      "he": "ביותר",
+      "rank": 200,
+      "en": "Most",
+      "ru": "наиболее",
+      "sense_source": "kaikki_first",
+      "example_en": "He's the tallest in the class."
     }
   ]
 }

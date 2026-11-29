@@ -21,7 +21,7 @@ import {
 } from "../../../apps/mobile/lib/lesson-engine.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content");
-const SENSE_SOURCES = new Set(["tatoeba", "frequency", "kaikki_first", "llm"]);
+const SENSE_SOURCES = new Set(["tatoeba", "opus", "dictionary", "frequency", "kaikki_first", "llm"]);
 const published = JSON.parse(readFileSync(join(root, "published.json"), "utf8")) as Catalog;
 const data = JSON.parse(readFileSync(join(root, "curriculum.json"), "utf8")) as Curriculum;
 const { lesson } = mergeCatalog(published, data);
@@ -159,9 +159,14 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     assert.ok(sourced.counts[level] >= 200, `${level} ${sourced.counts[level]}`);
   }
   const expectedSenses = JSON.parse(readFileSync(join(root, "expected-senses.json"), "utf8")) as {
-    words: Array<{ he: string; en: string; ru: string; sense_source: string }>;
+    words: Array<{ he: string; en: string; ru: string; sense_source: string; example_en?: string }>;
   };
-  const expectedByHe = new Map(expectedSenses.words.map((item) => [item.he, item]));
+  const expectedByHe = new Map<string, Array<(typeof expectedSenses.words)[number]>>();
+  for (const item of expectedSenses.words) {
+    const list = expectedByHe.get(item.he) ?? [];
+    list.push(item);
+    expectedByHe.set(item.he, list);
+  }
   const { catalog, lesson: full } = mergeCatalog(published, data, sourced);
   const seen = new Map<string, Set<string>>();
   for (const row of sourced.lessons) {
@@ -173,6 +178,7 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
       assert.ok(String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
       assert.ok(word.en && word.pointed && word.unpointed, row.slug);
       assert.ok(word.ru && String(word.ru_source || "").length > 0, `${row.slug} ${word.unpointed} has no Russian gloss`);
+      assert.match(String(word.ru_source), /^(llm|dictionary:[a-z0-9-]+|opus:[a-z0-9-]+)$/, `${row.slug} ${word.unpointed} ru_source`);
       assert.equal(/[\u0400-\u04FF]/.test(String(word.ru)), true, `${row.slug} ${word.unpointed}`);
       assert.equal(/[\u0590-\u05FF]/.test(String(word.ru)), false, `${row.slug} ${word.unpointed}`);
       assert.ok(SENSE_SOURCES.has(String(word.sense_source)), `${row.slug} ${word.unpointed} sense_source`);
@@ -182,12 +188,17 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
       assert.equal(translations.has(ruKey), false, `${row.slug} duplicate translation ${word.ru}`);
       glosses.add(enKey);
       translations.add(ruKey);
-      if (Number(word.freq_rank) <= 100) {
-        const locked = expectedByHe.get(String(word.unpointed));
-        assert.ok(locked, `${word.unpointed} is missing from expected-senses.json`);
-        assert.equal(word.en, locked?.en, `${row.slug} ${word.unpointed}`);
-        assert.equal(word.ru, locked?.ru, `${row.slug} ${word.unpointed}`);
-        assert.equal(word.sense_source, locked?.sense_source, `${row.slug} ${word.unpointed}`);
+      if (Number(word.freq_rank) <= 200) {
+        const options = expectedByHe.get(String(word.unpointed));
+        assert.ok(options, `${word.unpointed} is missing from expected-senses.json`);
+        const matches = options?.some(
+          (locked) =>
+            word.en === locked.en &&
+            word.ru === locked.ru &&
+            word.sense_source === locked.sense_source &&
+            String(word.example_en || "") === String(locked.example_en || ""),
+        );
+        assert.equal(matches, true, `${row.slug} ${word.unpointed}`);
       }
       if (word.example_he) {
         assert.ok(String(word.example_source || "").startsWith("tatoeba:"), row.slug);
