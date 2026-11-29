@@ -52,6 +52,8 @@ export type LessonChallenge = {
   pairs?: Record<string, string>;
   cloze?: { before: string; after: string; line: string };
   lines?: Array<{ speaker?: string; he: string }>;
+  /** gloss: Hebrew stimulus, answers in the UI language. hebrew: Hebrew options, the prompt names the task. */
+  direction?: "gloss" | "hebrew";
   gender?: "m" | "f" | null;
   shoresh?: string | null;
   shoreshFamily?: Array<{ he: string; label: Record<string, string> }>;
@@ -155,6 +157,14 @@ const PROMPT: Record<string, Record<string, string>> = {
     fr: "Qu’avez-vous entendu ?",
     he: "מה שמעתם?",
   },
+  feminine: {
+    en: "Choose the feminine form",
+    ru: "Выберите форму женского рода",
+    uk: "Оберіть форму жіночого роду",
+    es: "Elige la forma femenina",
+    fr: "Choisissez la forme féminine",
+    he: "בחרו את צורת הנקבה",
+  },
 };
 
 function rng(seed: string): () => number {
@@ -217,10 +227,9 @@ function isContentWord(row: Vocab): boolean {
   return Boolean(row.en || row.ru);
 }
 
-function choiceFromRow(row: Vocab, id: string): ChallengeChoice {
+function glossChoice(row: Vocab, id: string): ChallengeChoice {
   return {
     id,
-    he: rowPointed(row),
     label: gloss(row),
     ...(row.pos ? { icon: String(row.pos) } : {}),
   };
@@ -302,7 +311,32 @@ function meaningChoices(row: Vocab, words: Vocab[], pool: Vocab[], rand: () => n
     if (picked.length === 3) break;
   }
   if (picked.length < 3) return null;
-  return shuffle([choiceFromRow(row, "right"), ...picked.map((item, i) => choiceFromRow(item, `d${i}`))], rand);
+  return shuffle([glossChoice(row, "right"), ...picked.map((item, i) => glossChoice(item, `d${i}`))], rand);
+}
+
+function feminineChoice(slug: string, row: Vocab, words: Vocab[], rand: () => number): LessonChallenge | null {
+  const feminine = String(row.feminine || "");
+  if (!feminine || sameHe(feminine, rowPointed(row))) return null;
+  const distractors = words
+    .map(rowPointed)
+    .filter((he) => he && !sameHe(he, feminine) && !sameHe(he, rowPointed(row)));
+  const unique = [...new Set(distractors)];
+  if (unique.length < 3) return null;
+  const options = shuffle(
+    [{ id: "right", he: feminine }, ...unique.slice(0, 3).map((he, i) => ({ id: `f${i}`, he }))],
+    rand,
+  );
+  return {
+    id: `v2:${slug}:fem:${rowHe(row)}`,
+    kind: "multipleChoice",
+    graded: true,
+    direction: "hebrew",
+    prompt: PROMPT.feminine,
+    hebrewClean: rowHe(row),
+    hebrewNikud: rowPointed(row),
+    choices: options,
+    accepted: ["right"],
+  };
 }
 
 function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => number): LessonChallenge | null {
@@ -312,16 +346,21 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
   if (type === "mc" || type === "identify_root" || type === "identify_binyan") {
     const choices = Array.isArray(ex.choices) ? (ex.choices as Array<Record<string, string>>) : [];
     if (choices.length < 2 || !Array.isArray(ex.accepted)) return null;
+    const mapped = choices.map((choice) => ({
+      id: String(choice.id),
+      ...(choice.he ? { he: String(choice.he) } : {}),
+      label: Object.fromEntries(LANGS.filter((lang) => choice[lang]).map((lang) => [lang, String(choice[lang])])),
+    }));
+    const hebrewOptions = mapped.some((choice) => choice.he);
+    const generic = !prompt.en || prompt.en === PROMPT.mean.en;
+    if (hebrewOptions && generic) return null;
     return {
       id,
       kind: "multipleChoice",
       graded: true,
+      direction: hebrewOptions ? "hebrew" : "gloss",
       prompt,
-      choices: choices.map((choice) => ({
-        id: String(choice.id),
-        ...(choice.he ? { he: String(choice.he) } : {}),
-        label: Object.fromEntries(LANGS.filter((lang) => choice[lang]).map((lang) => [lang, String(choice[lang])])),
-      })),
+      choices: mapped,
       accepted: (ex.accepted as string[]).map(String),
     };
   }
@@ -421,6 +460,7 @@ function listeningFor(slug: string, row: Vocab, words: Vocab[], pool: Vocab[], r
     kind: "listening",
     graded: true,
     prompt: PROMPT.listen,
+    direction: "gloss",
     audioUrl: audio,
     hebrewClean: rowHe(row),
     hebrewNikud: rowPointed(row),
@@ -463,10 +503,13 @@ function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
 
 export type EngineLesson = {
   slug: string;
+  level?: string;
   kind?: string;
   vocabulary?: Vocab[];
   exercises?: Array<Record<string, unknown>>;
 };
+
+const LATE_LEVELS = new Set(["intermediate", "upper", "advanced", "fluent"]);
 
 /**
  * 10–14 challenges, or null when the lesson does not contain enough verified material.
@@ -478,14 +521,16 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   const words = vocab.filter(isContentWord);
   const pool = (ctx.pool || []).filter(isContentWord);
   const out: LessonChallenge[] = [];
+  const late = LATE_LEVELS.has(lesson.level || "");
   words.slice(0, 3).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
-  words.slice(0, 4).forEach((row, i) => {
+  words.slice(0, late ? 2 : 4).forEach((row, i) => {
     const choices = meaningChoices(row, words, pool, rand);
     if (!choices) return;
     out.push({
       id: `v2:${lesson.slug}:mc:${i + 1}`,
       kind: "multipleChoice",
       graded: true,
+      direction: "gloss",
       prompt: PROMPT.mean,
       lexemeId: rowHe(row),
       hebrewClean: rowHe(row),
@@ -496,6 +541,12 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       shoreshFamily: familyFor(row, ctx),
     });
   });
+  if (late) {
+    for (const row of words) {
+      const formed = feminineChoice(lesson.slug, row, words, rand);
+      if (formed) out.push(formed);
+    }
+  }
   const withAudio = words.find((row) => row.audio && ctx.audioOk?.(String(row.audio)));
   if (withAudio) {
     const heard = listeningFor(lesson.slug, withAudio, words, pool, rand, String(withAudio.audio));
@@ -720,6 +771,7 @@ export function hebrewOutsideSources(challenges: LessonChallenge[], lesson: Engi
     add(row.pointed);
     add(row.unpointed);
     add(row.example_he);
+    add(row.feminine);
     if (row.example_he) tokensOf(String(row.example_he))?.forEach(add);
     add(row.root);
   }
@@ -765,4 +817,72 @@ export function hebrewOutsideSources(challenges: LessonChallenge[], lesson: Engi
     challenge.shoreshFamily?.forEach((item) => check(item.he));
   }
   return found;
+}
+
+const HEBREW_LETTER = /[\u0590-\u05FF]/;
+
+function samePrompt(prompt: Record<string, string>, generic: Record<string, string>): boolean {
+  return (prompt.en || "") === generic.en;
+}
+
+/** Problems that make a challenge unanswerable. Empty means the item can be shown. */
+export function challengeIssues(challenge: LessonChallenge): string[] {
+  const issues: string[] = [];
+  const choices = challenge.choices || [];
+  const ids = choices.map((choice) => choice.id);
+  if (new Set(ids).size !== ids.length) issues.push("duplicate choice id");
+  if (challenge.kind === "multipleChoice" || challenge.kind === "listening" || challenge.kind === "clozeDialogue") {
+    const accepted = challenge.accepted || [];
+    if (!accepted.length || accepted.some((id) => !ids.includes(id))) issues.push("correct choice missing");
+    if (choices.length < 2) issues.push("too few choices");
+  }
+  if (challenge.kind === "multipleChoice" && samePrompt(challenge.prompt, PROMPT.mean)) {
+    if (!challenge.hebrewClean || !HEBREW_LETTER.test(challenge.hebrewClean)) issues.push("missing Hebrew word");
+    if (choices.some((choice) => choice.he)) issues.push("options are Hebrew");
+    const labels = choices.map((choice) => choice.label?.en || "");
+    if (labels.some((label) => !label.trim())) issues.push("option has no gloss");
+    if (new Set(labels).size !== labels.length) issues.push("duplicate gloss");
+  }
+  if (challenge.kind === "multipleChoice" && (challenge.direction === "hebrew" || choices.every((choice) => choice.he))) {
+    const forms = choices.map((choice) => choice.he || "");
+    if (forms.some((form) => !HEBREW_LETTER.test(form))) issues.push("option is not Hebrew");
+    if (new Set(forms).size !== forms.length) issues.push("duplicate Hebrew option");
+  }
+  if (challenge.kind === "listening") {
+    if (!challenge.audioUrl) issues.push("listening without a recording");
+    if (choices.some((choice) => choice.he) || choices.some((choice) => !choice.label?.en)) issues.push("listening options are not glosses");
+  }
+  if (challenge.kind === "newWord") {
+    if (!challenge.hebrewClean || !challenge.translation?.en) issues.push("new word is missing its gloss");
+  }
+  if (challenge.kind === "wordBank") {
+    const solution = challenge.solution || [];
+    const bank = challenge.bank || [];
+    if (solution.length < 3) issues.push("sentence is too short");
+    const counts = new Map<string, number>();
+    for (const token of bank) counts.set(token, (counts.get(token) || 0) + 1);
+    for (const token of solution) {
+      const left = counts.get(token) || 0;
+      if (!left) issues.push("sentence token missing from the bank");
+      else counts.set(token, left - 1);
+    }
+    if (samePrompt(challenge.prompt, PROMPT.bank)) issues.push("sentence has no translation");
+  }
+  if (challenge.kind === "matchPairs") {
+    const left = challenge.left || [];
+    const right = challenge.right || [];
+    if (left.length < 3 || left.length !== right.length) issues.push("pairs are uneven");
+    if (left.some((item) => !HEBREW_LETTER.test(item))) issues.push("pair side is not Hebrew");
+    if (right.some((item) => HEBREW_LETTER.test(item))) issues.push("pair gloss is Hebrew");
+  }
+  if (challenge.kind === "clozeDialogue") {
+    const correct = choices.find((choice) => (challenge.accepted || []).includes(choice.id));
+    if (!correct?.he) issues.push("cloze answer is missing");
+    else if (challenge.cloze && !challenge.cloze.line.includes(correct.he) && !plain(challenge.cloze.line).includes(plain(correct.he))) issues.push("cloze line does not contain the answer");
+  }
+  if (challenge.kind === "freeInput") {
+    if (!(challenge.accepted || []).some((form) => HEBREW_LETTER.test(form))) issues.push("nothing to type");
+    if (samePrompt(challenge.prompt, PROMPT.type)) issues.push("typing prompt does not name the word");
+  }
+  return issues;
 }

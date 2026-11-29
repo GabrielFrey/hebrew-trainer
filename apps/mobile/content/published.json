@@ -16662,8 +16662,8 @@
     {
       "slug": "gimel-daily-1",
       "track": "vocabulary",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
         "bet-phrases"
@@ -17200,8 +17200,8 @@
     {
       "slug": "gimel-daily-2",
       "track": "vocabulary",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
         "gimel-daily-1"
@@ -17711,8 +17711,8 @@
     {
       "slug": "gimel-daily-3",
       "track": "vocabulary",
-      "level": "intermediate",
-      "cefr": "B1",
+      "level": "elementary",
+      "cefr": "A2",
       "kind": "lesson",
       "prerequisites": [
         "gimel-daily-2"
@@ -18253,7 +18253,7 @@
       "cefr": "B1",
       "kind": "lesson",
       "prerequisites": [
-        "gimel-daily-3"
+        "checkpoint-elementary"
       ],
       "title": {
         "en": "Verbs: past · 1",

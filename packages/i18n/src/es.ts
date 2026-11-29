@@ -64,10 +64,11 @@ export const es = {
   level: {
     title: "Elige tu nivel",
     note: "Las etapas anteriores quedan hechas y sus palabras pasan a repaso. Un nivel más bajo conserva cada lección que ya terminaste.",
-    starter: "Álef (pre-Álef)",
-    beginner: "Bet (Álef)",
-    elementary: "Guímel (Bet)",
-    intermediate: "Dálet (Guímel)",
+    starter: "Pre-Álef",
+    beginner: "Álef",
+    elementary: "Bet",
+    intermediate: "Guímel",
+    upper: "Dálet",
   },
   chrome: {
     skipToContent: "Saltar al contenido",
@@ -361,6 +362,6 @@ export const es = {
   attribution: {
     title: "Fuentes y licencias",
     open: "Fuentes y licencias",
-    body: "Las lecciones de esta versión usan las listas revisadas de Biti. Noto Sans Hebrew se usa bajo la licencia SIL Open Font License. No se incluyen diccionarios ni corpus externos. Una grabación suena solo si la app contiene una grabación humana con licencia de uso comercial.",
+    body: "Las entradas vienen del Wikcionario hebreo a través de Kaikki (CC BY-SA 3.0). Las frases vienen de Tatoeba (CC BY 2.0 FR) y cada una conserva su número y su autor. El orden sigue la lista Hermit Dave FrequencyWords (CC BY-SA 4.0). El curso del alefato escrito a mano sigue en la app. Noto Sans Hebrew se usa bajo la licencia SIL Open Font License. Una grabación suena solo si la app contiene una grabación humana con licencia de uso comercial.",
   },
 } as const;

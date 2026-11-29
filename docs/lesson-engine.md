@@ -19,6 +19,8 @@ Generated path (`curriculum.json`, 2,060 items: 1,511 words, 347 slang, 124 dial
 
 302 generated lessons became 503. The same 2,060 items, in smaller packs (about four words instead of eight). A tail of one or two items is folded into the previous pack so a lesson still has enough material. Literary stays five lessons.
 
+The generated `upper` stage is A1 vocabulary. The path now shows it as a side section (`vocab1`, “Extra everyday words”) that opens after Alef. Dalet keeps the published level id `upper` and is filled from `sourced-lessons.json` (Kaikki words ordered by FrequencyWords, with Tatoeba sentences). That file is the one the provenance tests check. The 503 generated lessons stay as extra practice.
+
 Every one of the 2,060 items is already inside exactly one lesson. The unused pool is not these items. `content/review/curriculum-dropped.json` holds about 3,501 rejected rows (prefixed forms, mixed senses, and the other filters). Those stay out.
 
 Inside a generated lesson, only a slice of the items became an exercise (about four meaning questions, two picks, two typed answers, one match, one sentence). The engine now drills the lesson's own items through the types below, so a short list still fills 10–14 challenges. Pack size for generated word and slang lessons went from 8 to 4, which adds lessons without adding Hebrew. A passed old slug marks the new slugs done when their items were part of that old lesson.

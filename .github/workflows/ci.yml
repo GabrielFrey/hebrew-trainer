@@ -78,6 +78,15 @@ jobs:
             e2e/test-results
             e2e/playwright-report
 
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm --prefix apps/mobile run test:offline
+
   license-metadata:
     runs-on: ubuntu-latest
     steps:

@@ -192,9 +192,11 @@ test("skipping a lower stage blocks higher placement", () => {
 });
 
 test("Bet and Gimel are published with a checkpoint and valid exercises", () => {
+  assert.equal(catalog.lessons.find((l) => l.slug === "gimel-daily-1")?.level, "elementary");
+  assert.equal(catalog.lessons.find((l) => l.level === "intermediate" && l.kind === "lesson")?.slug, "gimel-verbs-past-1");
   for (const stage of ["elementary", "intermediate"]) {
     const rows = catalog.lessons.filter((l) => l.level === stage) as Array<Record<string, any>>;
-    assert.ok(rows.filter((l) => l.kind === "lesson").length >= 8);
+    assert.ok(rows.filter((l) => l.kind === "lesson").length >= 5);
     const gate = rows.find((l) => l.kind === "checkpoint")!;
     assert.equal(gate.slug, (catalog.checkpointSlugs as Record<string, string>)[stage]);
     for (const l of rows) {

@@ -64,10 +64,11 @@ export const en = {
   level: {
     title: "Choose your level",
     note: "Earlier stages are marked done and their words go into review. Choosing a lower level keeps every lesson you have already finished.",
-    starter: "Alef (pre-Aleph)",
-    beginner: "Bet (Aleph)",
-    elementary: "Gimel (Bet)",
-    intermediate: "Dalet (Gimel)",
+    starter: "Pre-Aleph",
+    beginner: "Alef",
+    elementary: "Bet",
+    intermediate: "Gimel",
+    upper: "Dalet",
   },
   chrome: {
     skipToContent: "Skip to content",
@@ -361,6 +362,6 @@ export const en = {
   attribution: {
     title: "Sources and licenses",
     open: "Sources and licenses",
-    body: "Lessons in this version use Biti's own reviewed word lists. Noto Sans Hebrew is used under the SIL Open Font License. External dictionaries and sentence collections are not bundled. Recordings play only when a human recording with a commercial-use license is in the app.",
+    body: "Word entries come from the Hebrew Wiktionary via Kaikki (CC BY-SA 3.0). Sentences come from Tatoeba (CC BY 2.0 FR), and each one keeps its sentence id and author. Word order follows the Hermit Dave FrequencyWords list (CC BY-SA 4.0). The hand-built alphabet course stays in the app. Noto Sans Hebrew is used under the SIL Open Font License. Recordings play only when a human recording with a commercial-use license is in the app.",
   },
 } as const;
