@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { I18nManager, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { I18nManager, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
 import { useShellScroll } from "@/components/Shell";
 import Svg, { Path } from "@/components/svg";
@@ -9,7 +9,9 @@ import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
 import { layoutPath, type PathLayoutItem } from "@/lib/path-layout";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
+import { lessonColumns } from "@/lib/fold-posture";
 import { usePalette } from "@/lib/theme";
+import { useFoldPosture } from "@/lib/use-fold";
 
 type NodeState = "locked" | "available" | "current" | "completed";
 
@@ -43,6 +45,7 @@ export function LearningPath({
   lang: UiLang;
 }) {
   const palette = usePalette();
+  const posture = useFoldPosture();
   const rtl = I18nManager.isRTL || lang === "he";
   const scroll = useShellScroll();
   const screenW = useWindowDimensions().width;
@@ -83,6 +86,10 @@ export function LearningPath({
   useEffect(() => {
     scroll?.current?.scrollTo({ y: Math.max(0, currentY - 120), animated: true });
   }, [currentY, scroll]);
+
+  if (posture === "landscape" || posture === "portrait") {
+    return <DuoBoard stages={stages} currentSlug={currentSlug} lang={lang} columns={lessonColumns(posture)} />;
+  }
 
   return (
     <View testID="path-trail" style={{ gap: 18 }}>
@@ -189,6 +196,83 @@ export function LearningPath({
           </View>
         );
       })}
+    </View>
+  );
+}
+
+function DuoBoard({
+  stages,
+  currentSlug,
+  lang,
+  columns,
+}: {
+  stages: PathStage[];
+  currentSlug: string | null;
+  lang: UiLang;
+  columns: number;
+}) {
+  const palette = usePalette();
+  const flat = stages.flatMap((stage) => [...stage.nodes, stage.checkpoint].filter(Boolean));
+  const current = flat.find((node) => node.slug === currentSlug) || flat.find((node) => node.unlocked && !node.completed) || flat[0];
+  const home = stages.find((stage) => stage.nodes.some((node) => node.slug === current?.slug) || stage.checkpoint?.slug === current?.slug);
+  const [stageId, setStageId] = useState(home?.id || stages[0]?.id || "");
+  const stage = stages.find((row) => row.id === stageId) || stages[0];
+  const lessons = stage ? [...stage.nodes, stage.checkpoint].filter(Boolean) : [];
+  const basis = columns >= 4 ? "22%" : "47%";
+  return (
+    <View testID="path-board" style={{ gap: 16 }}>
+      {current ? (
+        <Pressable
+          testID="path-hero"
+          accessibilityRole="button"
+          accessibilityLabel={`${loc(current.title, lang)} ${t(lang, "lesson.continue")}`}
+          onPress={() => current.unlocked !== false && router.push(`/learn/${current.slug}`)}
+          style={{ minHeight: 200, borderRadius: 28, backgroundColor: palette.olive, padding: 22, gap: 10, justifyContent: "flex-end" }}
+        >
+          <BitiMascot size={72} mood="idle" lang={lang} />
+          <Text style={{ color: palette.paper, fontSize: 13, fontWeight: "700" }}>{t(lang, "path.current")}</Text>
+          <Text style={{ color: palette.paper, fontSize: 32, lineHeight: 40, fontWeight: "700" }}>{isolateHebrew(loc(current.title, lang))}</Text>
+          <Text style={{ color: palette.paper, fontSize: 18, fontWeight: "700" }}>{t(lang, "lesson.continue")}</Text>
+        </Pressable>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 2 }}>
+        {stages.map((row) => {
+          const selected = row.id === stage?.id;
+          return (
+            <Pressable
+              key={row.id}
+              testID={`stage-chip-${row.id}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setStageId(row.id)}
+              style={{ minHeight: 64, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, justifyContent: "center", backgroundColor: selected ? palette.correctBg : palette.paper, borderWidth: 2, borderColor: selected ? palette.olive : palette.line }}
+            >
+              <Text style={{ color: palette.ink, fontWeight: "700" }}>{isolateHebrew(loc(row.title, lang))}</Text>
+              <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{row.ulpan} · {row.cefr}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {lessons.map((node) => {
+          const state = nodeState(node, currentSlug);
+          const open = state !== "locked";
+          return (
+            <Pressable
+              key={node.slug}
+              testID={`path-${node.slug}`}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !open }}
+              disabled={!open}
+              onPress={() => open && router.push(`/learn/${node.slug}`)}
+              style={{ flexBasis: basis, flexGrow: 1, minHeight: 108, borderRadius: 22, padding: 14, justifyContent: "space-between", backgroundColor: palette.paper, borderWidth: 2, borderColor: state === "current" ? palette.olive : state === "completed" ? palette.gold : palette.line }}
+            >
+              <Text style={{ color: open ? palette.ink : palette.inkSoft, fontSize: 16, lineHeight: 22, fontWeight: "700" }}>{isolateHebrew(loc(node.title, lang))}</Text>
+              <Text style={{ color: state === "current" ? palette.olive : palette.inkSoft, fontWeight: "600" }}>{nodeWord(node, currentSlug, lang)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

@@ -7,10 +7,11 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { t } from "@/lib/i18n";
+import { loc, t } from "@/lib/i18n";
 import { considerStreakNudge } from "@/lib/notifications";
 import { getPrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
+import { useFoldPosture } from "@/lib/use-fold";
 
 type PathResponse = {
   stages?: PathStage[];
@@ -32,6 +33,7 @@ export default function Learn() {
 function LearnInner() {
   const { lang } = useAuth();
   const palette = usePalette();
+  const posture = useFoldPosture();
   const [stages, setStages] = useState<PathStage[]>([]);
   const [nodes, setNodes] = useState<PathNode[]>([]);
   const [currentSlug, setCurrentSlug] = useState<string | null>(null);
@@ -90,7 +92,8 @@ function LearnInner() {
   }
   if (!nodes.length && !stages.length) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
 
-  return (
+  const current = [...stages.flatMap((stage) => stage.nodes), ...stages.map((stage) => stage.checkpoint)].find((node) => node?.slug === currentSlug);
+  const board = (
     <View testID="learn-path" style={{ gap: 12 }}>
       <ScreenTitle>{t(lang, "nav.learn")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "path.intro")}</Text>
@@ -112,6 +115,27 @@ function LearnInner() {
         </View>
       ) : null}
       {stages.length ? <LearningPath stages={stages} currentSlug={currentSlug} lang={lang} /> : null}
+    </View>
+  );
+  if (posture !== "book") return board;
+  return (
+    <View testID="book-split" style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+      <View style={{ flex: 1 }}>{board}</View>
+      <View testID="hinge-gap" style={{ width: 28, alignSelf: "stretch" }} />
+      <View testID="book-detail" style={{ flex: 1, backgroundColor: palette.paper, borderRadius: 28, padding: 22, gap: 12, borderWidth: 2, borderColor: palette.line }}>
+        <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{t(lang, "path.current")}</Text>
+        <Text style={{ color: palette.ink, fontSize: 28, lineHeight: 36, fontWeight: "700" }}>{current ? loc(current.title, lang) : t(lang, "nav.learn")}</Text>
+        {current?.unlocked ? (
+          <Pressable
+            testID="book-open"
+            accessibilityRole="button"
+            onPress={() => router.push(`/learn/${current.slug}`)}
+            style={{ alignSelf: "flex-start", minHeight: 48, justifyContent: "center", paddingHorizontal: 20, borderRadius: 999, backgroundColor: palette.olive }}
+          >
+            <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, "lesson.continue")}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }

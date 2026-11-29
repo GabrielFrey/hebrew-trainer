@@ -22,6 +22,7 @@ export function TabDrop({
   reduceMotion,
   onCommit,
   lens,
+  axis = "horizontal",
   children,
 }: {
   index: number;
@@ -30,6 +31,8 @@ export function TabDrop({
   onCommit: (index: number) => void;
   /** Magnified icon and label, shown only while the drop is enlarged. */
   lens?: ReactNode;
+  /** The open-landscape rail stacks tabs vertically. The phone bar stays horizontal. */
+  axis?: "horizontal" | "vertical";
   children: ReactNode;
 }) {
   const [width, setWidth] = useState(0);
@@ -40,6 +43,7 @@ export function TabDrop({
   const tabW = useSharedValue(0);
   const lensScale = useSharedValue(1);
   const still = useSharedValue(reduceMotion);
+  const vertical = axis === "vertical";
 
   useEffect(() => {
     still.value = reduceMotion;
@@ -70,10 +74,16 @@ export function TabDrop({
   const style = useAnimatedStyle(() => {
     const span = Math.max(0, right.value - left.value);
     const rest = tabW.value * DROP_REST_RATIO;
-    const scaleY = rest > 0 ? Math.max(0.82, 1 - (Math.max(0, span - rest) / rest) * 0.18) : 1;
+    const scaleCross = rest > 0 ? Math.max(0.82, 1 - (Math.max(0, span - rest) / rest) * 0.18) : 1;
+    if (vertical) {
+      return {
+        height: span,
+        transform: [{ translateY: left.value + drag.value }, { scaleX: scaleCross }, { scale: lensScale.value }],
+      };
+    }
     return {
       width: span,
-      transform: [{ translateX: left.value + drag.value }, { scaleY }, { scale: lensScale.value }],
+      transform: [{ translateX: left.value + drag.value }, { scaleY: scaleCross }, { scale: lensScale.value }],
     };
   });
 
@@ -81,10 +91,10 @@ export function TabDrop({
     opacity: lensScale.value > 1.04 ? 1 : 0,
   }));
 
-  const pan = Gesture.Pan()
+  const pan = (vertical
+    ? Gesture.Pan().activeOffsetY([-18, 18]).failOffsetX([-14, 14])
+    : Gesture.Pan().activeOffsetX([-18, 18]).failOffsetY([-14, 14]))
     .enabled(!reduceMotion && index >= 0)
-    .activeOffsetX([-18, 18])
-    .failOffsetY([-14, 14])
     .onTouchesDown(() => {
       if (!still.value) lensScale.value = withSpring(DROP_LENS_SCALE, DROP_LEAD);
     })
@@ -96,13 +106,13 @@ export function TabDrop({
     })
     .onUpdate((event) => {
       if (still.value) return;
-      drag.value = event.translationX;
+      drag.value = vertical ? event.translationY : event.translationX;
     })
     .onEnd((event) => {
       const tabWidth = tabW.value;
       const rest = tabWidth * DROP_REST_RATIO;
       const base = 4 + index * tabWidth + (tabWidth - rest) / 2;
-      const center = base + rest / 2 + event.translationX;
+      const center = base + rest / 2 + (vertical ? event.translationY : event.translationX);
       const raw = tabWidth > 0 ? Math.round((center - 4 - tabWidth / 2) / tabWidth) : 0;
       const next = Math.max(0, Math.min(count - 1, raw));
       if (next !== index) {
@@ -118,17 +128,17 @@ export function TabDrop({
       <View
         accessibilityRole="tablist"
         onLayout={(event) => {
-          const next = event.nativeEvent.layout.width;
+          const next = vertical ? event.nativeEvent.layout.height : event.nativeEvent.layout.width;
           tabW.value = count > 0 ? Math.max(0, (next - 8) / count) : 0;
           setWidth(next);
         }}
-        style={{ flexDirection: "row", paddingVertical: 4, paddingHorizontal: 4 }}
+        style={{ flexDirection: vertical ? "column" : "row", paddingVertical: 4, paddingHorizontal: 4, minHeight: vertical ? 280 : undefined }}
       >
         {width > 0 && index >= 0 ? (
           <Animated.View
             pointerEvents="none"
             importantForAccessibility="no-hide-descendants"
-            style={[{ position: "absolute", top: 4, height: 48, borderRadius: 999 }, style]}
+            style={[{ position: "absolute", borderRadius: 999 }, vertical ? { left: 4, width: 48 } : { top: 4, height: 48 }, style]}
           >
             <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
               <DropGlass />

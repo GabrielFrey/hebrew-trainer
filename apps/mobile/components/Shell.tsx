@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
+import { useFoldPosture } from "@/lib/use-fold";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
 const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }> = [
@@ -54,6 +55,9 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const path = usePathname();
   const router = useRouter();
   const wide = useWide();
+  const posture = useFoldPosture();
+  const rail = posture === "landscape";
+  const spread = posture === "landscape" || posture === "portrait" || posture === "book";
   const { user, ready, lang } = useAuth();
   const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
@@ -93,8 +97,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
-  const maxWidth = wideContent ? 1100 : 760;
-  const bottomPad = focused || wide ? 32 + bottomInset : bottomInset + 96;
+  const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
+  const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : bottomInset + 96;
 
   const setTabHidden = (next: boolean) => {
     if (tabHidden.current === next) return;
@@ -116,7 +120,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
         onScroll={(event) => {
-          if (focused || wide) return;
+          if (focused || wide || rail) return;
           const y = event.nativeEvent.contentOffset.y;
           const dy = y - scrollY.current;
           scrollY.current = y;
@@ -170,7 +174,75 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     </View>
   );
 
-  if (wide) {
+  const tabs = (vertical: boolean) => (
+    <TabDrop
+      axis={vertical ? "vertical" : "horizontal"}
+      index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
+      count={TABS.length}
+      reduceMotion={reduceMotion}
+      lens={current ? <LensCopy tab={current} /> : null}
+      onCommit={(next) => {
+        const tab = TABS[next];
+        if (tab) go(tab.href);
+      }}
+    >
+      {TABS.map((tab) => {
+        const active = current === tab.key;
+        const color = active ? palette.indigo : palette.inkSoft;
+        return (
+          <Pressable
+            key={tab.key}
+            testID={`tab-${tab.key}`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={t(lang, tab.label)}
+            onPress={() => go(tab.href)}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: vertical ? 52 : 48, gap: 2 }}
+          >
+            <View>
+              <NavIcon name={tab.key} color={color} />
+              {tab.key === "practice" && due ? (
+                <View style={{ position: "absolute", top: -4, right: -12 }}>
+                  <Badge n={due} />
+                </View>
+              ) : null}
+            </View>
+            {vertical ? null : (
+              <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
+                {t(lang, tab.label)}
+              </Text>
+            )}
+          </Pressable>
+        );
+      })}
+    </TabDrop>
+  );
+
+  if (rail) {
+    return (
+      <View testID="duo-landscape" style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
+        <View style={{ flex: 1 }}>
+          <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
+            <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
+              <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 }}>
+                {brand}
+                {stats}
+              </View>
+            </GlassSurface>
+          </View>
+          <StorageBanner lang={lang} />
+          {content}
+        </View>
+        <View style={{ width: 88, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), paddingEnd: 12, justifyContent: "center" }}>
+          <GlassSurface testID="tab-rail" clip={false} style={{ borderRadius: 32 }}>
+            {tabs(true)}
+          </GlassSurface>
+        </View>
+      </View>
+    );
+  }
+
+  if (wide && posture === "compact") {
     return (
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
         <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
@@ -218,44 +290,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       {content}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
         <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 28 }}>
-          <TabDrop
-            index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
-            count={TABS.length}
-            reduceMotion={reduceMotion}
-            lens={current ? <LensCopy tab={current} /> : null}
-            onCommit={(next) => {
-              const tab = TABS[next];
-              if (tab) go(tab.href);
-            }}
-          >
-            {TABS.map((tab) => {
-              const active = current === tab.key;
-              const color = active ? palette.indigo : palette.inkSoft;
-              return (
-                <Pressable
-                  key={tab.key}
-                  testID={`tab-${tab.key}`}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={t(lang, tab.label)}
-                  onPress={() => go(tab.href)}
-                  style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, gap: 2 }}
-                >
-                  <View>
-                    <NavIcon name={tab.key} color={color} />
-                    {tab.key === "practice" && due ? (
-                      <View style={{ position: "absolute", top: -4, right: -12 }}>
-                        <Badge n={due} />
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
-                    {t(lang, tab.label)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </TabDrop>
+          {tabs(false)}
         </GlassSurface>
       </Animated.View>
     </View>
