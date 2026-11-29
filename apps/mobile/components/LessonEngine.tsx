@@ -15,14 +15,16 @@ import { playAudio } from "@/lib/audio";
 import { isolateHebrew } from "@/lib/bidi";
 import { glossText, loc, t, tp, type UiLang } from "@/lib/i18n";
 import {
-  applyMatchTap,
   engineProgress,
+  freshMatchBoard,
   matchLabel,
   nikudFaded,
   startEngine,
   stepEngine,
+  tapMatchTile,
   type EngineState,
   type LessonChallenge,
+  type MatchBoard,
 } from "@/lib/lesson-engine";
 import { usePalette } from "@/lib/theme";
 
@@ -266,6 +268,7 @@ export function LessonEngine({
         {current.kind === "wordBank" ? <WordBank challenge={current} bank={bank} setBank={setBank} showPoints={showPoints} /> : null}
         {current.kind === "matchPairs" ? (
           <MatchGrid
+            key={current.id}
             challenge={current}
             lang={lang}
             showPoints={showPoints}
@@ -525,41 +528,35 @@ function MatchGrid({
   const palette = usePalette();
   const answer = challenge.pairs || {};
   const labels = challenge.labels || {};
-  const [locked, setLocked] = useState<Record<string, string>>({});
-  const [pick, setPick] = useState<{ side: "left" | "right"; id: string } | null>(null);
-  const [flash, setFlash] = useState<string[]>([]);
-  const solved = useRef(false);
+  const [board, setBoard] = useState<MatchBoard>(freshMatchBoard);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function taken(id: string): boolean {
-    return locked[id] != null || Object.values(locked).includes(id);
-  }
+  // Two match exercises can sit next to each other. Without a reset, the solved
+  // latch from the first board stays mounted and every tile on the next one ignores the press.
+  useEffect(() => {
+    setBoard(freshMatchBoard());
+    return () => {
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+    };
+  }, [challenge.id]);
 
   function tap(side: "left" | "right", id: string) {
-    if (solved.current || taken(id)) return;
-    if (!pick || pick.side === side) {
-      setPick({ side, id });
-      setFlash([]);
-      return;
+    const next = tapMatchTile(board, answer, side, id);
+    if (next === board) return;
+    setBoard(next);
+    if (next.flash.length) {
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => {
+        setBoard((current) => (current.flash.length ? { ...current, flash: [] } : current));
+      }, 420);
     }
-    const result = applyMatchTap(answer, locked, pick.id, id);
-    setPick(null);
-    if (!result.correct) {
-      setFlash([pick.id, id]);
-      setTimeout(() => setFlash([]), 420);
-      return;
-    }
-    setLocked(result.locked);
-    setFlash([]);
-    if (result.done) {
-      solved.current = true;
-      onSolved(result.locked);
-    }
+    if (next.solved && !board.solved) onSolved(next.locked);
   }
 
   function tile(side: "left" | "right", id: string) {
-    const held = pick?.side === side && pick.id === id;
-    const done = taken(id);
-    const bad = flash.includes(id);
+    const held = board.pick?.side === side && board.pick.id === id;
+    const done = board.locked[id] != null || Object.values(board.locked).includes(id);
+    const bad = board.flash.includes(id);
     const border = done ? palette.correct : bad ? palette.incorrect : held ? palette.indigo : palette.line;
     const fill = done ? palette.correctBg : bad ? palette.incorrectBg : held ? palette.selectedBg : palette.paper;
     return (

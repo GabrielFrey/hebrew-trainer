@@ -670,6 +670,37 @@ export function applyMatchTap(
   return { locked: next, correct: true, done };
 }
 
+export type MatchSide = "left" | "right";
+
+/** What the learner has selected on a match board. A solved board ignores every later tap. */
+export type MatchBoard = {
+  locked: Record<string, string>;
+  pick: { side: MatchSide; id: string } | null;
+  flash: string[];
+  solved: boolean;
+};
+
+export function freshMatchBoard(): MatchBoard {
+  return { locked: {}, pick: null, flash: [], solved: false };
+}
+
+function tileTaken(locked: Record<string, string>, id: string): boolean {
+  return locked[id] != null || Object.values(locked).includes(id);
+}
+
+/**
+ * One tile press, the same rules the match grid uses.
+ * The first tile on a side only selects. The second tile, from the other side, locks a pair or flashes a miss.
+ * Returns the same board when the press cannot change anything, so a finished exercise cannot swallow the next one by accident: the player has to start from freshMatchBoard.
+ */
+export function tapMatchTile(board: MatchBoard, answer: Record<string, string>, side: MatchSide, id: string): MatchBoard {
+  if (board.solved || tileTaken(board.locked, id)) return board;
+  if (!board.pick || board.pick.side === side) return { ...board, pick: { side, id }, flash: [] };
+  const result = applyMatchTap(answer, board.locked, board.pick.id, id);
+  if (!result.correct) return { ...board, pick: null, flash: [board.pick.id, id] };
+  return { locked: result.locked, pick: null, flash: [], solved: result.done };
+}
+
 export function expectedText(challenge: LessonChallenge, lang: string): string | null {
   if (challenge.kind === "wordBank") return (challenge.solution || []).join(" ");
   if (challenge.kind === "freeInput") return challenge.hebrewNikud || challenge.hebrewClean || null;
