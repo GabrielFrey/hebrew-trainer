@@ -299,7 +299,7 @@ def _script_lessons() -> list[dict]:
         "cefr": "A1",
         "prerequisites": ["script-lookalikes"],
         "sort": 6,
-        "title": _loc("Dagesh and cursive", "Дагеш и рукопись", "דגש וכתב יד"),
+        "title": _loc("Dagesh and cursive", "Дагеш и рукописные буквы", "דגש וכתב יד"),
         "objective": _loc("Spot dagesh and know print vs cursive exist.", "Видеть дагеш и знать, что есть ктав яд.", "לזהות דגש ולהכיר כתב יד."),
         "explanation": _loc(
             "A dagesh is a dot in a letter. Tracing uses a canvas; cursive font is not vendored yet so strokes are labeled print-first.",
@@ -349,7 +349,7 @@ def _script_lessons() -> list[dict]:
             "cefr": "pre-A1",
             "prerequisites": ["script-mem-tav"],
             "sort": 4,
-            "title": _loc("Final letters", "Конечные буквы", "אותיות סופיות"),
+            "title": _loc("Final letters", "Буквы в конце слова", "אותיות סופיות"),
             "objective": _loc("Use ךםןףץ at the end of a word.", "Ставить ךםןףץ в конце слова.", "להשתמש ב־ךםןףץ."),
             "explanation": _loc(
                 "Five letters change shape at the end of a word. Grading is strict: a non-final form is not accepted.",
@@ -402,7 +402,7 @@ def _grammar_lessons() -> list[dict]:
             "cefr": "A1",
             "prerequisites": ["grammar-gender"],
             "sort": 11,
-            "title": _loc("The definite article", "Определённый артикль", "ה הידיעה"),
+            "title": _loc("The definite article", "Артикль ה", "ה הידיעה"),
             "objective": _loc("Add ה־ to make a noun definite.", "Ставить ה־ для определённости.", "להוסיף ה הידיעה."),
             "explanation": _loc(
                 "Hebrew attaches הַ to the noun: סֵפֶר → הַסֵּפֶר. There is no separate word for 'the'.",
@@ -426,7 +426,7 @@ def _grammar_lessons() -> list[dict]:
             "cefr": "A1",
             "prerequisites": ["grammar-definite"],
             "sort": 12,
-            "title": _loc("Adjective agreement", "Согласование прилагательных", "התאם תואר"),
+            "title": _loc("Adjective agreement", "Род прилагательных", "התאם תואר"),
             "objective": _loc("Make adjectives agree in gender and number.", "Согласовать прилагательное в роде и числе.", "להתאים תואר לשם."),
             "explanation": _loc(
                 "The adjective follows the noun and copies gender/number: יֶלֶד גָּדוֹל, יַלְדָּה גְּדוֹלָה.",
@@ -483,7 +483,7 @@ def _grammar_lessons() -> list[dict]:
             "cefr": "A1",
             "prerequisites": ["grammar-pronouns"],
             "sort": 14,
-            "title": _loc("The shoresh", "Корень (шореш)", "השורש"),
+            "title": _loc("The shoresh", "Корень слова", "השורש"),
             "objective": _loc("Identify a three-letter root in related words.", "Видеть трёхбуквенный корень.", "לזהות שורש בני שלוש אותיות."),
             "explanation": _loc(
                 "Hebrew words are built on a shoresh. כ־ת־ב appears in כתב, מכתב, לכתוב.",
@@ -518,7 +518,7 @@ def _grammar_lessons() -> list[dict]:
             "cefr": "A1",
             "prerequisites": ["roots-shoresh"],
             "sort": 15,
-            "title": _loc("Pa'al present", "Пааль, настоящее", "קל בהווה"),
+            "title": _loc("Pa'al present", "Пааль: настоящее", "קל בהווה"),
             "objective": _loc("Conjugate כותב / כותבת / כותבים / כותבות.", "Спрягать כותב–כותבות.", "לשנות כותב/כותבת/כותבים/כותבות."),
             "explanation": _loc(
                 "Pa'al (קל) present uses a participle: כּוֹתֵב, כּוֹתֶבֶת, כּוֹתְבִים, כּוֹתְבוֹת.",

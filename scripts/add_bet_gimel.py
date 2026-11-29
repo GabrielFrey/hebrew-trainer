@@ -146,8 +146,8 @@ STAGES = {
 }
 
 GATE_META = {
-    "elementary": ("Bet gate", "Врата бета", "Mixed review of Bet vocabulary and verbs.", "Смешанная проверка уровня бет.", "Pass at 80% to open Gimel.", "80% открывают гимель."),
-    "intermediate": ("Gimel gate", "Врата гимеля", "Mixed review of Gimel vocabulary and verbs.", "Смешанная проверка уровня гимель.", "Pass at 80% to open Dalet.", "80% открывают далет."),
+    "elementary": ("Bet gate", "Проверка: Бет", "Mixed review of Bet vocabulary and verbs.", "Смешанная проверка уровня бет.", "Pass at 80% to open Gimel.", "80% открывают гимель."),
+    "intermediate": ("Gimel gate", "Проверка: Гимель", "Mixed review of Gimel vocabulary and verbs.", "Смешанная проверка уровня гимель.", "Pass at 80% to open Dalet.", "80% открывают далет."),
 }
 
 

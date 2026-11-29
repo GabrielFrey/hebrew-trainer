@@ -1,11 +1,14 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { I18nManager, Pressable, Text, View } from "react-native";
+import { I18nManager, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
 import { useShellScroll } from "@/components/Shell";
 import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
+import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
+import { layoutPath, type PathLayoutItem } from "@/lib/path-layout";
+import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { usePalette } from "@/lib/theme";
 
 type NodeState = "locked" | "available" | "current" | "completed";
@@ -17,17 +20,13 @@ function nodeState(node: PathNode, currentSlug: string | null): NodeState {
   return "available";
 }
 
-function trailD(points: Array<{ x: number; y: number }>): string {
-  if (!points.length) return "";
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    const cx = (a.x + b.x) / 2;
-    const cy = (a.y + b.y) / 2;
-    d += ` Q ${cx - (b.y - a.y) * 0.16} ${cy + (b.x - a.x) * 0.1} ${b.x} ${b.y}`;
-  }
-  return d;
+function nodeWord(node: PathNode, currentSlug: string | null, lang: UiLang): string {
+  const state = nodeState(node, currentSlug);
+  const gate = node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary";
+  if (state === "completed") return t(lang, "path.completed");
+  if (state === "current") return t(lang, "path.current");
+  if (state === "available") return t(lang, gate ? "path.testOut" : "path.available");
+  return t(lang, "path.locked");
 }
 
 export function LearningPath({
@@ -42,30 +41,37 @@ export function LearningPath({
   const palette = usePalette();
   const rtl = I18nManager.isRTL || lang === "he";
   const scroll = useShellScroll();
+  const screenW = useWindowDimensions().width;
+  const trailWidth = Math.max(280, Math.min(screenW - 32, 560));
   const [forced, setForced] = useState<Record<string, boolean>>({});
+  const [measured, setMeasured] = useState<Record<string, number>>({});
   const containsCurrent = (stage: PathStage) =>
     Boolean(currentSlug && (stage.nodes.some((n) => n.slug === currentSlug) || stage.checkpoint?.slug === currentSlug));
   const expanded = (stage: PathStage) => forced[stage.id] ?? containsCurrent(stage);
-  const width = 320;
   let offset = 0;
   const layout = stages.map((stage) => {
     const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
     const items = expanded(stage) ? all : [];
-    const step = 132;
-    const height = items.length ? items.length * step + 88 + (stage.planned_count ? 28 : 0) : 0;
+    const specs: PathLayoutItem[] = items.map((node) => ({
+      id: node.slug,
+      title: loc(node.title, lang),
+      subtitle: PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en,
+      status: node.slug === currentSlug ? nodeWord(node, currentSlug, lang) : undefined,
+      current: node.slug === currentSlug,
+      gate: node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary",
+      measured: measured[node.slug],
+    }));
+    const trail = layoutPath(specs, trailWidth, rtl);
+    const extra = stage.planned_count ? 28 : 0;
+    const height = items.length ? trail.height + extra : 0;
     const y0 = offset;
     offset += height + 24;
-    const points = items.map((_, i) => {
-      const y = 70 + i * step;
-      const wave = Math.sin(i * 0.95 + 0.4) * 72;
-      return { x: width / 2 + wave * (rtl ? -1 : 1), y };
-    });
-    return { stage, items, height, y0, points, step };
+    return { stage, items, height, y0, trail };
   });
   const currentY = useMemo(() => {
     for (const block of layout) {
-      const idx = block.items.findIndex((n) => n.slug === currentSlug);
-      if (idx >= 0) return block.y0 + block.points[idx].y;
+      const node = block.trail.nodes.find((n) => n.id === currentSlug);
+      if (node) return block.y0 + node.y;
     }
     return 0;
   }, [layout, currentSlug]);
@@ -76,7 +82,7 @@ export function LearningPath({
 
   return (
     <View testID="path-trail" style={{ gap: 18 }}>
-      {layout.map(({ stage, items, height, points }) => {
+      {layout.map(({ stage, items, height, trail }) => {
         const done = stage.progress.completed;
         const total = Math.max(1, stage.progress.published);
         const pct = Math.round((done / total) * 100);
@@ -133,30 +139,43 @@ export function LearningPath({
               </Pressable>
             </View>
             <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
-              <Svg width={width} height={height} style={{ position: "absolute", inset: 0 }}>
+              <Svg width={trailWidth} height={height} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
                 <Path
-                  d={trailD(points)}
+                  d={trail.line}
                   fill="none"
                   stroke={palette.line}
-                  strokeWidth={6}
+                  strokeWidth={4}
                   strokeLinecap="round"
                   strokeDasharray={stage.open ? undefined : "10 12"}
                 />
               </Svg>
-              {items.map((node, i) => (
-                <View
-                  key={node.slug}
-                  style={{
-                    position: "absolute",
-                    left: points[i].x - 56,
-                    top: points[i].y - 48,
-                    width: 112,
-                    alignItems: "center",
-                  }}
-                >
-                  <TrailNode node={node} currentSlug={currentSlug} lang={lang} />
-                </View>
-              ))}
+              {items.map((node, i) => {
+                const box = trail.nodes[i];
+                if (!box) return null;
+                return (
+                  <View
+                    key={node.slug}
+                    onLayout={(event) => {
+                      const next = Math.ceil(event.nativeEvent.layout.height);
+                      setMeasured((prev) => {
+                        const was = prev[node.slug];
+                        if (was != null && Math.abs(was - next) <= 1) return prev;
+                        return { ...prev, [node.slug]: next };
+                      });
+                    }}
+                    style={{
+                      position: "absolute",
+                      left: box.x - box.labelWidth / 2,
+                      top: box.top,
+                      width: box.labelWidth,
+                      alignItems: "center",
+                      zIndex: 1,
+                    }}
+                  >
+                    <TrailNode node={node} currentSlug={currentSlug} lang={lang} />
+                  </View>
+                );
+              })}
               {stage.planned_count > 0 ? (
                 <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 13 }}>
                   ··· {tp(lang, "path.morePlanned", stage.planned_count)}
@@ -183,23 +202,14 @@ function TrailNode({
   const state = nodeState(node, currentSlug);
   const gate = node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary";
   const open = state !== "locked";
-  const word =
-    state === "completed"
-      ? t(lang, "path.completed")
-      : state === "current"
-        ? t(lang, "path.current")
-        : state === "available"
-          ? gate
-            ? t(lang, "path.testOut")
-            : t(lang, "path.available")
-          : t(lang, "path.locked");
-  const icon = state === "completed" ? "♛" : gate ? "🏆" : state === "locked" ? "🔒" : "●";
+  const word = nodeWord(node, currentSlug, lang);
+  const subtitle = PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en;
   // Colour rule: olive = the next thing to do, gold = achieved / tests, indigo = open, grey = locked. Rust is kept for errors.
   const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (gate ? palette.gold : palette.indigo) : palette.line;
   const fill = state === "current" ? palette.olive : open ? palette.paper : palette.sandDeep;
   return (
-    <View>
-      {state === "current" ? <BitiMascot size={48} mood="idle" lang={lang} /> : <View style={{ height: 20 }} />}
+    <View style={{ width: "100%", alignItems: "center" }}>
+      {state === "current" ? <BitiMascot size={48} mood="idle" lang={lang} /> : null}
       <Pressable
         testID={`path-${node.slug}`}
         accessibilityRole="button"
@@ -223,11 +233,14 @@ function TrailNode({
           {gate && state !== "completed" ? "🏆" : state === "completed" ? "✓" : state === "locked" ? "🔒" : "★"}
         </Text>
       </Pressable>
-      <Text numberOfLines={2} style={{ textAlign: "center", fontSize: 13, lineHeight: 17, color: open ? palette.ink : palette.inkSoft, marginTop: 6, fontWeight: state === "current" ? "700" : "500", width: 112, alignSelf: "center", backgroundColor: palette.sand, borderRadius: 8, paddingHorizontal: 4 }}>
-        {loc(node.title, lang)}
+      <Text style={{ textAlign: "center", fontSize: 13, lineHeight: 18, color: open ? palette.ink : palette.inkSoft, marginTop: 6, fontWeight: state === "current" ? "700" : "500", alignSelf: "stretch" }}>
+        {isolateHebrew(loc(node.title, lang))}
       </Text>
+      {subtitle ? (
+        <Text style={{ textAlign: "center", fontSize: 12, lineHeight: 18, color: palette.inkSoft, alignSelf: "stretch" }}>{isolateHebrew(subtitle)}</Text>
+      ) : null}
       {state === "current" ? (
-        <Text style={{ textAlign: "center", fontSize: 13, color: palette.olive, fontWeight: "700" }}>{word}</Text>
+        <Text style={{ textAlign: "center", fontSize: 13, lineHeight: 18, color: palette.olive, fontWeight: "700", alignSelf: "stretch" }}>{word}</Text>
       ) : null}
     </View>
   );
