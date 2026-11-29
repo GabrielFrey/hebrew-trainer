@@ -146,7 +146,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
     return audio ? { ...row, audio } : row;
   });
   return buildLessonScript(
-    { slug: spec.slug, kind: spec.kind, vocabulary, exercises: spec.exercises },
+    { slug: spec.slug, level: spec.level, kind: spec.kind, vocabulary, exercises: spec.exercises },
     { pool, slang: extras.slang, family: extras.family, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
   );
 }
@@ -493,6 +493,10 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       if (!challenge) throw new Error("exercise_missing");
       const existing = attempt.results[reviewId];
       if (existing?.result === "correct") return { grade: existing, replayed: true, hearts: session.user.hearts, combo: attempt.combo } as T;
+      if (!challenge.graded) {
+        const seen = { result: "seen", score: 0, rule_ids: ["seen"], diff: [], normalized_answer: "", hint_level_applied: 0 };
+        return { grade: seen, replayed: false, hearts: session.user.hearts, combo: attempt.combo, bonus: 0, expected: null } as T;
+      }
       const answerMode: AnswerMode = body.answer_mode === "latin" ? "latin" : "he";
       const grade = gradeChallenge(challenge, { value: body.value, pairs: body.pairs as Record<string, string> | undefined, answer_mode: answerMode });
       const firstTry = attempt.first?.[reviewId] == null;

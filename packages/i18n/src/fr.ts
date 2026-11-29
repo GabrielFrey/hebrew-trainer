@@ -344,6 +344,7 @@ export const fr = {
     check: "Vérifier",
     checking: "Vérification…",
     continue: "Continuer",
+    next: "Suivant",
     correct: "Correct",
     incorrect: "Pas tout à fait",
     combo: "Série ×{n}",

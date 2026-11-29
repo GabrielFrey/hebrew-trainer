@@ -23,6 +23,8 @@ const PAIRS: Array<[string, string, number]> = [
   ["ink", "correctBg", 4.5],
   ["ink", "incorrectBg", 4.5],
   ["ink", "almostBg", 4.5],
+  ["ink", "selectedBg", 4.5],
+  ["indigo", "selectedBg", 3],
   ["correct", "correctBg", 4.5],
   ["incorrect", "incorrectBg", 4.5],
   ["almost", "almostBg", 4.5],

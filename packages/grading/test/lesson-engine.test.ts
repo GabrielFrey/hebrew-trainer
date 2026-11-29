@@ -9,6 +9,7 @@ import { applyLessonMigration } from "../../../apps/mobile/lib/lesson-migration.
 import {
   ENGINE_MAX,
   ENGINE_MIN,
+  applyMatchTap,
   buildLessonScript,
   challengeIssues,
   engineAccuracy,
@@ -115,7 +116,7 @@ test("passed lessons migrate onto split slugs without touching a weaker score", 
 test("a meaning question shows the Hebrew word and answers in the UI language", () => {
   const spec = lesson("gimel-verbs-past-1");
   assert.ok(spec);
-  assert.equal(spec.level, "intermediate");
+  assert.equal(spec.level, "beginner");
   const script = buildLessonScript(spec);
   assert.ok(script);
   const mean = script.find((item) => item.kind === "multipleChoice" && item.direction === "gloss");
@@ -170,6 +171,16 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
       }
       assert.equal(words.has(String(word.unpointed)), false, `${row.level} ${word.unpointed}`);
       words.add(String(word.unpointed));
+      if (row.level !== "beginner") assert.notEqual(word.tense, "past", `${row.slug} ${word.unpointed}`);
+    }
+    if (row.level === "elementary") {
+      assert.ok(row.vocabulary.some((word) => word.tense === "future" || word.tense === "present" || word.example_he), row.slug);
+    }
+    if (row.level === "intermediate" || row.level === "upper") {
+      const rich = row.vocabulary.some(
+        (word) => (word.binyan && word.binyan !== "paal") || word.construction === "smichut" || (word.example_he && String(word.example_he).split(/\s+/).length >= 6),
+      );
+      assert.ok(rich, row.slug);
     }
     seen.set(row.level, words);
     const spec = full(row.slug);
@@ -181,7 +192,36 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     assert.equal(hebrewOutsideSources(script, spec).length, 0, row.slug);
   }
   const firstGimel = catalog.lessons.find((row) => row.level === "intermediate" && row.kind === "lesson");
-  assert.equal(firstGimel?.slug, "gimel-verbs-past-1");
+  assert.equal(firstGimel?.slug, "src-intermediate-1");
   const daily = catalog.lessons.find((row) => row.slug === "gimel-daily-1");
   assert.equal(daily?.level, "elementary");
+});
+
+test("a new word is not an answer, and pairs lock in either order in the UI language", () => {
+  const spec = lesson("gimel-verbs-past-1");
+  assert.ok(spec);
+  const script = buildLessonScript(spec);
+  assert.ok(script);
+  const intro = script.find((item) => item.kind === "newWord");
+  assert.ok(intro && intro.graded === false);
+  let state = startEngine(script.map((item) => item.id));
+  state = stepEngine(state, { type: "check", correct: true }, script);
+  assert.equal(state.first[intro.id], undefined);
+  assert.equal(state.combo, 0);
+  assert.equal(state.xp, 0);
+  const answer = { "א": "א", "ב": "ב", "ג": "ג" };
+  const wrong = applyMatchTap(answer, {}, "א", "ב");
+  assert.equal(wrong.correct, false);
+  assert.deepEqual(wrong.locked, {});
+  const fromRight = applyMatchTap(answer, {}, "ב", "ב");
+  assert.equal(fromRight.correct, true);
+  assert.equal(fromRight.locked["ב"], "ב");
+  const match = script.find((item) => item.kind === "matchPairs");
+  assert.ok(match?.pairs && match.labels && match.left && match.right);
+  const id = match.left[0];
+  assert.equal(match.pairs[id], id);
+  assert.ok(match.labels[id]?.ru);
+  assert.equal(/[\u0590-\u05FF]/.test(match.labels[id].ru || ""), false);
+  const locked = applyMatchTap(match.pairs, {}, match.right[0], match.left.find((item) => item === match.right[0]) || match.right[0]);
+  assert.equal(locked.correct, true);
 });

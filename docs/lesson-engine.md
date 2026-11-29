@@ -31,6 +31,8 @@ Inside a generated lesson, only a slice of the items became an exercise (about f
 
 State machine: `answering` → `checking` → `feedbackShown` → `completed`. A wrong challenge is moved to the end. Complete is refused until every graded challenge has a correct latest answer. Accuracy is first-try correct / graded. Combo XP is +5 at 3, +10 at 5, +15 at 10, banked on the attempt and awarded only if the lesson passes.
 
+A new-word card is not an answer. It shows the word, the gloss, and the root when one is known, then a neutral Next. It is not submitted, it does not open the correct/incorrect sheet, and it is left out of the first-try record, the combo, and the lesson accuracy. Match pairs keep their answer key on the device: tap either column first, a correct pair locks, a wrong pair flashes and clears, and the lesson submits once every pair is locked. The right-hand label follows the UI language. Past-tense citation forms stay in Alef. Bet teaches pa'al future (then pa'al present and short sentences if the future list is short). Gimel and Dalet teach futures of the other binyanim, and Dalet also teaches construct forms. The feedback sheet plays a one-second transform of the existing Biti mascot; Reduce Motion holds a still pose. The phone tab bar draws a glass drop that stretches between tabs on two springs. iOS 26 uses Liquid Glass for that drop; other platforms use the sand and indigo tokens. Reduce Motion snaps.
+
 Niqqud hides when that word's FSRS stability is at least 4. A long press shows it. The root line appears only when the published vocabulary has a root and at least two other verified words share it. Street / Ulpan appears only when one slang item has the same English and Russian gloss.
 
 ## Integration

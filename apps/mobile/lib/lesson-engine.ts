@@ -49,7 +49,10 @@ export type LessonChallenge = {
   solution?: string[];
   left?: string[];
   right?: string[];
+  /** Stable id → id. The device keeps this for match pairs so a tap can lock or flash immediately. */
   pairs?: Record<string, string>;
+  /** Gloss for each match id, in the UI languages. The right column renders this, not the id. */
+  labels?: Record<string, Record<string, string>>;
   cloze?: { before: string; after: string; line: string };
   lines?: Array<{ speaker?: string; he: string }>;
   /** gloss: Hebrew stimulus, answers in the UI language. hebrew: Hebrew options, the prompt names the task. */
@@ -385,16 +388,30 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
     return { id, kind: "wordBank", graded: true, prompt, bank: shuffle(bank, rand), solution, accepted: solution };
   }
   if (type === "match" || type === "match_tap") {
-    const pairs = (ex.pairs as Record<string, string>) || {};
-    const keys = Object.keys(pairs);
+    const raw = (ex.pairs as Record<string, string>) || {};
+    const byLang = (ex.pairs_by_lang as Record<string, Record<string, string>>) || {};
+    const keys = Object.keys(raw);
     if (keys.length < 3) return null;
+    const labels: Record<string, Record<string, string>> = {};
+    const pairs: Record<string, string> = {};
+    for (const key of keys) {
+      pairs[key] = key;
+      const label: Record<string, string> = {};
+      for (const lang of LANGS) {
+        const value = byLang[lang]?.[key] || (lang === "en" ? raw[key] : "");
+        if (value) label[lang] = String(value);
+      }
+      if (!label.en && raw[key]) label.en = String(raw[key]);
+      labels[key] = label;
+    }
     return {
       id,
       kind: "matchPairs",
       graded: true,
       prompt: prompt.en ? prompt : PROMPT.match,
       left: shuffle(keys, rand),
-      right: shuffle(keys.map((key) => pairs[key]), rand),
+      right: shuffle(keys, rand),
+      labels,
       pairs,
     };
   }
@@ -554,14 +571,17 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   }
   if (words.length >= 4) {
     const pair = words.slice(0, 4);
-    const pairs = Object.fromEntries(pair.map((row) => [rowPointed(row), row.en || row.ru || rowHe(row)]));
+    const ids = pair.map(rowPointed);
+    const pairs = Object.fromEntries(ids.map((id) => [id, id]));
+    const labels = Object.fromEntries(pair.map((row) => [rowPointed(row), gloss(row)]));
     out.push({
       id: `v2:${lesson.slug}:match:1`,
       kind: "matchPairs",
       graded: true,
       prompt: PROMPT.match,
-      left: shuffle(Object.keys(pairs), rand),
-      right: shuffle(Object.values(pairs), rand),
+      left: shuffle(ids, rand),
+      right: shuffle([...ids], rand),
+      labels,
       pairs,
     });
   }
@@ -616,8 +636,32 @@ export function publicChallenge(challenge: LessonChallenge): LessonChallenge {
   const copy: LessonChallenge = { ...challenge };
   delete copy.accepted;
   delete copy.solution;
-  delete copy.pairs;
+  if (copy.kind !== "matchPairs") delete copy.pairs;
   return copy;
+}
+
+/** Gloss shown on the right-hand tile. Russian when the UI is Russian, English only when that gloss is missing. */
+export function matchLabel(labels: Record<string, string> | undefined, lang: string): string {
+  if (!labels) return "";
+  return labels[lang] || labels.en || labels.ru || "";
+}
+
+/**
+ * Tap one tile from each column, in either order.
+ * A correct pair locks. A wrong pair leaves the board unchanged so the UI can flash it.
+ */
+export function applyMatchTap(
+  answer: Record<string, string>,
+  locked: Record<string, string>,
+  a: string,
+  b: string,
+): { locked: Record<string, string>; correct: boolean; done: boolean } {
+  const key = answer[a] === b ? a : answer[b] === a ? b : "";
+  const doneNow = () => Object.keys(answer).length > 0 && Object.keys(answer).every((id) => locked[id] === answer[id]);
+  if (!key || locked[key]) return { locked, correct: false, done: doneNow() };
+  const next = { ...locked, [key]: answer[key] };
+  const done = Object.keys(answer).every((id) => next[id] === answer[id]);
+  return { locked: next, correct: true, done };
 }
 
 export function expectedText(challenge: LessonChallenge, lang: string): string | null {
@@ -700,7 +744,7 @@ export function stepEngine(
     const graded = Boolean(spec?.graded);
     const correct = graded ? event.correct : true;
     const firstTry = state.first[current] == null;
-    const first = firstTry ? { ...state.first, [current]: correct ? "correct" : "incorrect" } : state.first;
+    const first = graded && firstTry ? { ...state.first, [current]: correct ? "correct" : "incorrect" } : state.first;
     const scored = graded ? scoreAnswer(state, correct, firstTry && correct) : { combo: state.combo, xp: state.xp, bonus: 0 };
     return {
       ...state,
@@ -808,6 +852,7 @@ export function hebrewOutsideSources(challenges: LessonChallenge[], lesson: Engi
     challenge.bank?.forEach(check);
     challenge.solution?.forEach(check);
     challenge.left?.forEach(check);
+    challenge.right?.forEach(check);
     challenge.choices?.forEach((choice) => check(choice.he));
     challenge.lines?.forEach((line) => check(line.he));
     check(challenge.cloze?.before);
@@ -871,9 +916,14 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   if (challenge.kind === "matchPairs") {
     const left = challenge.left || [];
     const right = challenge.right || [];
+    const labels = challenge.labels || {};
     if (left.length < 3 || left.length !== right.length) issues.push("pairs are uneven");
     if (left.some((item) => !HEBREW_LETTER.test(item))) issues.push("pair side is not Hebrew");
-    if (right.some((item) => HEBREW_LETTER.test(item))) issues.push("pair gloss is Hebrew");
+    if (right.some((id) => {
+      const glossText = labels[id]?.en || labels[id]?.ru || "";
+      return !glossText.trim() || HEBREW_LETTER.test(glossText);
+    })) issues.push("pair gloss is Hebrew");
+    if (!challenge.pairs || Object.keys(challenge.pairs).length !== left.length) issues.push("pairs are missing");
   }
   if (challenge.kind === "clozeDialogue") {
     const correct = choices.find((choice) => (challenge.accepted || []).includes(choice.id));

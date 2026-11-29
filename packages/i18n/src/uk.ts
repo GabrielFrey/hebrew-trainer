@@ -344,6 +344,7 @@ export const uk = {
     check: "Перевірити",
     checking: "Перевіряємо…",
     continue: "Далі",
+    next: "Далі",
     correct: "Правильно",
     incorrect: "Не зовсім",
     combo: "Серія ×{n}",

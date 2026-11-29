@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, Text, Vibration, View } from "react-native";
+import { BitiReaction } from "@/components/BitiReaction";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { AudioButton } from "@/components/AudioButton";
@@ -13,7 +14,9 @@ import { playAudio } from "@/lib/audio";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import {
+  applyMatchTap,
   engineProgress,
+  matchLabel,
   nikudFaded,
   startEngine,
   stepEngine,
@@ -68,7 +71,6 @@ export function LessonEngine({
   const [typed, setTyped] = useState("");
   const [bank, setBank] = useState<string[]>([]);
   const [pairs, setPairs] = useState<Record<string, string>>({});
-  const [armed, setArmed] = useState<string | null>(null);
   const [xray, setXray] = useState(false);
   const [street, setStreet] = useState(false);
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -97,21 +99,42 @@ export function LessonEngine({
     setTyped("");
     setBank([]);
     setPairs({});
-    setArmed(null);
     setXray(false);
     setStreet(false);
     setGrade(null);
     setExpected(null);
   }
 
-  async function check() {
-    if (!current || !attempt || busy || state.phase !== "answering") return;
+  async function finishLesson() {
+    if (!attempt) return;
+    setBusy(true);
+    try {
+      const res = await api<Done>(`/attempts/${attempt}/complete`, { method: "POST" });
+      setDone(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, "lesson.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function advanceIntro() {
+    if (!current || current.kind !== "newWord" || state.phase !== "answering") return;
+    const checked = stepEngine(state, { type: "check", correct: true }, challenges);
+    const shown = stepEngine(checked, { type: "show" }, challenges);
+    const next = stepEngine(shown, { type: "continue" }, challenges);
+    setState(next);
+    resetAnswer();
+    if (next.phase === "completed") void finishLesson();
+  }
+
+  async function check(matchOverride?: Record<string, string>) {
+    if (!current || !attempt || busy || state.phase !== "answering" || current.kind === "newWord") return;
     setBusy(true);
     try {
       const payload: Record<string, unknown> = { exercise_id: current.id, answer_mode: "he" };
-      if (current.kind === "newWord") payload.value = "seen";
-      else if (current.kind === "wordBank") payload.value = bank;
-      else if (current.kind === "matchPairs") payload.pairs = pairs;
+      if (current.kind === "wordBank") payload.value = bank;
+      else if (current.kind === "matchPairs") payload.pairs = matchOverride || pairs;
       else if (current.kind === "freeInput") payload.value = typed;
       else payload.value = choice;
       const res = await api<{ grade: Grade; expected?: string | null; bonus?: number }>(`/attempts/${attempt}/submit`, {
@@ -140,16 +163,7 @@ export function LessonEngine({
     const next = stepEngine(state, { type: "continue" }, challenges);
     setState(next);
     resetAnswer();
-    if (next.phase !== "completed" || !attempt) return;
-    setBusy(true);
-    try {
-      const res = await api<Done>(`/attempts/${attempt}/complete`, { method: "POST" });
-      setDone(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t(lang, "lesson.error"));
-    } finally {
-      setBusy(false);
-    }
+    if (next.phase === "completed") void finishLesson();
   }
 
   const width = bar.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
@@ -200,7 +214,16 @@ export function LessonEngine({
         ) : null}
         {current.kind === "newWord" ? <NewWordCard challenge={current} showPoints={showPoints} translit={translit} lang={lang} street={street} setStreet={setStreet} onXray={setXray} faded={faded} /> : null}
         {current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue" ? (
-          <ChoiceList challenge={current} choice={choice} setChoice={setChoice} lang={lang} showPoints={showPoints} />
+          <ChoiceList
+            challenge={current}
+            choice={choice}
+            setChoice={setChoice}
+            lang={lang}
+            showPoints={showPoints}
+            revealed={state.phase === "feedbackShown"}
+            correct={state.phase === "feedbackShown" ? Boolean(sheetOk) : null}
+            expected={expected}
+          />
         ) : null}
         {current.kind === "listening" ? (
           <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
@@ -211,7 +234,17 @@ export function LessonEngine({
           </View>
         ) : null}
         {current.kind === "wordBank" ? <WordBank challenge={current} bank={bank} setBank={setBank} showPoints={showPoints} /> : null}
-        {current.kind === "matchPairs" ? <MatchGrid challenge={current} pairs={pairs} setPairs={setPairs} armed={armed} setArmed={setArmed} showPoints={showPoints} /> : null}
+        {current.kind === "matchPairs" ? (
+          <MatchGrid
+            challenge={current}
+            lang={lang}
+            showPoints={showPoints}
+            onSolved={(locked) => {
+              setPairs(locked);
+              void check(locked);
+            }}
+          />
+        ) : null}
         {current.kind === "freeInput" ? <HebrewKeyboard value={typed} onChange={setTyped} /> : null}
         {current.kind === "clozeDialogue" && current.lines ? (
           <View style={{ gap: 6 }}>
@@ -229,15 +262,16 @@ export function LessonEngine({
           testID="engine-check"
           accessibilityRole="button"
           disabled={!ready || busy}
-          onPress={() => void check()}
+          onPress={() => void (current.kind === "newWord" ? advanceIntro() : check())}
           style={{ minHeight: 48, borderRadius: 999, justifyContent: "center", backgroundColor: ready ? palette.olive : palette.sandDeep }}
         >
-          <Text style={{ textAlign: "center", fontWeight: "700", color: ready ? palette.sand : palette.ink }}>{current.kind === "newWord" ? t(lang, "engine.continue") : t(lang, "engine.check")}</Text>
+          <Text style={{ textAlign: "center", fontWeight: "700", color: ready ? palette.sand : palette.ink }}>{current.kind === "newWord" ? t(lang, "engine.next") : t(lang, "engine.check")}</Text>
         </Pressable>
       ) : null}
       {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
       {state.phase === "feedbackShown" && grade ? (
         <View testID="engine-feedback" style={{ borderRadius: 28, padding: 16, gap: 8, backgroundColor: sheetOk ? palette.correctBg : palette.incorrectBg }}>
+          <BitiReaction correct={Boolean(sheetOk)} lang={lang} />
           <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "700" }}>{sheetOk ? t(lang, "engine.correct") : t(lang, "engine.incorrect")}</Text>
           {state.lastBonus > 0 ? <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.bonus", { xp: state.lastBonus })}</Text> : null}
           {!sheetOk && expected ? (
@@ -307,6 +341,16 @@ function NewWordCard({
       {challenge.example && !shown ? (
         <Text style={{ color: palette.inkSoft, writingDirection: "rtl", textAlign: "right" }}>{challenge.example.he}</Text>
       ) : null}
+      {challenge.shoresh ? (
+        <View testID="engine-shoresh" style={{ gap: 4, alignSelf: "stretch" }}>
+          <Text style={{ color: palette.ink, fontWeight: "700", textAlign: "center" }}>{t(lang, "engine.shoresh")}: {challenge.shoresh}</Text>
+          {challenge.shoreshFamily?.slice(0, 3).map((item) => (
+            <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
+              {item.he} · {item.label[lang] || item.label.en || item.label.ru}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       {challenge.audioUrl ? <AudioButton he={challenge.hebrewClean} lang={lang} /> : null}
       {faded ? <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "engine.xray")}</Text> : null}
       {challenge.slang ? (
@@ -331,12 +375,18 @@ function ChoiceList({
   setChoice,
   lang,
   showPoints,
+  revealed,
+  correct,
+  expected,
 }: {
   challenge: LessonChallenge;
   choice: string | null;
   setChoice: (id: string) => void;
   lang: UiLang;
   showPoints: boolean;
+  revealed: boolean;
+  correct: boolean | null;
+  expected: string | null;
 }) {
   const palette = usePalette();
   return (
@@ -344,18 +394,37 @@ function ChoiceList({
       {challenge.gender ? <Text style={{ color: palette.inkSoft }}>{challenge.gender === "f" ? t(lang, "engine.feminine") : t(lang, "engine.masculine")}</Text> : null}
       {(challenge.choices || []).map((item) => {
         const selected = choice === item.id;
+        const label = item.label?.[lang] || item.label?.en || item.label?.ru || "";
+        const isAnswer = item.he ? item.he === expected : label === expected;
+        const isRight = revealed && (correct ? selected : isAnswer);
+        const isWrong = revealed && selected && correct === false;
+        const border = isRight ? palette.correct : isWrong ? palette.incorrect : selected ? palette.indigo : palette.line;
+        const fill = isRight ? palette.correctBg : isWrong ? palette.incorrectBg : selected ? palette.selectedBg : palette.paper;
+        const mark = isWrong ? palette.incorrect : isRight ? palette.correct : palette.indigo;
         return (
           <Pressable
             key={item.id}
             accessibilityRole="button"
+            accessibilityState={{ selected, disabled: revealed }}
+            disabled={revealed}
             onPress={() => setChoice(item.id)}
-            style={{ minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderColor: selected ? palette.indigo : palette.line, backgroundColor: palette.paper, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 }}
+            style={{ minHeight: 52, borderRadius: 16, borderWidth: selected || isRight || isWrong ? 3 : 1.5, borderColor: border, backgroundColor: fill, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 }}
           >
+            <View
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                borderWidth: 2,
+                borderColor: selected || isRight || isWrong ? mark : palette.line,
+                backgroundColor: selected || isRight ? mark : "transparent",
+              }}
+            />
             <Text style={{ color: palette.indigo, width: 22 }}>{iconFor(item.icon)}</Text>
             {challenge.direction === "gloss" || challenge.kind === "listening" || !item.he ? (
-              <Text style={{ color: palette.ink, fontSize: 17, flex: 1 }}>{item.label?.[lang] || item.label?.en || item.label?.ru}</Text>
+              <Text style={{ color: palette.ink, fontSize: 17, flex: 1 }}>{label}</Text>
             ) : (
-              <HebrewText pointed={item.he} showNiqqud={showPoints} style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl" }}>
+              <HebrewText pointed={item.he} showNiqqud={showPoints} style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl", flex: 1 }}>
                 {item.he}
               </HebrewText>
             )}
@@ -413,49 +482,78 @@ function WordBank({
 
 function MatchGrid({
   challenge,
-  pairs,
-  setPairs,
-  armed,
-  setArmed,
+  lang,
   showPoints,
+  onSolved,
 }: {
   challenge: LessonChallenge;
-  pairs: Record<string, string>;
-  setPairs: (next: Record<string, string>) => void;
-  armed: string | null;
-  setArmed: (id: string | null) => void;
+  lang: UiLang;
   showPoints: boolean;
+  onSolved: (locked: Record<string, string>) => void;
 }) {
   const palette = usePalette();
-  const used = new Set(Object.values(pairs));
+  const answer = challenge.pairs || {};
+  const labels = challenge.labels || {};
+  const [locked, setLocked] = useState<Record<string, string>>({});
+  const [pick, setPick] = useState<{ side: "left" | "right"; id: string } | null>(null);
+  const [flash, setFlash] = useState<string[]>([]);
+  const solved = useRef(false);
+
+  function taken(id: string): boolean {
+    return locked[id] != null || Object.values(locked).includes(id);
+  }
+
+  function tap(side: "left" | "right", id: string) {
+    if (solved.current || taken(id)) return;
+    if (!pick || pick.side === side) {
+      setPick({ side, id });
+      setFlash([]);
+      return;
+    }
+    const result = applyMatchTap(answer, locked, pick.id, id);
+    setPick(null);
+    if (!result.correct) {
+      setFlash([pick.id, id]);
+      setTimeout(() => setFlash([]), 420);
+      return;
+    }
+    setLocked(result.locked);
+    setFlash([]);
+    if (result.done) {
+      solved.current = true;
+      onSolved(result.locked);
+    }
+  }
+
+  function tile(side: "left" | "right", id: string) {
+    const held = pick?.side === side && pick.id === id;
+    const done = taken(id);
+    const bad = flash.includes(id);
+    const border = done ? palette.correct : bad ? palette.incorrect : held ? palette.indigo : palette.line;
+    const fill = done ? palette.correctBg : bad ? palette.incorrectBg : held ? palette.selectedBg : palette.paper;
+    return (
+      <Pressable
+        key={`${side}-${id}`}
+        accessibilityRole="button"
+        disabled={done}
+        onPress={() => tap(side, id)}
+        style={{ minHeight: 48, minWidth: 0, borderRadius: 12, justifyContent: "center", paddingHorizontal: 8, paddingVertical: 6, backgroundColor: fill, borderWidth: held || done || bad ? 3 : 1.5, borderColor: border }}
+      >
+        {side === "left" ? (
+          <HebrewText pointed={id} showNiqqud={showPoints} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right", fontSize: 18, lineHeight: 28 }}>
+            {id}
+          </HebrewText>
+        ) : (
+          <Text style={{ color: palette.ink, fontSize: 16 }}>{matchLabel(labels[id], lang)}</Text>
+        )}
+      </Pressable>
+    );
+  }
+
   return (
     <View style={{ flexDirection: "row", gap: 12 }}>
-      <View style={{ flex: 1, gap: 8 }}>
-        {(challenge.left || []).map((he) => (
-          <Pressable key={he} accessibilityRole="button" onPress={() => setArmed(he)} style={{ minHeight: 44, borderRadius: 12, justifyContent: "center", paddingHorizontal: 8, backgroundColor: armed === he ? palette.sandDeep : palette.paper, borderWidth: 1, borderColor: palette.line }}>
-            <HebrewText pointed={he} showNiqqud={showPoints} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-              {he}
-            </HebrewText>
-          </Pressable>
-        ))}
-      </View>
-      <View style={{ flex: 1, gap: 8 }}>
-        {(challenge.right || []).map((label) => (
-          <Pressable
-            key={label}
-            accessibilityRole="button"
-            disabled={!armed || used.has(label)}
-            onPress={() => {
-              if (!armed) return;
-              setPairs({ ...pairs, [armed]: label });
-              setArmed(null);
-            }}
-            style={{ minHeight: 44, borderRadius: 12, justifyContent: "center", paddingHorizontal: 8, backgroundColor: used.has(label) ? palette.sandDeep : palette.paper, borderWidth: 1, borderColor: palette.line }}
-          >
-            <Text style={{ color: palette.ink }}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 8 }}>{(challenge.left || []).map((id) => tile("left", id))}</View>
+      <View style={{ flex: 1, minWidth: 0, gap: 8 }}>{(challenge.right || []).map((id) => tile("right", id))}</View>
     </View>
   );
 }
