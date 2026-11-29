@@ -1,6 +1,7 @@
 import { drainQueue } from "./offline";
 import { apiHostLabel, defaultApiBase } from "./api-host";
 import { canServeLocally, localHandle } from "./local-api";
+import { applyUiLanguage } from "./ui-language";
 import { t } from "./i18n";
 import { loadSession, loadToken, peekSession, saveSession, saveToken, newId } from "./session";
 
@@ -221,6 +222,22 @@ export async function replayOffline(): Promise<void> {
   } catch {
     /* stay queued */
   }
+}
+
+/** Switch the interface language without creating a new session or touching progress. */
+export async function updateUiLanguage(lang: string): Promise<User> {
+  const session = peekSession() ?? (await loadSession());
+  if (!session) throw new Error("offline_session_missing");
+  const next = applyUiLanguage(session, lang);
+  await saveSession(next);
+  if (next.token && !next.token.startsWith("local:") && remoteEnabled()) {
+    try {
+      await remoteFetch("/auth/me", { method: "PATCH", body: JSON.stringify({ ui_language: lang }) }, defaultApiBase());
+    } catch {
+      /* The copy on this device already has the new language. */
+    }
+  }
+  return next.user;
 }
 
 export async function demoLogin(body: {

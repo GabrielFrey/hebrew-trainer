@@ -279,6 +279,7 @@ export const ru = {
     statStreak: "Дней подряд",
     statLessons: "Уроков пройдено",
     statWords: "Слов в повторении",
+    interfaceLanguage: "Язык интерфейса",
     goalN: "{n} в день",
   },
   verbs: {

@@ -1,7 +1,9 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, clearToken, demoLogin, hydrateToken, peekSession, replayOffline, type User } from "./api";
+import { I18nManager, View } from "react-native";
+import { api, clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
 import { deviceUiLang } from "./device-lang";
 import { type UiLang } from "./i18n";
+import { uiDirection } from "./ui-language";
 
 type AuthCtx = {
   user: User | null;
@@ -9,6 +11,7 @@ type AuthCtx = {
   lang: UiLang;
   refresh: () => Promise<void>;
   enter: (body: { ui_language: string; display_name: string; motivation: string; course_id?: string; daily_goal_lessons?: number }) => Promise<User>;
+  setLanguage: (lang: string) => Promise<User>;
   signOut: () => void;
 };
 
@@ -53,6 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(next);
         return next;
       },
+      async setLanguage(lang) {
+        const next = await updateUiLanguage(lang);
+        setUser(next);
+        return next;
+      },
       signOut() {
         clearToken();
         setUser(null);
@@ -61,7 +69,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, ready, refresh],
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const lang = value.lang;
+  useEffect(() => {
+    const rtl = uiDirection(lang) === "rtl";
+    if (I18nManager.isRTL !== rtl) I18nManager.forceRTL(rtl);
+    const root = globalThis.document?.documentElement;
+    if (root) {
+      root.dir = rtl ? "rtl" : "ltr";
+      root.lang = lang;
+    }
+  }, [lang]);
+
+  return (
+    <Ctx.Provider value={value}>
+      <View style={{ flex: 1, direction: uiDirection(lang) }}>{children}</View>
+    </Ctx.Provider>
+  );
 }
 
 export function useAuth() {

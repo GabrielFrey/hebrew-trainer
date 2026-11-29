@@ -13,6 +13,7 @@ import lessonMigration from "@/content/lesson-migration.json";
 import { makePath, type PathCatalog } from "./path-core";
 import { t, type UiLang } from "./i18n";
 import { newId, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
+import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
 import { flag } from "./flags";
 import {
@@ -316,7 +317,7 @@ function cardPrompt(row: Record<string, unknown>): Record<string, unknown> {
 export function canServeLocally(path: string, method: string): boolean {
   const m = method.toUpperCase();
   if (m === "POST" && path === "/auth/demo") return true;
-  if (m === "GET" && path === "/auth/me") return true;
+  if ((m === "GET" || m === "PATCH") && path === "/auth/me") return true;
   if (path === "/placement") return true;
   if (m === "POST" && path === "/level") return true;
   if (m === "GET" && path === "/curriculum/path") return true;
@@ -347,8 +348,14 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     return { access_token: session.token, user: session.user } as T;
   }
 
-  if (method === "GET" && path === "/auth/me") {
-    return sessionOrThrow().user as T;
+  if (path === "/auth/me") {
+    const session = sessionOrThrow();
+    if (method === "PATCH") {
+      const next = applyUiLanguage(session, String(body.ui_language || ""));
+      await saveSession(next);
+      return next.user as T;
+    }
+    return session.user as T;
   }
 
   if (method === "GET" && path === "/me/stats") {
