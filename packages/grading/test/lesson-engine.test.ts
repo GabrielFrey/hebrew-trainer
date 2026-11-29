@@ -21,6 +21,7 @@ import {
 } from "../../../apps/mobile/lib/lesson-engine.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/content");
+const SENSE_SOURCES = new Set(["tatoeba", "frequency", "kaikki_first", "llm"]);
 const published = JSON.parse(readFileSync(join(root, "published.json"), "utf8")) as Catalog;
 const data = JSON.parse(readFileSync(join(root, "curriculum.json"), "utf8")) as Curriculum;
 const { lesson } = mergeCatalog(published, data);
@@ -157,17 +158,37 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
   for (const level of ["beginner", "elementary", "intermediate", "upper"]) {
     assert.ok(sourced.counts[level] >= 200, `${level} ${sourced.counts[level]}`);
   }
+  const expectedSenses = JSON.parse(readFileSync(join(root, "expected-senses.json"), "utf8")) as {
+    words: Array<{ he: string; en: string; ru: string; sense_source: string }>;
+  };
+  const expectedByHe = new Map(expectedSenses.words.map((item) => [item.he, item]));
   const { catalog, lesson: full } = mergeCatalog(published, data, sourced);
   const seen = new Map<string, Set<string>>();
   for (const row of sourced.lessons) {
     assert.ok(row.vocabulary.length >= 4, row.slug);
     const words = seen.get(row.level) || new Set<string>();
+    const glosses = new Set<string>();
+    const translations = new Set<string>();
     for (const word of row.vocabulary) {
       assert.ok(String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
       assert.ok(word.en && word.pointed && word.unpointed, row.slug);
       assert.ok(word.ru && String(word.ru_source || "").length > 0, `${row.slug} ${word.unpointed} has no Russian gloss`);
       assert.equal(/[\u0400-\u04FF]/.test(String(word.ru)), true, `${row.slug} ${word.unpointed}`);
       assert.equal(/[\u0590-\u05FF]/.test(String(word.ru)), false, `${row.slug} ${word.unpointed}`);
+      assert.ok(SENSE_SOURCES.has(String(word.sense_source)), `${row.slug} ${word.unpointed} sense_source`);
+      const enKey = String(word.en).trim().toLowerCase();
+      const ruKey = String(word.ru).trim().toLowerCase();
+      assert.equal(glosses.has(enKey), false, `${row.slug} duplicate gloss ${word.en}`);
+      assert.equal(translations.has(ruKey), false, `${row.slug} duplicate translation ${word.ru}`);
+      glosses.add(enKey);
+      translations.add(ruKey);
+      if (Number(word.freq_rank) <= 100) {
+        const locked = expectedByHe.get(String(word.unpointed));
+        assert.ok(locked, `${word.unpointed} is missing from expected-senses.json`);
+        assert.equal(word.en, locked?.en, `${row.slug} ${word.unpointed}`);
+        assert.equal(word.ru, locked?.ru, `${row.slug} ${word.unpointed}`);
+        assert.equal(word.sense_source, locked?.sense_source, `${row.slug} ${word.unpointed}`);
+      }
       if (word.example_he) {
         assert.ok(String(word.example_source || "").startsWith("tatoeba:"), row.slug);
         assert.ok(String(word.example_en || "").length > 0, row.slug);

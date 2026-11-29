@@ -15,7 +15,7 @@ Every asset that ships or is fetched must have a row here (or in `content/source
 | Academy of the Hebrew Language pages | Respect site terms | https://hebrew-academy.org.il/ | Adapter records URL/date/checksum. Editorial decides if reuse is permitted. |
 | Project Ben-Yehuda texts | Public domain (project terms) | https://benyehuda.org/ | Advanced reading only after editorial review. |
 | Frequency lists | Only open lists with recorded license | `content/sources/` | First release uses an original short starter list, not a scraped corpus. |
-| Russian word glosses on sourced lessons | Original text, `ru_source: llm` | `apps/mobile/content/ru-glosses.json` | Translated from the Hebrew headword and its English Kaikki gloss. The pinned Kaikki Hebrew dump has no Russian translation table, and the old Tatoeba one-word lines often named a different sense. Hebrew text is unchanged. |
+| Russian word glosses on sourced lessons | Original text, `ru_source: llm` | Lesson rows in `apps/mobile/content/sourced-lessons.json` | `scripts/apply_sense_glosses.py` picks the Kaikki sense that the Tatoeba sentence uses, then a short Russian gloss. `sense_source` is `tatoeba`, `frequency`, `kaikki_first`, or `llm`. `sense_flag: missing` marks a wording Kaikki does not list. The top 100 ranks are locked in `expected-senses.json`. Hebrew text is unchanged. The pinned Kaikki dump has no Russian translation table. |
 
 ## TTS / recordings
 

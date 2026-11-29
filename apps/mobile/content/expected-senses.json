@@ -1,0 +1,608 @@
+{
+  "n": 100,
+  "note": "Everyday sense of each sourced spelling with frequency rank 1–100. The lesson test requires these glosses.",
+  "words": [
+    {
+      "he": "את",
+      "rank": 2,
+      "en": "object marker",
+      "ru": "показатель дополнения",
+      "sense_source": "frequency"
+    },
+    {
+      "he": "זה",
+      "rank": 4,
+      "en": "this",
+      "ru": "этот",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "יאתה",
+      "rank": 5,
+      "en": "to come",
+      "ru": "приходить",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "מה",
+      "rank": 6,
+      "en": "what",
+      "ru": "что",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "על",
+      "rank": 8,
+      "en": "about",
+      "ru": "о, об",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "של",
+      "rank": 10,
+      "en": "of",
+      "ru": "принадлежащий",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "אבל",
+      "rank": 13,
+      "en": "but",
+      "ru": "но",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יאבל",
+      "rank": 13,
+      "en": "to bewail; to lament, to mourn",
+      "ru": "оплакивать, стенать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "יש",
+      "rank": 14,
+      "en": "there is",
+      "ru": "есть",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יש!",
+      "rank": 14,
+      "en": "Yes",
+      "ru": "да",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "כל",
+      "rank": 16,
+      "en": "all",
+      "ru": "весь, всё",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "בסדר",
+      "rank": 17,
+      "en": "okay",
+      "ru": "хорошо",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "עם",
+      "rank": 18,
+      "en": "with",
+      "ru": "с",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "שלך",
+      "rank": 20,
+      "en": "your",
+      "ru": "твой",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אם",
+      "rank": 21,
+      "en": "if",
+      "ru": "если",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "טוב",
+      "rank": 22,
+      "en": "good",
+      "ru": "хороший",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "הווה",
+      "rank": 23,
+      "en": "present tense",
+      "ru": "настоящее время",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "היה",
+      "rank": 23,
+      "en": "to be",
+      "ru": "быть",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "יהיה",
+      "rank": 23,
+      "en": "to be",
+      "ru": "быть",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "אז",
+      "rank": 26,
+      "en": "then",
+      "ru": "тогда",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יידע",
+      "rank": 27,
+      "en": "to know",
+      "ru": "знать",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "רק",
+      "rank": 28,
+      "en": "only, just",
+      "ru": "только",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "הם",
+      "rank": 29,
+      "en": "they",
+      "ru": "они",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יוכל",
+      "rank": 30,
+      "en": "can",
+      "ru": "мочь",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יכול",
+      "rank": 30,
+      "en": "can",
+      "ru": "мочь",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יכל",
+      "rank": 30,
+      "en": "can",
+      "ru": "мочь",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אותו",
+      "rank": 31,
+      "en": "him",
+      "ru": "его",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יותר",
+      "rank": 33,
+      "en": "more",
+      "ru": "больше",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "כאן",
+      "rank": 34,
+      "en": "Here, this place",
+      "ru": "это место",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "הוזה",
+      "rank": 36,
+      "en": "to hallucinate",
+      "ru": "галлюцинировать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "הזה",
+      "rank": 36,
+      "en": "this",
+      "ru": "этот",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "יהזה",
+      "rank": 36,
+      "en": "to hallucinate",
+      "ru": "галлюцинировать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "יזה",
+      "rank": 36,
+      "en": "to spray",
+      "ru": "распылять",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "למה",
+      "rank": 38,
+      "en": "why",
+      "ru": "почему",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "למת",
+      "rank": 38,
+      "en": "meth",
+      "ru": "мет",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "עכשו",
+      "rank": 40,
+      "en": "now",
+      "ru": "сейчас",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "או",
+      "rank": 41,
+      "en": "or",
+      "ru": "или",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אחד",
+      "rank": 42,
+      "en": "one",
+      "ru": "один",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "משהו",
+      "rank": 43,
+      "en": "something",
+      "ru": "что-то",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "צריך",
+      "rank": 45,
+      "en": "should, need to",
+      "ru": "нужно",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "כמו",
+      "rank": 46,
+      "en": "like, as",
+      "ru": "как, подобно",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אל",
+      "rank": 47,
+      "en": "don't",
+      "ru": "не",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "כך",
+      "rank": 48,
+      "en": "so",
+      "ru": "так",
+      "sense_source": "frequency"
+    },
+    {
+      "he": "איך",
+      "rank": 49,
+      "en": "how",
+      "ru": "как",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אין",
+      "rank": 50,
+      "en": "there is not",
+      "ru": "нет",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "נכון",
+      "rank": 51,
+      "en": "true, correct",
+      "ru": "верно",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "לו",
+      "rank": 54,
+      "en": "to him",
+      "ru": "ему",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "מי",
+      "rank": 57,
+      "en": "who, what person or persons",
+      "ru": "кто, какое лицо",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "ישום",
+      "rank": 59,
+      "en": "to assess, appraise",
+      "ru": "оценивать, расценивать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "ישים",
+      "rank": 59,
+      "en": "to put, place",
+      "ru": "класть, помещать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "שם",
+      "rank": 59,
+      "en": "there",
+      "ru": "там",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יחשב",
+      "rank": 60,
+      "en": "to be calculated",
+      "ru": "быть вычисленным",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "כדי",
+      "rank": 61,
+      "en": "while",
+      "ru": "во время",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יכמה",
+      "rank": 63,
+      "en": "to long, yearn",
+      "ru": "тосковать, жаждать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "כמה",
+      "rank": 63,
+      "en": "how many",
+      "ru": "сколько",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "פשוט",
+      "rank": 64,
+      "en": "just, simply",
+      "ru": "просто",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אותה",
+      "rank": 66,
+      "en": "her",
+      "ru": "её",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אולי",
+      "rank": 67,
+      "en": "maybe",
+      "ru": "возможно",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "באמת",
+      "rank": 68,
+      "en": "Really?",
+      "ru": "Правда?",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "כי",
+      "rank": 69,
+      "en": "because",
+      "ru": "потому что",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "גם",
+      "rank": 72,
+      "en": "Also, too, additionally",
+      "ru": "также, тоже",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "זו",
+      "rank": 73,
+      "en": "This",
+      "ru": "этот",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "האם",
+      "rank": 75,
+      "en": "mother",
+      "ru": "мать",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "דבר",
+      "rank": 77,
+      "en": "thing",
+      "ru": "вещь",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "עוד",
+      "rank": 79,
+      "en": "more, yet",
+      "ru": "ещё",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יכבר",
+      "rank": 80,
+      "en": "to sift",
+      "ru": "просеивать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "כבר",
+      "rank": 80,
+      "en": "already",
+      "ru": "уже",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "כובר",
+      "rank": 80,
+      "en": "to sift",
+      "ru": "просеивать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "נראה",
+      "rank": 82,
+      "en": "looks, seems",
+      "ru": "выглядит",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "מאוד",
+      "rank": 84,
+      "en": "very",
+      "ru": "очень",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "לפני",
+      "rank": 85,
+      "en": "before",
+      "ru": "перед",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "הרבה",
+      "rank": 86,
+      "en": "a lot",
+      "ru": "много",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "ירבה",
+      "rank": 86,
+      "en": "to increase",
+      "ru": "увеличивать",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "קדימה",
+      "rank": 89,
+      "en": "forward",
+      "ru": "вперёд",
+      "sense_source": "frequency"
+    },
+    {
+      "he": "אומר",
+      "rank": 90,
+      "en": "says",
+      "ru": "говорит",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "יפעם",
+      "rank": 93,
+      "en": "To beat, to strike, to knock",
+      "ru": "бить, ударять",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "פועם",
+      "rank": 93,
+      "en": "throbbing",
+      "ru": "пульсирующий",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "פעם",
+      "rank": 93,
+      "en": "once",
+      "ru": "раз",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "זמן",
+      "rank": 94,
+      "en": "time",
+      "ru": "время",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אתם",
+      "rank": 95,
+      "en": "You, y'all, you guys",
+      "ru": "ты, вы все",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "עדין",
+      "rank": 96,
+      "en": "gentle",
+      "ru": "нежный",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "עד",
+      "rank": 97,
+      "en": "until",
+      "ru": "до",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "ממש",
+      "rank": 98,
+      "en": "really, very, truly",
+      "ru": "действительно, очень",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "אלהים",
+      "rank": 99,
+      "en": "a god",
+      "ru": "бог",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "אלוהי",
+      "rank": 99,
+      "en": "a god",
+      "ru": "бог",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "ובכן",
+      "rank": 100,
+      "en": "well, then, in that case",
+      "ru": "итак, тогда",
+      "sense_source": "kaikki_first"
+    }
+  ]
+}
