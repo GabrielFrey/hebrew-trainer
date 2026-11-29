@@ -146,12 +146,16 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           {t(lang, "states.offlineBadge")}
         </Text>
       ) : null}
-      <Text testID="header-streak" accessibilityLabel={`${user.streak} ${t(lang, "progress.streak")}`} style={{ color: palette.ink, fontSize: 16, fontWeight: "700" }}>
-        🔥 {user.streak}
-      </Text>
-      <Text testID="header-hearts" accessibilityLabel={`${user.hearts} ${t(lang, "progress.hearts")}`} style={{ color: palette.pomegranate, fontSize: 16, fontWeight: "700" }}>
-        ♥ {user.hearts}
-      </Text>
+      <GlassSurface style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
+        <Text testID="header-streak" accessibilityLabel={`${user.streak} ${t(lang, "progress.streak")}`} style={{ color: palette.ink, fontSize: 13, fontWeight: "700" }}>
+          🔥{user.streak}
+        </Text>
+      </GlassSurface>
+      <GlassSurface style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
+        <Text testID="header-hearts" accessibilityLabel={`${user.hearts} ${t(lang, "progress.hearts")}`} style={{ color: palette.pomegranate, fontSize: 13, fontWeight: "700" }}>
+          ♥{user.hearts}
+        </Text>
+      </GlassSurface>
     </View>
   );
 
@@ -213,11 +217,12 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       <StorageBanner lang={lang} />
       {content}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
-        <GlassSurface testID="tab-bar" style={{ borderRadius: 28 }}>
+        <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 28 }}>
           <TabDrop
             index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
             count={TABS.length}
             reduceMotion={reduceMotion}
+            lens={current ? <LensCopy tab={current} /> : null}
             onCommit={(next) => {
               const tab = TABS[next];
               if (tab) go(tab.href);
@@ -255,6 +260,11 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       </Animated.View>
     </View>
   );
+}
+
+function LensCopy({ tab }: { tab: NavKey }) {
+  const palette = usePalette();
+  return <NavIcon name={tab} color={palette.indigo} />;
 }
 
 function Badge({ n }: { n: number }) {
