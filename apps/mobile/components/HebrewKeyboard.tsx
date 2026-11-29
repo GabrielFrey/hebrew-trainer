@@ -27,6 +27,7 @@ export function HebrewKeyboard({
   niqqud = false,
   disabled = false,
   preview = true,
+  compact = false,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -34,6 +35,8 @@ export function HebrewKeyboard({
   disabled?: boolean;
   /** Show the typed text above the keys (off when the screen has its own input field). */
   preview?: boolean;
+  /** Shorter keys so the board still fits above the check button on a small phone. */
+  compact?: boolean;
 }) {
   const palette = usePalette();
   const { lang } = useAuth();
@@ -41,7 +44,7 @@ export function HebrewKeyboard({
   const keyStyle = {
     flex: 1,
     maxWidth: 52,
-    minHeight: 48,
+    minHeight: compact ? 40 : 48,
     borderRadius: 10,
     borderWidth: 1,
     borderBottomWidth: 3,
@@ -52,7 +55,7 @@ export function HebrewKeyboard({
     paddingVertical: 6,
   };
   return (
-    <View testID="hebrew-keyboard" style={{ gap: 8 }} {...({ dir: "rtl" } as object)}>
+    <View testID="hebrew-keyboard" style={{ gap: compact ? 4 : 8 }} {...({ dir: "rtl" } as object)}>
       {preview ? (
       <View
         testID="keyboard-preview"

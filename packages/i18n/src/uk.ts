@@ -359,6 +359,8 @@ export const uk = {
     done: "Урок пройдено",
     accuracy: "{pct}% з першої спроби",
     finish: "Далі",
+    typePrompt: "Напишіть івритом: «{gloss}»",
+    letterHint: { one: "{count} літера", few: "{count} літери", many: "{count} літер", other: "{count} літер" },
   },
   attribution: {
     title: "Джерела та ліцензії",

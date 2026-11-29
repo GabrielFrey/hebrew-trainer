@@ -359,6 +359,8 @@ export const he = {
     done: "השיעור הושלם",
     accuracy: "{pct}% בניסיון הראשון",
     finish: "המשך",
+    typePrompt: "כתבו בעברית: «{gloss}»",
+    letterHint: { one: "אות {count}", few: "{count} אותיות", many: "{count} אותיות", other: "{count} אותיות" },
   },
   attribution: {
     title: "מקורות ורישיונות",

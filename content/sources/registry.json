@@ -27,6 +27,48 @@
       "url": "https://benyehuda.org/",
       "license": "public-domain-project-terms",
       "notes": "Individual works need a public-domain check."
+    },
+    {
+      "id": "wikidict-ru",
+      "adapter": "wikidata_titles",
+      "url": "https://github.com/open-dict-data/wikidict-ru",
+      "license": "CC0-1.0",
+      "notes": "Wikidata interlanguage titles. Used only to confirm a gloss that is already the single Russian title. The title list is not shipped. wikidict-en is the English side of the same data."
+    },
+    {
+      "id": "wikidict-dsl-ru",
+      "adapter": "wikidata_titles",
+      "url": "https://github.com/open-dsl-dict/wikidict-dsl-ru",
+      "license": "CC0-1.0",
+      "notes": "Same Wikidata titles in DSL format. Not loaded separately. CC0, so redistribution would be allowed; the file is not in the app."
+    },
+    {
+      "id": "openrussian",
+      "adapter": "openrussian",
+      "url": "https://github.com/Badestrand/russian-dictionary",
+      "license": "CC-BY-SA-4.0",
+      "notes": "Russian headwords with English glosses. No Hebrew lemmas. Attribute OpenRussian / Badestrand. The CSV is not shipped; a matching headword may be the gloss."
+    },
+    {
+      "id": "opensubtitles-opus-v2018",
+      "adapter": "opus_alignment_counts",
+      "url": "http://www.opensubtitles.org/",
+      "license": "alignment-counts-only",
+      "notes": "he-ru, en-he, and en-ru word-alignment counts from OPUS OpenSubtitles v2018. No subtitle sentence is stored. Cite Lison and Tiedemann 2016 (LREC) and link to opensubtitles.org. The site does not grant a commercial licence for the subtitle text."
+    },
+    {
+      "id": "tanzil-opus",
+      "adapter": "skipped",
+      "url": "https://tanzil.net/trans/",
+      "license": "non-commercial-redistribution-forbidden",
+      "notes": "Skipped. Tanzil translations are non-commercial, and redistributing the collection needs Tanzil's permission."
+    },
+    {
+      "id": "ted2020-opus",
+      "adapter": "skipped",
+      "url": "https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy",
+      "license": "CC-BY-NC-ND-4.0",
+      "notes": "Skipped. TED transcripts are CC BY-NC-ND 4.0. Derivatives and use inside an app or dataset are not allowed."
     }
   ]
 }

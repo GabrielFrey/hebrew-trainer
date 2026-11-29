@@ -359,6 +359,8 @@ export const ru = {
     done: "Урок пройден",
     accuracy: "{pct}% с первой попытки",
     finish: "Дальше",
+    typePrompt: "Напишите на иврите: «{gloss}»",
+    letterHint: { one: "{count} буква", few: "{count} буквы", many: "{count} букв", other: "{count} букв" },
   },
   attribution: {
     title: "Источники и лицензии",

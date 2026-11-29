@@ -76,7 +76,7 @@ const GATE_SIZE = 12;
 const T: Record<string, Loc> = {
   mean: { en: "What does {w} mean?", ru: "Что значит {w}?", uk: "Що означає {w}?", es: "¿Qué significa {w}?", fr: "Que signifie {w} ?" },
   pick: { en: "Which word means “{g}”?", ru: "Какое слово значит «{g}»?", uk: "Яке слово означає «{g}»?", es: "¿Qué palabra significa «{g}»?", fr: "Quel mot signifie « {g} » ?" },
-  typeHe: { en: "Type in Hebrew: {g}", ru: "Наберите на иврите: {g}", uk: "Наберіть івритом: {g}", es: "Escribe en hebreo: {g}", fr: "Tapez en hébreu : {g}" },
+  typeHe: { en: "Write in Hebrew: «{g}»", ru: "Напишите на иврите: «{g}»", uk: "Напишіть івритом: «{g}»", es: "Escribe en hebreo: «{g}»", fr: "Écrivez en hébreu : «{g}»" },
   match: { en: "Match the pairs", ru: "Сопоставьте пары", uk: "Зіставте пари", es: "Une las parejas", fr: "Associez les paires" },
   build: { en: "Build the sentence: {g}", ru: "Соберите предложение: {g}", uk: "Складіть речення: {g}", es: "Construye la frase: {g}", fr: "Construisez la phrase : {g}" },
   reply: { en: "Choose the best reply", ru: "Выберите подходящий ответ", uk: "Оберіть доречну відповідь", es: "Elige la mejor respuesta", fr: "Choisissez la meilleure réponse" },
@@ -118,7 +118,9 @@ function fill(template: Loc, vars: (lang: string) => Record<string, string>): Lo
 }
 
 function gloss(item: Gloss, lang: string): string {
-  return (item as Record<string, string | undefined>)[lang] || item.en;
+  const value = (item as Record<string, string | undefined>)[lang];
+  if (lang === "ru") return value || "";
+  return value || item.en;
 }
 
 function glossRecord(item: Gloss): Loc {

@@ -10,7 +10,7 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { t, type UiLang } from "@/lib/i18n";
+import { glossText, t, type UiLang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 import { formatDay } from "@/lib/bidi";
@@ -29,7 +29,7 @@ export default function Review() {
 /** The question side of a card: the meaning (word cards) or the original instruction (missed exercises). Never the Hebrew answer. */
 export function cardQuestion(card: Card, lang: UiLang): string {
   const p = card.prompt;
-  return String(p[lang] || p.en || p.ru || "");
+  return glossText(p as Record<string, string>, lang);
 }
 
 function ReviewInner() {
