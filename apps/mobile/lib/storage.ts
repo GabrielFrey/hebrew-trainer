@@ -1,5 +1,5 @@
 /** Web: progress stays in localStorage (it always has); same interface as storage.native.ts. */
-import { healthy, recordWrite, type KvDriver, type StorageHealth } from "./storage-core";
+import { healthy, recordWrite, type KvDriver, type StorageHealth } from "./storage-core.ts";
 
 export type { StorageHealth };
 
@@ -11,23 +11,22 @@ function ls(): Storage | null {
   }
 }
 
-const memory = new Map<string, string>();
-
 const driver: KvDriver = {
   name: "localStorage",
   async get(key) {
     const store = ls();
-    return store ? store.getItem(key) : memory.get(key) ?? null;
+    if (!store) throw new Error("localStorage unavailable");
+    return store.getItem(key);
   },
   async set(key, value) {
     const store = ls();
-    if (store) store.setItem(key, value);
-    else memory.set(key, value);
+    if (!store) throw new Error("localStorage unavailable");
+    store.setItem(key, value);
   },
   async remove(key) {
     const store = ls();
-    if (store) store.removeItem(key);
-    else memory.delete(key);
+    if (!store) throw new Error("localStorage unavailable");
+    store.removeItem(key);
   },
 };
 

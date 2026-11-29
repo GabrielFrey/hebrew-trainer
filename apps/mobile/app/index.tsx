@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
@@ -44,7 +44,7 @@ export default function Onboarding() {
   const { width } = useWindowDimensions();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
-  const { enter } = useAuth();
+  const { enter, user, ready } = useAuth();
   const initialLang = useMemo(() => deviceUiLang(), []);
   const [lang, setLang] = useState<UiLang>(initialLang);
   const [langOpen, setLangOpen] = useState(false);
@@ -57,6 +57,18 @@ export default function Onboarding() {
   const [offlineNote, setOfflineNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const index = STEPS.indexOf(step);
+
+  useEffect(() => {
+    if (ready && user) router.replace("/learn");
+  }, [ready, user]);
+
+  if (!ready || user) {
+    return (
+      <View testID="session-resume" style={{ flex: 1, backgroundColor: palette.sand, padding: 24, justifyContent: "center" }}>
+        <Text style={{ color: palette.inkSoft }}>{t(lang, "states.loading")}</Text>
+      </View>
+    );
+  }
 
   async function go(to: "/learn" | "/placement" | "/level") {
     setBusy(true);

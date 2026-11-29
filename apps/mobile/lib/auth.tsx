@@ -1,8 +1,9 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { I18nManager, View } from "react-native";
-import { api, clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
+import { AppState, I18nManager, View } from "react-native";
+import { clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
 import { deviceUiLang } from "./device-lang";
 import { type UiLang } from "./i18n";
+import { saveSession } from "./session";
 import { uiDirection } from "./ui-language";
 
 type AuthCtx = {
@@ -22,28 +23,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
-    const token = await hydrateToken();
-    if (!token) {
-      setUser(null);
+    // The stored session is the account. A failed network read must not delete it or send the
+    // learner through onboarding, which would create a new empty demo session.
+    await hydrateToken();
+    const session = peekSession();
+    if (session?.user) {
+      setUser(session.user);
+      void replayOffline();
       return;
     }
-    try {
-      const me = await api<User>("/auth/me");
-      setUser(me);
-      await replayOffline();
-    } catch {
-      const local = peekSession()?.user;
-      if (local) setUser(local);
-      else {
-        clearToken();
-        setUser(null);
-      }
-    }
+    setUser(null);
   }, []);
 
   useEffect(() => {
     refresh().finally(() => setReady(true));
   }, [refresh]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "background" && state !== "inactive") return;
+      const current = peekSession();
+      if (current) void saveSession(current);
+    });
+    return () => sub.remove();
+  }, []);
 
   const value = useMemo<AuthCtx>(
     () => ({
