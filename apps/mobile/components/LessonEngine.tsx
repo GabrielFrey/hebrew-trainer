@@ -27,6 +27,7 @@ import {
   type MatchBoard,
 } from "@/lib/lesson-engine";
 import { usePalette } from "@/lib/theme";
+import { useFoldPosture } from "@/lib/use-fold";
 
 type Grade = { result: string; rule_ids?: string[] };
 type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number };
@@ -68,6 +69,7 @@ export function LessonEngine({
   onFinished: () => void;
 }) {
   const palette = usePalette();
+  const tabletop = useFoldPosture() === "tabletop";
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const challenges = (lesson.challenges || []) as LessonChallenge[];
@@ -233,7 +235,7 @@ export function LessonEngine({
   const letterCount = (current.hebrewClean || "").replace(/[^\u05D0-\u05EA]/g, "").length;
 
   return (
-    <View testID="lesson-engine" style={{ flexGrow: 1, minHeight: showKeyboard ? available : undefined, gap: 16 }}>
+    <View testID="lesson-engine" style={{ flexGrow: 1, minHeight: tabletop || showKeyboard ? available : undefined, gap: tabletop ? 0 : 16, justifyContent: tabletop ? "space-between" : undefined }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Pressable testID="engine-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ color: palette.ink, fontSize: 22 }}>×</Text>
@@ -244,7 +246,7 @@ export function LessonEngine({
         {state.combo >= 3 ? <Text style={{ color: palette.indigo, fontWeight: "700" }}>{t(lang, "engine.combo", { n: state.combo })}</Text> : null}
       </View>
       {error ? <Text style={{ color: palette.incorrect }}>{error}</Text> : null}
-      <View style={{ gap: 12, backgroundColor: palette.paper, borderRadius: 24, padding: 16 }}>
+      <View style={{ gap: 12, backgroundColor: palette.paper, borderRadius: 24, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
         {typing ? (
           <View testID="engine-type-prompt" style={{ gap: 4 }}>
             <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 30, fontWeight: "700" }}>
@@ -314,6 +316,8 @@ export function LessonEngine({
           </View>
         ) : null}
       </View>
+      {tabletop ? <View testID="hinge-gap" style={{ height: 28 }} /> : null}
+      <View style={{ gap: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "flex-end" : undefined }}>
       {showKeyboard ? <View style={{ flexGrow: 1, minHeight: 12 }} /> : null}
       {showKeyboard ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} /> : null}
       {state.phase === "answering" ? (
@@ -353,6 +357,7 @@ export function LessonEngine({
           </Pressable>
         </View>
       ) : null}
+      </View>
     </View>
   );
 }
