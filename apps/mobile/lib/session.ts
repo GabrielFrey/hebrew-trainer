@@ -6,6 +6,7 @@ import { kvGet, kvSet } from "./storage";
 import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "../content/lesson-migration.json";
 import { createSessionCache, SESSION_KEY } from "./session-disk";
+import { noteLocalWrite } from "./sync-schedule";
 
 export { newId };
 
@@ -103,9 +104,10 @@ export async function loadSession(): Promise<LocalSession | null> {
  * Persist progress. Returns false when the device refused the write: the in-memory copy stays
  * current and the shell shows a "progress not saved" banner (see lib/storage health).
  */
-export async function saveSession(next: LocalSession | null): Promise<boolean> {
+export async function saveSession(next: LocalSession | null, opts?: { sync?: boolean }): Promise<boolean> {
   const ok = await cache.save(next);
   await writeRaw(LEGACY_TOKEN, next?.token || null);
+  if (ok && next && opts?.sync !== false) noteLocalWrite();
   return ok;
 }
 

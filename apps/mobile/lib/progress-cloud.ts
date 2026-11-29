@@ -1,0 +1,145 @@
+/**
+ * Device glue for progress sync. Missing env vars turn the whole path off.
+ * The cloud session is stored apart from the lesson session so a demo login cannot replace it.
+ */
+import { Platform } from "react-native";
+import * as SecureStore from "expo-secure-store";
+import { validEmail, type CloudSession } from "./cloud-api.ts";
+import { loadPrefs, setPrefs } from "./prefs.ts";
+import { confirmProgressEmail, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
+import type { ProgressSnapshot } from "./progress-sync.ts";
+import { loadSession, saveSession } from "./session";
+import { bindSync, flushSync, withoutSync } from "./sync-schedule";
+import { kvGet, kvSet } from "./storage";
+
+const CLOUD_KEY = "biti_cloud_session_v1";
+const CLOCK_KEY = "biti_progress_clocks_v1";
+
+function webStore(): Storage | null {
+  if (Platform.OS !== "web") return null;
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+async function readSecret(key: string): Promise<string | null> {
+  const web = webStore();
+  if (web) return web.getItem(key);
+  try {
+    return await SecureStore.getItemAsync(key);
+  } catch {
+    return null;
+  }
+}
+
+async function writeSecret(key: string, value: string | null): Promise<void> {
+  const web = webStore();
+  if (web) {
+    if (value) web.setItem(key, value);
+    else web.removeItem(key);
+    return;
+  }
+  try {
+    if (value) await SecureStore.setItemAsync(key, value);
+    else await SecureStore.deleteItemAsync(key);
+  } catch {
+    /* keychain unavailable; the lesson session is still on disk */
+  }
+}
+
+function env(): Record<string, string | undefined> {
+  return {
+    EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
+    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  };
+}
+
+export function cloudSyncAvailable(): boolean {
+  const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || "").trim();
+  const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
+  return Boolean(url.startsWith("https://") && key);
+}
+
+async function parseJson<T>(raw: string | null): Promise<T | null> {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+function deps(): SyncDeps {
+  return {
+    env: env(),
+    async fetch(url, init) {
+      const res = await globalThis.fetch(url, init);
+      let body: unknown = null;
+      try {
+        body = await res.json();
+      } catch {
+        body = null;
+      }
+      return { status: res.status, body };
+    },
+    loadSession,
+    async saveSession(next) {
+      await withoutSync(() => saveSession(next, { sync: false }));
+    },
+    async loadPrefs() {
+      const prefs = await loadPrefs();
+      return { answerMode: prefs.answerMode, translit: prefs.translit, niqqud: prefs.niqqud };
+    },
+    async savePrefs(patch) {
+      await withoutSync(() => setPrefs(patch));
+    },
+    async loadCloud() {
+      return parseJson<CloudSession>(await readSecret(CLOUD_KEY));
+    },
+    async saveCloud(session) {
+      await writeSecret(CLOUD_KEY, session ? JSON.stringify(session) : null);
+    },
+    async loadBaseline() {
+      return parseJson<ProgressSnapshot>(await kvGet(CLOCK_KEY));
+    },
+    async saveBaseline(snap) {
+      await kvSet(CLOCK_KEY, JSON.stringify(snap));
+    },
+  };
+}
+
+async function runDeviceSync(): Promise<void> {
+  if (!cloudSyncAvailable()) return;
+  try {
+    await runSync(deps());
+  } catch {
+    /* offline or unreachable; local progress stays */
+  }
+}
+
+bindSync(() => runDeviceSync());
+
+export function syncProgressNow(): Promise<void> {
+  return flushSync();
+}
+
+export async function sendProgressEmail(email: string): Promise<EmailResult> {
+  if (!cloudSyncAvailable()) return "failed";
+  if (!validEmail(email)) return "invalid";
+  try {
+    return await requestProgressEmail(deps(), email);
+  } catch {
+    return "failed";
+  }
+}
+
+export async function confirmProgressCode(email: string, code: string): Promise<ConfirmResult> {
+  if (!cloudSyncAvailable()) return "failed";
+  try {
+    return await confirmProgressEmail(deps(), email, code);
+  } catch {
+    return "failed";
+  }
+}
