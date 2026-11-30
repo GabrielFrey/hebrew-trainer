@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { gradeExercise } from "../src/index.ts";
+import { fillMissingUkrainian } from "../../../apps/mobile/lib/progress-core.ts";
 import { createCurriculum, mergeCatalog, type Catalog, type CatalogLesson, type Curriculum } from "../../../apps/mobile/lib/curriculum.ts";
 import { makePath, type PathCatalog } from "../../../apps/mobile/lib/path-core.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
@@ -133,20 +134,81 @@ test("expansion is deterministic across app restarts", () => {
   }
 });
 
-test("uk/es/fr never show English under their own label", () => {
+test("ukrainian glosses are used and spanish and french stay in fallback", () => {
   for (const stage of data.stages) {
-    for (const spec of stage.lessons.map((l) => raw.lesson(l.slug)!)) {
+    for (const slug of [...stage.lessons.map((l) => l.slug), stage.gate.slug]) {
+      const spec = raw.lesson(slug)!;
       for (const ex of spec.exercises) {
         for (const c of (ex.choices as Array<Record<string, string>> | undefined) || []) {
-          for (const lang of ["uk", "es", "fr"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature", `${ex.id} ${lang}`);
+          if (c.en && !c.he) assert.ok(c.uk && c.uk.trim(), `${ex.id} choice missing uk`);
+          for (const lang of ["es", "fr"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature", `${ex.id} ${lang}`);
         }
         const byLang = ex.pairs_by_lang as Record<string, Record<string, string>> | undefined;
-        if (byLang) for (const lang of ["uk", "es", "fr"]) assert.ok(!byLang[lang], `${ex.id} ${lang} pairs`);
+        if (byLang) {
+          assert.ok(byLang.uk, `${ex.id} uk pairs`);
+          for (const lang of ["es", "fr"]) assert.ok(!byLang[lang], `${ex.id} ${lang} pairs`);
+        }
       }
-      if (spec.track !== "literature") assert.deepEqual(spec.l10n_fallback, ["uk", "es", "fr"], spec.slug);
-      else assert.deepEqual(spec.l10n_fallback, [], spec.slug);
+      const literary = spec.track === "literature" || stage.id === "literary";
+      assert.ok(!spec.l10n_fallback?.includes("uk"), `${spec.slug} still falls back from uk`);
+      if (literary) assert.deepEqual(spec.l10n_fallback, [], spec.slug);
+      else assert.deepEqual(spec.l10n_fallback, ["es", "fr"], spec.slug);
     }
   }
+});
+
+test("every vocabulary entry that has another translation also has Ukrainian", () => {
+  const RU_ONLY = /[ыэёъЫЭЁЪ]/;
+  for (const [id, item] of Object.entries(data.items)) {
+    if (item.t === "d") {
+      assert.ok(item.title.uk && item.title.uk.trim(), `${id} title`);
+      for (const row of [...item.lines, ...item.replies]) {
+        assert.ok(row.uk && row.uk.trim(), `${id} line`);
+        assert.equal(RU_ONLY.test(row.uk), false, `${id} ${row.uk}`);
+      }
+    } else {
+      assert.ok(item.uk && item.uk.trim(), `${id} gloss`);
+      assert.equal(RU_ONLY.test(item.uk), false, `${id} ${item.uk}`);
+      if ("ex" in item && item.ex) {
+        assert.ok(item.ex.uk && item.ex.uk.trim(), `${id} example`);
+        assert.equal(RU_ONLY.test(item.ex.uk), false, `${id} example ${item.ex.uk}`);
+      }
+      if ("usage" in item && item.usage) assert.ok(item.usage.uk && !RU_ONLY.test(item.usage.uk), `${id} usage`);
+      if ("lit" in item && item.lit) assert.ok(item.lit.uk && !RU_ONLY.test(item.lit.uk), `${id} literal`);
+    }
+  }
+  const sourcedFile = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as {
+    lessons: Array<{ slug: string; vocabulary: Array<Record<string, string | null>> }>;
+  };
+  for (const lesson of sourcedFile.lessons) {
+    for (const word of lesson.vocabulary) {
+      assert.ok(word.uk && String(word.uk).trim() && !RU_ONLY.test(String(word.uk)), `${lesson.slug} ${word.unpointed} ${word.uk}`);
+      if (word.example_en || word.example_ru) {
+        assert.ok(word.example_uk && String(word.example_uk).trim() && !RU_ONLY.test(String(word.example_uk)), `${lesson.slug} example ${word.unpointed}`);
+      }
+    }
+  }
+  const verbs = JSON.parse(readFileSync(join(root, "verbs.json"), "utf8")) as { paradigms: Array<{ gloss: Record<string, string> }> };
+  for (const row of verbs.paradigms) assert.ok(row.gloss.uk && row.gloss.uk.trim() && !RU_ONLY.test(row.gloss.uk), row.gloss.en);
+  const alphabet = JSON.parse(readFileSync(join(root, "alphabet.json"), "utf8")) as {
+    letters: Array<{ id: string; sound: Record<string, string>; example: { gloss: Record<string, string> } }>;
+    variants: Array<{ id: string; sound: Record<string, string> }>;
+  };
+  for (const letter of alphabet.letters) {
+    assert.ok(letter.sound.uk && !RU_ONLY.test(letter.sound.uk), `${letter.id} sound`);
+    assert.ok(letter.example.gloss.uk && !RU_ONLY.test(letter.example.gloss.uk), `${letter.id} example`);
+  }
+  for (const variant of alphabet.variants) assert.ok(variant.sound.uk && !RU_ONLY.test(variant.sound.uk), `${variant.id} variant`);
+  const senses = JSON.parse(readFileSync(join(root, "expected-senses.json"), "utf8")) as { words: Array<Record<string, string>> };
+  for (const word of senses.words) {
+    assert.ok(word.uk && word.uk.trim() && !RU_ONLY.test(word.uk), `${word.he} sense`);
+  }
+  const spec = raw.lesson(data.stages[0].lessons[0].slug)!;
+  for (const row of spec.vocabulary) assert.ok(row.uk, `${spec.slug} row`);
+  const card = { id: "v:בית", kind: "word", prompt: { en: "house", ru: "дом", he: "בית" } };
+  assert.equal(fillMissingUkrainian({ [card.id]: card }, () => "дім"), true);
+  assert.equal(card.prompt.uk, "дім");
+  assert.equal(fillMissingUkrainian({ [card.id]: card }, () => "дім"), false);
 });
 
 test("passing the Gimel gate continues the main path into Dalet; sections open as side tracks", () => {

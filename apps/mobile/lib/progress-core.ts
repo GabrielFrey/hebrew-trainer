@@ -104,6 +104,31 @@ export function wordCardId(lemma: string): string {
   return `v:${lemma}`;
 }
 
+/** Stored review cards at this revision already had Ukrainian glosses backfilled. */
+export const GLOSS_REV = 2;
+
+/**
+ * Copy a missing Ukrainian gloss onto review cards already stored on the device.
+ * Scheduling fields stay as they are. Returns true when a card changed.
+ */
+export function fillMissingUkrainian<T extends { kind: string; id: string; prompt: Record<string, unknown> }>(
+  cards: Record<string, T> | undefined,
+  lookup: (card: T) => string | null | undefined,
+): boolean {
+  if (!cards) return false;
+  let changed = false;
+  for (const card of Object.values(cards)) {
+    if (card.kind !== "word") continue;
+    const have = card.prompt.uk;
+    if (typeof have === "string" && have.trim()) continue;
+    const uk = lookup(card);
+    if (!uk || !uk.trim()) continue;
+    card.prompt = { ...card.prompt, uk };
+    changed = true;
+  }
+  return changed;
+}
+
 // ---------- Error patterns ----------
 export type ErrorPattern = "final_forms" | "lookalike" | "soundalike" | "missing_letter" | "word_order" | "meaning";
 

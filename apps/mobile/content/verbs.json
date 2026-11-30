@@ -14,7 +14,8 @@
    "gloss": {
     "en": "write",
     "ru": "писать",
-    "he": "לכתוב"
+    "he": "לכתוב",
+    "uk": "писати"
    },
    "binyan": "paal",
    "pattern": "strong",
@@ -137,7 +138,8 @@
    "gloss": {
     "en": "learn / study",
     "ru": "учить",
-    "he": "ללמוד"
+    "he": "ללמוד",
+    "uk": "вчити"
    },
    "binyan": "paal",
    "pattern": "strong",
@@ -260,7 +262,8 @@
    "gloss": {
     "en": "speak",
     "ru": "говорить",
-    "he": "לדבר"
+    "he": "לדבר",
+    "uk": "говорити"
    },
    "binyan": "piel",
    "pattern": "strong",
@@ -383,7 +386,8 @@
    "gloss": {
     "en": "enter",
     "ru": "входить",
-    "he": "להיכנס"
+    "he": "להיכנס",
+    "uk": "входити"
    },
    "binyan": "nifal",
    "pattern": "strong",
@@ -507,7 +511,8 @@
    "gloss": {
     "en": "bring in",
     "ru": "вносить",
-    "he": "להכניס"
+    "he": "להכניס",
+    "uk": "вносити"
    },
    "binyan": "hifil",
    "pattern": "strong",
@@ -629,7 +634,8 @@
    "gloss": {
     "en": "be broken (passive)",
     "ru": "быть разбитым",
-    "he": "לשבור / פֻּעַל"
+    "he": "לשבור / פֻּעַל",
+    "uk": "бути зламаним (пасивним)"
    },
    "binyan": "pual",
    "pattern": "strong",
@@ -675,7 +681,8 @@
    "gloss": {
     "en": "be brought in",
     "ru": "быть внесенным",
-    "he": "הופעל"
+    "he": "הופעל",
+    "uk": "бути введеним"
    },
    "binyan": "hufal",
    "pattern": "strong",
@@ -797,7 +804,8 @@
    "gloss": {
     "en": "get dressed",
     "ru": "одеваться",
-    "he": "להתלבש"
+    "he": "להתלבש",
+    "uk": "одягатися"
    },
    "binyan": "hitpael",
    "pattern": "strong",
@@ -923,7 +931,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "быть",
-    "en": "to be"
+    "en": "to be",
+    "uk": "бути"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1046,7 +1055,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "делать",
-    "en": "to do"
+    "en": "to do",
+    "uk": "робити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1169,7 +1179,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "приходить",
-    "en": "to come"
+    "en": "to come",
+    "uk": "приходити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1292,7 +1303,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "идти",
-    "en": "to go"
+    "en": "to go",
+    "uk": "йти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1415,7 +1427,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "видеть",
-    "en": "to see"
+    "en": "to see",
+    "uk": "бачити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1538,7 +1551,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "знать",
-    "en": "to know"
+    "en": "to know",
+    "uk": "знати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1661,7 +1675,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "давать",
-    "en": "to give"
+    "en": "to give",
+    "uk": "давати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1784,7 +1799,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "брать",
-    "en": "to take"
+    "en": "to take",
+    "uk": "брати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -1907,7 +1923,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "хотеть",
-    "en": "to want"
+    "en": "to want",
+    "uk": "хотіти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2030,7 +2047,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "есть",
-    "en": "to eat"
+    "en": "to eat",
+    "uk": "є"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2153,7 +2171,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "пить",
-    "en": "to drink"
+    "en": "to drink",
+    "uk": "пити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2276,7 +2295,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "говорить / сказать",
-    "en": "to say"
+    "en": "to say",
+    "uk": "говорити / сказати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2399,7 +2419,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "слышать",
-    "en": "to hear"
+    "en": "to hear",
+    "uk": "чути"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2522,7 +2543,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "читать / звать",
-    "en": "to read / to call"
+    "en": "to read / to call",
+    "uk": "читати / звати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2645,7 +2667,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "понимать",
-    "en": "to understand"
+    "en": "to understand",
+    "uk": "розуміти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2768,7 +2791,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "любить",
-    "en": "to love"
+    "en": "to love",
+    "uk": "кохати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -2891,7 +2915,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "сидеть",
-    "en": "to sit"
+    "en": "to sit",
+    "uk": "сидіти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3014,7 +3039,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "вставать",
-    "en": "to get up"
+    "en": "to get up",
+    "uk": "вставати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3137,7 +3163,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "стоять",
-    "en": "to stand"
+    "en": "to stand",
+    "uk": "стояти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3260,7 +3287,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "выходить",
-    "en": "to go out"
+    "en": "to go out",
+    "uk": "виходити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3383,7 +3411,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "покупать",
-    "en": "to buy"
+    "en": "to buy",
+    "uk": "купувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3506,7 +3535,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "продавать",
-    "en": "to sell"
+    "en": "to sell",
+    "uk": "продавати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3629,7 +3659,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "открывать",
-    "en": "to open"
+    "en": "to open",
+    "uk": "відкривати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3752,7 +3783,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "закрывать",
-    "en": "to close"
+    "en": "to close",
+    "uk": "закривати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3875,7 +3907,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "хранить / беречь",
-    "en": "to keep / to watch"
+    "en": "to keep / to watch",
+    "uk": "зберігати/берегти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -3998,7 +4031,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "работать",
-    "en": "to work"
+    "en": "to work",
+    "uk": "працювати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4121,7 +4155,8 @@
    "level": "basic",
    "gloss": {
     "ru": "думать",
-    "en": "to think"
+    "en": "to think",
+    "uk": "думати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4244,7 +4279,8 @@
    "level": "basic",
    "gloss": {
     "ru": "помнить",
-    "en": "to remember"
+    "en": "to remember",
+    "uk": "пам’ятати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4367,7 +4403,8 @@
    "level": "basic",
    "gloss": {
     "ru": "забывать",
-    "en": "to forget"
+    "en": "to forget",
+    "uk": "забувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4490,7 +4527,8 @@
    "level": "basic",
    "gloss": {
     "ru": "находить",
-    "en": "to find"
+    "en": "to find",
+    "uk": "знаходити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4613,7 +4651,8 @@
    "level": "basic",
    "gloss": {
     "ru": "искать",
-    "en": "to search"
+    "en": "to search",
+    "uk": "шукати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4736,7 +4775,8 @@
    "level": "basic",
    "gloss": {
     "ru": "просить",
-    "en": "to ask / to request"
+    "en": "to ask / to request",
+    "uk": "просити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4859,7 +4899,8 @@
    "level": "basic",
    "gloss": {
     "ru": "получать",
-    "en": "to receive"
+    "en": "to receive",
+    "uk": "отримувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -4982,7 +5023,8 @@
    "level": "basic",
    "gloss": {
     "ru": "платить",
-    "en": "to pay"
+    "en": "to pay",
+    "uk": "платити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5105,7 +5147,8 @@
    "level": "basic",
    "gloss": {
     "ru": "посылать",
-    "en": "to send"
+    "en": "to send",
+    "uk": "посилати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5228,7 +5271,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "помогать",
-    "en": "to help"
+    "en": "to help",
+    "uk": "допомагати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5351,7 +5395,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "спрашивать",
-    "en": "to ask (a question)"
+    "en": "to ask (a question)",
+    "uk": "запитувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5474,7 +5519,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "отвечать",
-    "en": "to answer"
+    "en": "to answer",
+    "uk": "відповідати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5597,7 +5643,8 @@
    "level": "basic",
    "gloss": {
     "ru": "рассказывать",
-    "en": "to tell"
+    "en": "to tell",
+    "uk": "розповідати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5720,7 +5767,8 @@
    "level": "basic",
    "gloss": {
     "ru": "преподавать",
-    "en": "to teach"
+    "en": "to teach",
+    "uk": "викладати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5843,7 +5891,8 @@
    "level": "basic",
    "gloss": {
     "ru": "сказать / сообщить",
-    "en": "to tell"
+    "en": "to tell",
+    "uk": "сказати / повідомити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -5966,7 +6015,8 @@
    "level": "basic",
    "gloss": {
     "ru": "объяснять",
-    "en": "to explain"
+    "en": "to explain",
+    "uk": "пояснювати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6089,7 +6139,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "приносить",
-    "en": "to bring"
+    "en": "to bring",
+    "uk": "приносити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6212,7 +6263,8 @@
    "level": "basic",
    "gloss": {
     "ru": "прибывать",
-    "en": "to arrive"
+    "en": "to arrive",
+    "uk": "прибувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6335,7 +6387,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "возвращаться",
-    "en": "to return"
+    "en": "to return",
+    "uk": "повертатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6458,7 +6511,8 @@
    "level": "basic",
    "gloss": {
     "ru": "оставаться",
-    "en": "to stay"
+    "en": "to stay",
+    "uk": "залишатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6581,7 +6635,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "жить / проживать",
-    "en": "to live (dwell)"
+    "en": "to live (dwell)",
+    "uk": "жити/мешкати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6704,7 +6759,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "ехать",
-    "en": "to travel"
+    "en": "to travel",
+    "uk": "їхати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6827,7 +6883,8 @@
    "level": "basic",
    "gloss": {
     "ru": "водить",
-    "en": "to drive"
+    "en": "to drive",
+    "uk": "водити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -6950,7 +7007,8 @@
    "level": "basic",
    "gloss": {
     "ru": "лететь",
-    "en": "to fly"
+    "en": "to fly",
+    "uk": "летіти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7073,7 +7131,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "бежать",
-    "en": "to run"
+    "en": "to run",
+    "uk": "бігти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7196,7 +7255,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "танцевать",
-    "en": "to dance"
+    "en": "to dance",
+    "uk": "танцювати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7319,7 +7379,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "играть",
-    "en": "to play"
+    "en": "to play",
+    "uk": "грати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7442,7 +7503,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "петь",
-    "en": "to sing"
+    "en": "to sing",
+    "uk": "співати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7565,7 +7627,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "смеяться",
-    "en": "to laugh"
+    "en": "to laugh",
+    "uk": "сміятися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7688,7 +7751,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "плакать",
-    "en": "to cry"
+    "en": "to cry",
+    "uk": "плакати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7811,7 +7875,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "спать",
-    "en": "to sleep"
+    "en": "to sleep",
+    "uk": "спати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -7934,7 +7999,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "надевать",
-    "en": "to wear"
+    "en": "to wear",
+    "uk": "одягати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8057,7 +8123,8 @@
    "level": "basic",
    "gloss": {
     "ru": "расти",
-    "en": "to grow"
+    "en": "to grow",
+    "uk": "зростати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8180,7 +8247,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "жить",
-    "en": "to live"
+    "en": "to live",
+    "uk": "жити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8303,7 +8371,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "умирать",
-    "en": "to die"
+    "en": "to die",
+    "uk": "вмирати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8426,7 +8495,8 @@
    "level": "basic",
    "gloss": {
     "ru": "рождаться",
-    "en": "to be born"
+    "en": "to be born",
+    "uk": "народжуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8549,7 +8619,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "начинать",
-    "en": "to start"
+    "en": "to start",
+    "uk": "починати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8672,7 +8743,8 @@
    "level": "basic",
    "gloss": {
     "ru": "заканчивать",
-    "en": "to finish"
+    "en": "to finish",
+    "uk": "закінчувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8795,7 +8867,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "завершать",
-    "en": "to finish"
+    "en": "to finish",
+    "uk": "завершувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -8918,7 +8991,8 @@
    "level": "basic",
    "gloss": {
     "ru": "прекращать",
-    "en": "to stop"
+    "en": "to stop",
+    "uk": "припиняти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9041,7 +9115,8 @@
    "level": "basic",
    "gloss": {
     "ru": "продолжать",
-    "en": "to continue"
+    "en": "to continue",
+    "uk": "продовжувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9164,7 +9239,8 @@
    "level": "basic",
    "gloss": {
     "ru": "удаваться",
-    "en": "to succeed"
+    "en": "to succeed",
+    "uk": "вдаватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9287,7 +9363,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "терпеть неудачу",
-    "en": "to fail"
+    "en": "to fail",
+    "uk": "терпіти невдачу"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9410,7 +9487,8 @@
    "level": "basic",
    "gloss": {
     "ru": "решать",
-    "en": "to decide"
+    "en": "to decide",
+    "uk": "вирішувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9533,7 +9611,8 @@
    "level": "basic",
    "gloss": {
     "ru": "чувствовать",
-    "en": "to feel"
+    "en": "to feel",
+    "uk": "відчувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9656,7 +9735,8 @@
    "level": "basic",
    "gloss": {
     "ru": "звонить / связываться",
-    "en": "to call / to contact"
+    "en": "to call / to contact",
+    "uk": "дзвонити/зв’язуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9779,7 +9859,8 @@
    "level": "basic",
    "gloss": {
     "ru": "извиняться",
-    "en": "to apologize"
+    "en": "to apologize",
+    "uk": "вибачатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -9902,7 +9983,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "жениться / выходить замуж",
-    "en": "to get married"
+    "en": "to get married",
+    "uk": "одружуватися / виходити заміж"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10025,7 +10107,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "волноваться",
-    "en": "to get excited"
+    "en": "to get excited",
+    "uk": "хвилюватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10148,7 +10231,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "продвигаться",
-    "en": "to progress"
+    "en": "to progress",
+    "uk": "просуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10271,7 +10355,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "переписываться",
-    "en": "to correspond"
+    "en": "to correspond",
+    "uk": "листуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10394,7 +10479,8 @@
    "level": "basic",
    "gloss": {
     "ru": "мыться",
-    "en": "to wash oneself"
+    "en": "to wash oneself",
+    "uk": "митися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10517,7 +10603,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "готовить (еду)",
-    "en": "to cook"
+    "en": "to cook",
+    "uk": "готувати (їжу)"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10640,7 +10727,8 @@
    "level": "basic",
    "gloss": {
     "ru": "чинить",
-    "en": "to fix"
+    "en": "to fix",
+    "uk": "лагодити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10763,7 +10851,8 @@
    "level": "basic",
    "gloss": {
     "ru": "приводить в порядок",
-    "en": "to arrange"
+    "en": "to arrange",
+    "uk": "упорядковувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -10886,7 +10975,8 @@
    "level": "basic",
    "gloss": {
     "ru": "фотографировать",
-    "en": "to photograph"
+    "en": "to photograph",
+    "uk": "фотографувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11009,7 +11099,8 @@
    "level": "basic",
    "gloss": {
     "ru": "навещать",
-    "en": "to visit"
+    "en": "to visit",
+    "uk": "відвідувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11132,7 +11223,8 @@
    "level": "basic",
    "gloss": {
     "ru": "отменять",
-    "en": "to cancel"
+    "en": "to cancel",
+    "uk": "скасовувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11255,7 +11347,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "врать",
-    "en": "to lie"
+    "en": "to lie",
+    "uk": "брехати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11378,7 +11471,8 @@
    "level": "basic",
    "gloss": {
     "ru": "опаздывать",
-    "en": "to be late"
+    "en": "to be late",
+    "uk": "спізнюватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11501,7 +11595,8 @@
    "level": "basic",
    "gloss": {
     "ru": "спешить",
-    "en": "to hurry"
+    "en": "to hurry",
+    "uk": "поспішати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11624,7 +11719,8 @@
    "level": "basic",
    "gloss": {
     "ru": "терять",
-    "en": "to lose"
+    "en": "to lose",
+    "uk": "втрачати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11747,7 +11843,8 @@
    "level": "basic",
    "gloss": {
     "ru": "играть (на инструменте)",
-    "en": "to play music"
+    "en": "to play music",
+    "uk": "грати (на інструменті)"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11870,7 +11967,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "ломать",
-    "en": "to break"
+    "en": "to break",
+    "uk": "ламати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -11993,7 +12091,8 @@
    "level": "basic",
    "gloss": {
     "ru": "строить",
-    "en": "to build"
+    "en": "to build",
+    "uk": "будувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12116,7 +12215,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "бросать",
-    "en": "to throw"
+    "en": "to throw",
+    "uk": "кидати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12239,7 +12339,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "ловить",
-    "en": "to catch"
+    "en": "to catch",
+    "uk": "ловити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12362,7 +12463,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "прыгать",
-    "en": "to jump"
+    "en": "to jump",
+    "uk": "стрибати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12485,7 +12587,8 @@
    "level": "basic",
    "gloss": {
     "ru": "тянуть",
-    "en": "to pull"
+    "en": "to pull",
+    "uk": "тягнути"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12608,7 +12711,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "красть",
-    "en": "to steal"
+    "en": "to steal",
+    "uk": "красти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12731,7 +12835,8 @@
    "level": "basic",
    "gloss": {
     "ru": "проверять",
-    "en": "to check"
+    "en": "to check",
+    "uk": "перевіряти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12854,7 +12959,8 @@
    "level": "basic",
    "gloss": {
     "ru": "записывать",
-    "en": "to write down"
+    "en": "to write down",
+    "uk": "записувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -12977,7 +13083,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "поддерживать",
-    "en": "to support"
+    "en": "to support",
+    "uk": "підтримувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13100,7 +13207,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "полагаться",
-    "en": "to rely"
+    "en": "to rely",
+    "uk": "покладатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13223,7 +13331,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "хоронить",
-    "en": "to bury"
+    "en": "to bury",
+    "uk": "ховати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13346,7 +13455,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "судить",
-    "en": "to judge"
+    "en": "to judge",
+    "uk": "судити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13469,7 +13579,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "считать",
-    "en": "to count"
+    "en": "to count",
+    "uk": "рахувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13592,7 +13703,8 @@
    "level": "basic",
    "gloss": {
     "ru": "взвешивать",
-    "en": "to weigh"
+    "en": "to weigh",
+    "uk": "зважувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13715,7 +13827,8 @@
    "level": "basic",
    "gloss": {
     "ru": "ехать верхом / на",
-    "en": "to ride"
+    "en": "to ride",
+    "uk": "їхати верхи / на"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13838,7 +13951,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "падать",
-    "en": "to fall"
+    "en": "to fall",
+    "uk": "падати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -13961,7 +14075,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "встречать",
-    "en": "to meet"
+    "en": "to meet",
+    "uk": "зустрічати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14084,7 +14199,8 @@
    "level": "basic",
    "gloss": {
     "ru": "выбирать",
-    "en": "to choose"
+    "en": "to choose",
+    "uk": "вибирати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14207,7 +14323,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "убегать",
-    "en": "to flee"
+    "en": "to flee",
+    "uk": "тікати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14330,7 +14447,8 @@
    "level": "basic",
    "gloss": {
     "ru": "покидать",
-    "en": "to leave"
+    "en": "to leave",
+    "uk": "залишати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14453,7 +14571,8 @@
    "level": "basic",
    "gloss": {
     "ru": "проходить",
-    "en": "to pass"
+    "en": "to pass",
+    "uk": "проходити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14576,7 +14695,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "спускаться",
-    "en": "to go down"
+    "en": "to go down",
+    "uk": "спускатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14699,7 +14819,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "подниматься",
-    "en": "to go up"
+    "en": "to go up",
+    "uk": "підніматися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14822,7 +14943,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "класть",
-    "en": "to put"
+    "en": "to put",
+    "uk": "класти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -14945,7 +15067,8 @@
    "level": "basic",
    "gloss": {
     "ru": "нажимать",
-    "en": "to press"
+    "en": "to press",
+    "uk": "натискати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15068,7 +15191,8 @@
    "level": "basic",
    "gloss": {
     "ru": "толкать",
-    "en": "to push"
+    "en": "to push",
+    "uk": "штовхати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15191,7 +15315,8 @@
    "level": "basic",
    "gloss": {
     "ru": "молчать",
-    "en": "to be silent"
+    "en": "to be silent",
+    "uk": "мовчати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15314,7 +15439,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "лежать",
-    "en": "to lie down"
+    "en": "to lie down",
+    "uk": "лежати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15437,7 +15563,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "утешать",
-    "en": "to comfort"
+    "en": "to comfort",
+    "uk": "втішати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15560,7 +15687,8 @@
    "level": "basic",
    "gloss": {
     "ru": "соглашаться",
-    "en": "to agree"
+    "en": "to agree",
+    "uk": "погоджуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15683,7 +15811,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "включать (свет)",
-    "en": "to turn on"
+    "en": "to turn on",
+    "uk": "вмикати (світло)"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15806,7 +15935,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "слушать",
-    "en": "to listen"
+    "en": "to listen",
+    "uk": "слухати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -15929,7 +16059,8 @@
    "level": "basic",
    "gloss": {
     "ru": "печатать",
-    "en": "to print"
+    "en": "to print",
+    "uk": "друкувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16052,7 +16183,8 @@
    "level": "basic",
    "gloss": {
     "ru": "возвращать",
-    "en": "to give back"
+    "en": "to give back",
+    "uk": "повертати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16175,7 +16307,8 @@
    "level": "elementary",
    "gloss": {
     "ru": "приглашать / заказывать",
-    "en": "to invite / to order"
+    "en": "to invite / to order",
+    "uk": "запрошувати/замовляти"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16298,7 +16431,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "быть написанным",
-    "en": "to be written"
+    "en": "to be written",
+    "uk": "бути написаним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16421,7 +16555,8 @@
    "level": "basic",
    "gloss": {
     "ru": "закрываться",
-    "en": "to be closed"
+    "en": "to be closed",
+    "uk": "закриватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16544,7 +16679,8 @@
    "level": "basic",
    "gloss": {
     "ru": "ломаться",
-    "en": "to break (intr.)"
+    "en": "to break (intr.)",
+    "uk": "ламатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16667,7 +16803,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "изучаться",
-    "en": "to be learned"
+    "en": "to be learned",
+    "uk": "вивчатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16790,7 +16927,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "сохраняться",
-    "en": "to be kept"
+    "en": "to be kept",
+    "uk": "зберігатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -16913,7 +17051,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "продаваться",
-    "en": "to be sold"
+    "en": "to be sold",
+    "uk": "продаватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17036,7 +17175,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "проверяться",
-    "en": "to be checked"
+    "en": "to be checked",
+    "uk": "перевірятися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17159,7 +17299,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "быть пойманным",
-    "en": "to be caught"
+    "en": "to be caught",
+    "uk": "бути спійманим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17282,7 +17423,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть брошенным",
-    "en": "to be thrown"
+    "en": "to be thrown",
+    "uk": "бути покинутим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17405,7 +17547,8 @@
    "level": "basic",
    "gloss": {
     "ru": "заканчиваться",
-    "en": "to be finished"
+    "en": "to be finished",
+    "uk": "закінчуватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17528,7 +17671,8 @@
    "level": "basic",
    "gloss": {
     "ru": "находиться",
-    "en": "to be found"
+    "en": "to be found",
+    "uk": "перебувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17651,7 +17795,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "слышаться",
-    "en": "to be heard"
+    "en": "to be heard",
+    "uk": "чути"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17774,7 +17919,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "быть выбранным",
-    "en": "to be chosen"
+    "en": "to be chosen",
+    "uk": "бути обраним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -17897,7 +18043,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "быть посланным",
-    "en": "to be sent"
+    "en": "to be sent",
+    "uk": "бути посланим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18020,7 +18167,8 @@
    "level": "basic",
    "gloss": {
     "ru": "открываться",
-    "en": "to be opened"
+    "en": "to be opened",
+    "uk": "відкриватися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18143,7 +18291,8 @@
    "level": "basic",
    "gloss": {
     "ru": "встречаться",
-    "en": "to meet (each other)"
+    "en": "to meet (each other)",
+    "uk": "зустрічатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18266,7 +18415,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть сказанным",
-    "en": "to be spoken"
+    "en": "to be spoken",
+    "uk": "бути сказаним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18389,7 +18539,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть сваренным",
-    "en": "to be cooked"
+    "en": "to be cooked",
+    "uk": "бути звареним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18512,7 +18663,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть оплаченным",
-    "en": "to be paid"
+    "en": "to be paid",
+    "uk": "бути оплаченим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18635,7 +18787,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть записанным (пиэль)",
-    "en": "to be written (intensive)"
+    "en": "to be written (intensive)",
+    "uk": "бути записаним (піель)"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18758,7 +18911,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть исправленным",
-    "en": "to be fixed"
+    "en": "to be fixed",
+    "uk": "бути виправленим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -18881,7 +19035,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть упорядоченным",
-    "en": "to be arranged"
+    "en": "to be arranged",
+    "uk": "бути упорядкованим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19004,7 +19159,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть снятым",
-    "en": "to be photographed"
+    "en": "to be photographed",
+    "uk": "бути знятим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19127,7 +19283,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть запрошенным",
-    "en": "to be requested"
+    "en": "to be requested",
+    "uk": "бути запитаним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19250,7 +19407,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть продиктованным",
-    "en": "to be dictated"
+    "en": "to be dictated",
+    "uk": "бути продиктованим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19373,7 +19531,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть закрытым (кауз.)",
-    "en": "to be made closed"
+    "en": "to be made closed",
+    "uk": "бути закритим (кауз.)"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19496,7 +19655,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть включённым",
-    "en": "to be turned on"
+    "en": "to be turned on",
+    "uk": "бути включеним"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19619,7 +19779,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "быть поданным",
-    "en": "to be served"
+    "en": "to be served",
+    "uk": "бути поданим"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19742,7 +19903,8 @@
    "level": "basic",
    "gloss": {
     "ru": "молиться",
-    "en": "to pray"
+    "en": "to pray",
+    "uk": "молитися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19865,7 +20027,8 @@
    "level": "basic",
    "gloss": {
     "ru": "подключаться",
-    "en": "to connect"
+    "en": "to connect",
+    "uk": "підключатися"
    },
    "l10n_status": {
     "ru": "approved",
@@ -19988,7 +20151,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "бездельничать",
-    "en": "to idle"
+    "en": "to idle",
+    "uk": "ледарити"
    },
    "l10n_status": {
     "ru": "approved",
@@ -20111,7 +20275,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "диктовать",
-    "en": "to dictate"
+    "en": "to dictate",
+    "uk": "диктувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -20234,7 +20399,8 @@
    "level": "advanced",
    "gloss": {
     "ru": "уничтожать",
-    "en": "to destroy"
+    "en": "to destroy",
+    "uk": "знищувати"
    },
    "l10n_status": {
     "ru": "approved",
@@ -20357,7 +20523,8 @@
    "level": "intermediate",
    "gloss": {
     "ru": "завершать / смиряться",
-    "en": "to complete"
+    "en": "to complete",
+    "uk": "завершувати / упокорюватися"
    },
    "l10n_status": {
     "ru": "approved",
