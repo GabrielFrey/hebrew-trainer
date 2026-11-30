@@ -73,6 +73,7 @@ export type SlangEntry = {
   translit?: string | null;
   en: string;
   ru: string;
+  uk?: string;
   note?: Record<string, string>;
 };
 
@@ -198,6 +199,24 @@ function gloss(row: Vocab): Record<string, string> {
   return out;
 }
 
+/** example_en / example_ru / example_uk (and the same for any other prefix). */
+function fieldGloss(row: Vocab, prefix: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const lang of LANGS) {
+    const value = row[`${prefix}_${lang}`];
+    if (value) out[lang] = String(value);
+  }
+  return out;
+}
+
+function withSentence(prompt: Record<string, string>, glosses: Record<string, string>): Record<string, string> {
+  const out = { ...prompt };
+  for (const [lang, text] of Object.entries(glosses)) {
+    if (prompt[lang]) out[lang] = `${prompt[lang]}: ${text}`;
+  }
+  return out;
+}
+
 /** "Write in Hebrew: «house»" in every language that has a gloss. Russian is omitted when ru is missing. */
 function typePrompt(row: Vocab): Record<string, string> {
   const words = gloss(row);
@@ -271,7 +290,7 @@ function slangFor(row: Vocab, ctx: EngineContext): LessonChallenge["slang"] {
     he: hit.he,
     nikud: hit.pointed || null,
     translit: hit.translit || null,
-    label: { en: hit.en, ru: hit.ru },
+    label: { en: hit.en, ru: hit.ru, ...(hit.uk ? { uk: hit.uk } : {}) },
     ...(hit.note ? { note: hit.note } : {}),
   };
 }
@@ -289,10 +308,7 @@ function newWord(slug: string, n: number, row: Vocab, ctx: EngineContext): Lesso
   const example = row.example_he
     ? {
         he: String(row.example_he),
-        tr: {
-          ...(row.example_en ? { en: String(row.example_en) } : {}),
-          ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
-        },
+        tr: fieldGloss(row, "example"),
         translit: row.example_translit || null,
       }
     : null;
@@ -443,11 +459,7 @@ function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () 
     id: `v2:${slug}:bank:ex`,
     kind: "wordBank",
     graded: true,
-    prompt: {
-      ...PROMPT.bank,
-      ...(row.example_en ? { en: `${PROMPT.bank.en}: ${row.example_en}` } : {}),
-      ...(row.example_ru ? { ru: `${PROMPT.bank.ru}: ${row.example_ru}` } : {}),
-    },
+    prompt: withSentence(PROMPT.bank, fieldGloss(row, "example")),
     bank: shuffle([...solution, ...extras], rand),
     solution,
     accepted: solution,
@@ -1088,6 +1100,7 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
     const labels = choices.map((choice) => choice.label?.en || "");
     if (labels.some((label) => !label.trim())) issues.push("option has no gloss");
     if (choices.some((choice) => !choice.label?.ru?.trim())) issues.push("option has no Russian gloss");
+    if (choices.some((choice) => !choice.label?.uk?.trim())) issues.push("option has no Ukrainian gloss");
     if (new Set(labels).size !== labels.length) issues.push("duplicate gloss");
   }
   if (challenge.kind === "multipleChoice" && (challenge.direction === "hebrew" || choices.every((choice) => choice.he))) {
@@ -1102,6 +1115,7 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   if (challenge.kind === "newWord") {
     if (!challenge.hebrewClean || !challenge.translation?.en) issues.push("new word is missing its gloss");
     if (!challenge.translation?.ru?.trim()) issues.push("new word is missing its Russian gloss");
+    if (!challenge.translation?.uk?.trim()) issues.push("new word is missing its Ukrainian gloss");
   }
   if (challenge.kind === "wordBank") {
     const solution = challenge.solution || [];
@@ -1127,6 +1141,7 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
       return !glossText.trim() || HEBREW_LETTER.test(glossText);
     })) issues.push("pair gloss is Hebrew");
     if (right.some((id) => !labels[id]?.ru?.trim() || HEBREW_LETTER.test(labels[id]?.ru || ""))) issues.push("pair gloss is missing in Russian");
+    if (right.some((id) => !labels[id]?.uk?.trim() || HEBREW_LETTER.test(labels[id]?.uk || ""))) issues.push("pair gloss is missing in Ukrainian");
     if (!challenge.pairs || Object.keys(challenge.pairs).length !== left.length) issues.push("pairs are missing");
   }
   if (challenge.kind === "clozeDialogue") {
@@ -1137,6 +1152,7 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   if (challenge.kind === "freeInput") {
     if (!(challenge.accepted || []).some((form) => HEBREW_LETTER.test(form))) issues.push("nothing to type");
     if (!namesTarget(challenge.prompt?.ru, challenge.translation?.ru)) issues.push("typing prompt has no Russian gloss");
+    if (!namesTarget(challenge.prompt?.uk, challenge.translation?.uk)) issues.push("typing prompt has no Ukrainian gloss");
     if (!namesTarget(challenge.prompt?.en, challenge.translation?.en)) issues.push("typing prompt does not name the word");
   }
   return issues;

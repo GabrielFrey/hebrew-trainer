@@ -55,6 +55,8 @@ export type LocalSession = {
   credited?: Record<string, boolean>;
   /** Set once the stored placement credit has been repaired. */
   credited_migrated?: boolean;
+  /** Bumped when stored review cards were backfilled with a newer gloss set. */
+  gloss_rev?: number;
   apiBase?: string;
 };
 

@@ -8,7 +8,9 @@
       "en": "object marker",
       "ru": "показатель дополнения",
       "sense_source": "frequency",
-      "example_en": "I don't know how I did it. The important thing is that I did it."
+      "example_en": "I don't know how I did it. The important thing is that I did it.",
+      "uk": "показник додатка",
+      "example_uk": "Я не знаю, як я це зробив. Головне, що я це зробив."
     },
     {
       "he": "זה",
@@ -16,7 +18,9 @@
       "en": "this",
       "ru": "этот",
       "sense_source": "kaikki_first",
-      "example_en": "Think about it."
+      "example_en": "Think about it.",
+      "uk": "цей",
+      "example_uk": "Подумайте про це."
     },
     {
       "he": "יאתה",
@@ -24,7 +28,8 @@
       "en": "to come",
       "ru": "приходить",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "приходити"
     },
     {
       "he": "מה",
@@ -32,7 +37,9 @@
       "en": "what",
       "ru": "что",
       "sense_source": "tatoeba",
-      "example_en": "What are you doing?"
+      "example_en": "What are you doing?",
+      "uk": "що",
+      "example_uk": "що ти робиш"
     },
     {
       "he": "על",
@@ -40,7 +47,9 @@
       "en": "about",
       "ru": "о, об",
       "sense_source": "tatoeba",
-      "example_en": "Think about it."
+      "example_en": "Think about it.",
+      "uk": "приблизно",
+      "example_uk": "Подумайте про це."
     },
     {
       "he": "של",
@@ -48,7 +57,9 @@
       "en": "of",
       "ru": "принадлежащий",
       "sense_source": "kaikki_first",
-      "example_en": "Whose guitar is this?"
+      "example_en": "Whose guitar is this?",
+      "uk": "з",
+      "example_uk": "Чия це гітара?"
     },
     {
       "he": "אבל",
@@ -56,7 +67,9 @@
       "en": "but",
       "ru": "но",
       "sense_source": "tatoeba",
-      "example_en": "But life is short!"
+      "example_en": "But life is short!",
+      "uk": "але",
+      "example_uk": "Але життя коротке!"
     },
     {
       "he": "אבל",
@@ -64,7 +77,9 @@
       "en": "but",
       "ru": "но",
       "sense_source": "tatoeba",
-      "example_en": "I can't walk fast, but I can walk for a long time."
+      "example_en": "I can't walk fast, but I can walk for a long time.",
+      "uk": "але",
+      "example_uk": "Я не вмію ходити швидко, але я можу йти довго."
     },
     {
       "he": "יאבל",
@@ -72,7 +87,8 @@
       "en": "to bewail; to lament, to mourn",
       "ru": "оплакивать, стенать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "оплакувати, стогнати"
     },
     {
       "he": "יש",
@@ -80,7 +96,9 @@
       "en": "there is",
       "ru": "есть",
       "sense_source": "tatoeba",
-      "example_en": "Then there is a problem..."
+      "example_en": "Then there is a problem...",
+      "uk": "є",
+      "example_uk": "Тоді виникає проблема..."
     },
     {
       "he": "יש",
@@ -88,7 +106,9 @@
       "en": "there is",
       "ru": "есть",
       "sense_source": "tatoeba",
-      "example_en": "Everyone is a moon, and has a dark side which he never shows to anybody."
+      "example_en": "Everyone is a moon, and has a dark side which he never shows to anybody.",
+      "uk": "є",
+      "example_uk": "Кожен є місяцем і має темну сторону, яку він нікому ніколи не показує."
     },
     {
       "he": "יש!",
@@ -96,7 +116,8 @@
       "en": "Yes",
       "ru": "да",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "так"
     },
     {
       "he": "כל",
@@ -104,7 +125,9 @@
       "en": "all",
       "ru": "весь, всё",
       "sense_source": "tatoeba",
-      "example_en": "With all due respect."
+      "example_en": "With all due respect.",
+      "uk": "все",
+      "example_uk": "З усією повагою."
     },
     {
       "he": "כל",
@@ -112,7 +135,9 @@
       "en": "all",
       "ru": "весь, всё",
       "sense_source": "tatoeba",
-      "example_en": "She was so scared that she couldn't speak."
+      "example_en": "She was so scared that she couldn't speak.",
+      "uk": "все",
+      "example_uk": "Вона була так налякана, що не могла говорити."
     },
     {
       "he": "בסדר",
@@ -120,7 +145,9 @@
       "en": "okay",
       "ru": "хорошо",
       "sense_source": "tatoeba",
-      "example_en": "I'm fine too."
+      "example_en": "I'm fine too.",
+      "uk": "гаразд",
+      "example_uk": "Я теж добре."
     },
     {
       "he": "עם",
@@ -128,7 +155,9 @@
       "en": "with",
       "ru": "с",
       "sense_source": "tatoeba",
-      "example_en": "Stop that!"
+      "example_en": "Stop that!",
+      "uk": "з",
+      "example_uk": "Припиніть це!"
     },
     {
       "he": "עם",
@@ -136,7 +165,9 @@
       "en": "with",
       "ru": "с",
       "sense_source": "tatoeba",
-      "example_en": "We repress the fact that we eat animals rather than barcoded containers from the supermarket."
+      "example_en": "We repress the fact that we eat animals rather than barcoded containers from the supermarket.",
+      "uk": "з",
+      "example_uk": "Ми пригнічуємо той факт, що їмо тварин, а не тару зі штрих-кодом із супермаркету."
     },
     {
       "he": "שלך",
@@ -144,7 +175,9 @@
       "en": "your",
       "ru": "твой",
       "sense_source": "tatoeba",
-      "example_en": "Your answer is wrong."
+      "example_en": "Your answer is wrong.",
+      "uk": "твій",
+      "example_uk": "Ваша відповідь неправильна."
     },
     {
       "he": "אם",
@@ -152,7 +185,9 @@
       "en": "if",
       "ru": "если",
       "sense_source": "tatoeba",
-      "example_en": "If you want."
+      "example_en": "If you want.",
+      "uk": "якщо",
+      "example_uk": "Якщо хочеш."
     },
     {
       "he": "אם",
@@ -160,7 +195,9 @@
       "en": "if",
       "ru": "если",
       "sense_source": "tatoeba",
-      "example_en": "I don't know whether I've got the chutzpah to try it."
+      "example_en": "I don't know whether I've got the chutzpah to try it.",
+      "uk": "якщо",
+      "example_uk": "Не знаю, чи вистачить мені нахабства спробувати."
     },
     {
       "he": "טוב",
@@ -168,7 +205,9 @@
       "en": "good",
       "ru": "хороший",
       "sense_source": "tatoeba",
-      "example_en": "That's better."
+      "example_en": "That's better.",
+      "uk": "добрий",
+      "example_uk": "Так вже краще."
     },
     {
       "he": "טוב",
@@ -176,7 +215,9 @@
       "en": "good",
       "ru": "хороший",
       "sense_source": "tatoeba",
-      "example_en": "We stayed and sat a while longer, since it was so good and nice here."
+      "example_en": "We stayed and sat a while longer, since it was so good and nice here.",
+      "uk": "добрий",
+      "example_uk": "Ми ще трохи посиділи, тому що тут було так добре і гарно."
     },
     {
       "he": "הווה",
@@ -184,7 +225,9 @@
       "en": "present tense",
       "ru": "настоящее время",
       "sense_source": "tatoeba",
-      "example_en": "This sentence is in the present tense."
+      "example_en": "This sentence is in the present tense.",
+      "uk": "теперішній час",
+      "example_uk": "Це речення в теперішньому часі."
     },
     {
       "he": "היה",
@@ -192,7 +235,9 @@
       "en": "to be",
       "ru": "быть",
       "sense_source": "kaikki_first",
-      "example_en": "He was brave."
+      "example_en": "He was brave.",
+      "uk": "бути",
+      "example_uk": "Він був хоробрим."
     },
     {
       "he": "יהיה",
@@ -200,7 +245,9 @@
       "en": "to be",
       "ru": "быть",
       "sense_source": "kaikki_first",
-      "example_en": "Whatever will be, will be."
+      "example_en": "Whatever will be, will be.",
+      "uk": "бути",
+      "example_uk": "Що буде, те буде."
     },
     {
       "he": "אז",
@@ -208,7 +255,9 @@
       "en": "then",
       "ru": "тогда",
       "sense_source": "tatoeba",
-      "example_en": "Then there is a problem..."
+      "example_en": "Then there is a problem...",
+      "uk": "потім",
+      "example_uk": "Тоді виникає проблема..."
     },
     {
       "he": "יידע",
@@ -216,7 +265,9 @@
       "en": "to know",
       "ru": "знать",
       "sense_source": "tatoeba",
-      "example_en": "No one will know."
+      "example_en": "No one will know.",
+      "uk": "знати",
+      "example_uk": "Ніхто не дізнається."
     },
     {
       "he": "רק",
@@ -224,7 +275,9 @@
       "en": "only, just",
       "ru": "только",
       "sense_source": "tatoeba",
-      "example_en": "I'm just saying!"
+      "example_en": "I'm just saying!",
+      "uk": "тільки, просто",
+      "example_uk": "Я просто кажу!"
     },
     {
       "he": "הם",
@@ -232,7 +285,9 @@
       "en": "they",
       "ru": "они",
       "sense_source": "tatoeba",
-      "example_en": "They decided to get married."
+      "example_en": "They decided to get married.",
+      "uk": "вони",
+      "example_uk": "Вони вирішили одружитися."
     },
     {
       "he": "יוכל",
@@ -240,7 +295,9 @@
       "en": "can",
       "ru": "мочь",
       "sense_source": "tatoeba",
-      "example_en": "The baby will be able to walk soon."
+      "example_en": "The baby will be able to walk soon.",
+      "uk": "могти",
+      "example_uk": "Малюк скоро зможе ходити."
     },
     {
       "he": "יכול",
@@ -248,7 +305,9 @@
       "en": "can",
       "ru": "мочь",
       "sense_source": "tatoeba",
-      "example_en": "Can I help?"
+      "example_en": "Can I help?",
+      "uk": "могти",
+      "example_uk": "Чи можу я допомогти?"
     },
     {
       "he": "יכל",
@@ -256,7 +315,9 @@
       "en": "can",
       "ru": "мочь",
       "sense_source": "tatoeba",
-      "example_en": "Tom could see nothing."
+      "example_en": "Tom could see nothing.",
+      "uk": "могти",
+      "example_uk": "Том нічого не бачив."
     },
     {
       "he": "אותו",
@@ -264,7 +325,9 @@
       "en": "him",
       "ru": "его",
       "sense_source": "tatoeba",
-      "example_en": "Betty killed him."
+      "example_en": "Betty killed him.",
+      "uk": "його",
+      "example_uk": "Бетті вбила його."
     },
     {
       "he": "יותר",
@@ -272,7 +335,9 @@
       "en": "more",
       "ru": "больше",
       "sense_source": "kaikki_first",
-      "example_en": "That's better."
+      "example_en": "That's better.",
+      "uk": "більше",
+      "example_uk": "Так вже краще."
     },
     {
       "he": "כאן",
@@ -280,7 +345,9 @@
       "en": "Here, this place",
       "ru": "это место",
       "sense_source": "kaikki_first",
-      "example_en": "Everything is expensive here."
+      "example_en": "Everything is expensive here.",
+      "uk": "Ось, це місце",
+      "example_uk": "Тут все дороге."
     },
     {
       "he": "הוזה",
@@ -288,7 +355,9 @@
       "en": "to hallucinate",
       "ru": "галлюцинировать",
       "sense_source": "kaikki_first",
-      "example_en": "He lives in a world of fantasy."
+      "example_en": "He lives in a world of fantasy.",
+      "uk": "галюцинувати",
+      "example_uk": "Він живе у світі фантазій."
     },
     {
       "he": "הזה",
@@ -296,7 +365,9 @@
       "en": "this",
       "ru": "этот",
       "sense_source": "kaikki_first",
-      "example_en": "Who is that man?"
+      "example_en": "Who is that man?",
+      "uk": "цей",
+      "example_uk": "Хто цей чоловік?"
     },
     {
       "he": "יהזה",
@@ -304,7 +375,8 @@
       "en": "to hallucinate",
       "ru": "галлюцинировать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "галюцинувати"
     },
     {
       "he": "יזה",
@@ -312,7 +384,8 @@
       "en": "to spray",
       "ru": "распылять",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "розпорошувати"
     },
     {
       "he": "למה",
@@ -320,7 +393,9 @@
       "en": "why",
       "ru": "почему",
       "sense_source": "tatoeba",
-      "example_en": "Why do you ask?"
+      "example_en": "Why do you ask?",
+      "uk": "чому",
+      "example_uk": "Чому ви питаєте?"
     },
     {
       "he": "למת",
@@ -328,7 +403,9 @@
       "en": "meth",
       "ru": "мет",
       "sense_source": "tatoeba",
-      "example_en": "Yanni is a meth addict."
+      "example_en": "Yanni is a meth addict.",
+      "uk": "мет",
+      "example_uk": "Янні є наркоманом."
     },
     {
       "he": "עכשו",
@@ -336,7 +413,8 @@
       "en": "now",
       "ru": "сейчас",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "зараз"
     },
     {
       "he": "או",
@@ -344,7 +422,9 @@
       "en": "or",
       "ru": "или",
       "sense_source": "tatoeba",
-      "example_en": "Victory, or death!"
+      "example_en": "Victory, or death!",
+      "uk": "або",
+      "example_uk": "Перемога, або смерть!"
     },
     {
       "he": "אחד",
@@ -352,7 +432,9 @@
       "en": "one",
       "ru": "один",
       "sense_source": "kaikki_first",
-      "example_en": "A man drew near."
+      "example_en": "A man drew near.",
+      "uk": "один",
+      "example_uk": "Наближався чоловік."
     },
     {
       "he": "משהו",
@@ -360,7 +442,9 @@
       "en": "something",
       "ru": "что-то",
       "sense_source": "tatoeba",
-      "example_en": "Did you forget something?"
+      "example_en": "Did you forget something?",
+      "uk": "щось",
+      "example_uk": "Ви щось забули?"
     },
     {
       "he": "צריך",
@@ -368,7 +452,9 @@
       "en": "should, need to",
       "ru": "нужно",
       "sense_source": "tatoeba",
-      "example_en": "You should sleep."
+      "example_en": "You should sleep.",
+      "uk": "треба, треба",
+      "example_uk": "Ви повинні спати."
     },
     {
       "he": "כמו",
@@ -376,7 +462,9 @@
       "en": "like, as",
       "ru": "как, подобно",
       "sense_source": "tatoeba",
-      "example_en": "He's like an eel."
+      "example_en": "He's like an eel.",
+      "uk": "як, як",
+      "example_uk": "Він як вугор."
     },
     {
       "he": "אל",
@@ -384,7 +472,9 @@
       "en": "don't",
       "ru": "не",
       "sense_source": "tatoeba",
-      "example_en": "Don't forget us!"
+      "example_en": "Don't forget us!",
+      "uk": "не треба",
+      "example_uk": "Не забувайте нас!"
     },
     {
       "he": "אל",
@@ -392,7 +482,9 @@
       "en": "don't",
       "ru": "не",
       "sense_source": "tatoeba",
-      "example_en": "Don't walk so fast! I can't keep up with you."
+      "example_en": "Don't walk so fast! I can't keep up with you.",
+      "uk": "не треба",
+      "example_uk": "Не ходи так швидко! Я не можу встигати за тобою."
     },
     {
       "he": "כך",
@@ -400,7 +492,9 @@
       "en": "so",
       "ru": "так",
       "sense_source": "frequency",
-      "example_en": "I'll see you later."
+      "example_en": "I'll see you later.",
+      "uk": "так",
+      "example_uk": "побачимось пізніше."
     },
     {
       "he": "איך",
@@ -408,7 +502,9 @@
       "en": "how",
       "ru": "как",
       "sense_source": "tatoeba",
-      "example_en": "How did it happen?"
+      "example_en": "How did it happen?",
+      "uk": "як",
+      "example_uk": "Як це сталося?"
     },
     {
       "he": "אין",
@@ -416,7 +512,9 @@
       "en": "there is not",
       "ru": "нет",
       "sense_source": "tatoeba",
-      "example_en": "There isn't a table in the room."
+      "example_en": "There isn't a table in the room.",
+      "uk": "немає",
+      "example_uk": "У кімнаті немає столу."
     },
     {
       "he": "נכון",
@@ -424,7 +522,9 @@
       "en": "true, correct",
       "ru": "верно",
       "sense_source": "tatoeba",
-      "example_en": "It is unfortunately true."
+      "example_en": "It is unfortunately true.",
+      "uk": "вірно, правильно",
+      "example_uk": "На жаль, це правда."
     },
     {
       "he": "לו",
@@ -432,7 +532,9 @@
       "en": "to him",
       "ru": "ему",
       "sense_source": "tatoeba",
-      "example_en": "Give him time."
+      "example_en": "Give him time.",
+      "uk": "йому",
+      "example_uk": "Дайте йому час."
     },
     {
       "he": "מי",
@@ -440,7 +542,9 @@
       "en": "who, what person or persons",
       "ru": "кто, какое лицо",
       "sense_source": "kaikki_first",
-      "example_en": "Who is that man?"
+      "example_en": "Who is that man?",
+      "uk": "хто, яка особа чи особи",
+      "example_uk": "Хто цей чоловік?"
     },
     {
       "he": "ישום",
@@ -448,7 +552,8 @@
       "en": "to assess, appraise",
       "ru": "оценивать, расценивать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "оцінювати, розцінювати"
     },
     {
       "he": "ישים",
@@ -456,7 +561,9 @@
       "en": "to put, place",
       "ru": "класть, помещать",
       "sense_source": "kaikki_first",
-      "example_en": "Who would notice?"
+      "example_en": "Who would notice?",
+      "uk": "класти, поміщати",
+      "example_uk": "Хто б помітив?"
     },
     {
       "he": "שם",
@@ -464,7 +571,9 @@
       "en": "there",
       "ru": "там",
       "sense_source": "tatoeba",
-      "example_en": "Who's there?"
+      "example_en": "Who's there?",
+      "uk": "там",
+      "example_uk": "хто там"
     },
     {
       "he": "שם",
@@ -472,7 +581,9 @@
       "en": "there",
       "ru": "там",
       "sense_source": "tatoeba",
-      "example_en": "What's important isn't which university you've graduated from, but what you learned while you were there."
+      "example_en": "What's important isn't which university you've graduated from, but what you learned while you were there.",
+      "uk": "там",
+      "example_uk": "Важливо не те, який університет ти закінчив, а те, чого ти там навчився."
     },
     {
       "he": "יחשב",
@@ -480,7 +591,9 @@
       "en": "to be calculated",
       "ru": "быть вычисленным",
       "sense_source": "kaikki_first",
-      "example_en": "What is considered impolite in one language may not be considered impolite in another language."
+      "example_en": "What is considered impolite in one language may not be considered impolite in another language.",
+      "uk": "бути обчисленим",
+      "example_uk": "Те, що вважається неввічливим в одній мові, не може вважатися неввічливим в іншій мові."
     },
     {
       "he": "כדי",
@@ -488,7 +601,9 @@
       "en": "in order to",
       "ru": "чтобы",
       "sense_source": "opus",
-      "example_en": "I fell asleep while reading."
+      "example_en": "I fell asleep while reading.",
+      "uk": "для того, щоб",
+      "example_uk": "Під час читання я заснула."
     },
     {
       "he": "יכמה",
@@ -496,7 +611,8 @@
       "en": "to long, yearn",
       "ru": "тосковать, жаждать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "сумувати, жадати"
     },
     {
       "he": "כמה",
@@ -504,7 +620,9 @@
       "en": "how many",
       "ru": "сколько",
       "sense_source": "tatoeba",
-      "example_en": "How many books did you read?"
+      "example_en": "How many books did you read?",
+      "uk": "скільки",
+      "example_uk": "Скільки книг ви прочитали?"
     },
     {
       "he": "פשוט",
@@ -512,7 +630,9 @@
       "en": "just, simply",
       "ru": "просто",
       "sense_source": "tatoeba",
-      "example_en": "Just get to work."
+      "example_en": "Just get to work.",
+      "uk": "просто, просто",
+      "example_uk": "Просто приступайте до роботи."
     },
     {
       "he": "אותה",
@@ -520,7 +640,9 @@
       "en": "her",
       "ru": "её",
       "sense_source": "tatoeba",
-      "example_en": "I sent her home."
+      "example_en": "I sent her home.",
+      "uk": "її",
+      "example_uk": "Я відправив її додому."
     },
     {
       "he": "אולי",
@@ -528,7 +650,9 @@
       "en": "maybe",
       "ru": "возможно",
       "sense_source": "tatoeba",
-      "example_en": "Maybe that's right."
+      "example_en": "Maybe that's right.",
+      "uk": "можливо",
+      "example_uk": "Можливо це й правильно."
     },
     {
       "he": "באמת",
@@ -536,7 +660,9 @@
       "en": "Really?",
       "ru": "Правда?",
       "sense_source": "tatoeba",
-      "example_en": "I'm really sorry!"
+      "example_en": "I'm really sorry!",
+      "uk": "справді?",
+      "example_uk": "мені дуже шкода!"
     },
     {
       "he": "כי",
@@ -544,7 +670,9 @@
       "en": "because",
       "ru": "потому что",
       "sense_source": "tatoeba",
-      "example_en": "I eat because I'm hungry."
+      "example_en": "I eat because I'm hungry.",
+      "uk": "бо",
+      "example_uk": "Я їм, тому що я голодний."
     },
     {
       "he": "גם",
@@ -552,7 +680,9 @@
       "en": "Also, too, additionally",
       "ru": "также, тоже",
       "sense_source": "kaikki_first",
-      "example_en": "I'm fine too."
+      "example_en": "I'm fine too.",
+      "uk": "Також, теж, додатково",
+      "example_uk": "Я теж добре."
     },
     {
       "he": "זו",
@@ -560,7 +690,9 @@
       "en": "This",
       "ru": "этот",
       "sense_source": "kaikki_first",
-      "example_en": "Is it a recent picture?"
+      "example_en": "Is it a recent picture?",
+      "uk": "цей",
+      "example_uk": "Це нещодавнє фото?"
     },
     {
       "he": "האם",
@@ -568,7 +700,9 @@
       "en": "whether",
       "ru": "ли",
       "sense_source": "opus",
-      "example_en": "The mother fell into deep thought."
+      "example_en": "The mother fell into deep thought.",
+      "uk": "чи",
+      "example_uk": "Мати глибоко задумалася."
     },
     {
       "he": "דבר",
@@ -576,7 +710,9 @@
       "en": "thing",
       "ru": "вещь",
       "sense_source": "kaikki_first",
-      "example_en": "Don't mention it."
+      "example_en": "Don't mention it.",
+      "uk": "річ",
+      "example_uk": "Не згадуй про це."
     },
     {
       "he": "דבר",
@@ -584,7 +720,9 @@
       "en": "thing",
       "ru": "вещь",
       "sense_source": "kaikki_first",
-      "example_en": "Whenever we met, we never agreed on anything."
+      "example_en": "Whenever we met, we never agreed on anything.",
+      "uk": "річ",
+      "example_uk": "Коли б ми не зустрічалися, ми ні про що не домовлялися."
     },
     {
       "he": "עוד",
@@ -592,7 +730,9 @@
       "en": "more, yet",
       "ru": "ещё",
       "sense_source": "tatoeba",
-      "example_en": "I want more."
+      "example_en": "I want more.",
+      "uk": "ще більше",
+      "example_uk": "Я хочу більше."
     },
     {
       "he": "עוד",
@@ -600,7 +740,9 @@
       "en": "more, yet",
       "ru": "ещё",
       "sense_source": "tatoeba",
-      "example_en": "She needs a bone marrow transplant, but she has not found a donor yet."
+      "example_en": "She needs a bone marrow transplant, but she has not found a donor yet.",
+      "uk": "ще більше",
+      "example_uk": "Їй потрібна пересадка кісткового мозку, але донора поки не знайшла."
     },
     {
       "he": "יכבר",
@@ -608,7 +750,8 @@
       "en": "to sift",
       "ru": "просеивать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "просівати"
     },
     {
       "he": "כבר",
@@ -616,7 +759,9 @@
       "en": "already",
       "ru": "уже",
       "sense_source": "tatoeba",
-      "example_en": "I am coming."
+      "example_en": "I am coming.",
+      "uk": "вже",
+      "example_uk": "я йду."
     },
     {
       "he": "כובר",
@@ -624,7 +769,8 @@
       "en": "to sift",
       "ru": "просеивать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "просівати"
     },
     {
       "he": "נראה",
@@ -632,7 +778,9 @@
       "en": "looks, seems",
       "ru": "выглядит",
       "sense_source": "tatoeba",
-      "example_en": "You look bored."
+      "example_en": "You look bored.",
+      "uk": "виглядає, здається",
+      "example_uk": "Ти виглядаєш нудно."
     },
     {
       "he": "מאוד",
@@ -640,7 +788,9 @@
       "en": "very",
       "ru": "очень",
       "sense_source": "tatoeba",
-      "example_en": "I was very tired."
+      "example_en": "I was very tired.",
+      "uk": "дуже",
+      "example_uk": "Я дуже втомився."
     },
     {
       "he": "מאוד",
@@ -648,7 +798,9 @@
       "en": "very",
       "ru": "очень",
       "sense_source": "tatoeba",
-      "example_en": "The entire world is a very narrow bridge. The important thing is to fear nothing."
+      "example_en": "The entire world is a very narrow bridge. The important thing is to fear nothing.",
+      "uk": "дуже",
+      "example_uk": "Весь світ - це дуже вузький міст. Головне нічого не боятися."
     },
     {
       "he": "לפני",
@@ -656,7 +808,9 @@
       "en": "before",
       "ru": "перед",
       "sense_source": "tatoeba",
-      "example_en": "Shake before using."
+      "example_en": "Shake before using.",
+      "uk": "раніше",
+      "example_uk": "Перед використанням збовтати."
     },
     {
       "he": "הרבה",
@@ -664,7 +818,9 @@
       "en": "a lot",
       "ru": "много",
       "sense_source": "tatoeba",
-      "example_en": "He is screaming a lot."
+      "example_en": "He is screaming a lot.",
+      "uk": "багато",
+      "example_uk": "Він багато кричить."
     },
     {
       "he": "ירבה",
@@ -672,7 +828,8 @@
       "en": "to increase",
       "ru": "увеличивать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "збільшувати"
     },
     {
       "he": "קדימה",
@@ -680,7 +837,9 @@
       "en": "forward",
       "ru": "вперёд",
       "sense_source": "frequency",
-      "example_en": "Here we go."
+      "example_en": "Here we go.",
+      "uk": "вперед",
+      "example_uk": "Ось і ми."
     },
     {
       "he": "אומר",
@@ -688,7 +847,9 @@
       "en": "says",
       "ru": "говорит",
       "sense_source": "tatoeba",
-      "example_en": "Tom doesn't really like Mary, even though he says he does."
+      "example_en": "Tom doesn't really like Mary, even though he says he does.",
+      "uk": "говорить",
+      "example_uk": "Том не дуже любить Мері, хоча він і каже, що подобається."
     },
     {
       "he": "יפעם",
@@ -696,7 +857,8 @@
       "en": "To beat, to strike, to knock",
       "ru": "бить, ударять",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "бити, вдаряти"
     },
     {
       "he": "פועם",
@@ -704,7 +866,9 @@
       "en": "throbbing",
       "ru": "пульсирующий",
       "sense_source": "tatoeba",
-      "example_en": "I have a throbbing pain here."
+      "example_en": "I have a throbbing pain here.",
+      "uk": "пульсуюча",
+      "example_uk": "У мене тут пульсуючий біль."
     },
     {
       "he": "פעם",
@@ -712,7 +876,9 @@
       "en": "once",
       "ru": "раз",
       "sense_source": "tatoeba",
-      "example_en": "I have been to Kyoto once."
+      "example_en": "I have been to Kyoto once.",
+      "uk": "один раз",
+      "example_uk": "Я був у Кіото один раз."
     },
     {
       "he": "פעם",
@@ -720,7 +886,9 @@
       "en": "once",
       "ru": "раз",
       "sense_source": "tatoeba",
-      "example_en": "Tom never lets his children watch TV after 10:00 p.m."
+      "example_en": "Tom never lets his children watch TV after 10:00 p.m.",
+      "uk": "один раз",
+      "example_uk": "Том ніколи не дозволяє своїм дітям дивитися телевізор після 22:00."
     },
     {
       "he": "זמן",
@@ -728,7 +896,9 @@
       "en": "time",
       "ru": "время",
       "sense_source": "tatoeba",
-      "example_en": "Give him time."
+      "example_en": "Give him time.",
+      "uk": "час",
+      "example_uk": "Дайте йому час."
     },
     {
       "he": "זמן",
@@ -736,7 +906,9 @@
       "en": "time",
       "ru": "время",
       "sense_source": "tatoeba",
-      "example_en": "I can't walk fast, but I can walk for a long time."
+      "example_en": "I can't walk fast, but I can walk for a long time.",
+      "uk": "час",
+      "example_uk": "Я не вмію ходити швидко, але я можу йти довго."
     },
     {
       "he": "אתם",
@@ -744,7 +916,9 @@
       "en": "You, y'all, you guys",
       "ru": "ты, вы все",
       "sense_source": "kaikki_first",
-      "example_en": "Where are you going?"
+      "example_en": "Where are you going?",
+      "uk": "Ви, ви всі, ви, хлопці",
+      "example_uk": "куди ти йдеш"
     },
     {
       "he": "עדין",
@@ -752,7 +926,9 @@
       "en": "gentle",
       "ru": "нежный",
       "sense_source": "tatoeba",
-      "example_en": "He is gentle by nature."
+      "example_en": "He is gentle by nature.",
+      "uk": "ніжний",
+      "example_uk": "Він лагідний за своєю природою."
     },
     {
       "he": "עד",
@@ -760,7 +936,9 @@
       "en": "until",
       "ru": "до",
       "sense_source": "tatoeba",
-      "example_en": "Wait till six."
+      "example_en": "Wait till six.",
+      "uk": "поки",
+      "example_uk": "Почекай до шостої."
     },
     {
       "he": "עד",
@@ -768,7 +946,9 @@
       "en": "until",
       "ru": "до",
       "sense_source": "tatoeba",
-      "example_en": "She was so scared that she couldn't speak."
+      "example_en": "She was so scared that she couldn't speak.",
+      "uk": "поки",
+      "example_uk": "Вона була так налякана, що не могла говорити."
     },
     {
       "he": "ממש",
@@ -776,7 +956,9 @@
       "en": "really, very, truly",
       "ru": "действительно, очень",
       "sense_source": "kaikki_first",
-      "example_en": "This is really weird."
+      "example_en": "This is really weird.",
+      "uk": "дійсно, дуже, справді",
+      "example_uk": "Це справді дивно."
     },
     {
       "he": "אלהים",
@@ -784,7 +966,9 @@
       "en": "a god",
       "ru": "бог",
       "sense_source": "kaikki_first",
-      "example_en": "Heaven knows why."
+      "example_en": "Heaven knows why.",
+      "uk": "бог",
+      "example_uk": "Небо знає чому."
     },
     {
       "he": "אלוהי",
@@ -792,7 +976,9 @@
       "en": "a god",
       "ru": "бог",
       "sense_source": "kaikki_first",
-      "example_en": "You are blessed, oh Lord, our God and God of our fathers, God of Abraham, God of Isaac and God of Jacob."
+      "example_en": "You are blessed, oh Lord, our God and God of our fathers, God of Abraham, God of Isaac and God of Jacob.",
+      "uk": "бог",
+      "example_uk": "Благословен Ти, Господи, Боже наш і Боже отців наших, Боже Авраама, Боже Ісака і Боже Якова."
     },
     {
       "he": "ובכן",
@@ -800,7 +986,9 @@
       "en": "well, then, in that case",
       "ru": "итак, тогда",
       "sense_source": "kaikki_first",
-      "example_en": "Now, go have a good time."
+      "example_en": "Now, go have a good time.",
+      "uk": "ну, тоді, в такому випадку",
+      "example_uk": "А тепер іди добре провести час."
     },
     {
       "he": "איפה",
@@ -808,7 +996,9 @@
       "en": "where; at what place",
       "ru": "где, в каком месте",
       "sense_source": "kaikki_first",
-      "example_en": "Where is my watch?"
+      "example_en": "Where is my watch?",
+      "uk": "де; в якому місці",
+      "example_uk": "Де мій годинник?"
     },
     {
       "he": "קצת",
@@ -816,7 +1006,9 @@
       "en": "some",
       "ru": "немного",
       "sense_source": "opus",
-      "example_en": "How about some milk?"
+      "example_en": "How about some milk?",
+      "uk": "деякі",
+      "example_uk": "Як щодо молока?"
     },
     {
       "he": "מישהו",
@@ -824,7 +1016,9 @@
       "en": "someone, somebody",
       "ru": "кто-то, кто-нибудь",
       "sense_source": "kaikki_first",
-      "example_en": "Somebody is watching me."
+      "example_en": "Somebody is watching me.",
+      "uk": "хтось, хтось",
+      "example_uk": "Хтось спостерігає за мною."
     },
     {
       "he": "לעזאזל",
@@ -832,7 +1026,9 @@
       "en": "Damn!, Hell!",
       "ru": "Чёрт!, Ад!",
       "sense_source": "kaikki_first",
-      "example_en": "They simply need to find a scapegoat."
+      "example_en": "They simply need to find a scapegoat.",
+      "uk": "Блін!, Ад!",
+      "example_uk": "Їм просто потрібно знайти цапа відбувайла."
     },
     {
       "he": "הנה",
@@ -840,7 +1036,9 @@
       "en": "here is, here’s",
       "ru": "вот",
       "sense_source": "kaikki_first",
-      "example_en": "Here is your bill."
+      "example_en": "Here is your bill.",
+      "uk": "ось, ось",
+      "example_uk": "Ось ваш рахунок."
     },
     {
       "he": "פה",
@@ -848,7 +1046,9 @@
       "en": "here",
       "ru": "здесь",
       "sense_source": "tatoeba",
-      "example_en": "What is going on?"
+      "example_en": "What is going on?",
+      "uk": "тут",
+      "example_uk": "що відбувається"
     },
     {
       "he": "פי",
@@ -856,7 +1056,9 @@
       "en": "times",
       "ru": "раз",
       "sense_source": "tatoeba",
-      "example_en": "The number of English words exceeds twenty times Shakespeare's prodigious vocabulary."
+      "example_en": "The number of English words exceeds twenty times Shakespeare's prodigious vocabulary.",
+      "uk": "разів",
+      "example_uk": "Кількість англійських слів у двадцять разів перевищує неймовірний словниковий запас Шекспіра."
     },
     {
       "he": "צריכה",
@@ -864,7 +1066,9 @@
       "en": "needs",
       "ru": "нуждается",
       "sense_source": "tatoeba",
-      "example_en": "Do you need money?"
+      "example_en": "Do you need money?",
+      "uk": "потреби",
+      "example_uk": "Вам потрібні гроші?"
     },
     {
       "he": "צריכת",
@@ -872,7 +1076,9 @@
       "en": "Consumption, demand",
       "ru": "потребление, спрос",
       "sense_source": "kaikki_first",
-      "example_en": "Alcohol consumption is increasing every year."
+      "example_en": "Alcohol consumption is increasing every year.",
+      "uk": "Споживання, попит",
+      "example_uk": "Споживання алкоголю зростає з кожним роком."
     },
     {
       "he": "בדיוק",
@@ -880,7 +1086,9 @@
       "en": "just, exactly",
       "ru": "как раз",
       "sense_source": "tatoeba",
-      "example_en": "I just got a job."
+      "example_en": "I just got a job.",
+      "uk": "просто, точно",
+      "example_uk": "Я щойно влаштувався на роботу."
     },
     {
       "he": "אף",
@@ -888,7 +1096,9 @@
       "en": "even, any",
       "ru": "даже",
       "sense_source": "tatoeba",
-      "example_en": "There's no one in the garden."
+      "example_en": "There's no one in the garden.",
+      "uk": "навіть, будь-який",
+      "example_uk": "В саду нікого немає."
     },
     {
       "he": "אף",
@@ -896,7 +1106,9 @@
       "en": "even, any",
       "ru": "даже",
       "sense_source": "tatoeba",
-      "example_en": "Tom never lets his children watch TV after 10:00 p.m."
+      "example_en": "Tom never lets his children watch TV after 10:00 p.m.",
+      "uk": "навіть, будь-який",
+      "example_uk": "Том ніколи не дозволяє своїм дітям дивитися телевізор після 22:00."
     },
     {
       "he": "חיב",
@@ -904,7 +1116,9 @@
       "en": "debtor",
       "ru": "должник",
       "sense_source": "kaikki_first",
-      "example_en": "You must be careful."
+      "example_en": "You must be careful.",
+      "uk": "боржник",
+      "example_uk": "Ви повинні бути обережні."
     },
     {
       "he": "חייב",
@@ -912,7 +1126,9 @@
       "en": "must",
       "ru": "должен",
       "sense_source": "opus",
-      "example_en": "You don't have to go there if you don't want to."
+      "example_en": "You don't have to go there if you don't want to.",
+      "uk": "повинен",
+      "example_uk": "Вам не потрібно туди йти, якщо ви цього не хочете."
     },
     {
       "he": "יחיב",
@@ -920,7 +1136,8 @@
       "en": "to force, coerce",
       "ru": "принуждать, заставлять",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "примушувати, змушувати"
     },
     {
       "he": "שוב",
@@ -928,7 +1145,9 @@
       "en": "again",
       "ru": "снова",
       "sense_source": "tatoeba",
-      "example_en": "It's raining again!"
+      "example_en": "It's raining again!",
+      "uk": "знову",
+      "example_uk": "Знову дощ!"
     },
     {
       "he": "היום",
@@ -936,7 +1155,9 @@
       "en": "today",
       "ru": "сегодня",
       "sense_source": "tatoeba",
-      "example_en": "It's insanely hot today."
+      "example_en": "It's insanely hot today.",
+      "uk": "сьогодні",
+      "example_uk": "Сьогодні шалено жарко."
     },
     {
       "he": "מר",
@@ -944,7 +1165,9 @@
       "en": "Mr.",
       "ru": "мистер",
       "sense_source": "opus",
-      "example_en": "It wasn't long before Mr. Yamazaki recovered."
+      "example_en": "It wasn't long before Mr. Yamazaki recovered.",
+      "uk": "пан",
+      "example_uk": "Незабаром пан Ямазакі одужав."
     },
     {
       "he": "שאת",
@@ -952,7 +1175,9 @@
       "en": "tumor",
       "ru": "опухоль",
       "sense_source": "kaikki_first",
-      "example_en": "I admit you're right."
+      "example_en": "I admit you're right.",
+      "uk": "пухлина",
+      "example_uk": "Я визнаю, що ти правий."
     },
     {
       "he": "יקרה",
@@ -960,7 +1185,9 @@
       "en": "To happen, occur, go on",
       "ru": "происходить, случаться",
       "sense_source": "kaikki_first",
-      "example_en": "You're dear to me."
+      "example_en": "You're dear to me.",
+      "uk": "відбуватися, траплятися",
+      "example_uk": "ти дорога мені."
     },
     {
       "he": "קורה",
@@ -968,7 +1195,9 @@
       "en": "To happen, occur, go on",
       "ru": "происходить, случаться",
       "sense_source": "kaikki_first",
-      "example_en": "What is going on?"
+      "example_en": "What is going on?",
+      "uk": "відбуватися, траплятися",
+      "example_uk": "що відбувається"
     },
     {
       "he": "קרה",
@@ -976,7 +1205,9 @@
       "en": "To happen, occur, go on",
       "ru": "происходить, случаться",
       "sense_source": "kaikki_first",
-      "example_en": "How did it happen?"
+      "example_en": "How did it happen?",
+      "uk": "відбуватися, траплятися",
+      "example_uk": "Як це сталося?"
     },
     {
       "he": "ישלה",
@@ -984,7 +1215,8 @@
       "en": "to pull out, to draw out",
       "ru": "вытаскивать, извлекать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "витягувати, витягувати"
     },
     {
       "he": "שולה",
@@ -992,7 +1224,8 @@
       "en": "to pull out, to draw out",
       "ru": "вытаскивать, извлекать",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "витягувати, витягувати"
     },
     {
       "he": "שלה",
@@ -1000,7 +1233,9 @@
       "en": "her",
       "ru": "её",
       "sense_source": "tatoeba",
-      "example_en": "Here's a photo of her."
+      "example_en": "Here's a photo of her.",
+      "uk": "її",
+      "example_uk": "Ось її фото."
     },
     {
       "he": "שום",
@@ -1008,7 +1243,9 @@
       "en": "garlic",
       "ru": "чеснок",
       "sense_source": "kaikki_first",
-      "example_en": "No problem at all!"
+      "example_en": "No problem at all!",
+      "uk": "часник",
+      "example_uk": "Без проблем!"
     },
     {
       "he": "אחר",
@@ -1016,7 +1253,9 @@
       "en": "else",
       "ru": "другой",
       "sense_source": "opus",
-      "example_en": "I'll see you later."
+      "example_en": "I'll see you later.",
+      "uk": "інше",
+      "example_uk": "побачимось пізніше."
     },
     {
       "he": "אפלו",
@@ -1024,7 +1263,8 @@
       "en": "even",
       "ru": "даже",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "навіть"
     },
     {
       "he": "אדוני",
@@ -1032,7 +1272,9 @@
       "en": "sir, my lord",
       "ru": "сэр, мой господин",
       "sense_source": "kaikki_first",
-      "example_en": "Anything else, sir?"
+      "example_en": "Anything else, sir?",
+      "uk": "сер, мілорде",
+      "example_uk": "Ще щось, сер?"
     },
     {
       "he": "תמיד",
@@ -1040,7 +1282,9 @@
       "en": "Always, ever",
       "ru": "всегда, когда-либо",
       "sense_source": "kaikki_first",
-      "example_en": "I'm always hungry."
+      "example_en": "I'm always hungry.",
+      "uk": "Завжди, завжди",
+      "example_uk": "Я завжди голодний."
     },
     {
       "he": "תמיד",
@@ -1048,7 +1292,9 @@
       "en": "Always, ever",
       "ru": "всегда, когда-либо",
       "sense_source": "kaikki_first",
-      "example_en": "I can't always understand what you write."
+      "example_en": "I can't always understand what you write.",
+      "uk": "Завжди, завжди",
+      "example_uk": "Я не завжди можу зрозуміти, що ви пишете."
     },
     {
       "he": "יום",
@@ -1056,7 +1302,9 @@
       "en": "Day",
       "ru": "день",
       "sense_source": "tatoeba",
-      "example_en": "It's a nice day."
+      "example_en": "It's a nice day.",
+      "uk": "день",
+      "example_uk": "Добрий день"
     },
     {
       "he": "יום",
@@ -1064,7 +1312,9 @@
       "en": "Day",
       "ru": "день",
       "sense_source": "tatoeba",
-      "example_en": "I help Tom with his homework almost every day."
+      "example_en": "I help Tom with his homework almost every day.",
+      "uk": "день",
+      "example_uk": "Я майже щодня допомагаю Тому робити домашнє завдання."
     },
     {
       "he": "חבר",
@@ -1072,7 +1322,9 @@
       "en": "friend",
       "ru": "друг",
       "sense_source": "opus",
-      "example_en": "Tom is my friend."
+      "example_en": "Tom is my friend.",
+      "uk": "друг",
+      "example_uk": "Том мій друг."
     },
     {
       "he": "חבר",
@@ -1080,7 +1332,9 @@
       "en": "A friend",
       "ru": "друг",
       "sense_source": "kaikki_first",
-      "example_en": "I'm dating my sister's boyfriend's sister."
+      "example_en": "I'm dating my sister's boyfriend's sister.",
+      "uk": "Друг",
+      "example_uk": "Я зустрічаюся з сестрою хлопця моєї сестри."
     },
     {
       "he": "חובר",
@@ -1088,7 +1342,9 @@
       "en": "to join",
       "ru": "присоединяться",
       "sense_source": "tatoeba",
-      "example_en": "Why don't you join us?"
+      "example_en": "Why don't you join us?",
+      "uk": "приєднуватися",
+      "example_uk": "Чому б вам не приєднатися до нас?"
     },
     {
       "he": "יחבר",
@@ -1096,7 +1352,8 @@
       "en": "to join",
       "ru": "присоединяться",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "приєднуватися"
     },
     {
       "he": "בטוח",
@@ -1104,7 +1361,9 @@
       "en": "Confident, sure, certain",
       "ru": "уверенный, убеждённый",
       "sense_source": "kaikki_first",
-      "example_en": "Are you sure?"
+      "example_en": "Are you sure?",
+      "uk": "Впевнений, впевнений, певний",
+      "example_uk": "Ви впевнені?"
     },
     {
       "he": "בגלל",
@@ -1112,7 +1371,9 @@
       "en": "Because of, due to [with noun phrase]",
       "ru": "из-за, вследствие",
       "sense_source": "kaikki_first",
-      "example_en": "It's because you're an idiot."
+      "example_en": "It's because you're an idiot.",
+      "uk": "Через, через [з іменником]",
+      "example_uk": "Це тому, що ти ідіот."
     },
     {
       "he": "שלום",
@@ -1120,7 +1381,9 @@
       "en": "peace",
       "ru": "мир",
       "sense_source": "tatoeba",
-      "example_en": "War is peace. Freedom is slavery. Ignorance is strength."
+      "example_en": "War is peace. Freedom is slavery. Ignorance is strength.",
+      "uk": "спокій",
+      "example_uk": "Війна - це мир. Свобода - це рабство. Невігластво - сила."
     },
     {
       "he": "בוטח",
@@ -1128,7 +1391,9 @@
       "en": "trust",
       "ru": "доверяю",
       "sense_source": "opus",
-      "example_en": "I trust him."
+      "example_en": "I trust him.",
+      "uk": "довіра",
+      "example_uk": "Я йому довіряю."
     },
     {
       "he": "בטח",
@@ -1136,7 +1401,9 @@
       "en": "sure",
       "ru": "конечно",
       "sense_source": "opus",
-      "example_en": "You must be starving."
+      "example_en": "You must be starving.",
+      "uk": "впевнений",
+      "example_uk": "Ви, мабуть, голодуєте."
     },
     {
       "he": "יבטח",
@@ -1144,7 +1411,8 @@
       "en": "To rely on, to have faith in, to depend on",
       "ru": "полагаться, верить",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "покладатися, вірити"
     },
     {
       "he": "אחרי",
@@ -1152,7 +1420,9 @@
       "en": "after",
       "ru": "после",
       "sense_source": "tatoeba",
-      "example_en": "I'll be lonely after you've gone."
+      "example_en": "I'll be lonely after you've gone.",
+      "uk": "після",
+      "example_uk": "Я буду самотнім після того, як ти підеш."
     },
     {
       "he": "מדי",
@@ -1160,7 +1430,9 @@
       "en": "too",
       "ru": "слишком",
       "sense_source": "tatoeba",
-      "example_en": "You've arrived too early."
+      "example_en": "You've arrived too early.",
+      "uk": "теж",
+      "example_uk": "Ви прийшли занадто рано."
     },
     {
       "he": "רואה",
@@ -1168,7 +1440,9 @@
       "en": "see",
       "ru": "вижу",
       "sense_source": "opus",
-      "example_en": "It's a thing which you use when you watch films."
+      "example_en": "It's a thing which you use when you watch films.",
+      "uk": "побачити",
+      "example_uk": "Це річ, якою ти користуєшся, коли дивишся фільми."
     },
     {
       "he": "כלם",
@@ -1176,7 +1450,8 @@
       "en": "everyone",
       "ru": "все",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "кожен"
     },
     {
       "he": "אומר",
@@ -1184,7 +1459,9 @@
       "en": "says",
       "ru": "говорит",
       "sense_source": "tatoeba",
-      "example_en": "I'm just saying!"
+      "example_en": "I'm just saying!",
+      "uk": "говорить",
+      "example_uk": "Я просто кажу!"
     },
     {
       "he": "אמר",
@@ -1192,7 +1469,9 @@
       "en": "to say, tell",
       "ru": "говорить, рассказывать",
       "sense_source": "kaikki_first",
-      "example_en": "Tom said no."
+      "example_en": "Tom said no.",
+      "uk": "говорити, розповідати",
+      "example_uk": "Том сказав ні."
     },
     {
       "he": "יאמר",
@@ -1200,7 +1479,9 @@
       "en": "to say, tell",
       "ru": "говорить, рассказывать",
       "sense_source": "kaikki_first",
-      "example_en": "I wonder what he will say."
+      "example_en": "I wonder what he will say.",
+      "uk": "говорити, розповідати",
+      "example_uk": "Цікаво, що він скаже."
     },
     {
       "he": "רגע",
@@ -1208,7 +1489,9 @@
       "en": "a moment",
       "ru": "момент",
       "sense_source": "kaikki_first",
-      "example_en": "Do you have a minute?"
+      "example_en": "Do you have a minute?",
+      "uk": "момент",
+      "example_uk": "У вас є хвилина?"
     },
     {
       "he": "רגע",
@@ -1216,7 +1499,9 @@
       "en": "a moment",
       "ru": "момент",
       "sense_source": "kaikki_first",
-      "example_en": "I can start anytime."
+      "example_en": "I can start anytime.",
+      "uk": "момент",
+      "example_uk": "Я можу почати будь-коли."
     },
     {
       "he": "בן",
@@ -1224,7 +1509,9 @@
       "en": "son",
       "ru": "сын",
       "sense_source": "kaikki_first",
-      "example_en": "Explain it to me like I'm 7."
+      "example_en": "Explain it to me like I'm 7.",
+      "uk": "син",
+      "example_uk": "Поясніть мені, ніби мені 7."
     },
     {
       "he": "יבין",
@@ -1232,7 +1519,9 @@
       "en": "to understand",
       "ru": "понимать",
       "sense_source": "tatoeba",
-      "example_en": "Even a child can understand it."
+      "example_en": "Even a child can understand it.",
+      "uk": "розуміти",
+      "example_uk": "Це може зрозуміти навіть дитина."
     },
     {
       "he": "איזה",
@@ -1240,7 +1529,9 @@
       "en": "What, which; used in forming questions",
       "ru": "что, который; для вопросов",
       "sense_source": "kaikki_first",
-      "example_en": "What a long cucumber!"
+      "example_en": "What a long cucumber!",
+      "uk": "What, which; використовується при формуванні питань",
+      "example_uk": "Який довгий огірок!"
     },
     {
       "he": "טובה",
@@ -1248,7 +1539,9 @@
       "en": "good",
       "ru": "хороший",
       "sense_source": "opus",
-      "example_en": "It's a good question."
+      "example_en": "It's a good question.",
+      "uk": "добрий",
+      "example_uk": "Це гарне запитання."
     },
     {
       "he": "בשביל",
@@ -1256,7 +1549,9 @@
       "en": "For",
       "ru": "для",
       "sense_source": "tatoeba",
-      "example_en": "That's what friends are for."
+      "example_en": "That's what friends are for.",
+      "uk": "для",
+      "example_uk": "Ось для чого потрібні друзі."
     },
     {
       "he": "בזה",
@@ -1264,7 +1559,9 @@
       "en": "To be degraded",
       "ru": "быть униженным",
       "sense_source": "kaikki_first",
-      "example_en": "It has its benefits."
+      "example_en": "It has its benefits.",
+      "uk": "бути приниженим",
+      "example_uk": "Це має свої переваги."
     },
     {
       "he": "יבזה",
@@ -1272,7 +1569,8 @@
       "en": "To be degraded",
       "ru": "быть униженным",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "бути приниженим"
     },
     {
       "he": "דורך",
@@ -1280,7 +1578,9 @@
       "en": "to step on, to walk on",
       "ru": "наступать, ходить по",
       "sense_source": "kaikki_first",
-      "example_en": "Be careful where you step."
+      "example_en": "Be careful where you step.",
+      "uk": "наступати, ходити",
+      "example_uk": "Будьте обережні, куди ступаєте."
     },
     {
       "he": "דרך",
@@ -1288,7 +1588,9 @@
       "en": "Through",
       "ru": "сквозь",
       "sense_source": "tatoeba",
-      "example_en": "He walked through the forest."
+      "example_en": "He walked through the forest.",
+      "uk": "Через",
+      "example_uk": "Ішов лісом."
     },
     {
       "he": "דרך",
@@ -1296,7 +1598,9 @@
       "en": "a road, a path, a way",
       "ru": "дорога, путь",
       "sense_source": "kaikki_first",
-      "example_en": "I feel there is just no way out."
+      "example_en": "I feel there is just no way out.",
+      "uk": "дорога, стежка, шлях",
+      "example_uk": "Я відчуваю, що виходу просто немає."
     },
     {
       "he": "ידרך",
@@ -1304,7 +1608,8 @@
       "en": "to step on, to walk on",
       "ru": "наступать, ходить по",
       "sense_source": "kaikki_first",
-      "example_en": ""
+      "example_en": "",
+      "uk": "наступати, ходити"
     },
     {
       "he": "מספיק",
@@ -1312,7 +1617,9 @@
       "en": "Enough, sufficiently",
       "ru": "достаточно, довольно",
       "sense_source": "kaikki_first",
-      "example_en": "I have had enough of sweets."
+      "example_en": "I have had enough of sweets.",
+      "uk": "Досить, достатньо",
+      "example_uk": "Мені наїлося солодкого."
     },
     {
       "he": "הכי",
@@ -1320,7 +1627,9 @@
       "en": "Most, the most",
       "ru": "наиболее, больше всего",
       "sense_source": "kaikki_first",
-      "example_en": "I like autumn best."
+      "example_en": "I like autumn best.",
+      "uk": "Найбільше, найбільше",
+      "example_uk": "Я найбільше люблю осінь."
     },
     {
       "he": "תן",
@@ -1328,7 +1637,9 @@
       "en": "jackal",
       "ru": "шакал",
       "sense_source": "kaikki_first",
-      "example_en": "Give him time."
+      "example_en": "Give him time.",
+      "uk": "шакал",
+      "example_uk": "Дайте йому час."
     },
     {
       "he": "לדעת",
@@ -1336,7 +1647,9 @@
       "en": "know",
       "ru": "знать",
       "sense_source": "opus",
-      "example_en": "I must know."
+      "example_en": "I must know.",
+      "uk": "знати",
+      "example_uk": "Я повинен знати."
     },
     {
       "he": "כלום",
@@ -1344,7 +1657,9 @@
       "en": "anything",
       "ru": "что угодно",
       "sense_source": "kaikki_first",
-      "example_en": "There's no hurry."
+      "example_en": "There's no hurry.",
+      "uk": "що завгодно",
+      "example_uk": "Поспішати нікуди."
     },
     {
       "he": "מקום",
@@ -1352,7 +1667,9 @@
       "en": "place",
       "ru": "место",
       "sense_source": "kaikki_first",
-      "example_en": "I waited nearby."
+      "example_en": "I waited nearby.",
+      "uk": "місце",
+      "example_uk": "Я чекав поруч."
     },
     {
       "he": "מקום",
@@ -1360,7 +1677,9 @@
       "en": "place",
       "ru": "место",
       "sense_source": "tatoeba",
-      "example_en": "Can you recommend a place to stay in London?"
+      "example_en": "Can you recommend a place to stay in London?",
+      "uk": "місце",
+      "example_uk": "Чи можете ви порадити місце для проживання в Лондоні?"
     },
     {
       "he": "כזה",
@@ -1368,7 +1687,9 @@
       "en": "such",
       "ru": "такой",
       "sense_source": "tatoeba",
-      "example_en": "You're such a nerd."
+      "example_en": "You're such a nerd.",
+      "uk": "такий",
+      "example_uk": "Ти такий ботанік."
     },
     {
       "he": "מזה",
@@ -1376,7 +1697,9 @@
       "en": "from this",
       "ru": "из этого",
       "sense_source": "kaikki_first",
-      "example_en": "He has been sick for a week."
+      "example_en": "He has been sick for a week.",
+      "uk": "від цього",
+      "example_uk": "Хворіє вже тиждень."
     },
     {
       "he": "ככה",
@@ -1384,7 +1707,9 @@
       "en": "thus",
       "ru": "так",
       "sense_source": "kaikki_first",
-      "example_en": "Tom's always like this."
+      "example_en": "Tom's always like this.",
+      "uk": "таким чином",
+      "example_uk": "Том завжди такий."
     },
     {
       "he": "ביותר",
@@ -1392,7 +1717,9 @@
       "en": "Most",
       "ru": "наиболее",
       "sense_source": "kaikki_first",
-      "example_en": "He's the tallest in the class."
+      "example_en": "He's the tallest in the class.",
+      "uk": "більшість",
+      "example_uk": "Він найвищий у класі."
     }
   ]
 }

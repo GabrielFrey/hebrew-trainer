@@ -40,6 +40,8 @@ import {
   addPatterns,
   cardableRows,
   cardMatchesPattern,
+  fillMissingUkrainian,
+  GLOSS_REV,
   classifyTyped,
   currentStreak,
   dailyLessons,
@@ -120,6 +122,7 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ h
       translit: item.tr || null,
       en: item.en,
       ru: item.ru,
+      ...(item.uk ? { uk: item.uk } : {}),
       ...(item.usage ? { note: item.usage } : {}),
     });
   }
@@ -131,7 +134,9 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ h
       const he = String(row.pointed || row.lemma);
       family[root] = family[root] || [];
       if (family[root].some((entry) => entry.he === he)) continue;
-      family[root].push({ he, label: { en: String(row.en || ""), ru: String(row.ru || "") } });
+      const label: Record<string, string> = {};
+      for (const lang of ["en", "ru", "uk", "es", "fr"]) if (row[lang]) label[lang] = String(row[lang]);
+      family[root].push({ he, label });
     }
   }
   return { slang, family };
@@ -160,6 +165,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
           unpointed: item.he,
           en: item.en,
           ru: item.ru,
+          ...(item.uk ? { uk: item.uk } : {}),
           translit: item.tr || null,
           pos: item.pos || null,
         });
@@ -290,11 +296,53 @@ export function createLocalSession(body: {
   };
 }
 
+/** lemma + en + ru → Ukrainian gloss, plus an unambiguous lemma id. Built once from bundled content. */
+let ukGlossIndex: Map<string, string> | null = null;
+
+function ukGlossIndexOf(): Map<string, string> {
+  if (ukGlossIndex) return ukGlossIndex;
+  const map = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  const add = (lemma: string, en: string, ru: string, uk: string) => {
+    const plain = lemma.replace(/[\u0591-\u05C7]/g, "");
+    const text = uk.trim();
+    if (!plain || !text) return;
+    map.set(`${plain}\0${en}\0${ru}`, text);
+    const id = wordCardId(plain);
+    const prior = map.get(id);
+    if (!prior) map.set(id, text);
+    else if (prior !== text) ambiguous.add(id);
+  };
+  for (const item of Object.values((curriculumData as unknown as Curriculum).items)) {
+    if (item.t === "d" || item.t === "v") continue;
+    add(item.he, item.en, item.ru, item.uk || "");
+  }
+  // Path stubs omit curriculum vocabulary. Published and sourced lessons carry theirs inline.
+  for (const lesson of catalog.lessons) {
+    for (const row of lesson.vocabulary || []) {
+      add(String(row.unpointed || row.lemma || ""), String(row.en || ""), String(row.ru || ""), row.uk ? String(row.uk) : "");
+    }
+  }
+  for (const id of ambiguous) map.delete(id);
+  ukGlossIndex = map;
+  return map;
+}
+
+function ukForCard(card: { id: string; prompt: Record<string, unknown> }): string | null {
+  const index = ukGlossIndexOf();
+  const lemma = card.id.startsWith("v:") ? card.id.slice(2) : "";
+  return index.get(`${lemma}\0${String(card.prompt.en || "")}\0${String(card.prompt.ru || "")}`) || index.get(card.id) || null;
+}
+
 /** Applies time-based rules (heart regen, streak expiry) to the stored user before it is shown. */
 function refresh(session: LocalSession): LocalSession {
   const clock = regenHearts({ hearts: session.user.hearts, updated_at: session.heart_clock ?? Date.now() });
   session.heart_clock = clock.updated_at;
   session.user = { ...session.user, hearts: clock.hearts, streak: currentStreak(session.streak) };
+  if (fillMissingUkrainian(session.srs, ukForCard)) {
+    session.gloss_rev = GLOSS_REV;
+    void saveSession(session);
+  }
   return session;
 }
 
