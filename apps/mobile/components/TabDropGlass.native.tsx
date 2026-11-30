@@ -30,9 +30,11 @@ export function TabDropGlass({
   const [blurred, setBlurred] = useState<SkImage | null>(null);
   const effect = useMemo(() => {
     try {
-      return Skia.RuntimeEffect.Make(TAB_DROP_SKSL);
+      const made = Skia.RuntimeEffect.Make(TAB_DROP_SKSL);
+      if (!made && typeof __DEV__ !== "undefined" && __DEV__) console.warn("tab drop shader failed to compile");
+      return made;
     } catch (error) {
-      console.warn("tab drop shader failed to compile", error);
+      if (typeof __DEV__ !== "undefined" && __DEV__) console.warn("tab drop shader failed to compile", error);
       return null;
     }
   }, []);
@@ -43,7 +45,11 @@ export function TabDropGlass({
     const frame = requestAnimationFrame(() => {
       void makeImageFromView(rowRef as never)
         .then((image) => {
-          if (cancel || !image) return;
+          if (cancel) return;
+          if (!image) {
+            if (typeof __DEV__ !== "undefined" && __DEV__) console.warn("tab drop snapshot was empty");
+            return;
+          }
           setSharp(image);
           try {
             setBlurred(blurLevel(image));
@@ -91,7 +97,7 @@ export function TabDropGlass({
   const rect = { x: 0, y: 0, width: barWidth, height: barHeight };
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Canvas style={StyleSheet.absoluteFill}>
+      <Canvas pointerEvents="none" opaque={false} style={StyleSheet.absoluteFill}>
         <Fill>
           <Shader source={effect} uniforms={uniforms}>
             <ImageShader image={sharp} fit="fill" rect={rect} />
