@@ -1,3 +1,4 @@
+import { BlurView } from "expo-blur";
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
@@ -5,7 +6,6 @@ import { PixelRatio, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
-  runOnUI,
   useAnimatedStyle,
   useFrameCallback,
   useSharedValue,
@@ -21,6 +21,7 @@ import {
   DROP_LEAD,
   DROP_REST_RATIO,
   DROP_TRAIL,
+  commitTabPress,
   dropDeform,
   dropNearestCenter,
   pressGlass,
@@ -54,7 +55,7 @@ export function TabDrop({
   onCommit: (index: number) => void;
   /** -1 greys every icon while the drop is in flight. A settled index paints that tab. */
   onPaint?: (index: number) => void;
-  /** Keyboard and screen-reader activation. Pointer taps are owned by the pan gesture. */
+  /** Keyboard, screen reader, and taps. A tap commits navigation immediately, then the drop animates. */
   selectRef?: { current: (index: number) => void };
   /** Changes when theme, language, or icon color changes, so the lens retakes its snapshot. */
   stamp?: string;
@@ -65,13 +66,9 @@ export function TabDrop({
 }) {
   const vertical = axis === "vertical";
   const [bar, setBar] = useState({ width: 0, height: 0 });
-  const [shaderReady, setShaderReady] = useState(false);
   const rowRef = useRef<ComponentRef<typeof View> | null>(null);
   const placed = useRef(false);
-  const owned = useRef(0);
   const committed = useRef(index);
-  const finishRef = useRef<(target: number) => void>(() => {});
-  const greyRef = useRef<() => void>(() => {});
   const pos = useSharedValue(0);
   const vel = useSharedValue(0);
   const prev = useSharedValue(0);
@@ -99,36 +96,15 @@ export function TabDrop({
     }
   }, [index, indexSV, press, reduceMotion, still, stretch, vel]);
 
-  finishRef.current = (target: number) => {
-    onPaint?.(target);
-    if (committed.current === target) return;
-    committed.current = target;
-    if (!reduceMotion) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-    }
-    onCommit(target);
-  };
-  greyRef.current = () => onPaint?.(-1);
-
-  const grey = () => {
-    greyRef.current();
-  };
-  const finish = (target: number) => {
-    finishRef.current(target);
-  };
-
-  const springTo = (target: number, fromDrag: boolean) => {
-    "worklet";
+  const animateTo = (target: number, fromDrag: boolean) => {
     const dest = centers.value[target];
     if (dest == null) return;
     phase.value = 2;
-    runOnJS(grey)();
-    if (still.value) {
+    if (reduceMotion) {
       pos.value = dest;
       stretch.value = 1;
       vel.value = 0;
       phase.value = 0;
-      runOnJS(finish)(target);
       return;
     }
     if (fromDrag) {
@@ -138,22 +114,25 @@ export function TabDrop({
       if (!finished) return;
       phase.value = 0;
       vel.value = 0;
-      runOnJS(finish)(target);
     });
   };
 
-  if (selectRef) {
-    selectRef.current = (next: number) => {
-      if (owned.current) return;
-      if (reduceMotion) {
-        const dest = centers.value[next];
-        if (dest != null) pos.value = dest;
-        finish(next);
-        return;
-      }
-      runOnUI(springTo)(next, false);
-    };
-  }
+  /** Navigate first. The spring is only the indicator, and it never gates the route change. */
+  const pressTab = (target: number) => {
+    const next = commitTabPress(target, count, false);
+    if (next == null) return;
+    onPaint?.(next);
+    if (committed.current !== next) {
+      committed.current = next;
+      if (!reduceMotion) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+      onCommit(next);
+    }
+    animateTo(next, false);
+  };
+  const pressRef = useRef(pressTab);
+  pressRef.current = pressTab;
+  const pressFromGesture = (target: number) => pressRef.current(target);
+  if (selectRef) selectRef.current = (next: number) => pressRef.current(next);
 
   useFrameCallback((frame) => {
     if (still.value || phase.value === 1) {
@@ -169,7 +148,7 @@ export function TabDrop({
   useEffect(() => {
     const dest = centers.value[index];
     if (dest == null || index < 0) return;
-    if (phase.value === 1 || phase.value === 2) return;
+    if (phase.value === 1) return;
     if (!placed.current) return;
     if (Math.abs(pos.value - dest) < 0.5) return;
     if (reduceMotion) {
@@ -177,14 +156,12 @@ export function TabDrop({
       return;
     }
     phase.value = 2;
-    onPaint?.(-1);
     pos.value = withSpring(dest, DROP_LEAD, (finished) => {
       if (!finished) return;
       phase.value = 0;
       vel.value = 0;
-      if (onPaint) runOnJS(onPaint)(index);
     });
-  }, [bar.height, bar.width, index, onPaint, phase, pos, reduceMotion, vel]);
+  }, [bar.height, bar.width, index, phase, pos, reduceMotion, vel]);
 
   const remember = (slot: number, center: number) => {
     const next = centers.value.slice();
@@ -204,24 +181,23 @@ export function TabDrop({
     }
   };
 
-  const markOwned = () => {
-    owned.current = 1;
-  };
-  const clearOwnedLater = () => {
-    owned.current = 2;
-    setTimeout(() => {
-      if (owned.current === 2) owned.current = 0;
-    }, 80);
+  const releasePress = () => {
+    "worklet";
+    press.value = withTiming(0, { duration: 180 });
   };
 
   const pan = Gesture.Pan()
-    .minDistance(0)
     .enabled(!reduceMotion && index >= 0)
+    .activeOffsetX(vertical ? [-18, 18] : [-12, 12])
+    .activeOffsetY(vertical ? [-12, 12] : [-18, 18])
+    .failOffsetX(vertical ? [-14, 14] : [-10000, 10000])
+    .failOffsetY(vertical ? [-10000, 10000] : [-14, 14])
     .onTouchesDown(() => {
       if (still.value) return;
-      runOnJS(markOwned)();
       press.value = withTiming(1, { duration: 140 });
     })
+    .onTouchesUp(releasePress)
+    .onTouchesCancelled(releasePress)
     .onBegin(() => {
       if (still.value) return;
       origin.value = pos.value;
@@ -231,13 +207,10 @@ export function TabDrop({
       if (still.value) return;
       const travel = vertical ? event.translationY : event.translationX;
       const speed = vertical ? event.velocityY : event.velocityX;
-      const pointer = vertical ? event.y : event.x;
-      if (Math.abs(travel) > 8) {
-        moved.value = 1;
-        phase.value = 1;
-      }
-      if (moved.value !== 1) return;
-      let next = pointer;
+      if (Math.abs(travel) <= 8) return;
+      moved.value = 1;
+      phase.value = 1;
+      let next = origin.value + travel;
       let lo = next;
       let hi = next;
       const list = centers.value;
@@ -250,13 +223,13 @@ export function TabDrop({
       pos.value = Math.max(lo, Math.min(hi, next));
       vel.value = speed;
     })
-    .onFinalize((event) => {
-      press.value = withTiming(0, { duration: 180 });
-      runOnJS(clearOwnedLater)();
+    .onEnd((event) => {
+      releasePress();
       if (still.value || centers.value.length < count) return;
-      const pointer = vertical ? event.y : event.x;
-      const at = moved.value === 1 ? pos.value : pointer;
-      springTo(dropNearestCenter(at, centers.value), moved.value === 1);
+      const travel = vertical ? event.translationY : event.translationX;
+      const at = origin.value + travel;
+      const next = dropNearestCenter(at, centers.value);
+      runOnJS(pressFromGesture)(next);
     });
 
   const dropStyle = useAnimatedStyle(() => {
@@ -298,39 +271,24 @@ export function TabDrop({
     pixelRatio: PixelRatio.get(),
     stamp,
     mirror,
-    onReady: setShaderReady,
   };
 
   return (
     <View style={{ paddingHorizontal: 2, paddingVertical: 2, minHeight: vertical ? 280 : undefined }}>
-      <GestureDetector gesture={pan}>
-        <View
-          accessibilityRole="tablist"
-          onLayout={(event) => {
-            const { width, height } = event.nativeEvent.layout;
-            const along = vertical ? height : width;
-            barW.value = width;
-            barH.value = height;
-            crossSize.value = vertical ? width : height;
-            alongRest.value = count > 0 ? (along / count) * DROP_REST_RATIO : 0;
-            setBar({ width: Math.round(width), height: Math.round(height) });
-          }}
-          style={{ flex: 1 }}
-        >
-          <View ref={rowRef} collapsable={false} style={{ flex: 1, flexDirection: vertical ? "column" : "row" }}>
-            {Children.map(children, (child, slot) => (
-              <View
-                key={slot}
-                style={{ flex: 1 }}
-                onLayout={(event) => {
-                  const box = event.nativeEvent.layout;
-                  remember(slot, vertical ? box.y + box.height / 2 : box.x + box.width / 2);
-                }}
-              >
-                {child}
-              </View>
-            ))}
-          </View>
+      <View
+        accessibilityRole="tablist"
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout;
+          const along = vertical ? height : width;
+          barW.value = width;
+          barH.value = height;
+          crossSize.value = vertical ? width : height;
+          alongRest.value = count > 0 ? (along / count) * DROP_REST_RATIO : 0;
+          setBar({ width: Math.round(width), height: Math.round(height) });
+        }}
+        style={{ flex: 1 }}
+      >
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {bar.width > 0 && index >= 0 ? (
             <Animated.View
               testID="tab-drop"
@@ -350,21 +308,33 @@ export function TabDrop({
                 dropStyle,
               ]}
             >
-              <View style={{ flex: 1, borderRadius: 999, overflow: "hidden", opacity: shaderReady ? 0 : 1 }}>
+              <View pointerEvents="none" style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
                 <DropGlass />
                 {!reduceMotion ? <TabDropGlass variant="inline" {...glassProps} /> : null}
-                {!reduceMotion && !shaderReady ? (
-                  <>
-                    <View pointerEvents="none" style={styles.frost} />
-                    <View pointerEvents="none" style={styles.rim} />
-                  </>
-                ) : null}
+                <View pointerEvents="none" style={styles.frost} />
+                <View pointerEvents="none" style={styles.rim} />
               </View>
             </Animated.View>
           ) : null}
           {!reduceMotion ? <TabDropGlass variant="overlay" {...glassProps} /> : null}
         </View>
-      </GestureDetector>
+        <GestureDetector gesture={pan}>
+          <View ref={rowRef} collapsable={false} style={{ flex: 1, zIndex: 1, flexDirection: vertical ? "column" : "row" }}>
+            {Children.map(children, (child, slot) => (
+              <View
+                key={slot}
+                style={{ flex: 1 }}
+                onLayout={(event) => {
+                  const box = event.nativeEvent.layout;
+                  remember(slot, vertical ? box.y + box.height / 2 : box.x + box.width / 2);
+                }}
+              >
+                {child}
+              </View>
+            ))}
+          </View>
+        </GestureDetector>
+      </View>
     </View>
   );
 }
@@ -374,10 +344,18 @@ function DropGlass() {
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
-  if (liquid) {
-    return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
-  }
-  return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999 }]} />;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {reduceTransparency ? null : (
+        <BlurView pointerEvents="none" intensity={55} tint={scheme === "dark" ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+      )}
+      {liquid ? (
+        <GlassView pointerEvents="none" style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />
+      ) : (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999, opacity: 0.92 }]} />
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
