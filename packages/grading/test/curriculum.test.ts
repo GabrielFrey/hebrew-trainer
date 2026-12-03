@@ -141,9 +141,10 @@ test("uk/es/fr never show English under their own label", () => {
           for (const lang of ["uk", "es", "fr"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature", `${ex.id} ${lang}`);
         }
         const byLang = ex.pairs_by_lang as Record<string, Record<string, string>> | undefined;
-        if (byLang) for (const lang of ["uk", "es", "fr"]) assert.ok(!byLang[lang], `${ex.id} ${lang} pairs`);
+        if (byLang) for (const lang of ["es", "fr"]) assert.ok(!byLang[lang], `${ex.id} ${lang} pairs`);
       }
-      if (spec.track !== "literature") assert.deepEqual(spec.l10n_fallback, ["uk", "es", "fr"], spec.slug);
+      // uk now ships real translations: it falls back only for lessons that still hold an untranslated item (e.g. dialogues).
+      if (spec.track !== "literature") assert.deepEqual((spec.l10n_fallback || []).filter((l) => l !== "uk"), ["es", "fr"], spec.slug);
       else assert.deepEqual(spec.l10n_fallback, [], spec.slug);
     }
   }
