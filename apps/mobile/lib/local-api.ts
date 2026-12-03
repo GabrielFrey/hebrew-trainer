@@ -172,7 +172,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
     return audio ? { ...row, audio } : row;
   });
   return buildLessonScript(
-    { slug: spec.slug, level: spec.level, kind: spec.kind, vocabulary, exercises: spec.exercises },
+    { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
     { pool, slang: extras.slang, family: extras.family, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
   );
 }

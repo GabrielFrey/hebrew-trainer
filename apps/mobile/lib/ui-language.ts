@@ -2,13 +2,13 @@ import type { LocalSession } from "./session";
 import type { UiLang } from "./i18n";
 
 /** Native names, in the order shown in Profile. Hebrew is included; welcome still omits it. */
-export const UI_LANGUAGE_OPTIONS: Array<{ code: UiLang; label: string }> = [
-  { code: "en", label: "English" },
-  { code: "ru", label: "Русский" },
-  { code: "he", label: "עברית" },
-  { code: "uk", label: "Українська" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
+export const UI_LANGUAGE_OPTIONS: Array<{ code: UiLang; label: string; short: string }> = [
+  { code: "en", label: "English", short: "EN" },
+  { code: "ru", label: "Русский", short: "РУС" },
+  { code: "he", label: "עברית", short: "עב" },
+  { code: "uk", label: "Українська", short: "УКР" },
+  { code: "es", label: "Español", short: "ES" },
+  { code: "fr", label: "Français", short: "FR" },
 ];
 
 export function isUiLang(value: string): value is UiLang {

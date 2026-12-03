@@ -1,8 +1,9 @@
 import { GlassView } from "expo-glass-effect";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Children, type ReactNode, useEffect, useRef, useState } from "react";
+import { I18nManager, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { MetaballDrop, METABALL_SUPPORTED } from "@/components/MetaballDrop";
 import { useA11y } from "@/lib/a11y";
 import { glassBackend } from "@/lib/glass";
 import { DROP_LEAD, DROP_LENS_SCALE, DROP_REST_RATIO, DROP_TRAIL, dropEdges } from "@/lib/tab-drop";
@@ -13,11 +14,14 @@ import { usePalette, useScheme } from "@/lib/theme";
  * Two springs (leading edge, trailing edge) stretch the pill toward the next tab, then let it settle.
  * A horizontal drag slides the same pill and commits to the nearest tab.
  * A press or drag enlarges the drop into a lens, then a spring returns it to rest.
- * iOS 26 draws it with interactive Liquid Glass; every other platform uses the sand/indigo palette.
+ * iOS 26 draws it with interactive Liquid Glass. Older iOS and Android draw a Skia metaball whose neck
+ * pinches while the edges spring apart; web and the accessibility settings keep a plain sand/indigo pill.
  * Reduce Motion snaps to the new tab with no stretch, no drag, and no lens.
+ * RTL: the row is laid out left-to-right with the items reversed, so the drop geometry stays in one
+ * coordinate system and the first tab still sits on the right.
  */
 export function TabDrop({
-  index,
+  index: logicalIndex,
   count,
   reduceMotion,
   onCommit,
@@ -32,6 +36,10 @@ export function TabDrop({
   lens?: ReactNode;
   children: ReactNode;
 }) {
+  const rtl = I18nManager.isRTL;
+  const index = logicalIndex < 0 ? -1 : rtl ? count - 1 - logicalIndex : logicalIndex;
+  const commit = (visual: number) => onCommit(rtl ? count - 1 - visual : visual);
+  const items = rtl ? Children.toArray(children).reverse() : children;
   const [width, setWidth] = useState(0);
   const placed = useRef(false);
   const left = useSharedValue(0);
@@ -40,6 +48,11 @@ export function TabDrop({
   const tabW = useSharedValue(0);
   const lensScale = useSharedValue(1);
   const still = useSharedValue(reduceMotion);
+  const rest = useSharedValue(0);
+  const palette = usePalette();
+  const { reduceTransparency, increaseContrast } = useA11y();
+  const plain = reduceTransparency || increaseContrast;
+  const metaball = METABALL_SUPPORTED && !plain && glassBackend() !== "liquid";
 
   useEffect(() => {
     still.value = reduceMotion;
@@ -107,7 +120,7 @@ export function TabDrop({
       const next = Math.max(0, Math.min(count - 1, raw));
       if (next !== index) {
         drag.value = 0;
-        runOnJS(onCommit)(next);
+        runOnJS(commit)(next);
       } else {
         drag.value = withSpring(0, DROP_TRAIL);
       }
@@ -120,10 +133,14 @@ export function TabDrop({
         onLayout={(event) => {
           const next = event.nativeEvent.layout.width;
           tabW.value = count > 0 ? Math.max(0, (next - 8) / count) : 0;
+          rest.value = tabW.value * DROP_REST_RATIO;
           setWidth(next);
         }}
-        style={{ flexDirection: "row", paddingVertical: 4, paddingHorizontal: 4 }}
+        style={{ flexDirection: "row", direction: "ltr", paddingVertical: 4, paddingHorizontal: 4 }}
       >
+        {metaball && width > 0 && index >= 0 ? (
+          <MetaballDrop left={left} right={right} drag={drag} scale={lensScale} rest={rest} fill={palette.sandDeep} rim={palette.indigo} />
+        ) : null}
         {width > 0 && index >= 0 ? (
           <Animated.View
             pointerEvents="none"
@@ -131,7 +148,7 @@ export function TabDrop({
             style={[{ position: "absolute", top: 4, height: 48, borderRadius: 999 }, style]}
           >
             <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
-              <DropGlass />
+              {metaball ? null : <DropGlass />}
               {lens ? (
                 <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" }, magnified]}>
                   {lens}
@@ -140,7 +157,7 @@ export function TabDrop({
             </View>
           </Animated.View>
         ) : null}
-        {children}
+        {items}
       </View>
     </GestureDetector>
   );

@@ -214,3 +214,4 @@ export function gradePlacement(
   const level = order[Math.min(passed.length, cap)];
   return { score, level, skipped: false, passed };
 }
+export { gradeDescription, describeTokens, stemHebrew, type DescribeGrade } from "./describe.ts";

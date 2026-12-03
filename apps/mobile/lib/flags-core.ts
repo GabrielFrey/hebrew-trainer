@@ -12,6 +12,7 @@ export const FLAG_DOCS = {
   adaptive: "On-device adaptive hints on the path (offer the stage test after three ≥95% lessons, suggest review after weak ones).",
   lessonReviews: "Mix up to two due review words into each lesson as optional extra questions.",
   lessonEngineV2: "Play lessons as 10–14 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
+  synthSample: "Read the sample answer of a picture-description step aloud with the device voice (expo-speech, he-IL). Only that sample; words and sentences still play only bundled human recordings. Off: no speaker on the sample unless a recording exists.",
 } as const;
 
 export type Flag = keyof typeof FLAG_DOCS;
@@ -30,6 +31,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   adaptive: true,
   lessonReviews: true,
   lessonEngineV2: true,
+  synthSample: true,
 };
 
 export function parseFlags(env: string | undefined, defaults: Record<Flag, boolean> = DEFAULTS): Record<Flag, boolean> {

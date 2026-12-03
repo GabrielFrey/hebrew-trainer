@@ -8,6 +8,7 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
+import { sceneForTheme, type DescribeStep } from "../content/describe-scenes.ts";
 
 export const ENGINE_MIN = 10;
 export const ENGINE_MAX = 14;
@@ -19,7 +20,8 @@ export type ChallengeKind =
   | "listening"
   | "matchPairs"
   | "clozeDialogue"
-  | "freeInput";
+  | "freeInput"
+  | "describe_picture";
 
 export type EnginePhase = "answering" | "checking" | "feedbackShown" | "completed";
 
@@ -62,6 +64,8 @@ export type LessonChallenge = {
   shoresh?: string | null;
   shoreshFamily?: Array<{ he: string; label: Record<string, string> }>;
   registerNote?: Record<string, string> | null;
+  /** describe_picture only: scene, keywords and reference answer. Graded on the device. */
+  describe?: DescribeStep;
   slang?: { he: string; nikud?: string | null; translit?: string | null; label: Record<string, string>; note?: Record<string, string> } | null;
 };
 
@@ -292,6 +296,7 @@ function newWord(slug: string, n: number, row: Vocab, ctx: EngineContext): Lesso
         tr: {
           ...(row.example_en ? { en: String(row.example_en) } : {}),
           ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
+          ...(row.example_uk ? { uk: String(row.example_uk) } : {}),
         },
         translit: row.example_translit || null,
       }
@@ -507,6 +512,7 @@ const RANK: Record<ChallengeKind, number> = {
   matchPairs: 4,
   clozeDialogue: 5,
   freeInput: 6,
+  describe_picture: 7,
 };
 
 function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
@@ -535,6 +541,8 @@ export type EngineLesson = {
   slug: string;
   level?: string;
   kind?: string;
+  /** Curriculum theme (`th`). A lesson with a matching scene ends with a picture description. */
+  theme?: string;
   vocabulary?: Vocab[];
   exercises?: Array<Record<string, unknown>>;
 };
@@ -634,6 +642,17 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   }
   const fitted = fit(lesson.slug, out);
   if (fitted.length < ENGINE_MIN) return null;
+  const scene = lesson.kind === "exam" ? null : sceneForTheme(lesson.theme);
+  if (scene) {
+    if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 10–14
+    fitted.push({
+      id: `${lesson.slug}:describe`,
+      kind: "describe_picture",
+      graded: false,
+      prompt: { he: scene.promptHe, ...scene.prompts },
+      describe: scene,
+    });
+  }
   return fitted;
 }
 

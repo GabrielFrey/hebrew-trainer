@@ -1,3 +1,4 @@
+import { GlassView } from "expo-glass-effect";
 import { usePathname, useRouter } from "expo-router";
 import { createContext, type ComponentRef, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
@@ -9,9 +10,9 @@ import { StorageBanner } from "@/components/StorageBanner";
 import { useA11y } from "@/lib/a11y";
 import { api, connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { GlassSurface } from "@/lib/glass";
-import { t } from "@/lib/i18n";
-import { usePalette } from "@/lib/theme";
+import { glassBackend, GlassSurface } from "@/lib/glass";
+import { t, type UiLang } from "@/lib/i18n";
+import { usePalette, useScheme } from "@/lib/theme";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
 const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }> = [
@@ -43,7 +44,8 @@ function activeTab(path: string): NavKey | null {
 }
 
 /**
- * App frame. Phone: compact header + bottom tab bar. Wide (iPad): side navigation, content centred.
+ * App frame. Phone: compact header + bottom tab bar. Wide (unfolded iPhone Duo, iPad): glass header and a
+ * floating glass rail on the trailing edge, content centred.
  * `focused` (lessons): no navigation at all, the screen owns its own close button and progress.
  */
 export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
@@ -171,34 +173,22 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   );
 
   if (wide) {
+    // Unfolded iPhone Duo, iPad, wide web: the system-app layout from iOS 26. A glass header on top and a
+    // floating vertical glass rail on the trailing edge, so content keeps the full width of the screen.
     return (
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
-        <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
-          <View style={{ marginBottom: 18 }}>{brand}</View>
-          {TABS.map((tab) => {
-            const active = current === tab.key;
-            return (
-              <Pressable
-                key={tab.key}
-                testID={`nav-${tab.key}`}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={t(lang, tab.label)}
-                onPress={() => go(tab.href)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: active ? palette.sandDeep : "transparent" }}
-              >
-                <NavIcon name={tab.key} color={active ? palette.indigo : palette.inkSoft} />
-                <Text allowFontScaling maxFontSizeMultiplier={1.4} style={{ fontSize: 16, fontWeight: active ? "700" : "500", color: active ? palette.indigo : palette.ink, flex: 1 }}>{t(lang, tab.label)}</Text>
-                {tab.key === "practice" && due ? <Badge n={due} /> : null}
-              </Pressable>
-            );
-          })}
-          <View style={{ flex: 1 }} />
-          {stats}
+      <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6, paddingEnd: RAIL_GUTTER }}>
+          <GlassSurface testID="app-header" style={{ borderRadius: 26 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 8, minHeight: 56 }}>
+              {brand}
+              {stats}
+            </View>
+          </GlassSurface>
         </View>
-        <View style={{ flex: 1 }}>
-          <StorageBanner lang={lang} />
-          {content}
+        <StorageBanner lang={lang} />
+        <View style={{ flex: 1, paddingEnd: RAIL_GUTTER }}>{content}</View>
+        <View pointerEvents="box-none" style={{ position: "absolute", top: topInset, bottom: bottomInset, end: 14, justifyContent: "center" }}>
+          <SideRail current={current} due={due} lang={lang} reduceMotion={reduceMotion} go={go} />
         </View>
       </View>
     );
@@ -260,6 +250,77 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       </Animated.View>
     </View>
   );
+}
+
+const RAIL_ITEM = 52;
+const RAIL_GUTTER = RAIL_ITEM + 40;
+
+/** Floating glass rail for wide screens: icons only, a spring-driven drop marks the current tab. */
+function SideRail({ current, due, lang, reduceMotion, go }: { current: NavKey | null; due: number; lang: UiLang; reduceMotion: boolean; go: (href: string) => void }) {
+  const palette = usePalette();
+  const index = current ? TABS.findIndex((tab) => tab.key === current) : -1;
+  const y = useRef(new Animated.Value(Math.max(0, index) * RAIL_ITEM)).current;
+  const stretch = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (index < 0) return;
+    const toValue = index * RAIL_ITEM;
+    if (reduceMotion) {
+      y.setValue(toValue);
+      return;
+    }
+    stretch.setValue(1.18);
+    Animated.parallel([
+      Animated.spring(y, { toValue, useNativeDriver: true, damping: 16, stiffness: 200, mass: 0.7 }),
+      Animated.spring(stretch, { toValue: 1, useNativeDriver: true, damping: 10, stiffness: 160 }),
+    ]).start();
+  }, [index, reduceMotion, stretch, y]);
+
+  return (
+    <GlassSurface testID="side-nav" clip={false} style={{ borderRadius: RAIL_ITEM / 2 + 6 }}>
+      <View accessibilityRole="tablist" style={{ padding: 6 }}>
+        {index >= 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={{ position: "absolute", top: 6, start: 6, width: RAIL_ITEM, height: RAIL_ITEM, borderRadius: RAIL_ITEM / 2, overflow: "hidden", transform: [{ translateY: y }, { scaleY: stretch }] }}
+          >
+            <RailDrop />
+          </Animated.View>
+        ) : null}
+        {TABS.map((tab) => {
+          const active = current === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              testID={`nav-${tab.key}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={t(lang, tab.label)}
+              onPress={() => go(tab.href)}
+              style={{ width: RAIL_ITEM, height: RAIL_ITEM, alignItems: "center", justifyContent: "center" }}
+            >
+              <NavIcon name={tab.key} color={active ? palette.indigo : palette.inkSoft} />
+              {tab.key === "practice" && due ? (
+                <View style={{ position: "absolute", top: 2, end: 0 }}>
+                  <Badge n={due} />
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+    </GlassSurface>
+  );
+}
+
+function RailDrop() {
+  const palette = usePalette();
+  const scheme = useScheme();
+  const { reduceTransparency, increaseContrast } = useA11y();
+  if (!reduceTransparency && !increaseContrast && glassBackend() === "liquid") {
+    return <GlassView style={{ flex: 1 }} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
+  }
+  return <View style={{ flex: 1, backgroundColor: palette.sandDeep, borderWidth: 1.5, borderColor: palette.indigo, borderRadius: RAIL_ITEM / 2 }} />;
 }
 
 function LensCopy({ tab }: { tab: NavKey }) {

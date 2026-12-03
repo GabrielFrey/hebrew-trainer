@@ -66,3 +66,6 @@ apps/api/.openapi-tmp.json
 # External lexicon downloads. Raw dumps stay out of git; the curated lesson file is committed.
 content/review/imports/out/
 content/review/imports/cache/
+
+# build caches
+.cache/

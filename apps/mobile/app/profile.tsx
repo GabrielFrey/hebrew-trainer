@@ -6,10 +6,13 @@ import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { TabDrop } from "@/components/TabDrop";
 import { Shell, useWide } from "@/components/Shell";
 import { api } from "@/lib/api";
+import { useA11y } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
+import { GlassSurface } from "@/lib/glass";
 import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
@@ -40,6 +43,7 @@ function ProfileInner() {
   const plus = useEntitlement();
   const wide = useWide();
   const { user, signOut, refresh, lang, setLanguage } = useAuth();
+  const { reduceMotion } = useA11y();
   const prefs = usePrefs();
   const [stats, setStats] = useState<Stats | null>(null);
   const [goal, setGoal] = useState<number | null>(null);
@@ -112,21 +116,39 @@ function ProfileInner() {
         </Pressable>
         <View testID="profile-language" accessibilityRole="radiogroup" style={{ gap: 8 }}>
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.interfaceLanguage")}</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {UI_LANGUAGE_OPTIONS.map((option) => (
-              <Pressable
-                key={option.code}
-                testID={`profile-lang-${option.code}`}
-                accessibilityRole="radio"
-                accessibilityLabel={option.label}
-                accessibilityState={{ selected: lang === option.code }}
-                onPress={() => void setLanguage(option.code)}
-                style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 14, justifyContent: "center", borderWidth: 2, borderColor: lang === option.code ? palette.indigo : palette.line, backgroundColor: lang === option.code ? palette.sand : palette.paper }}
-              >
-                <Text style={{ color: palette.ink, fontWeight: lang === option.code ? "700" : "500" }}>{option.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <GlassSurface clip={false} style={{ borderRadius: 28 }}>
+            <TabDrop
+              index={UI_LANGUAGE_OPTIONS.findIndex((option) => option.code === lang)}
+              count={UI_LANGUAGE_OPTIONS.length}
+              reduceMotion={reduceMotion}
+              onCommit={(next) => {
+                const option = UI_LANGUAGE_OPTIONS[next];
+                if (option && option.code !== lang) void setLanguage(option.code);
+              }}
+            >
+              {UI_LANGUAGE_OPTIONS.map((option) => {
+                const active = lang === option.code;
+                return (
+                  <Pressable
+                    key={option.code}
+                    testID={`profile-lang-${option.code}`}
+                    accessibilityRole="radio"
+                    accessibilityLabel={option.label}
+                    accessibilityState={{ selected: active }}
+                    onPress={() => void setLanguage(option.code)}
+                    style={{ flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" }}
+                  >
+                    <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 15, color: active ? palette.indigo : palette.ink, fontWeight: active ? "700" : "500" }}>
+                      {option.short}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </TabDrop>
+          </GlassSurface>
+          <Text testID="profile-lang-current" style={{ color: palette.ink, fontSize: 15, fontWeight: "600" }}>
+            {UI_LANGUAGE_OPTIONS.find((option) => option.code === lang)?.label}
+          </Text>
         </View>
         <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>

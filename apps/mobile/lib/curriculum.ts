@@ -5,7 +5,7 @@
  */
 
 export type Loc = Record<string, string>;
-type Example = { p: string; tr?: string; en: string; ru: string };
+type Example = { p: string; tr?: string; en: string; ru: string; uk?: string };
 type Gloss = { en: string; ru: string; uk?: string; es?: string; fr?: string };
 
 export type WordItem = Gloss & {
@@ -23,8 +23,8 @@ export type WordItem = Gloss & {
 export type DialogueItem = {
   t: "d";
   title: Loc;
-  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string }>;
-  replies: Array<{ p: string; tr?: string; en: string; ru: string; ok?: 1 }>;
+  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string; uk?: string }>;
+  replies: Array<{ p: string; tr?: string; en: string; ru: string; uk?: string; ok?: 1 }>;
   review?: 1;
   src: string;
 };
@@ -59,6 +59,8 @@ export type CatalogLesson = {
   exercises: CatalogExercise[];
   threshold?: number;
   l10n_fallback?: string[];
+  /** Dominant item theme (`th`, not `core`). Picks the picture-description scene. */
+  theme?: string;
 };
 export type CatalogLevel = { id: string; ulpan: string; cefr: string; opensAfter?: string; section?: boolean };
 export type Catalog = {
@@ -477,10 +479,13 @@ export function createCurriculum(data: Curriculum) {
         example_translit: item.ex?.tr || null,
         example_en: item.ex?.en || null,
         example_ru: item.ex?.ru || null,
+        example_uk: item.ex?.uk || null,
         usage_en: item.usage?.en || null,
         usage_ru: item.usage?.ru || null,
+        usage_uk: item.usage?.uk || null,
         literal_en: item.lit?.en || null,
         literal_ru: item.lit?.ru || null,
+        literal_uk: item.lit?.uk || null,
         review: item.review ? "1" : null,
         source: item.src,
       },
@@ -583,6 +588,7 @@ export function createCurriculum(data: Curriculum) {
         ...lessonMeta(stage, spec, index),
         vocabulary: spec.items.flatMap((id) => vocabularyRow(data.items[id])),
         exercises,
+        ...(themeOf(spec.items, data.items) ? { theme: themeOf(spec.items, data.items) } : {}),
       };
     }
     cache.set(slug, full);
@@ -668,7 +674,19 @@ function attachSourced(publishedLessons: CatalogLesson[], sourced: SourcedFile |
   });
 }
 
-const GATE_TITLE: Record<string, Loc> = {
+/** Most common theme of a lesson's items, ignoring the catch-all `core`. */
+export function themeOf(ids: string[], items: Record<string, unknown>): string | undefined {
+  const count = new Map<string, number>();
+  for (const id of ids) {
+    const th = (items[id] as { th?: string } | undefined)?.th;
+    if (th && th !== "core") count.set(th, (count.get(th) || 0) + 1);
+  }
+  let best: string | undefined;
+  for (const [th, n] of count) if (!best || n > (count.get(best) || 0)) best = th;
+  return best;
+}
+
+const GATE_TITLE: Loc = {
   en: "Dalet checkpoint",
   ru: "Контрольная Далет",
   he: "מבחן דלת",

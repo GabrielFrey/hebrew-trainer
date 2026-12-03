@@ -10,6 +10,8 @@ import { BitiReaction } from "@/components/BitiReaction";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { AudioButton } from "@/components/AudioButton";
+import { DescribePicture } from "@/components/DescribePicture";
+import { GlassSurface } from "@/lib/glass";
 import { api, type Lesson } from "@/lib/api";
 import { playAudio } from "@/lib/audio";
 import { isolateHebrew } from "@/lib/bidi";
@@ -182,6 +184,17 @@ export function LessonEngine({
     if (next.phase === "completed") void finishLesson();
   }
 
+  /** describe_picture grades itself on the device; it is ungraded for XP, so just step the machine. */
+  function finishDescribe(correct: boolean) {
+    if (state.phase !== "answering") return;
+    const checked = advance(state, { type: "check", correct });
+    const shown = advance(checked, { type: "show" });
+    const next = advance(shown, { type: "continue" });
+    setState(next);
+    resetAnswer();
+    if (next.phase === "completed") void finishLesson();
+  }
+
   const width = bar.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
   const faded = current?.lexemeId ? nikudFaded(stabilityFor(current.lexemeId)) : false;
   const showPoints = niqqud && (!faded || xray);
@@ -218,6 +231,7 @@ export function LessonEngine({
 
   const ready =
     current.kind === "newWord" ||
+    current.kind === "describe_picture" ||
     (current.kind === "wordBank" && bank.length >= 3) ||
     (current.kind === "matchPairs" && current.left && Object.keys(pairs).length === current.left.length) ||
     (current.kind === "freeInput" && typed.trim().length > 0) ||
@@ -231,6 +245,25 @@ export function LessonEngine({
   const available = Math.max(320, windowHeight - topInset - 16 - (32 + bottomInset));
   const typedGloss = glossText(current.translation, lang);
   const letterCount = (current.hebrewClean || "").replace(/[^\u05D0-\u05EA]/g, "").length;
+
+  if (current.kind === "describe_picture" && current.describe) {
+    const lessonWords = ((lesson as { vocabulary?: Array<Record<string, unknown>> }).vocabulary || []).map((row) => String(row.unpointed || row.lemma || "")).filter(Boolean);
+    return (
+      <View testID="lesson-engine" style={{ flexGrow: 1, gap: 16 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Pressable testID="engine-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose}>
+            <GlassSurface style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 26 }}>×</Text>
+            </GlassSurface>
+          </Pressable>
+          <View style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
+            <Animated.View testID="engine-progress" style={{ width, height: "100%", backgroundColor: palette.olive }} />
+          </View>
+        </View>
+        <DescribePicture key={current.id} step={current.describe} lang={lang} lessonWords={lessonWords} niqqud={niqqud} onDone={finishDescribe} />
+      </View>
+    );
+  }
 
   return (
     <View testID="lesson-engine" style={{ flexGrow: 1, minHeight: showKeyboard ? available : undefined, gap: 16 }}>
