@@ -1,11 +1,13 @@
 import { GlassView } from "expo-glass-effect";
 import { useFocusEffect } from "expo-router";
 import { Children, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { I18nManager, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { MetaballDrop, METABALL_SUPPORTED } from "@/components/MetaballDrop";
 import { useA11y } from "@/lib/a11y";
+import { useAuth } from "@/lib/auth";
+import { uiDirection } from "@/lib/ui-language";
 import { glassBackend } from "@/lib/glass";
 import { DROP_LEAD, DROP_LENS_SCALE, DROP_REST_RATIO, DROP_TRAIL, dropEdges } from "@/lib/tab-drop";
 import { usePalette, useScheme } from "@/lib/theme";
@@ -67,7 +69,10 @@ export function TabDrop({
   onPreview?: (index: number | null) => void;
   children: ReactNode;
 }) {
-  const rtl = I18nManager.isRTL;
+  // The interface language decides the order, not I18nManager.isRTL: that flag only updates after a restart,
+  // so after switching from Hebrew it would keep the bar reversed.
+  const { lang } = useAuth();
+  const rtl = uiDirection(lang) === "rtl";
   const index = logicalIndex < 0 ? -1 : rtl ? count - 1 - logicalIndex : logicalIndex;
   const commit = (visual: number) => onCommit(rtl ? count - 1 - visual : visual);
   const preview = (visual: number) => onPreview?.(visual < 0 ? null : rtl ? count - 1 - visual : visual);
@@ -152,6 +157,11 @@ export function TabDrop({
       transform: [{ translateX: left.value + drag.value }, { scaleY }, { scale: lensScale.value }],
     };
   });
+
+  // Inside the lifted lens the row underneath is covered, so only the enlarged copy shows (no double image).
+  const lensFill = useAnimatedStyle(() => ({
+    opacity: lensScale.value > 1.04 ? 0.96 : 0,
+  }));
 
   // Shift the accent copy back by the drop's own offset, so it lines up with the row underneath.
   const magnified = useAnimatedStyle(() => ({
@@ -238,6 +248,9 @@ export function TabDrop({
           >
             <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
               {metaball ? null : <DropGlass lifted={active} />}
+              {lensItems ? (
+                <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 1.5, right: 1.5, bottom: 1.5, left: 1.5, borderRadius: 999, backgroundColor: palette.paper }, lensFill]} />
+              ) : null}
               {lensItems ? (
                 <Animated.View
                   pointerEvents="none"

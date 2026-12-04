@@ -1,5 +1,5 @@
 import { acceptedFor, acceptedTranslitFor, gradeExercise, gradePlacement, type AnswerMode } from "@biti/grading";
-import { translitVariants } from "./translit";
+import { translitOf, translitVariants } from "./translit";
 import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import sourcedLessons from "@/content/sourced-lessons.json";
@@ -25,6 +25,7 @@ import {
   publicChallenge,
   scoreAnswer,
   type LessonChallenge,
+  type RelatedWord,
   type SlangEntry,
   type Vocab,
 } from "./lesson-engine";
@@ -109,7 +110,21 @@ function recordingFor(he: string): string | null {
   return hit.ref.file;
 }
 
-function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ he: string; label: Record<string, string> }>> } {
+/** Meaning keys of an English gloss: "to require, oblige (someone)" -> ["require", "oblige"]. */
+function senseKeys(en: string | null | undefined): string[] {
+  return String(en || "")
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .split(/[,;/]| or /)
+    .map((part) => part.trim().replace(/^(to|a|an|the) /, "").trim())
+    .filter((part) => part.length >= 3);
+}
+
+function relatedLabel(row: { en?: string | null; ru?: string | null; uk?: string | null }): Record<string, string> {
+  return { en: String(row.en || ""), ru: String(row.ru || ""), ...(row.uk ? { uk: String(row.uk) } : {}) };
+}
+
+function engineExtras(): { slang: SlangEntry[]; family: Record<string, RelatedWord[]>; related: (row: Vocab) => RelatedWord[] } {
   const data = curriculumData as unknown as Curriculum;
   const slang: SlangEntry[] = [];
   for (const item of Object.values(data.items)) {
@@ -120,10 +135,11 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ h
       translit: item.tr || null,
       en: item.en,
       ru: item.ru,
+      uk: item.uk || null,
       ...(item.usage ? { note: item.usage } : {}),
     });
   }
-  const family: Record<string, Array<{ he: string; label: Record<string, string> }>> = {};
+  const family: Record<string, RelatedWord[]> = {};
   for (const lesson of catalog.lessons) {
     for (const row of lesson.vocabulary || []) {
       if (!row.root || !row.lemma) continue;
@@ -131,10 +147,37 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, Array<{ h
       const he = String(row.pointed || row.lemma);
       family[root] = family[root] || [];
       if (family[root].some((entry) => entry.he === he)) continue;
-      family[root].push({ he, label: { en: String(row.en || ""), ru: String(row.ru || "") } });
+      family[root].push({ he, translit: row.translit ? String(row.translit) : translitOf(he) || null, label: relatedLabel(row) });
     }
   }
-  return { slang, family };
+  // Synonyms: dictionary words that share a sense with the card's word. Keys shared by many words
+  // ("good", "make") say little, so they are dropped.
+  const bySense = new Map<string, RelatedWord[]>();
+  for (const item of Object.values(data.items)) {
+    if (item.t !== "w" && item.t !== "s") continue;
+    for (const key of senseKeys(item.en)) {
+      const list = bySense.get(key) || [];
+      if (!list.some((entry) => entry.he === item.p)) list.push({ he: item.p, translit: item.tr || null, label: relatedLabel(item) });
+      bySense.set(key, list);
+    }
+  }
+  const strip = (he: string) => he.replace(/[\u0591-\u05C7]/g, "");
+  const related = (row: Vocab): RelatedWord[] => {
+    const own = strip(String(row.pointed || row.lemma || ""));
+    const out: RelatedWord[] = [];
+    for (const key of senseKeys(row.en)) {
+      const list = bySense.get(key) || [];
+      if (list.length > 8) continue;
+      for (const entry of list) {
+        const other = strip(entry.he);
+        // Gender and number forms of the same word (ידוע / ידועה) are not synonyms.
+        if (other.startsWith(own) || own.startsWith(other)) continue;
+        if (!out.some((o) => strip(o.he) === other)) out.push(entry);
+      }
+    }
+    return out.slice(0, 5);
+  };
+  return { slang, family, related };
 }
 
 let cachedExtras: ReturnType<typeof engineExtras> | null = null;
@@ -160,6 +203,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
           unpointed: item.he,
           en: item.en,
           ru: item.ru,
+          uk: item.uk || null,
           translit: item.tr || null,
           pos: item.pos || null,
         });
@@ -173,7 +217,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
   );
 }
 

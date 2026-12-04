@@ -344,9 +344,9 @@ test("the food lesson's second match stays tappable after the first board is sol
   const matches = script.filter((item) => item.kind === "matchPairs");
   assert.equal(matches.length, 2);
   assert.equal(matches[1].prompt?.ru, "Сопоставьте пару");
-  assert.deepEqual(matches[1].left, ["עוף", "דג", "אורז", "תפוז"]);
+  assert.deepEqual(matches[1].left, ["אורז", "תפוז", "דג", "עוף"]);
   const ru = (matches[1].right || []).map((id) => matchLabel(matches[1].labels?.[id], "ru"));
-  assert.deepEqual(ru, ["апельсин", "рыба", "рис", "курица / птица"]);
+  assert.deepEqual(ru, ["рыба", "апельсин", "рис", "курица / птица"]);
   const first = matchEveryPair(matches[0], "ru", false);
   const stuck = tapMatchTile(first, matches[1].pairs || {}, "left", "עוף");
   assert.equal(stuck.pick, null);

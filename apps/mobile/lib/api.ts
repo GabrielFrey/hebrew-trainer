@@ -91,7 +91,7 @@ export type Lesson = {
   l10n_fallback?: string[];
   audio: { capability: string };
   speech: { capability: string };
-  /** Present when `lessonEngineV2` built a 10–14 challenge script for this lesson. */
+  /** Present when `lessonEngineV2` built a 14–20 challenge script for this lesson. */
   engine?: "v2";
   /** Skip-ahead exam: section final or the whole level. */
   exam_scope?: "section" | "level";

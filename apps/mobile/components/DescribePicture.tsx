@@ -3,7 +3,7 @@ import { useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, s
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
 import { useEffect, useMemo, useState } from "react";
-import { I18nManager, Image, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Image, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { HebrewText } from "@/components/HebrewText";
@@ -15,6 +15,7 @@ import { flag } from "@/lib/flags";
 import { GlassSurface } from "@/lib/glass";
 import { t, type UiLang } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
+import { uiDirection } from "@/lib/ui-language";
 
 const SPRING = { damping: 12, stiffness: 180, mass: 0.8 };
 const tap = (style: Haptics.ImpactFeedbackStyle) => {
@@ -29,7 +30,7 @@ const tap = (style: Haptics.ImpactFeedbackStyle) => {
  */
 export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { step: DescribeStep; lang: UiLang; lessonWords: string[]; niqqud: boolean; onDone: (correct: boolean) => void }) {
   const palette = usePalette();
-  const rtl = I18nManager.isRTL;
+  const rtl = uiDirection(lang) === "rtl";
   const [answer, setAnswer] = useState("");
   const [recording, setRecording] = useState(false);
   const [spoke, setSpoke] = useState(false);

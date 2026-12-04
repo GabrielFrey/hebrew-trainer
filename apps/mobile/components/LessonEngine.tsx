@@ -27,8 +27,10 @@ import {
   type EngineState,
   type LessonChallenge,
   type MatchBoard,
+  type RelatedWord,
 } from "@/lib/lesson-engine";
 import { usePalette } from "@/lib/theme";
+import { translitOf } from "@/lib/translit";
 
 type Grade = { result: string; rule_ids?: string[] };
 type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number };
@@ -371,12 +373,23 @@ export function LessonEngine({
               {expected}
             </HebrewText>
           ) : null}
-          {current.shoresh && current.shoreshFamily && current.shoreshFamily.length >= 2 ? (
+          {current.reveal ? (
+            <View testID="engine-reveal" style={{ gap: 2 }}>
+              {sheetOk ? (
+                <Text style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>{current.reveal.he}</Text>
+              ) : null}
+              {translit && (current.reveal.translit || translitOf(current.reveal.he)) ? (
+                <Text style={{ color: palette.inkSoft, fontSize: 15, fontStyle: "italic", textAlign: "right" }}>{current.reveal.translit || translitOf(current.reveal.he)}</Text>
+              ) : null}
+              {glossText(current.reveal.tr, lang) ? <Text style={{ color: palette.ink, fontSize: 16 }}>{glossText(current.reveal.tr, lang)}</Text> : null}
+            </View>
+          ) : null}
+          {current.shoresh && current.shoreshFamily && current.shoreshFamily.length ? (
             <View testID="engine-shoresh" style={{ gap: 4 }}>
               <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.shoresh")}: {current.shoresh}</Text>
               {current.shoreshFamily.slice(0, 3).map((item) => (
                 <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-                  {item.he} · {glossText(item.label, lang)}
+                  {item.he}{translit && (item.translit || translitOf(item.he)) ? ` (${item.translit || translitOf(item.he)})` : ""} · {glossText(item.label, lang)}
                 </Text>
               ))}
             </View>
@@ -413,6 +426,11 @@ function NewWordCard({
   const shown = street && challenge.slang ? challenge.slang : null;
   const he = shown?.he || challenge.hebrewClean || "";
   const pointed = shown?.nikud || challenge.hebrewNikud || he;
+  // Many sourced words carry no stored reading; derive it from the vowel points like <Translit> does.
+  const reading = shown?.translit || challenge.transliteration || translitOf(pointed);
+  const exampleGloss = challenge.example ? glossText(challenge.example.tr, lang) : "";
+  const family = challenge.shoreshFamily || [];
+  const synonyms = challenge.related || [];
   return (
     <Pressable
       testID="engine-new-word"
@@ -424,23 +442,26 @@ function NewWordCard({
       <HebrewText pointed={pointed} showNiqqud={showPoints} style={{ fontSize: 48, lineHeight: 72, textAlign: "center", color: palette.ink }}>
         {he}
       </HebrewText>
-      {translit && (shown?.translit || challenge.transliteration) ? (
-        <Text style={{ color: palette.inkSoft, fontSize: 18 }}>{shown?.translit || challenge.transliteration}</Text>
-      ) : null}
+      {translit && reading ? <Text style={{ color: palette.inkSoft, fontSize: 18 }}>{reading}</Text> : null}
       <Text style={{ color: palette.ink, fontSize: 18, textAlign: "center" }}>
         {shown ? glossText(shown.label, lang) : glossText(challenge.translation, lang)}
       </Text>
       {challenge.example && !shown ? (
-        <Text style={{ color: palette.inkSoft, writingDirection: "rtl", textAlign: "right" }}>{challenge.example.he}</Text>
+        <View style={{ alignSelf: "stretch", gap: 2 }}>
+          <Text style={{ color: palette.inkSoft, writingDirection: "rtl", textAlign: "right" }}>{challenge.example.he}</Text>
+          {translit && (challenge.example.translit || translitOf(challenge.example.he)) ? (
+            <Text style={{ color: palette.inkSoft, fontSize: 13, fontStyle: "italic", textAlign: "right" }}>{challenge.example.translit || translitOf(challenge.example.he)}</Text>
+          ) : null}
+          {exampleGloss ? <Text style={{ color: palette.inkSoft, fontSize: 14, textAlign: "right" }}>{exampleGloss}</Text> : null}
+        </View>
       ) : null}
-      {challenge.shoresh ? (
-        <View testID="engine-shoresh" style={{ gap: 4, alignSelf: "stretch" }}>
-          <Text style={{ color: palette.ink, fontWeight: "700", textAlign: "center" }}>{t(lang, "engine.shoresh")}: {challenge.shoresh}</Text>
-          {challenge.shoreshFamily?.slice(0, 3).map((item) => (
-            <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-              {item.he} · {glossText(item.label, lang)}
-            </Text>
-          ))}
+      {!shown && (family.length || synonyms.length) ? (
+        <View testID="engine-shoresh" style={{ gap: 10, alignSelf: "stretch", marginTop: 6 }}>
+          <Text style={{ color: palette.ink, fontWeight: "700", fontSize: 16 }}>{t(lang, "engine.related")}</Text>
+          {family.length ? (
+            <RelatedChips title={`${t(lang, "engine.sameRoot")}${challenge.shoresh ? ` · ${challenge.shoresh}` : ""}`} words={family} lang={lang} translit={translit} />
+          ) : null}
+          {synonyms.length ? <RelatedChips title={t(lang, "engine.synonyms")} words={synonyms} lang={lang} translit={translit} /> : null}
         </View>
       ) : null}
       {challenge.audioUrl ? <AudioButton he={challenge.hebrewClean} lang={lang} /> : null}
@@ -458,6 +479,29 @@ function NewWordCard({
       {street && glossText(challenge.slang?.note, lang) ? <Text style={{ color: palette.inkSoft }}>{glossText(challenge.slang?.note, lang)}</Text> : null}
       {!street && glossText(challenge.registerNote, lang) ? <Text style={{ color: palette.inkSoft }}>{glossText(challenge.registerNote, lang)}</Text> : null}
     </Pressable>
+  );
+}
+
+/** Chips like a dictionary's "related words": Hebrew, its reading and the gloss in the learner's language. */
+function RelatedChips({ title, words, lang, translit }: { title: string; words: RelatedWord[]; lang: UiLang; translit: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{title}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {words.map((item) => {
+          const reading = item.translit || translitOf(item.he);
+          const label = glossText(item.label, lang);
+          return (
+            <View key={item.he} style={{ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: palette.sandDeep, maxWidth: "100%" }}>
+              <Text style={{ color: palette.ink, fontSize: 17, writingDirection: "rtl" }}>{item.he}</Text>
+              {translit && reading ? <Text style={{ color: palette.inkSoft, fontSize: 12, fontStyle: "italic" }}>{reading}</Text> : null}
+              {label ? <Text numberOfLines={1} style={{ color: palette.inkSoft, fontSize: 12 }}>{label}</Text> : null}
+            </View>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 

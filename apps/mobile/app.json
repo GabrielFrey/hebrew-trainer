@@ -94,6 +94,7 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
+        "CADisableMinimumFrameDurationOnPhone": true,
         "CFBundleDisplayName": "Biti",
         "ITSAppUsesNonExemptEncryption": false
       }

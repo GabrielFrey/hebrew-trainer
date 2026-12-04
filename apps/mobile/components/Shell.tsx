@@ -60,7 +60,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
   const [offline, setOffline] = useState(false);
-  const [due, setDue] = useState(0);
   /** Tab under a dragging finger: it takes the accent colour while the lens passes over it. */
   const [hovered, setHovered] = useState<number | null>(null);
   const tabShift = useRef(new Animated.Value(0)).current;
@@ -75,13 +74,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     const id = setInterval(tick, 1500);
     return () => clearInterval(id);
   }, [path]);
-
-  useEffect(() => {
-    if (!user || focused) return;
-    api<{ due_cards: number }>("/practice")
-      .then((d) => setDue(d.due_cards || 0))
-      .catch(() => undefined);
-  }, [path, user, focused]);
 
   useEffect(() => {
     if (ready && !user) router.replace("/");
@@ -190,7 +182,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         <StorageBanner lang={lang} />
         <View style={{ flex: 1, paddingEnd: RAIL_GUTTER }}>{content}</View>
         <View pointerEvents="box-none" style={{ position: "absolute", top: topInset, bottom: bottomInset, end: 14, justifyContent: "center" }}>
-          <SideRail current={current} due={due} lang={lang} reduceMotion={reduceMotion} go={go} />
+          <SideRail current={current} lang={lang} reduceMotion={reduceMotion} go={go} />
         </View>
       </View>
     );
@@ -238,11 +230,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
                 >
                   <View>
                     <NavIcon name={tab.key} color={color} />
-                    {tab.key === "practice" && due ? (
-                      <View style={{ position: "absolute", top: -4, right: -12 }}>
-                        <Badge n={due} />
-                      </View>
-                    ) : null}
                   </View>
                   <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
                     {t(lang, tab.label)}
@@ -261,7 +248,7 @@ const RAIL_ITEM = 52;
 const RAIL_GUTTER = RAIL_ITEM + 40;
 
 /** Floating glass rail for wide screens: icons only, a spring-driven drop marks the current tab. */
-function SideRail({ current, due, lang, reduceMotion, go }: { current: NavKey | null; due: number; lang: UiLang; reduceMotion: boolean; go: (href: string) => void }) {
+function SideRail({ current, lang, reduceMotion, go }: { current: NavKey | null; lang: UiLang; reduceMotion: boolean; go: (href: string) => void }) {
   const palette = usePalette();
   const index = current ? TABS.findIndex((tab) => tab.key === current) : -1;
   const y = useRef(new Animated.Value(Math.max(0, index) * RAIL_ITEM)).current;
@@ -305,11 +292,6 @@ function SideRail({ current, due, lang, reduceMotion, go }: { current: NavKey | 
               style={{ width: RAIL_ITEM, height: RAIL_ITEM, alignItems: "center", justifyContent: "center" }}
             >
               <NavIcon name={tab.key} color={active ? palette.indigo : palette.inkSoft} />
-              {tab.key === "practice" && due ? (
-                <View style={{ position: "absolute", top: 2, end: 0 }}>
-                  <Badge n={due} />
-                </View>
-              ) : null}
             </Pressable>
           );
         })}
@@ -341,11 +323,3 @@ function LensCopy({ tab, label }: { tab: NavKey; label: string }) {
   );
 }
 
-function Badge({ n }: { n: number }) {
-  const palette = usePalette();
-  return (
-    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: palette.olive }}>
-      <Text style={{ fontSize: 11, fontWeight: "700", color: palette.paper }}>{n > 99 ? "99+" : n}</Text>
-    </View>
-  );
-}

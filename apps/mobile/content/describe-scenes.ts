@@ -69,8 +69,20 @@ export const DESCRIBE_SCENES: DescribeStep[] = [
     "המשפחה אוכלת ארוחת ערב. אמא ואבא יושבים ליד השולחן. הילד שותה מים."),
 ];
 
-/** First scene whose themes include `theme`, or null. Lessons without a matching theme get no picture step. */
+/** First scene whose themes include `theme`, or null. See sceneForLesson for the fallback. */
 export function sceneForTheme(theme: string | null | undefined): DescribeStep | null {
   if (!theme) return null;
   return DESCRIBE_SCENES.find((s) => s.themes.includes(theme)) || null;
+}
+
+/**
+ * Picture step for any lesson: the scene that matches its theme, otherwise one picked steadily from the
+ * slug, so every lesson ends with describing a picture and a replay shows the same scene.
+ */
+export function sceneForLesson(slug: string, theme: string | null | undefined): DescribeStep | null {
+  const themed = sceneForTheme(theme);
+  if (themed || !DESCRIBE_SCENES.length) return themed;
+  let h = 0;
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return DESCRIBE_SCENES[h % DESCRIBE_SCENES.length];
 }

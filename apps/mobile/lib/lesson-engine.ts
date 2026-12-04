@@ -8,10 +8,10 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
-import { sceneForTheme, type DescribeStep } from "../content/describe-scenes.ts";
+import { sceneForLesson, type DescribeStep } from "../content/describe-scenes.ts";
 
-export const ENGINE_MIN = 10;
-export const ENGINE_MAX = 14;
+export const ENGINE_MIN = 14;
+export const ENGINE_MAX = 20;
 
 export type ChallengeKind =
   | "newWord"
@@ -62,7 +62,11 @@ export type LessonChallenge = {
   direction?: "gloss" | "hebrew";
   gender?: "m" | "f" | null;
   shoresh?: string | null;
-  shoreshFamily?: Array<{ he: string; label: Record<string, string> }>;
+  shoreshFamily?: RelatedWord[];
+  /** Words with the same meaning (shared gloss), shown as chips under the card. */
+  related?: RelatedWord[];
+  /** The finished sentence of a word bank, shown with its reading and translation after checking. */
+  reveal?: { he: string; translit?: string | null; tr?: Record<string, string> };
   registerNote?: Record<string, string> | null;
   /** describe_picture only: scene, keywords and reference answer. Graded on the device. */
   describe?: DescribeStep;
@@ -71,12 +75,15 @@ export type LessonChallenge = {
 
 export type Vocab = Record<string, string | null>;
 
+export type RelatedWord = { he: string; translit?: string | null; label: Record<string, string> };
+
 export type SlangEntry = {
   he: string;
   pointed?: string | null;
   translit?: string | null;
   en: string;
   ru: string;
+  uk?: string | null;
   note?: Record<string, string>;
 };
 
@@ -86,7 +93,8 @@ export type EngineContext = {
   /** Verified slang items. A street form is attached only on an exact en+ru gloss match. */
   slang?: SlangEntry[];
   /** Root → other verified words that share it. Built by the caller from published vocabulary. */
-  family?: Record<string, Array<{ he: string; label: Record<string, string> }>>;
+  family?: Record<string, RelatedWord[]>;
+  related?: (row: Vocab) => RelatedWord[];
   /** True only for a bundled human recording. */
   audioOk?: (ref: string) => boolean;
 };
@@ -259,8 +267,8 @@ function familyFor(row: Vocab, ctx: EngineContext): LessonChallenge["shoreshFami
   const root = row.root ? String(row.root) : "";
   if (!root || !ctx.family?.[root]) return undefined;
   const own = rowHe(row);
-  const others = ctx.family[root].filter((item) => item.he && !sameHe(item.he, own)).slice(0, 3);
-  return others.length >= 2 ? others : undefined;
+  const others = ctx.family[root].filter((item) => item.he && !sameHe(item.he, own)).slice(0, 6);
+  return others.length ? others : undefined;
 }
 
 function slangFor(row: Vocab, ctx: EngineContext): LessonChallenge["slang"] {
@@ -275,7 +283,7 @@ function slangFor(row: Vocab, ctx: EngineContext): LessonChallenge["slang"] {
     he: hit.he,
     nikud: hit.pointed || null,
     translit: hit.translit || null,
-    label: { en: hit.en, ru: hit.ru },
+    label: { en: hit.en, ru: hit.ru, ...(hit.uk ? { uk: hit.uk } : {}) },
     ...(hit.note ? { note: hit.note } : {}),
   };
 }
@@ -316,6 +324,7 @@ function newWord(slug: string, n: number, row: Vocab, ctx: EngineContext): Lesso
     audioUrl: audio,
     shoresh: row.root ? String(row.root) : null,
     shoreshFamily: familyFor(row, ctx),
+    related: ctx.related?.(row) || undefined,
     registerNote: row.kind === "slang" ? registerNote(row) : null,
     slang: slangFor(row, ctx),
     gender: row.gender === "m" || row.gender === "f" ? row.gender : null,
@@ -403,7 +412,8 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
     const solution = Array.isArray(ex.accepted) ? (ex.accepted as string[]).map(String) : [];
     const bank = Array.isArray(ex.tokens) ? (ex.tokens as string[]).map(String) : [];
     if (solution.length < 3 || bank.length < 3) return null;
-    return { id, kind: "wordBank", graded: true, prompt, bank: shuffle(bank, rand), solution, accepted: solution };
+    const tr = ex.translation && typeof ex.translation === "object" ? (ex.translation as Record<string, string>) : undefined;
+    return { id, kind: "wordBank", graded: true, prompt, bank: shuffle(bank, rand), solution, accepted: solution, reveal: { he: solution.join(" "), ...(tr ? { tr } : {}) } };
   }
   if (type === "match" || type === "match_tap") {
     const raw = (ex.pairs as Record<string, string>) || {};
@@ -452,10 +462,20 @@ function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () 
       ...PROMPT.bank,
       ...(row.example_en ? { en: `${PROMPT.bank.en}: ${row.example_en}` } : {}),
       ...(row.example_ru ? { ru: `${PROMPT.bank.ru}: ${row.example_ru}` } : {}),
+      ...(row.example_uk ? { uk: `${PROMPT.bank.uk}: ${row.example_uk}` } : {}),
     },
     bank: shuffle([...solution, ...extras], rand),
     solution,
     accepted: solution,
+    reveal: {
+      he: String(row.example_he),
+      translit: row.example_translit || null,
+      tr: {
+        ...(row.example_en ? { en: String(row.example_en) } : {}),
+        ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
+        ...(row.example_uk ? { uk: String(row.example_uk) } : {}),
+      },
+    },
   };
 }
 
@@ -550,7 +570,7 @@ export type EngineLesson = {
 const LATE_LEVELS = new Set(["intermediate", "upper", "advanced", "fluent"]);
 
 /**
- * 10–14 challenges, or null when the lesson does not contain enough verified material.
+ * 14–20 challenges, or null when the lesson does not contain enough verified material.
  * Callers then keep the existing player.
  */
 export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {}): LessonChallenge[] | null {
@@ -560,8 +580,8 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   const pool = (ctx.pool || []).filter(isContentWord);
   const out: LessonChallenge[] = [];
   const late = LATE_LEVELS.has(lesson.level || "");
-  words.slice(0, 3).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
-  words.slice(0, late ? 2 : 4).forEach((row, i) => {
+  words.slice(0, late ? 4 : 5).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
+  words.slice(0, late ? 3 : 5).forEach((row, i) => {
     const choices = meaningChoices(row, words, pool, rand);
     if (!choices) return;
     out.push({
@@ -621,7 +641,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     : ((fromContext?.context as Array<{ speaker?: string; he: string }> | undefined) || []).slice(0, 3);
   const cloze = clozeFromLines(lesson.slug, lines, words, rand);
   if (cloze) out.push(cloze);
-  words.slice(0, 2).forEach((row, i) => {
+  words.slice(0, 3).forEach((row, i) => {
     const accepted = [rowHe(row), rowPointed(row)].filter((value, index, all) => value && all.indexOf(value) === index);
     out.push({
       id: `v2:${lesson.slug}:type:${i + 1}`,
@@ -642,9 +662,9 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   }
   const fitted = fit(lesson.slug, out);
   if (fitted.length < ENGINE_MIN) return null;
-  const scene = lesson.kind === "exam" ? null : sceneForTheme(lesson.theme);
+  const scene = lesson.kind === "exam" ? null : sceneForLesson(lesson.slug, lesson.theme);
   if (scene) {
-    if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 10–14
+    if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 14–20
     fitted.push({
       id: `${lesson.slug}:describe`,
       kind: "describe_picture",
