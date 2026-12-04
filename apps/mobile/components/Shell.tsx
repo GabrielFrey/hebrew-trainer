@@ -61,6 +61,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const scrollRef = useRef<ShellScrollView>(null);
   const [offline, setOffline] = useState(false);
   const [due, setDue] = useState(0);
+  /** Tab under a dragging finger: it takes the accent colour while the lens passes over it. */
+  const [hovered, setHovered] = useState<number | null>(null);
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
   const tabHidden = useRef(false);
@@ -212,14 +214,17 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
             index={current ? TABS.findIndex((tab) => tab.key === current) : -1}
             count={TABS.length}
             reduceMotion={reduceMotion}
-            lens={current ? <LensCopy tab={current} /> : null}
+            lens={TABS.map((tab) => (
+              <LensCopy key={tab.key} tab={tab.key} label={t(lang, tab.label)} />
+            ))}
+            onPreview={setHovered}
             onCommit={(next) => {
               const tab = TABS[next];
               if (tab) go(tab.href);
             }}
           >
             {TABS.map((tab) => {
-              const active = current === tab.key;
+              const active = hovered !== null ? TABS[hovered]?.key === tab.key : current === tab.key;
               const color = active ? palette.indigo : palette.inkSoft;
               return (
                 <Pressable
@@ -323,9 +328,17 @@ function RailDrop() {
   return <View style={{ flex: 1, backgroundColor: palette.sandDeep, borderWidth: 1.5, borderColor: palette.indigo, borderRadius: RAIL_ITEM / 2 }} />;
 }
 
-function LensCopy({ tab }: { tab: NavKey }) {
+/** One cell of the accent copy shown inside the lifted lens; same box as the tab it covers. */
+function LensCopy({ tab, label }: { tab: NavKey; label: string }) {
   const palette = usePalette();
-  return <NavIcon name={tab} color={palette.indigo} />;
+  return (
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, gap: 2 }}>
+      <NavIcon name={tab} color={palette.indigo} />
+      <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color: palette.indigo, fontWeight: "700" }}>
+        {label}
+      </Text>
+    </View>
+  );
 }
 
 function Badge({ n }: { n: number }) {

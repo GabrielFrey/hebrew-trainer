@@ -54,7 +54,7 @@
     ],
     "ios": {
       "bundleIdentifier": "app.biti.hebrew",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "supportsTablet": true,
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -94,7 +94,8 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleDisplayName": "Biti"
+        "CFBundleDisplayName": "Biti",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

@@ -276,7 +276,7 @@ export function createCurriculum(data: Curriculum) {
       id: `${slug}-reply-${n}`,
       type: "mc",
       prompt: T.reply,
-      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru } })),
+      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru, ...(ln.uk ? { uk: ln.uk } : {}) } })),
       choices: replies.map(({ id, he, translit }) => ({ id, he, translit })),
       accepted: [replies.find((r) => r.ok)!.id],
       mode: "relaxed",
@@ -390,7 +390,7 @@ export function createCurriculum(data: Curriculum) {
       const line = item.lines[item.lines.length - 1];
       const others = pickDistinct(pool(stage, "d"), 2, rand, ([oid]) => oid !== id).map(([, o]) => (o as DialogueItem).lines[(o as DialogueItem).lines.length - 1]);
       const lineChoices = shuffle(
-        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, en: ln.en, ru: ln.ru })),
+        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, en: ln.en, ru: ln.ru, ...(ln.uk ? { uk: ln.uk } : {}) })),
         rand,
       );
       out.push({
@@ -450,8 +450,10 @@ export function createCurriculum(data: Curriculum) {
         translit: ln.tr || null,
         en: ln.en,
         ru: ln.ru,
+        uk: ln.uk || null,
         title_en: item.title.en,
         title_ru: item.title.ru,
+        title_uk: item.title.uk || null,
         review: item.review ? "1" : null,
         source: item.src,
       }));
@@ -496,7 +498,8 @@ export function createCurriculum(data: Curriculum) {
     return DRAFT_LANGS.filter((lang) =>
       ids.some((id) => {
         const it = data.items[id];
-        return it.t === "d" || !(it as Record<string, unknown>)[lang];
+        if (it.t === "d") return !(it.lines.every((ln) => (ln as Record<string, unknown>)[lang]) && it.replies.every((r) => (r as Record<string, unknown>)[lang]));
+        return !(it as Record<string, unknown>)[lang];
       }),
     );
   }

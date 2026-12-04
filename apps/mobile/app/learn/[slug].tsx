@@ -272,7 +272,8 @@ function Player() {
       </View>
     );
   }
-  if (error && !lesson) {
+  // A failed /start after the lesson loaded used to leave the screen on the loading text for good.
+  if (error && (!lesson || (!attempt && lesson.kind !== "exam" && !GATE_KINDS.has(String(lesson.kind))))) {
     return (
       <View style={{ gap: 12 }}>
         <TopBar onClose={close} lang={lang} />

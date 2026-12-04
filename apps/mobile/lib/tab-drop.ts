@@ -1,6 +1,7 @@
 /** Pure geometry for the tab-bar drop. No Reanimated import, so node:test can run it. */
 
-export const DROP_REST_RATIO = 0.72;
+/** The resting pill nearly fills its tab, like the iOS 26 tab bar. */
+export const DROP_REST_RATIO = 0.94;
 
 /** Leading edge: quicker, so the blob stretches toward the target. */
 export const DROP_LEAD = { damping: 16, stiffness: 220, mass: 0.6 };
@@ -21,7 +22,7 @@ export function dropEdges(index: number, tabWidth: number, inset = 0): { left: n
  * Pressed or dragged size of the drop. It grows past the bar, then springs back to 1.
  * Reduce Motion keeps the drop at rest.
  */
-export const DROP_LENS_SCALE = 1.22;
+export const DROP_LENS_SCALE = 1.3;
 
 export function dropLensScale(active: boolean, reduceMotion: boolean): number {
   if (reduceMotion || !active) return 1;
