@@ -11,7 +11,7 @@ export const es = {
     practice: "Práctica",
   },
   onboarding: {
-    betaCourse: "Curso beta: Álef–Guímel tienen traducción automática en revisión; las etapas siguientes muestran las traducciones en inglés por ahora.",
+    betaCourse: "Curso beta: las traducciones al ucraniano, español y francés son automáticas y están en revisión por hablantes nativos.",
     betaBadge: "Beta",
     privacy: "Política de privacidad",
     title: "Te damos la bienvenida a Biti",
@@ -127,7 +127,7 @@ export const es = {
     locked: "Termina primero la lección anterior.",
     empty: "Aún no hay lecciones publicadas.",
     error: "No se pudo cargar la lección.",
-    combo: "Combo",
+    combo: "Racha",
     legendary: "Puerta legendaria",
     planned: "Vendrá después: está en el mapa, no es un relleno falso.",
     celebrate: "Biti abrió una ventanita.",

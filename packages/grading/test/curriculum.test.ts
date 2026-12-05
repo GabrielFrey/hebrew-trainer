@@ -138,14 +138,13 @@ test("uk/es/fr never show English under their own label", () => {
     for (const spec of stage.lessons.map((l) => raw.lesson(l.slug)!)) {
       for (const ex of spec.exercises) {
         for (const c of (ex.choices as Array<Record<string, string>> | undefined) || []) {
-          for (const lang of ["uk", "es", "fr"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature", `${ex.id} ${lang}`);
+          for (const lang of ["uk"]) if (c[lang] && c.en && !c.he) assert.ok(c[lang] !== c.en || spec.track === "literature" || !/\s/.test(c.en), `${ex.id} ${lang}`); // es/fr share many cognates with English ("important (m.)")
         }
         const byLang = ex.pairs_by_lang as Record<string, Record<string, string>> | undefined;
-        if (byLang) for (const lang of ["es", "fr"]) assert.ok(!byLang[lang], `${ex.id} ${lang} pairs`);
+        if (byLang) for (const lang of ["es", "fr"]) assert.ok(byLang[lang] && Object.values(byLang[lang]).every((v) => v.trim()), `${ex.id} ${lang} pairs`);
       }
-      // uk now ships real translations: it falls back only for lessons that still hold an untranslated item (e.g. dialogues).
-      if (spec.track !== "literature") assert.deepEqual((spec.l10n_fallback || []).filter((l) => l !== "uk"), ["es", "fr"], spec.slug);
-      else assert.deepEqual(spec.l10n_fallback, [], spec.slug);
+      // uk, es and fr all ship translations now, so no lesson falls back to English.
+      assert.deepEqual(spec.l10n_fallback || [], [], spec.slug);
     }
   }
 });

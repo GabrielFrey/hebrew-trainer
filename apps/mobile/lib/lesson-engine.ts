@@ -210,6 +210,13 @@ function gloss(row: Vocab): Record<string, string> {
   return out;
 }
 
+/** The example sentence's translation in every language the row has. */
+function exampleGloss(row: Vocab): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const lang of LANGS) if (row[`example_${lang}`]) out[lang] = String(row[`example_${lang}`]);
+  return out;
+}
+
 /** "Write in Hebrew: «house»" in every language that has a gloss. Russian is omitted when ru is missing. */
 function typePrompt(row: Vocab): Record<string, string> {
   const words = gloss(row);
@@ -301,11 +308,7 @@ function newWord(slug: string, n: number, row: Vocab, ctx: EngineContext): Lesso
   const example = row.example_he
     ? {
         he: String(row.example_he),
-        tr: {
-          ...(row.example_en ? { en: String(row.example_en) } : {}),
-          ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
-          ...(row.example_uk ? { uk: String(row.example_uk) } : {}),
-        },
+        tr: exampleGloss(row),
         translit: row.example_translit || null,
       }
     : null;
@@ -461,8 +464,7 @@ function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () 
     prompt: {
       ...PROMPT.bank,
       ...(row.example_en ? { en: `${PROMPT.bank.en}: ${row.example_en}` } : {}),
-      ...(row.example_ru ? { ru: `${PROMPT.bank.ru}: ${row.example_ru}` } : {}),
-      ...(row.example_uk ? { uk: `${PROMPT.bank.uk}: ${row.example_uk}` } : {}),
+      ...Object.fromEntries(LANGS.filter((lang) => lang !== "en" && row[`example_${lang}`] && PROMPT.bank[lang]).map((lang) => [lang, `${PROMPT.bank[lang]}: ${row[`example_${lang}`]}`])),
     },
     bank: shuffle([...solution, ...extras], rand),
     solution,
@@ -470,11 +472,7 @@ function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () 
     reveal: {
       he: String(row.example_he),
       translit: row.example_translit || null,
-      tr: {
-        ...(row.example_en ? { en: String(row.example_en) } : {}),
-        ...(row.example_ru ? { ru: String(row.example_ru) } : {}),
-        ...(row.example_uk ? { uk: String(row.example_uk) } : {}),
-      },
+      tr: exampleGloss(row),
     },
   };
 }

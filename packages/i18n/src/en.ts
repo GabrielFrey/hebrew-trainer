@@ -11,7 +11,7 @@ export const en = {
     practice: "Practice",
   },
   onboarding: {
-    betaCourse: "Beta course: Aleph–Gimel are machine-translated and in review; later stages show glosses in English for now.",
+    betaCourse: "Beta course: Ukrainian, Spanish and French translations are machine-made and in native-speaker review.",
     betaBadge: "Beta",
     privacy: "Privacy policy",
     title: "Welcome to Biti",

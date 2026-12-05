@@ -5,7 +5,7 @@
  */
 
 export type Loc = Record<string, string>;
-type Example = { p: string; tr?: string; en: string; ru: string; uk?: string };
+type Example = { p: string; tr?: string; en: string; ru: string; uk?: string; es?: string; fr?: string };
 type Gloss = { en: string; ru: string; uk?: string; es?: string; fr?: string };
 
 export type WordItem = Gloss & {
@@ -23,8 +23,8 @@ export type WordItem = Gloss & {
 export type DialogueItem = {
   t: "d";
   title: Loc;
-  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string; uk?: string }>;
-  replies: Array<{ p: string; tr?: string; en: string; ru: string; uk?: string; ok?: 1 }>;
+  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string; uk?: string; es?: string; fr?: string }>;
+  replies: Array<{ p: string; tr?: string; en: string; ru: string; uk?: string; es?: string; fr?: string; ok?: 1 }>;
   review?: 1;
   src: string;
 };
@@ -73,6 +73,12 @@ export type Catalog = {
 
 const LANGS = ["en", "ru", "uk", "es", "fr"] as const;
 const DRAFT_LANGS = ["uk", "es", "fr"] as const;
+
+/** uk/es/fr text of a record, only the languages it has. */
+function draft(rec: object): Record<string, string> {
+  const r = rec as Record<string, string | undefined>;
+  return Object.fromEntries(DRAFT_LANGS.filter((lang) => r[lang]).map((lang) => [lang, r[lang] as string]));
+}
 const GATE_SIZE = 12;
 
 const T: Record<string, Loc> = {
@@ -276,7 +282,7 @@ export function createCurriculum(data: Curriculum) {
       id: `${slug}-reply-${n}`,
       type: "mc",
       prompt: T.reply,
-      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru, ...(ln.uk ? { uk: ln.uk } : {}) } })),
+      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru, ...draft(ln) } })),
       choices: replies.map(({ id, he, translit }) => ({ id, he, translit })),
       accepted: [replies.find((r) => r.ok)!.id],
       mode: "relaxed",
@@ -390,7 +396,7 @@ export function createCurriculum(data: Curriculum) {
       const line = item.lines[item.lines.length - 1];
       const others = pickDistinct(pool(stage, "d"), 2, rand, ([oid]) => oid !== id).map(([, o]) => (o as DialogueItem).lines[(o as DialogueItem).lines.length - 1]);
       const lineChoices = shuffle(
-        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, en: ln.en, ru: ln.ru, ...(ln.uk ? { uk: ln.uk } : {}) })),
+        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, en: ln.en, ru: ln.ru, ...draft(ln) })),
         rand,
       );
       out.push({
@@ -451,9 +457,13 @@ export function createCurriculum(data: Curriculum) {
         en: ln.en,
         ru: ln.ru,
         uk: ln.uk || null,
+        es: ln.es || null,
+        fr: ln.fr || null,
         title_en: item.title.en,
         title_ru: item.title.ru,
         title_uk: item.title.uk || null,
+        title_es: item.title.es || null,
+        title_fr: item.title.fr || null,
         review: item.review ? "1" : null,
         source: item.src,
       }));
@@ -482,12 +492,18 @@ export function createCurriculum(data: Curriculum) {
         example_en: item.ex?.en || null,
         example_ru: item.ex?.ru || null,
         example_uk: item.ex?.uk || null,
+        example_es: item.ex?.es || null,
+        example_fr: item.ex?.fr || null,
         usage_en: item.usage?.en || null,
         usage_ru: item.usage?.ru || null,
         usage_uk: item.usage?.uk || null,
+        usage_es: item.usage?.es || null,
+        usage_fr: item.usage?.fr || null,
         literal_en: item.lit?.en || null,
         literal_ru: item.lit?.ru || null,
         literal_uk: item.lit?.uk || null,
+        literal_es: item.lit?.es || null,
+        literal_fr: item.lit?.fr || null,
         review: item.review ? "1" : null,
         source: item.src,
       },

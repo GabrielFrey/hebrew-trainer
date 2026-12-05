@@ -24,6 +24,7 @@ import { peekSession } from "@/lib/session";
 import { LessonEngine } from "@/components/LessonEngine";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { hebrewRuns, translitOf } from "@/lib/translit";
+import { toCoreTranslit } from "@/lib/translit-lang";
 import { usePalette, type Palette } from "@/lib/theme";
 
 type Grade = {
@@ -137,7 +138,7 @@ function Player() {
     const payload: Record<string, unknown> = { exercise_id: current.id, client_key: `${attempt}-${current.id}` };
     if (current.type === "match" || current.type === "match_tap") payload.pairs = pairs;
     else if (current.type === "order_rtl" || current.type === "tiles") payload.value = order;
-    else payload.value = value;
+    else payload.value = prefs.answerMode === "latin" ? toCoreTranslit(lang, value) : value;
     payload.answer_mode = prefs.answerMode ?? "he";
     payload.ms = Date.now() - shownAt;
     try {

@@ -31,6 +31,7 @@ import {
 } from "@/lib/lesson-engine";
 import { usePalette } from "@/lib/theme";
 import { translitOf } from "@/lib/translit";
+import { adaptTranslit } from "@/lib/translit-lang";
 
 type Grade = { result: string; rule_ids?: string[] };
 type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number };
@@ -379,7 +380,7 @@ export function LessonEngine({
                 <Text style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>{current.reveal.he}</Text>
               ) : null}
               {translit && (current.reveal.translit || translitOf(current.reveal.he)) ? (
-                <Text style={{ color: palette.inkSoft, fontSize: 15, fontStyle: "italic", textAlign: "right" }}>{current.reveal.translit || translitOf(current.reveal.he)}</Text>
+                <Text style={{ color: palette.inkSoft, fontSize: 15, fontStyle: "italic", textAlign: "right" }}>{adaptTranslit(lang, current.reveal.translit || translitOf(current.reveal.he))}</Text>
               ) : null}
               {glossText(current.reveal.tr, lang) ? <Text style={{ color: palette.ink, fontSize: 16 }}>{glossText(current.reveal.tr, lang)}</Text> : null}
             </View>
@@ -389,7 +390,7 @@ export function LessonEngine({
               <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.shoresh")}: {current.shoresh}</Text>
               {current.shoreshFamily.slice(0, 3).map((item) => (
                 <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-                  {item.he}{translit && (item.translit || translitOf(item.he)) ? ` (${item.translit || translitOf(item.he)})` : ""} · {glossText(item.label, lang)}
+                  {item.he}{translit && (item.translit || translitOf(item.he)) ? ` (${adaptTranslit(lang, item.translit || translitOf(item.he))})` : ""} · {glossText(item.label, lang)}
                 </Text>
               ))}
             </View>
@@ -427,7 +428,7 @@ function NewWordCard({
   const he = shown?.he || challenge.hebrewClean || "";
   const pointed = shown?.nikud || challenge.hebrewNikud || he;
   // Many sourced words carry no stored reading; derive it from the vowel points like <Translit> does.
-  const reading = shown?.translit || challenge.transliteration || translitOf(pointed);
+  const reading = adaptTranslit(lang, shown?.translit || challenge.transliteration || translitOf(pointed));
   const exampleGloss = challenge.example ? glossText(challenge.example.tr, lang) : "";
   const family = challenge.shoreshFamily || [];
   const synonyms = challenge.related || [];
@@ -450,7 +451,7 @@ function NewWordCard({
         <View style={{ alignSelf: "stretch", gap: 2 }}>
           <Text style={{ color: palette.inkSoft, writingDirection: "rtl", textAlign: "right" }}>{challenge.example.he}</Text>
           {translit && (challenge.example.translit || translitOf(challenge.example.he)) ? (
-            <Text style={{ color: palette.inkSoft, fontSize: 13, fontStyle: "italic", textAlign: "right" }}>{challenge.example.translit || translitOf(challenge.example.he)}</Text>
+            <Text style={{ color: palette.inkSoft, fontSize: 13, fontStyle: "italic", textAlign: "right" }}>{adaptTranslit(lang, challenge.example.translit || translitOf(challenge.example.he))}</Text>
           ) : null}
           {exampleGloss ? <Text style={{ color: palette.inkSoft, fontSize: 14, textAlign: "right" }}>{exampleGloss}</Text> : null}
         </View>
@@ -490,7 +491,7 @@ function RelatedChips({ title, words, lang, translit }: { title: string; words: 
       <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{title}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {words.map((item) => {
-          const reading = item.translit || translitOf(item.he);
+          const reading = adaptTranslit(lang, item.translit || translitOf(item.he));
           const label = glossText(item.label, lang);
           return (
             <View key={item.he} style={{ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: palette.sandDeep, maxWidth: "100%" }}>

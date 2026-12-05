@@ -5,6 +5,7 @@ import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BitiMascot } from "@/components/BitiMascot";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
+import { toCoreTranslit } from "@/lib/translit-lang";
 import { Translit } from "@/components/Translit";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
@@ -79,7 +80,7 @@ function ReviewInner() {
   async function send() {
     const res = await api<ReviewResult>(`/srs/${encodeURIComponent(card.id)}/review`, {
       method: "POST",
-      body: JSON.stringify({ value, answer_mode: prefs.answerMode ?? "he", client_key: `srs-${card.id}`, ms: Date.now() - shownAt }),
+      body: JSON.stringify({ value: prefs.answerMode === "latin" ? toCoreTranslit(lang, value) : value, answer_mode: prefs.answerMode ?? "he", client_key: `srs-${card.id}`, ms: Date.now() - shownAt }),
     });
     setResult(res);
     setSeen((n) => n + 1);
