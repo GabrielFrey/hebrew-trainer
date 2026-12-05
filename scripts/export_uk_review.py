@@ -20,13 +20,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "apps" / "mobile" / "content"
 OUT = ROOT / "content" / "review" / "uk" / "uk-review-sample.csv"
+OUT_RECHECK = OUT.with_name("uk-review-recheck.csv")
 
 LEVEL_NAME = {"beginner": "алеф", "elementary": "бет", "intermediate": "гімель", "upper": "далет"}
 HEAD = ["ID", "Рівень", "Тип", "Іврит", "Транскрипція", "English", "Русский", "Українська (зараз)", "Контрольний", "Вердикт", "Пропозиція", "Коментар"]
 
 
+SKIP: set[str] = set()
+
+
 def take(rows: list, n: int, rng: random.Random, risky=None) -> list:
     """n rows; at least 60 % from the `risky` subset when one is given."""
+    rows = [r for r in rows if (r[0] if isinstance(r[0], str) else r[0][0]) not in SKIP]
     if n >= len(rows):
         return list(rows)
     if not risky:
@@ -41,9 +46,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--size", type=int, default=1500)
     ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--glosses-only", action="store_true", help="words and slang only, skipping rows a reviewer already saw (re-check round)")
     args = ap.parse_args()
     rng = random.Random(args.seed)
-    scale = args.size / 1500
+    go = args.glosses_only
+    scale = args.size / (790 if go else 1500)
+    seen_ids = set((OUT.parent / "reviewed-ids.txt").read_text(encoding="utf8").split()) if go else set()
+    SKIP.update(seen_ids)
 
     cur = json.loads((CONTENT / "curriculum.json").read_text(encoding="utf8"))
     src = json.loads((CONTENT / "sourced-lessons.json").read_text(encoding="utf8"))
@@ -72,7 +81,8 @@ def main() -> None:
                 if r.get("example_uk"):
                     examples.append((row(f"{base}:example", name, "приклад", r.get("example_he"), "", r.get("example_en"), r.get("example_ru"), r["example_uk"]), r.get("ru_source") == "llm"))
         picked += [x[0] for x in take(words, round(130 * scale), rng, lambda x: x[1])]
-        picked += [x[0] for x in take(examples, round(60 * scale), rng, lambda x: x[1])]
+        if not go:
+            picked += [x[0] for x in take(examples, round(60 * scale), rng, lambda x: x[1])]
 
     # 2. Curriculum words, slang and idioms.
     words, w_ex, slang, s_ex, idioms, usage = [], [], [], [], [], []
@@ -92,11 +102,12 @@ def main() -> None:
         if us.get("uk") and t in "si":
             usage.append(row(f"c:{iid}:usage", level, "пояснення", it["he"], "", us.get("en"), us.get("ru"), us["uk"]))
     picked += take(words, round(120 * scale), rng)
-    picked += take(w_ex, round(80 * scale), rng)
     picked += take(slang, round(150 * scale), rng)
-    picked += take(s_ex, round(50 * scale), rng)
-    picked += take(idioms, round(47 * scale), rng)
-    picked += take(usage, round(53 * scale), rng)
+    if not go:
+        picked += take(w_ex, round(80 * scale), rng)
+        picked += take(s_ex, round(50 * scale), rng)
+        picked += take(idioms, round(47 * scale), rng)
+        picked += take(usage, round(53 * scale), rng)
 
     # 3. Dialogue lines and replies.
     lines = []
@@ -111,18 +122,20 @@ def main() -> None:
         for i, rp in enumerate(it["replies"]):
             if rp.get("uk"):
                 lines.append(row(f"c:{iid}:reply{i}", level, f"діалог: {title} (відповідь)", rp["p"], rp.get("tr"), rp.get("en"), rp.get("ru"), rp["uk"]))
-    picked += take(lines, round(250 * scale), rng)
+    if not go:
+        picked += take(lines, round(250 * scale), rng)
 
     seen, rows = set(), []
     for r in picked:
-        if r[0] not in seen:
+        if r[0] not in seen and r[0] not in seen_ids:
             seen.add(r[0])
             rows.append(r)
     control = {r[0] for r in rng.sample(rows, round(len(rows) * 0.05))}
     order = {"слово": 0, "приклад": 1, "сленг": 2, "ідіома": 3, "пояснення": 4}
     rows.sort(key=lambda r: (order.get(r[2], 5), r[2], r[1], r[0]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUT.open("w", newline="", encoding="utf-8-sig") as f:
+    dest = OUT_RECHECK if go else OUT
+    with dest.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(HEAD)
         for r in rows:
@@ -130,7 +143,7 @@ def main() -> None:
     kinds: dict[str, int] = {}
     for r in rows:
         kinds[r[2].split(":")[0]] = kinds.get(r[2].split(":")[0], 0) + 1
-    print(f"{len(rows)} rows ({len(control)} control) -> {OUT.relative_to(ROOT)}")
+    print(f"{len(rows)} rows ({len(control)} control) -> {dest.relative_to(ROOT)}")
     print(kinds)
 
 
