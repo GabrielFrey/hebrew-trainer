@@ -5,7 +5,7 @@
  */
 
 export type Loc = Record<string, string>;
-type Example = { p: string; tr?: string; en: string; ru: string };
+type Example = { p: string; tr?: string; en: string; ru: string; uk?: string };
 type Gloss = { en: string; ru: string; uk?: string; es?: string; fr?: string };
 
 export type WordItem = Gloss & {
@@ -23,8 +23,8 @@ export type WordItem = Gloss & {
 export type DialogueItem = {
   t: "d";
   title: Loc;
-  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string }>;
-  replies: Array<{ p: string; tr?: string; en: string; ru: string; ok?: 1 }>;
+  lines: Array<{ s: string; p: string; tr?: string; en: string; ru: string; uk?: string; es?: string; fr?: string }>;
+  replies: Array<{ p: string; tr?: string; en: string; ru: string; uk?: string; es?: string; fr?: string; ok?: 1 }>;
   review?: 1;
   src: string;
 };
@@ -126,6 +126,13 @@ function gloss(item: Gloss, lang: string): string {
 function glossRecord(item: Gloss): Loc {
   const out: Loc = { en: item.en, ru: item.ru };
   for (const lang of DRAFT_LANGS) if (item[lang]) out[lang] = item[lang]!;
+  return out;
+}
+
+/** en/ru plus any other gloss already stored on the row. Missing uk stays missing. */
+function locOf(row: { en: string; ru: string; uk?: string; es?: string; fr?: string }): Loc {
+  const out: Loc = { en: row.en, ru: row.ru };
+  for (const lang of DRAFT_LANGS) if (row[lang]) out[lang] = row[lang]!;
   return out;
 }
 
@@ -274,7 +281,7 @@ export function createCurriculum(data: Curriculum) {
       id: `${slug}-reply-${n}`,
       type: "mc",
       prompt: T.reply,
-      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: { en: ln.en, ru: ln.ru } })),
+      context: item.lines.map((ln) => ({ speaker: ln.s, he: ln.p, translit: ln.tr, tr: locOf(ln) })),
       choices: replies.map(({ id, he, translit }) => ({ id, he, translit })),
       accepted: [replies.find((r) => r.ok)!.id],
       mode: "relaxed",
@@ -388,7 +395,7 @@ export function createCurriculum(data: Curriculum) {
       const line = item.lines[item.lines.length - 1];
       const others = pickDistinct(pool(stage, "d"), 2, rand, ([oid]) => oid !== id).map(([, o]) => (o as DialogueItem).lines[(o as DialogueItem).lines.length - 1]);
       const lineChoices = shuffle(
-        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, en: ln.en, ru: ln.ru })),
+        [line, ...others].map((ln, i) => ({ id: i === 0 ? "right" : `other${i}`, ...locOf(ln) })),
         rand,
       );
       out.push({
@@ -448,8 +455,10 @@ export function createCurriculum(data: Curriculum) {
         translit: ln.tr || null,
         en: ln.en,
         ru: ln.ru,
+        uk: ln.uk || null,
         title_en: item.title.en,
         title_ru: item.title.ru,
+        title_uk: item.title.uk || null,
         review: item.review ? "1" : null,
         source: item.src,
       }));
@@ -477,23 +486,29 @@ export function createCurriculum(data: Curriculum) {
         example_translit: item.ex?.tr || null,
         example_en: item.ex?.en || null,
         example_ru: item.ex?.ru || null,
+        example_uk: item.ex?.uk || null,
         usage_en: item.usage?.en || null,
         usage_ru: item.usage?.ru || null,
+        usage_uk: item.usage?.uk || null,
         literal_en: item.lit?.en || null,
         literal_ru: item.lit?.ru || null,
+        literal_uk: item.lit?.uk || null,
         review: item.review ? "1" : null,
         source: item.src,
       },
     ];
   }
 
+  function itemMissing(it: CurriculumItem, lang: (typeof DRAFT_LANGS)[number]): boolean {
+    if (it.t === "d") {
+      if (!it.title[lang]) return true;
+      return [...it.lines, ...it.replies].some((row) => !row[lang]);
+    }
+    return !(it as Record<string, unknown>)[lang];
+  }
+
   function fallbackLangs(ids: string[]): string[] {
-    return DRAFT_LANGS.filter((lang) =>
-      ids.some((id) => {
-        const it = data.items[id];
-        return it.t === "d" || !(it as Record<string, unknown>)[lang];
-      }),
-    );
+    return DRAFT_LANGS.filter((lang) => ids.some((id) => itemMissing(data.items[id], lang)));
   }
 
   function lessonMeta(stage: CurriculumStage, lesson: CurriculumLesson, index: number): CatalogLesson {
@@ -668,7 +683,7 @@ function attachSourced(publishedLessons: CatalogLesson[], sourced: SourcedFile |
   });
 }
 
-const GATE_TITLE: Record<string, Loc> = {
+const GATE_TITLE: Loc = {
   en: "Dalet checkpoint",
   ru: "Контрольная Далет",
   he: "מבחן דלת",

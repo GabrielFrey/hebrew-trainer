@@ -17,14 +17,16 @@
    "translit": "alef",
    "sound": {
     "ru": "Своего звука нет: буква несёт огласовку",
-    "en": "Silent on its own: the letter carries a vowel"
+    "en": "Silent on its own: the letter carries a vowel",
+    "uk": "Сама не звучить: літера передає голосний"
    },
    "example": {
     "he": "אַבָּא",
     "translit": "aba",
     "gloss": {
      "ru": "папа",
-     "en": "dad"
+     "en": "dad",
+     "uk": "тато"
     }
    },
    "l10n_status": {
@@ -51,14 +53,16 @@
    "translit": "bet",
    "sound": {
     "ru": "«б» с дагешем (בּ), «в» без дагеша (ב)",
-    "en": "“b” with dagesh (בּ), “v” without (ב)"
+    "en": "“b” with dagesh (בּ), “v” without (ב)",
+    "uk": "«б» із дагешем (בּ), «в» без дагеша (ב)"
    },
    "example": {
     "he": "בַּיִת",
     "translit": "bayit",
     "gloss": {
      "ru": "дом",
-     "en": "house"
+     "en": "house",
+     "uk": "дім"
     }
    },
    "l10n_status": {
@@ -85,14 +89,16 @@
    "translit": "gimel",
    "sound": {
     "ru": "«г»",
-    "en": "“g”"
+    "en": "“g”",
+    "uk": "«ґ»"
    },
    "example": {
     "he": "גָּדוֹל",
     "translit": "gadol",
     "gloss": {
      "ru": "большой",
-     "en": "big"
+     "en": "big",
+     "uk": "великий"
     }
    },
    "l10n_status": {
@@ -119,14 +125,16 @@
    "translit": "dalet",
    "sound": {
     "ru": "«д»",
-    "en": "“d”"
+    "en": "“d”",
+    "uk": "«д»"
    },
    "example": {
     "he": "דֶּלֶת",
     "translit": "delet",
     "gloss": {
      "ru": "дверь",
-     "en": "door"
+     "en": "door",
+     "uk": "двері"
     }
    },
    "l10n_status": {
@@ -153,14 +161,16 @@
    "translit": "he",
    "sound": {
     "ru": "Лёгкий «х» на выдохе, часто не слышен в конце слова",
-    "en": "A light “h” on the breath, often unheard at the end of a word"
+    "en": "A light “h” on the breath, often unheard at the end of a word",
+    "uk": "Легке «г» на видиху, часто не чути в кінці слова"
    },
    "example": {
     "he": "הַר",
     "translit": "har",
     "gloss": {
      "ru": "гора",
-     "en": "mountain"
+     "en": "mountain",
+     "uk": "гора"
     }
    },
    "l10n_status": {
@@ -187,14 +197,16 @@
    "translit": "vav",
    "sound": {
     "ru": "«в»; с огласовкой — «о» (וֹ) или «у» (וּ)",
-    "en": "“v”; with a vowel — “o” (וֹ) or “u” (וּ)"
+    "en": "“v”; with a vowel — “o” (וֹ) or “u” (וּ)",
+    "uk": "«в»; з голосним — «о» (וֹ) або «у» (וּ)"
    },
    "example": {
     "he": "וֶרֶד",
     "translit": "vered",
     "gloss": {
      "ru": "роза",
-     "en": "rose"
+     "en": "rose",
+     "uk": "троянда"
     }
    },
    "l10n_status": {
@@ -221,14 +233,16 @@
    "translit": "zayin",
    "sound": {
     "ru": "«з»",
-    "en": "“z”"
+    "en": "“z”",
+    "uk": "«з»"
    },
    "example": {
     "he": "זְמַן",
     "translit": "zman",
     "gloss": {
      "ru": "время",
-     "en": "time"
+     "en": "time",
+     "uk": "час"
     }
    },
    "l10n_status": {
@@ -255,14 +269,16 @@
    "translit": "het",
    "sound": {
     "ru": "Горловой «х»",
-    "en": "A guttural “kh”"
+    "en": "A guttural “kh”",
+    "uk": "Горлове «х»"
    },
    "example": {
     "he": "חַלּוֹן",
     "translit": "khalon",
     "gloss": {
      "ru": "окно",
-     "en": "window"
+     "en": "window",
+     "uk": "вікно"
     }
    },
    "l10n_status": {
@@ -289,14 +305,16 @@
    "translit": "tet",
    "sound": {
     "ru": "«т»",
-    "en": "“t”"
+    "en": "“t”",
+    "uk": "«т»"
    },
    "example": {
     "he": "טוֹב",
     "translit": "tov",
     "gloss": {
      "ru": "хороший",
-     "en": "good"
+     "en": "good",
+     "uk": "добрий"
     }
    },
    "l10n_status": {
@@ -323,14 +341,16 @@
    "translit": "yod",
    "sound": {
     "ru": "«й»; в сочетаниях даёт «и»",
-    "en": "“y”; in combinations it makes “i”"
+    "en": "“y”; in combinations it makes “i”",
+    "uk": "«й»; у сполуках дає «і»"
    },
    "example": {
     "he": "יוֹם",
     "translit": "yom",
     "gloss": {
      "ru": "день",
-     "en": "day"
+     "en": "day",
+     "uk": "день"
     }
    },
    "l10n_status": {
@@ -357,14 +377,16 @@
    "translit": "kaf",
    "sound": {
     "ru": "«к» с дагешем (כּ), «х» без дагеша (כ)",
-    "en": "“k” with dagesh (כּ), “kh” without (כ)"
+    "en": "“k” with dagesh (כּ), “kh” without (כ)",
+    "uk": "«к» із дагешем (כּ), «х» без дагеша (כ)"
    },
    "example": {
     "he": "כֶּלֶב",
     "translit": "kelev",
     "gloss": {
      "ru": "собака",
-     "en": "dog"
+     "en": "dog",
+     "uk": "собака"
     }
    },
    "l10n_status": {
@@ -391,14 +413,16 @@
    "translit": "lamed",
    "sound": {
     "ru": "«л»",
-    "en": "“l”"
+    "en": "“l”",
+    "uk": "«л»"
    },
    "example": {
     "he": "לֶחֶם",
     "translit": "lekhem",
     "gloss": {
      "ru": "хлеб",
-     "en": "bread"
+     "en": "bread",
+     "uk": "хліб"
     }
    },
    "l10n_status": {
@@ -425,14 +449,16 @@
    "translit": "mem",
    "sound": {
     "ru": "«м»",
-    "en": "“m”"
+    "en": "“m”",
+    "uk": "«м»"
    },
    "example": {
     "he": "מַיִם",
     "translit": "mayim",
     "gloss": {
      "ru": "вода",
-     "en": "water"
+     "en": "water",
+     "uk": "вода"
     }
    },
    "l10n_status": {
@@ -459,14 +485,16 @@
    "translit": "nun",
    "sound": {
     "ru": "«н»",
-    "en": "“n”"
+    "en": "“n”",
+    "uk": "«н»"
    },
    "example": {
     "he": "נָכוֹן",
     "translit": "nakhon",
     "gloss": {
      "ru": "верно",
-     "en": "correct"
+     "en": "correct",
+     "uk": "правильно"
     }
    },
    "l10n_status": {
@@ -493,14 +521,16 @@
    "translit": "samekh",
    "sound": {
     "ru": "«с»",
-    "en": "“s”"
+    "en": "“s”",
+    "uk": "«с»"
    },
    "example": {
     "he": "סֵפֶר",
     "translit": "sefer",
     "gloss": {
      "ru": "книга",
-     "en": "book"
+     "en": "book",
+     "uk": "книга"
     }
    },
    "l10n_status": {
@@ -527,14 +557,16 @@
    "translit": "ayin",
    "sound": {
     "ru": "В современном иврите звука почти нет, как алеф",
-    "en": "Almost silent in modern Hebrew, like alef"
+    "en": "Almost silent in modern Hebrew, like alef",
+    "uk": "У сучасній івриті майже не звучить, як алеф"
    },
    "example": {
     "he": "עִיר",
     "translit": "ir",
     "gloss": {
      "ru": "город",
-     "en": "city"
+     "en": "city",
+     "uk": "місто"
     }
    },
    "l10n_status": {
@@ -561,14 +593,16 @@
    "translit": "pe",
    "sound": {
     "ru": "«п» с дагешем (פּ), «ф» без дагеша (פ)",
-    "en": "“p” with dagesh (פּ), “f” without (פ)"
+    "en": "“p” with dagesh (פּ), “f” without (פ)",
+    "uk": "«п» із дагешем (פּ), «ф» без дагеша (פ)"
    },
    "example": {
     "he": "פֶּה",
     "translit": "pe",
     "gloss": {
      "ru": "рот",
-     "en": "mouth"
+     "en": "mouth",
+     "uk": "рот"
     }
    },
    "l10n_status": {
@@ -595,14 +629,16 @@
    "translit": "tsadi",
    "sound": {
     "ru": "«ц»",
-    "en": "“ts”"
+    "en": "“ts”",
+    "uk": "«ц»"
    },
    "example": {
     "he": "צָהוֹב",
     "translit": "tsahov",
     "gloss": {
      "ru": "жёлтый",
-     "en": "yellow"
+     "en": "yellow",
+     "uk": "жовтий"
     }
    },
    "l10n_status": {
@@ -629,14 +665,16 @@
    "translit": "qof",
    "sound": {
     "ru": "«к»",
-    "en": "“k”"
+    "en": "“k”",
+    "uk": "«к»"
    },
    "example": {
     "he": "קָטָן",
     "translit": "katan",
     "gloss": {
      "ru": "маленький",
-     "en": "small"
+     "en": "small",
+     "uk": "малий"
     }
    },
    "l10n_status": {
@@ -663,14 +701,16 @@
    "translit": "resh",
    "sound": {
     "ru": "«р», картавое, ближе к французскому",
-    "en": "“r”, uvular, closer to French"
+    "en": "“r”, uvular, closer to French",
+    "uk": "«р», язичкове, ближче до французького"
    },
    "example": {
     "he": "רֹאשׁ",
     "translit": "rosh",
     "gloss": {
      "ru": "голова",
-     "en": "head"
+     "en": "head",
+     "uk": "голова"
     }
    },
    "l10n_status": {
@@ -697,14 +737,16 @@
    "translit": "shin",
    "sound": {
     "ru": "«ш» с точкой справа (שׁ), «с» с точкой слева (שׂ)",
-    "en": "“sh” with a dot on the right (שׁ), “s” with a dot on the left (שׂ)"
+    "en": "“sh” with a dot on the right (שׁ), “s” with a dot on the left (שׂ)",
+    "uk": "«ш» із крапкою справа (שׁ), «с» із крапкою зліва (שׂ)"
    },
    "example": {
     "he": "שָׁלוֹם",
     "translit": "shalom",
     "gloss": {
      "ru": "мир / привет",
-     "en": "peace; hello"
+     "en": "peace; hello",
+     "uk": "мир; привіт"
     }
    },
    "l10n_status": {
@@ -731,14 +773,16 @@
    "translit": "tav",
    "sound": {
     "ru": "«т»",
-    "en": "“t”"
+    "en": "“t”",
+    "uk": "«т»"
    },
    "example": {
     "he": "תּוֹדָה",
     "translit": "toda",
     "gloss": {
      "ru": "спасибо",
-     "en": "thank you"
+     "en": "thank you",
+     "uk": "дякую"
     }
    },
    "l10n_status": {
@@ -786,7 +830,8 @@
    ],
    "sound": {
     "ru": "«б» / «в»",
-    "en": "“b” / “v”"
+    "en": "“b” / “v”",
+    "uk": "«б» / «в»"
    },
    "translit": [
     "b",
@@ -801,7 +846,8 @@
    ],
    "sound": {
     "ru": "«к» / «х»",
-    "en": "“k” / “kh”"
+    "en": "“k” / “kh”",
+    "uk": "«к» / «х»"
    },
    "translit": [
     "k",
@@ -816,7 +862,8 @@
    ],
    "sound": {
     "ru": "«п» / «ф»",
-    "en": "“p” / “f”"
+    "en": "“p” / “f”",
+    "uk": "«п» / «ф»"
    },
    "translit": [
     "p",
@@ -831,7 +878,8 @@
    ],
    "sound": {
     "ru": "«ш» / «с»",
-    "en": "“sh” / “s”"
+    "en": "“sh” / “s”",
+    "uk": "«ш» / «с»"
    },
    "translit": [
     "sh",
