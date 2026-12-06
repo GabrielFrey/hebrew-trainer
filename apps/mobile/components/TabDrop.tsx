@@ -1,6 +1,6 @@
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
-import { Children, type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
+import { Children, type ReactNode, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -12,15 +12,18 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
 import { glassBackend } from "@/lib/glass";
 import {
-  DROP_BULGE,
+  DROP_HEIGHT_RATIO,
   DROP_LEAD,
   DROP_REST_RATIO,
   DROP_TRAIL,
   dropDeform,
+  dropFaceSlot,
+  dropLead,
   dropNearestCenter,
   pressGlass,
 } from "@/lib/tab-drop";
@@ -28,17 +31,17 @@ import { usePalette, useScheme } from "@/lib/theme";
 
 /** Tab the drop sat on when the previous screen unmounted, so the next screen's drop flows on from there. */
 let lastIndex = -1;
-/** How much the drop magnifies the tab under it. */
-const LENS = 1.4;
+
+const SPRING = { ...DROP_LEAD, restDisplacementThreshold: 0.01, restSpeedThreshold: 0.05 };
 
 /**
- * Selection drop for the phone tab bar and the Duo landscape rail.
- * Icons and labels stay in layout. Only this drop moves.
- * A damped spring (stiffness 280, damping 24) carries it to the next tab.
- * Press-and-hold scales the drop to 1.15 and deepens the glass. Drag follows the finger.
- * Release snaps to the nearest tab and compresses, then springs back.
- * iOS 26 draws the lens with a Skia SDF shader. Web magnifies a copy of the row.
- * Reduce Motion slides with no wobble, no lens, and no haptic.
+ * Selection pill for the phone tab bar and the Duo landscape rail.
+ * Icons and labels stay in layout. Only this pill moves.
+ * The glass blurs the background. The active tab is drawn again, sharp, on top of the glass
+ * (`DROP_FACE_SCALE`). The copy underneath is hidden so the two images cannot ghost.
+ * A spring (stiffness 280, damping ratio ≈ 0.6) lands on the measured center of the nearest tab.
+ * Press grows the pill to 1.15. Drag follows the finger and stretches up to 1.5× along the motion.
+ * Reduce Motion slides with no wobble and no haptic.
  */
 export function TabDrop({
   index,
@@ -47,8 +50,7 @@ export function TabDrop({
   onCommit,
   onPaint,
   selectRef,
-  stamp = "",
-  mirror,
+  faces,
   axis = "horizontal",
   children,
 }: {
@@ -60,19 +62,19 @@ export function TabDrop({
   onPaint?: (index: number) => void;
   /** Keyboard and screen-reader activation. Pointer taps are owned by the pan gesture. */
   selectRef?: { current: (index: number) => void };
-  /** Changes when theme, language, or icon color changes, so the lens retakes its snapshot. */
-  stamp?: string;
-  /** Second copy of the row. Web magnifies it inside the drop. Native snapshots the live row. */
-  mirror?: ReactNode;
+  /** One sharp glyph per tab, already in the active tint. Drawn above the glass. */
+  faces?: ReactNode[];
   axis?: "horizontal" | "vertical";
   children: ReactNode;
 }) {
   const vertical = axis === "vertical";
-  const palette = usePalette();
   const [bar, setBar] = useState({ width: 0, height: 0 });
-  const rowRef = useRef<ComponentRef<typeof View> | null>(null);
+  const [placedState, setPlacedState] = useState(false);
   const placed = useRef(false);
   const startFrom = useRef(lastIndex);
+  const locals = useRef<number[]>([]);
+  const sizes = useRef<number[]>([]);
+  const originAlong = useRef(0);
   const owned = useRef(0);
   const committed = useRef(index);
   const finishRef = useRef<(target: number) => void>(() => {});
@@ -88,10 +90,10 @@ export function TabDrop({
   const centers = useSharedValue<number[]>([]);
   const barW = useSharedValue(0);
   const barH = useSharedValue(0);
-  const alongRest = useSharedValue(0);
-  const crossSize = useSharedValue(0);
-  const indexSV = useSharedValue(index);
+  const slotSize = useSharedValue(0);
   const still = useSharedValue(reduceMotion);
+  const countSV = useSharedValue(count);
+  const originReady = useRef(false);
 
   useEffect(() => {
     if (index >= 0) lastIndex = index;
@@ -99,16 +101,17 @@ export function TabDrop({
 
   useEffect(() => {
     still.value = reduceMotion;
-    indexSV.value = index;
+    countSV.value = count;
     committed.current = index;
     if (reduceMotion) {
       press.value = 0;
       stretch.value = 1;
       vel.value = 0;
     }
-  }, [index, indexSV, press, reduceMotion, still, stretch, vel]);
+  }, [count, countSV, index, press, reduceMotion, still, stretch, vel]);
 
   finishRef.current = (target: number) => {
+    lastIndex = target;
     onPaint?.(target);
     if (committed.current === target) return;
     committed.current = target;
@@ -134,6 +137,7 @@ export function TabDrop({
     runOnJS(grey)();
     if (still.value) {
       pos.value = dest;
+      prev.value = dest;
       stretch.value = 1;
       vel.value = 0;
       phase.value = 0;
@@ -143,10 +147,13 @@ export function TabDrop({
     if (fromDrag) {
       stretch.value = withSequence(withTiming(0.86, { duration: 90 }), withSpring(1, DROP_TRAIL));
     }
-    pos.value = withSpring(dest, DROP_LEAD, (finished) => {
+    pos.value = withSpring(dest, SPRING, (finished) => {
       if (!finished) return;
-      phase.value = 0;
+      // Land on the measured center. The spring's rest threshold can stop a fraction short.
+      pos.value = dest;
+      prev.value = dest;
       vel.value = 0;
+      phase.value = 0;
       runOnJS(finish)(target);
     });
   };
@@ -156,7 +163,10 @@ export function TabDrop({
       if (owned.current) return;
       if (reduceMotion) {
         const dest = centers.value[next];
-        if (dest != null) pos.value = dest;
+        if (dest != null) {
+          pos.value = dest;
+          prev.value = dest;
+        }
         finish(next);
         return;
       }
@@ -183,42 +193,60 @@ export function TabDrop({
     if (Math.abs(pos.value - dest) < 0.5) return;
     if (reduceMotion) {
       pos.value = dest;
+      prev.value = dest;
       return;
     }
     phase.value = 2;
     onPaint?.(-1);
-    pos.value = withSpring(dest, DROP_LEAD, (finished) => {
+    pos.value = withSpring(dest, SPRING, (finished) => {
       if (!finished) return;
-      phase.value = 0;
+      pos.value = dest;
+      prev.value = dest;
       vel.value = 0;
+      phase.value = 0;
       if (onPaint) runOnJS(onPaint)(index);
     });
-  }, [bar.height, bar.width, index, onPaint, phase, pos, reduceMotion, vel]);
+  }, [bar.height, bar.width, index, onPaint, phase, pos, prev, reduceMotion, vel]);
 
-  const remember = (slot: number, center: number) => {
-    const next = centers.value.slice();
-    next[slot] = center;
-    centers.value = next;
-    if (index < 0 || next[index] == null) return;
-    if (!next.slice(0, count).every((n) => typeof n === "number")) return;
+  const publish = () => {
+    const nextC: number[] = [];
+    let known = 0;
+    let sum = 0;
+    for (let i = 0; i < count; i++) {
+      const local = locals.current[i];
+      const size = sizes.current[i];
+      if (typeof local === "number") nextC[i] = local + originAlong.current;
+      if (typeof size === "number" && size > 0) {
+        sum += size;
+        known += 1;
+      }
+    }
+    centers.value = nextC;
+    if (known > 0) slotSize.value = sum / known;
+    // Slot layout fires before the row reports its origin. Wait for a real size
+    // and that origin so the center includes the bar's padding.
+    if (!originReady.current || known < count) return;
+    if (index < 0 || typeof nextC[index] !== "number") return;
+    if (!nextC.slice(0, count).every((n) => typeof n === "number")) return;
     if (!placed.current) {
       placed.current = true;
+      setPlacedState(true);
       const from = startFrom.current;
-      const fromPos = from >= 0 && from !== index && from < count ? next[from] : undefined;
+      const fromPos = from >= 0 && from !== index && from < count ? nextC[from] : undefined;
       if (typeof fromPos === "number" && !reduceMotion) {
-        // Start where the drop was on the previous screen and flow to this tab.
         pos.value = fromPos;
         prev.value = fromPos;
+        phase.value = 2;
         runOnUI(springTo)(index, false);
         return;
       }
-      pos.value = next[index];
-      prev.value = next[index];
+      pos.value = nextC[index];
+      prev.value = nextC[index];
       return;
     }
-    if (phase.value === 0 && slot === index && Math.abs(pos.value - next[index]) > 0.5) {
-      pos.value = next[index];
-      prev.value = next[index];
+    if (phase.value === 0 && Math.abs(pos.value - nextC[index]) > 0.5) {
+      pos.value = nextC[index];
+      prev.value = nextC[index];
     }
   };
 
@@ -264,15 +292,17 @@ export function TabDrop({
     })
     .onUpdate((event) => {
       if (still.value) return;
+      // Deltas stay in the same space as the measured centers. Absolute x/y can be
+      // relative to the pressed child and leave the pill short of the tab center.
       const travel = vertical ? event.translationY : event.translationX;
       const speed = vertical ? event.velocityY : event.velocityX;
-      const pointer = vertical ? event.y : event.x;
       if (Math.abs(travel) > 8) {
+        if (moved.value !== 1) runOnJS(grey)();
         moved.value = 1;
         phase.value = 1;
       }
       if (moved.value !== 1) return;
-      let next = pointer;
+      let next = origin.value + travel;
       let lo = next;
       let hi = next;
       const list = centers.value;
@@ -285,59 +315,55 @@ export function TabDrop({
       pos.value = Math.max(lo, Math.min(hi, next));
       vel.value = speed;
     })
-    .onFinalize((event) => {
+    .onFinalize(() => {
       press.value = withTiming(0, { duration: 180 });
       runOnJS(clearOwnedLater)();
-      if (still.value || centers.value.length < count || moved.value !== 1) return;
-      const pointer = vertical ? event.y : event.x;
-      const at = moved.value === 1 ? pos.value : pointer;
-      springTo(dropNearestCenter(at, centers.value), moved.value === 1);
+      if (still.value || moved.value !== 1) return;
+      const list = centers.value;
+      if (list.length < count) return;
+      for (let i = 0; i < count; i++) {
+        if (typeof list[i] !== "number") return;
+      }
+      springTo(dropNearestCenter(pos.value, list), true);
     });
 
-  const lensStyle = useAnimatedStyle(() => {
-    const rest = alongRest.value;
-    const thick = crossSize.value * DROP_BULGE;
-    const dropW = vertical ? thick : rest;
-    const dropH = vertical ? rest : thick;
-    const px = vertical ? crossSize.value / 2 : pos.value;
-    const py = vertical ? pos.value : crossSize.value / 2;
-    const cx = barW.value / 2;
-    const cy = barH.value / 2;
-    return {
-      width: barW.value,
-      height: barH.value,
-      transform: [
-        { translateX: dropW / 2 - LENS * (px - cx) - cx },
-        { translateY: dropH / 2 - LENS * (py - cy) - cy },
-        { scale: LENS },
-      ],
-    };
-  });
-
   const dropStyle = useAnimatedStyle(() => {
-    const rest = alongRest.value;
-    const thick = crossSize.value * DROP_BULGE;
+    const alongBar = vertical ? barH.value : barW.value;
+    const cross = vertical ? barW.value : barH.value;
+    const slot = slotSize.value > 0 ? slotSize.value : count > 0 ? alongBar / count : 0;
+    const rest = slot * DROP_REST_RATIO;
+    const thick = cross * DROP_HEIGHT_RATIO;
     const g = pressGlass(press.value);
     const deform = dropDeform(rest, thick, vel.value);
-    const alongScale = rest > 0 ? (deform.along / rest) * g.scale * stretch.value : 1;
-    const crossScale = thick > 0 ? (deform.cross / thick) * g.scale : 1;
+    const alongCap = slot > 0 ? slot / Math.max(rest, 1) : 1;
+    const alongScale = rest > 0 ? Math.min(alongCap, (deform.along / rest) * g.scale * stretch.value) : 1;
+    const crossCap = thick > 0 ? cross / thick : 1;
+    const crossScale = thick > 0 ? Math.min(crossCap, (deform.cross / thick) * g.scale) : 1;
+    const extra = Math.max(0, rest * alongScale - rest);
+    const shift = phase.value === 0 ? 0 : dropLead(extra, vel.value);
     if (vertical) {
       return {
         height: rest,
         width: thick,
-        top: pos.value - rest / 2,
-        left: (crossSize.value - thick) / 2,
+        top: pos.value - rest / 2 + shift,
+        left: (cross - thick) / 2,
+        opacity: rest > 0 ? 1 : 0,
+        transformOrigin: "center",
         transform: [{ scaleX: crossScale }, { scaleY: alongScale }],
       };
     }
     return {
       width: rest,
       height: thick,
-      left: pos.value - rest / 2,
-      top: (crossSize.value - thick) / 2,
+      left: pos.value - rest / 2 + shift,
+      top: (cross - thick) / 2,
+      opacity: rest > 0 ? 1 : 0,
+      transformOrigin: "center",
       transform: [{ scaleX: alongScale }, { scaleY: crossScale }],
     };
   });
+
+  const glyphs = faces && faces.length > 0 ? faces : Children.toArray(children);
 
   return (
     <View style={{ paddingHorizontal: 2, paddingVertical: 2, minHeight: vertical ? 280 : undefined }}>
@@ -346,61 +372,57 @@ export function TabDrop({
           accessibilityRole="tablist"
           onLayout={(event) => {
             const { width, height } = event.nativeEvent.layout;
-            const along = vertical ? height : width;
             barW.value = width;
             barH.value = height;
-            crossSize.value = vertical ? width : height;
-            alongRest.value = count > 0 ? (along / count) * DROP_REST_RATIO : 0;
             setBar({ width: Math.round(width), height: Math.round(height) });
           }}
           style={{ flex: 1 }}
         >
-          <View ref={rowRef} collapsable={false} style={{ flex: 1, flexDirection: vertical ? "column" : "row" }}>
+          <View
+            collapsable={false}
+            onLayout={(event) => {
+              const box = event.nativeEvent.layout;
+              originAlong.current = vertical ? box.y : box.x;
+              originReady.current = true;
+              publish();
+            }}
+            style={{ flex: 1, flexDirection: vertical ? "column" : "row" }}
+          >
             {Children.map(children, (child, slot) => (
-              <View
+              <TabSlot
                 key={slot}
-                style={{ flex: 1 }}
-                onLayout={(event) => {
-                  const box = event.nativeEvent.layout;
-                  remember(slot, vertical ? box.y + box.height / 2 : box.x + box.width / 2);
+                slot={slot}
+                pos={pos}
+                centers={centers}
+                count={countSV}
+                onMeasure={(center, size) => {
+                  locals.current[slot] = center;
+                  sizes.current[slot] = size;
+                  publish();
                 }}
+                vertical={vertical}
               >
                 {child}
-              </View>
+              </TabSlot>
             ))}
           </View>
-          {bar.width > 0 && index >= 0 ? (
+          {bar.width > 0 && placedState && index >= 0 ? (
             <Animated.View
               testID="tab-drop"
               pointerEvents="none"
               importantForAccessibility="no-hide-descendants"
-              style={[
-                {
-                  position: "absolute",
-                  borderRadius: 999,
-                  overflow: "hidden",
-                  shadowColor: "#000",
-                  shadowOpacity: 0.18,
-                  shadowRadius: 6,
-                  shadowOffset: { width: 0, height: 3 },
-                  elevation: 4,
-                },
-                dropStyle,
-              ]}
+              style={[styles.drop, dropStyle]}
             >
-              <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
-                {mirror ? (
-                  <>
-                    <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sand }]} />
-                    <Animated.View
-                      pointerEvents="none"
-                      style={[{ position: "absolute", left: 0, top: 0, flexDirection: vertical ? "column" : "row" }, lensStyle]}
-                    >
-                      {mirror}
-                    </Animated.View>
-                  </>
-                ) : null}
+              <View collapsable={false} style={styles.clip}>
                 <DropGlass />
+                <View pointerEvents="none" style={styles.faces}>
+                  {glyphs.map((glyph, slot) => (
+                    <DropFace key={slot} slot={slot} pos={pos} centers={centers} count={countSV}>
+                      {glyph}
+                    </DropFace>
+                  ))}
+                </View>
+                <View pointerEvents="none" style={styles.rim} />
               </View>
             </Animated.View>
           ) : null}
@@ -410,14 +432,101 @@ export function TabDrop({
   );
 }
 
+function TabSlot({
+  slot,
+  pos,
+  centers,
+  count,
+  vertical,
+  onMeasure,
+  children,
+}: {
+  slot: number;
+  pos: SharedValue<number>;
+  centers: SharedValue<number[]>;
+  count: SharedValue<number>;
+  vertical: boolean;
+  onMeasure: (center: number, size: number) => void;
+  children: ReactNode;
+}) {
+  const style = useAnimatedStyle(() => {
+    // Hide only the glyph that is redrawn inside the pill. Neighbors stay put,
+    // so a drag between two tabs does not blank both of them.
+    const shown = dropFaceSlot(pos.value, centers.value, count.value);
+    return { opacity: shown === slot ? 0 : 1 };
+  });
+  return (
+    <Animated.View
+      style={[{ flex: 1 }, style]}
+      onLayout={(event) => {
+        const box = event.nativeEvent.layout;
+        const size = vertical ? box.height : box.width;
+        const center = vertical ? box.y + box.height / 2 : box.x + box.width / 2;
+        onMeasure(center, size);
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+function DropFace({
+  slot,
+  pos,
+  centers,
+  count,
+  children,
+}: {
+  slot: number;
+  pos: SharedValue<number>;
+  centers: SharedValue<number[]>;
+  count: SharedValue<number>;
+  children: ReactNode;
+}) {
+  const style = useAnimatedStyle(() => {
+    const shown = dropFaceSlot(pos.value, centers.value, count.value);
+    return { opacity: shown === slot ? 1 : 0 };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.face, style]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 function DropGlass() {
   const palette = usePalette();
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
   if (liquid) {
-    return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
+    return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
   }
   return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999 }]} />;
 }
 
+const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
+
+const styles = StyleSheet.create({
+  drop: {
+    position: "absolute",
+    borderRadius: 999,
+    shadowColor: "#000",
+    shadowOpacity: 0.16,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  clip: { flex: 1, borderRadius: 999, overflow: "hidden" },
+  faces: { ...fill, alignItems: "center", justifyContent: "center", zIndex: 2 },
+  face: { ...fill, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, zIndex: 2 },
+  // 1px inner highlight, ~25% white, stronger on the top and sides than the bottom edge.
+  rim: {
+    ...fill,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.26)",
+    borderBottomColor: "rgba(255,255,255,0.10)",
+    zIndex: 3,
+  },
+});

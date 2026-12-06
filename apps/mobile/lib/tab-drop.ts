@@ -3,10 +3,22 @@
  * The Skia shader repeats this math; these functions are the source of the uniforms.
  */
 
-/** Share of each tab the drop covers at rest. Wide enough to read as the tab, with a gap on either side. */
-export const DROP_REST_RATIO = 0.9;
+/**
+ * Share of one measured tab the pill covers at rest.
+ * Snug around that tab's icon and label (about 60–70%), never the neighbor.
+ */
+export const DROP_REST_RATIO = 0.66;
 
-/** The drop stands taller than the bar so the two glass shapes weld along a meniscus. */
+/** Pill thickness as a share of the bar. Stays inside the bar instead of bulging over it. */
+export const DROP_HEIGHT_RATIO = 0.75;
+
+/** Active icon and label drawn above the glass, relative to the resting tab glyph. */
+export const DROP_FACE_SCALE = 1.12;
+
+/**
+ * Shader-only meniscus. The on-screen pill uses `DROP_HEIGHT_RATIO` so it does not
+ * stand proud of the bar; the SDF path still welds a taller blob for the old lens.
+ */
 export const DROP_BULGE = 1.22;
 
 /** Phone bar inset from each screen edge. The pill is shorter than a full-bleed bar. */
@@ -15,9 +27,12 @@ export const TAB_BAR_INSET = 36;
 /** Minimum tab control size. Apple HIG asks for 44pt; the bar is a little taller than that. */
 export const TAB_TOUCH_MIN = 56;
 
-/** Switch spring from the glass spec: underdamped (ζ ≈ 0.72) so the drop wobbles as it lands. */
+/**
+ * Switch spring. ζ = damping / (2 √stiffness) ≈ 0.60, so the pill overshoots
+ * and wobbles, then settles on the measured tab center.
+ */
 export const DROP_STIFFNESS = 280;
-export const DROP_DAMPING = 24;
+export const DROP_DAMPING = 20;
 
 /** Leading edge uses the switch spring. Trailing edge is softer so a stretch can catch up. */
 export const DROP_LEAD = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
@@ -121,13 +136,40 @@ export function springStep(
   return { pos: pos + nextVel * step, vel: nextVel };
 }
 
-/** Stretch along the motion and squash across it. Velocity is in px/s. */
+/**
+ * Stretch along the motion and squash across it. Velocity is in px/s.
+ * 1× at rest, about 1.3× near 840 px/s, capped at 1.5×.
+ */
 export function dropDeform(restAlong: number, restCross: number, velocity: number): { along: number; cross: number } {
   "worklet";
-  const stretch = Math.min(0.42, Math.abs(velocity) / 1400);
+  const stretch = Math.min(0.5, Math.abs(velocity) / 2800);
   const along = restAlong * (1 + stretch);
-  const cross = restCross * Math.max(0.82, 1 - stretch * 0.45);
+  const cross = restCross * Math.max(0.88, 1 - stretch * 0.24);
   return { along, cross };
+}
+
+/** Extra length grows in the direction of travel. Zero at rest, so the pill center stays put. */
+export function dropLead(extra: number, velocity: number): number {
+  "worklet";
+  if (!(extra > 0) || Math.abs(velocity) < 30) return 0;
+  return (velocity > 0 ? 1 : -1) * extra * 0.45;
+}
+
+/** True when the pill covers this tab, so the in-place icon must hide (no double image). */
+export function dropCoversSlot(pos: number, center: number, slotWidth: number): boolean {
+  "worklet";
+  if (!(slotWidth > 0) || typeof center !== "number") return false;
+  return Math.abs(pos - center) <= slotWidth * 0.5 + 0.5;
+}
+
+/** Glyph drawn in the pill, or -1 until every tab center has been measured. */
+export function dropFaceSlot(pos: number, centers: number[], count: number): number {
+  "worklet";
+  if (count <= 0) return -1;
+  for (let i = 0; i < count; i++) {
+    if (typeof centers[i] !== "number") return -1;
+  }
+  return dropNearestCenter(pos, centers);
 }
 
 export function sdRoundedBox(px: number, py: number, hx: number, hy: number, radius: number): number {

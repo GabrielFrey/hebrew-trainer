@@ -13,8 +13,8 @@ import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { TAB_BAR_INSET, TAB_TOUCH_MIN } from "@/lib/tab-drop";
-import { usePalette, useScheme } from "@/lib/theme";
+import { DROP_FACE_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN } from "@/lib/tab-drop";
+import { usePalette } from "@/lib/theme";
 import { useFoldPosture } from "@/lib/use-fold";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
@@ -68,7 +68,6 @@ function activeTab(path: string): NavKey | null {
  */
 export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
   const palette = usePalette();
-  const scheme = useScheme();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
@@ -209,32 +208,33 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     </View>
   );
 
-  const tabButtons = (vertical: boolean, copy: boolean) =>
-    TABS.map((tab, i) => {
-      const shown = paint < 0 ? -1 : paint;
-      const active = shown === i;
-      const color = copy || active ? palette.indigo : palette.inkSoft;
-      return (
-        <Pressable
-          key={tab.key}
-          testID={copy ? undefined : `tab-${tab.key}`}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: routeIndex === i }}
-          accessibilityLabel={t(lang, tab.label)}
-          onPress={copy ? undefined : () => pressTab(i)}
-          style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
-        >
-          <View>
-            <NavIcon name={tab.key} color={color} />
-          </View>
-          {vertical ? null : (
-            <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500" }}>
-              {t(lang, tab.label)}
-            </Text>
-          )}
-        </Pressable>
-      );
-    });
+  const tabGlyph = (vertical: boolean, i: number, face: boolean) => {
+    const tab = TABS[i];
+    const active = face || (paint >= 0 && paint === i);
+    // The glyph on the pill is the active tint at full opacity, a little larger than the tab under it.
+    const color = active ? palette.indigo : palette.inkSoft;
+    const icon = face ? Math.round(24 * DROP_FACE_SCALE) : 24;
+    const font = face ? Math.round(11 * DROP_FACE_SCALE) : 11;
+    return (
+      <>
+        <View>
+          <NavIcon name={tab.key} color={color} size={icon} />
+        </View>
+        {vertical ? null : (
+          <Text
+            allowFontScaling
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={1}
+            adjustsFontSizeToFit={face}
+            minimumFontScale={face ? 0.55 : undefined}
+            style={{ fontSize: font, lineHeight: face ? font + 1 : 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: face ? "100%" : undefined }}
+          >
+            {t(lang, tab.label)}
+          </Text>
+        )}
+      </>
+    );
+  };
 
   const tabs = (vertical: boolean) => (
     <TabDrop
@@ -243,8 +243,11 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       count={TABS.length}
       reduceMotion={reduceMotion}
       selectRef={selectRef}
-      stamp={`${scheme}:${lang}:${paint}`}
-      mirror={!reduceMotion ? tabButtons(vertical, true) : undefined}
+      faces={TABS.map((tab, i) => (
+        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 1 }}>
+          {tabGlyph(vertical, i, true)}
+        </View>
+      ))}
       onPaint={(next) => {
         if (next < 0) {
           flying.current = true;
@@ -259,7 +262,19 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         if (tab) go(tab.href);
       }}
     >
-      {tabButtons(vertical, false)}
+      {TABS.map((tab, i) => (
+        <Pressable
+          key={tab.key}
+          testID={`tab-${tab.key}`}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: routeIndex === i }}
+          accessibilityLabel={t(lang, tab.label)}
+          onPress={() => pressTab(i)}
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
+        >
+          {tabGlyph(vertical, i, false)}
+        </Pressable>
+      ))}
     </TabDrop>
   );
 

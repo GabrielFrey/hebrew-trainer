@@ -6,6 +6,8 @@ import test from "node:test";
 import { TAB_DROP_SKSL } from "../../../apps/mobile/lib/tab-drop-shader.ts";
 import {
   DROP_DAMPING,
+  DROP_FACE_SCALE,
+  DROP_HEIGHT_RATIO,
   DROP_HOLD_SCALE,
   DROP_MAX_ELEMENTS,
   DROP_REST_RATIO,
@@ -15,8 +17,11 @@ import {
   IOR_R,
   TAB_BAR_INSET,
   TAB_TOUCH_MIN,
+  dropCoversSlot,
   dropDeform,
   dropElements,
+  dropFaceSlot,
+  dropLead,
   dropNearestCenter,
   dropNearestIndex,
   dropPaintIndex,
@@ -37,9 +42,9 @@ const src = (p: string) => readFileSync(join(here, "../../../apps/mobile", p), "
 
 test("the switch spring is underdamped and settles on the chosen tab", () => {
   assert.equal(DROP_STIFFNESS, 280);
-  assert.equal(DROP_DAMPING, 24);
+  assert.equal(DROP_DAMPING, 20);
   const zeta = DROP_DAMPING / (2 * Math.sqrt(DROP_STIFFNESS));
-  assert.ok(zeta > 0 && zeta < 1);
+  assert.ok(Math.abs(zeta - 0.6) < 0.03, `damping ratio ${zeta}`);
   let pos = 0;
   let vel = 0;
   let peak = 0;
@@ -87,8 +92,12 @@ test("velocity stretches the drop and a press deepens the glass", () => {
   const still = dropDeform(40, 56, 0);
   assert.equal(still.along, 40);
   const moving = dropDeform(40, 56, 1400);
-  assert.ok(moving.along > still.along);
+  assert.ok(moving.along / still.along >= 1.3 && moving.along / still.along <= 1.5);
+  assert.equal(dropDeform(40, 56, 2800).along, 60);
   assert.ok(moving.cross < still.cross);
+  assert.equal(dropLead(10, 0), 0);
+  assert.equal(dropLead(10, 200), 4.5);
+  assert.equal(dropLead(10, -200), -4.5);
   const rest = pressGlass(0);
   const held = pressGlass(1);
   assert.ok(held.k > rest.k);
@@ -140,7 +149,21 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(shell, /TAB_TOUCH_MIN/);
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
-  assert.ok(DROP_REST_RATIO >= 0.88 && DROP_REST_RATIO <= 0.96);
+  assert.ok(DROP_REST_RATIO >= 0.6 && DROP_REST_RATIO <= 0.7);
+  assert.equal(DROP_HEIGHT_RATIO, 0.75);
+  assert.ok(DROP_FACE_SCALE >= 1.1 && DROP_FACE_SCALE <= 1.15);
+  assert.equal(dropCoversSlot(100, 100, 60), true);
+  assert.equal(dropCoversSlot(140, 100, 60), false);
+  assert.equal(dropCoversSlot(100, 100, 0), false);
+  assert.equal(dropFaceSlot(90, [10, 50, 100], 3), 2);
+  assert.equal(dropFaceSlot(90, [10, 50], 3), -1);
+  const drop = src("components/TabDrop.tsx");
+  assert.equal(drop.includes("const LENS"), false);
+  assert.match(drop, /dropFaceSlot/);
+  assert.match(drop, /translationX/);
+  assert.match(drop, /pos\.value = dest/);
+  assert.match(drop, /rgba\(255,255,255,0\.26\)/);
+  assert.match(src("components/Shell.tsx"), /faces=\{/);
   const native = src("components/TabDropGlass.native.tsx");
   assert.match(native, /makeImageFromView/);
   assert.match(native, /RuntimeEffect/);
