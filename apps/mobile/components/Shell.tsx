@@ -13,7 +13,7 @@ import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { DROP_FACE_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN } from "@/lib/tab-drop";
+import { TAB_BAR_INSET, TAB_TOUCH_MIN, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
 import { useFoldPosture } from "@/lib/use-fold";
 
@@ -74,8 +74,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const path = usePathname();
   const routeKey = activeTab(path);
   const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
-  const [paint, setPaint] = useState(routeIndex);
-  const flying = useRef(false);
   const selectRef = useRef<(index: number) => void>(() => {});
   const routeRef = useRef(-1);
   routeRef.current = routeIndex;
@@ -107,11 +105,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     if (ready && !user) router.replace("/");
   }, [ready, user, router]);
 
-  useEffect(() => {
-    if (flying.current) return;
-    setPaint(routeIndex);
-  }, [routeIndex]);
-
   if (!ready || !user) {
     return (
       <View style={{ flex: 1, backgroundColor: palette.sand, padding: 24 }}>
@@ -127,6 +120,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
    * device), the tab is opened directly after a short wait so the bar always works.
    */
   const pressTab = (i: number) => {
+    // A horizontal drag commits on release. The press under the finger's start must not override that.
+    if (tabPressSuppressed()) return;
     const tab = TABS[i];
     // Open the screen at once; the next screen's drop starts where this one sat and flows to the new tab.
     if (tab && routeRef.current !== i) go(tab.href);
@@ -208,27 +203,22 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     </View>
   );
 
-  const tabGlyph = (vertical: boolean, i: number, face: boolean) => {
+  const tabGlyph = (vertical: boolean, i: number, active: boolean) => {
     const tab = TABS[i];
-    const active = face || (paint >= 0 && paint === i);
-    // The glyph on the pill is the active tint at full opacity, a little larger than the tab under it.
+    // Same size in both rows. The pill's LENS_SCALE is the only magnification,
+    // so a glyph inside the mask lines up with the gray one under it.
     const color = active ? palette.indigo : palette.inkSoft;
-    const icon = face ? Math.round(24 * DROP_FACE_SCALE) : 24;
-    // The label stays at the bar size so the whole word fits in the capsule. The icon carries the 1.12 scale.
-    const font = 11;
     return (
       <>
         <View>
-          <NavIcon name={tab.key} color={color} size={icon} />
+          <NavIcon name={tab.key} color={color} size={24} />
         </View>
         {vertical ? null : (
           <Text
             allowFontScaling
             maxFontSizeMultiplier={1.3}
             numberOfLines={1}
-            adjustsFontSizeToFit={face}
-            minimumFontScale={face ? 0.55 : undefined}
-            style={{ fontSize: font, lineHeight: 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: face ? "100%" : undefined }}
+            style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: "100%" }}
           >
             {t(lang, tab.label)}
           </Text>
@@ -245,19 +235,10 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       reduceMotion={reduceMotion}
       selectRef={selectRef}
       faces={TABS.map((tab, i) => (
-        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 1 }}>
+        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 2 }}>
           {tabGlyph(vertical, i, true)}
         </View>
       ))}
-      onPaint={(next) => {
-        if (next < 0) {
-          flying.current = true;
-          setPaint(-1);
-          return;
-        }
-        flying.current = false;
-        setPaint(next);
-      }}
       onCommit={(next) => {
         const tab = TABS[next];
         if (tab) go(tab.href);

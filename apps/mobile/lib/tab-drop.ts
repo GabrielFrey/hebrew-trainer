@@ -5,16 +5,25 @@
 
 /**
  * Share of one measured tab the pill covers at rest.
- * Wide enough for the icon and the full label (a 60% slice is a circle and clips the word)
- * and still shorter than the slot, so it does not cover the next icon.
+ * 85–90% of the slot, centered, so the neighbors stay visible.
  */
-export const DROP_REST_RATIO = 0.98;
+export const DROP_REST_RATIO = 0.88;
 
-/** Pill thickness as a share of the bar. Tall enough for icon + label, still inside the bar. */
-export const DROP_HEIGHT_RATIO = 0.9;
+/** Pill thickness as a share of the bar. 75–80%. Stretch does not change this. */
+export const DROP_HEIGHT_RATIO = 0.8;
 
-/** Active icon and label drawn above the glass, relative to the resting tab glyph. */
-export const DROP_FACE_SCALE = 1.12;
+/**
+ * Loupe magnification of the sharp active-color row, around the pill center.
+ * The only knob for how big the icon and label look inside the glass.
+ * Tune this after a device test. 1.15–1.2.
+ */
+export const LENS_SCALE = 1.18;
+
+/** Extra scale in the rim ring only, so the edge reads as bent. The center stays at LENS_SCALE. */
+export const LENS_EDGE_EXTRA = 0.08;
+
+/** Same number as LENS_SCALE. The row transform is the only magnification; do not also grow the icon. */
+export const DROP_FACE_SCALE = LENS_SCALE;
 
 /**
  * Shader-only meniscus. The on-screen pill uses `DROP_HEIGHT_RATIO` so it does not
@@ -29,19 +38,36 @@ export const TAB_BAR_INSET = 36;
 export const TAB_TOUCH_MIN = 56;
 
 /**
- * Switch spring. ζ = damping / (2 √stiffness) ≈ 0.60, so the pill overshoots
- * and wobbles, then settles on the measured tab center.
+ * Release spring. ζ = damping / (2 √stiffness) ≈ 0.59, so the pill overshoots
+ * once and settles in about 300ms. Stiffness is in the 400–500 band.
  */
-export const DROP_STIFFNESS = 280;
-export const DROP_DAMPING = 20;
+export const DROP_STIFFNESS = 480;
+export const DROP_DAMPING = 26;
 
-/** Leading edge uses the switch spring. Trailing edge is softer so a stretch can catch up. */
-export const DROP_LEAD = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
-export const DROP_TRAIL = { damping: 16, stiffness: 170, mass: 1 };
+/** Both edges use this when a drag is released onto the nearest tab. */
+export const DROP_SETTLE = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
 
-/** Pressed size of the drop itself. The bar behind it does not scale. */
+/**
+ * Leading edge of a tap glide. Fast enough to pull ahead of the trail,
+ * so the pill stretches while it crosses.
+ */
+export const DROP_LEAD = { damping: 56, stiffness: 1600, mass: 1 };
+
+/** Trailing edge. Softer, so it lags. A tap or a drag finishes in about 300ms. */
+export const DROP_TRAIL = { damping: 23, stiffness: 320, mass: 1 };
+
+/**
+ * Leading edge while the finger is down. Stiff enough that the edge stays
+ * on the finger; the trail uses DROP_TRAIL and is what creates the stretch.
+ */
+export const DROP_TRACK = { damping: 180, stiffness: 9000, mass: 1 };
+
+/** Longest drag or glide, in tab slots. Past this the trailing edge is pulled in. */
+export const DROP_STRETCH_MAX = 2;
+
+/** Pressed size of the drop itself. The bar behind it does not scale. Height stays put while a drag stretches. */
 export const DROP_HOLD_SCALE = 1.15;
-export const DROP_LENS_SCALE = DROP_HOLD_SCALE;
+export const DROP_LENS_SCALE = LENS_SCALE;
 
 /** Magnification of the tab row sampled under the lens. */
 export const DROP_MAGNIFY = 1.25;
@@ -52,6 +78,27 @@ export const IOR_B = 0.68;
 
 export const DROP_MAX_ELEMENTS = 4;
 export const DROP_ELEM_STRIDE = 6;
+
+/**
+ * A drag owns the touch until a moment after it ends.
+ * The click on the tab where the finger went down must not pull the pill back,
+ * including when the drag itself lasts longer than a short timer.
+ */
+let dragOwnsPress = false;
+
+export function suppressTabPress(): void {
+  dragOwnsPress = true;
+}
+
+export function releaseTabPress(): void {
+  setTimeout(() => {
+    dragOwnsPress = false;
+  }, 350);
+}
+
+export function tabPressSuppressed(): boolean {
+  return dragOwnsPress;
+}
 
 export function dropRestWidth(tabWidth: number): number {
   return tabWidth * DROP_REST_RATIO;
@@ -64,12 +111,22 @@ export function dropEdges(index: number, tabWidth: number, inset = 0): { left: n
 }
 
 /**
- * Pressed or dragged size of the drop. Reduce Motion keeps the drop at rest.
- * 1.15 sits in the 1.1–1.15 hold range and in the existing lens bound.
+ * Magnification of the sharp row inside the pill. Reduce Motion keeps it at 1.
  */
 export function dropLensScale(active: boolean, reduceMotion: boolean): number {
   if (reduceMotion || !active) return 1;
-  return DROP_HOLD_SCALE;
+  return LENS_SCALE;
+}
+
+/**
+ * Keep the leading edge where it is and pull the trailing edge in
+ * so the span stays within maxWidth.
+ */
+export function dropClampTrailing(lead: number, trail: number, maxWidth: number): number {
+  "worklet";
+  if (!(maxWidth > 0)) return trail;
+  if (trail <= lead) return Math.max(trail, lead - maxWidth);
+  return Math.min(trail, lead + maxWidth);
 }
 
 /** The capsule shortens a little while it is stretched, then returns to 1 at rest. */

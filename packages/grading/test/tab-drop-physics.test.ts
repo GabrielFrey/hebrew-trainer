@@ -9,14 +9,18 @@ import {
   DROP_FACE_SCALE,
   DROP_HEIGHT_RATIO,
   DROP_HOLD_SCALE,
+  DROP_LEAD,
   DROP_MAX_ELEMENTS,
   DROP_REST_RATIO,
   DROP_STIFFNESS,
+  DROP_TRAIL,
   IOR_B,
   IOR_G,
   IOR_R,
+  LENS_SCALE,
   TAB_BAR_INSET,
   TAB_TOUCH_MIN,
+  dropClampTrailing,
   dropCoversSlot,
   dropDeform,
   dropElements,
@@ -41,10 +45,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => readFileSync(join(here, "../../../apps/mobile", p), "utf8");
 
 test("the switch spring is underdamped and settles on the chosen tab", () => {
-  assert.equal(DROP_STIFFNESS, 280);
-  assert.equal(DROP_DAMPING, 20);
+  assert.equal(DROP_STIFFNESS, 480);
+  assert.equal(DROP_DAMPING, 26);
   const zeta = DROP_DAMPING / (2 * Math.sqrt(DROP_STIFFNESS));
-  assert.ok(Math.abs(zeta - 0.6) < 0.03, `damping ratio ${zeta}`);
+  assert.ok(zeta > 0.55 && zeta < 0.65, `damping ratio ${zeta}`);
   let pos = 0;
   let vel = 0;
   let peak = 0;
@@ -149,21 +153,43 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(shell, /TAB_TOUCH_MIN/);
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
-  assert.ok(DROP_REST_RATIO >= 0.88 && DROP_REST_RATIO < 1);
-  assert.ok(DROP_HEIGHT_RATIO >= 0.8 && DROP_HEIGHT_RATIO < 1);
-  assert.ok(DROP_FACE_SCALE >= 1.1 && DROP_FACE_SCALE <= 1.15);
+  assert.ok(DROP_REST_RATIO >= 0.85 && DROP_REST_RATIO <= 0.9);
+  assert.ok(DROP_HEIGHT_RATIO >= 0.75 && DROP_HEIGHT_RATIO <= 0.8);
+  assert.ok(LENS_SCALE >= 1.15 && LENS_SCALE <= 1.2);
+  assert.equal(DROP_FACE_SCALE, LENS_SCALE);
+  assert.equal(dropClampTrailing(100, 40, 50), 50);
+  assert.equal(dropClampTrailing(100, 60, 50), 60);
+  assert.equal(dropClampTrailing(40, 110, 50), 90);
   assert.equal(dropCoversSlot(100, 100, 60), true);
   assert.equal(dropCoversSlot(140, 100, 60), false);
   assert.equal(dropCoversSlot(100, 100, 0), false);
   assert.equal(dropFaceSlot(90, [10, 50, 100], 3), 2);
   assert.equal(dropFaceSlot(90, [10, 50], 3), -1);
+  let lead = 0;
+  let leadV = 0;
+  let trail = 0;
+  let trailV = 0;
+  let gap = 0;
+  for (let i = 0; i < 30; i++) {
+    const a = springStep(lead, leadV, 80, 1 / 60, DROP_LEAD.stiffness, DROP_LEAD.damping);
+    const b = springStep(trail, trailV, 80, 1 / 60, DROP_TRAIL.stiffness, DROP_TRAIL.damping);
+    lead = a.pos;
+    leadV = a.vel;
+    trail = b.pos;
+    trailV = b.vel;
+    gap = Math.max(gap, lead - trail);
+  }
+  assert.ok(gap > 8, `leading edge should pull ahead, gap ${gap}`);
   const drop = src("components/TabDrop.tsx");
-  assert.equal(drop.includes("const LENS"), false);
-  assert.match(drop, /dropFaceSlot/);
+  assert.match(drop, /makeMutable/);
+  assert.match(drop, /LENS_SCALE/);
   assert.match(drop, /translationX/);
-  assert.match(drop, /pos\.value = dest/);
-  assert.match(drop, /rgba\(255,255,255,0\.26\)/);
-  assert.match(src("components/Shell.tsx"), /faces=\{/);
+  assert.match(drop, /withSpring/);
+  assert.match(drop, /rgba\(255,255,255,0\.75\)/);
+  assert.equal(drop.includes("pos.value = dest"), false);
+  assert.equal(drop.includes("onPaint"), false);
+  assert.match(shell, /faces=\{/);
+  assert.equal(shell.includes("onPaint"), false);
   const native = src("components/TabDropGlass.native.tsx");
   assert.match(native, /makeImageFromView/);
   assert.match(native, /RuntimeEffect/);
