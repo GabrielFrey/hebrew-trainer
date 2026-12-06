@@ -1,4 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
+import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useA11y } from "./a11y";
@@ -48,6 +49,49 @@ export function GlassSurface({
   const flatStyle = StyleSheet.flatten(style) ?? {};
   const radius = typeof flatStyle.borderRadius === "number" ? flatStyle.borderRadius : 22;
   const liquid = glassBackend() === "liquid" && !reduceTransparency && !increaseContrast;
+
+  // Content cards are cheap static layers (no native glass view per card, which cost frames while scrolling):
+  // a rim that is bright on the top-left, a lit upper half, a shaded lower edge and a shadow, so each tile floats.
+  if (variant === "content" && !reduceTransparency && !increaseContrast) {
+    const dark = scheme === "dark";
+    const inner = Math.max(radius - 1.5, 0);
+    return (
+      <View
+        testID={testID}
+        style={[
+          {
+            borderRadius: radius,
+            shadowColor: "#000",
+            shadowOpacity: dark ? 0.5 : 0.16,
+            shadowRadius: dark ? 18 : 16,
+            shadowOffset: { width: 0, height: dark ? 10 : 8 },
+          },
+          style,
+        ]}
+      >
+        <LinearGradient
+          pointerEvents="none"
+          colors={dark ? ["rgba(255,255,255,0.55)", "rgba(255,255,255,0.08)", "rgba(255,255,255,0.22)"] : ["rgba(255,255,255,1)", "rgba(120,140,180,0.25)", "rgba(255,255,255,0.9)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+        />
+        <View style={{ margin: 1.5, borderRadius: inner, overflow: "hidden", backgroundColor: g.cardFill, flexGrow: 1 }}>
+          <LinearGradient
+            pointerEvents="none"
+            colors={dark ? ["rgba(255,255,255,0.14)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.9)", "rgba(255,255,255,0)"]}
+            style={[StyleSheet.absoluteFill, { height: "55%" }]}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={dark ? ["rgba(0,0,0,0)", "rgba(0,0,0,0.28)"] : ["rgba(40,60,100,0)", "rgba(40,60,100,0.10)"]}
+            style={[StyleSheet.absoluteFill, { top: "50%" }]}
+          />
+          {children}
+        </View>
+      </View>
+    );
+  }
 
   if (!liquid) {
     const fill = reduceTransparency || increaseContrast ? palette.paper : variant === "chrome" ? g.chromeFill : g.cardFill;

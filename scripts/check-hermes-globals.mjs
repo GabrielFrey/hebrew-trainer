@@ -11,7 +11,7 @@ const roots = [
   "packages/i18n",
   "packages/design-tokens",
 ];
-const skip = new Set([".expo", "dist", "node_modules", "content"]);
+const skip = new Set([".expo", "dist", "node_modules", "content", "biti-build"]);
 const skipFiles = new Set(["eslint.config.mjs", "hermes-env.mjs"]);
 const ext = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs"]);
 const bare = /(?<![\w.])crypto\.randomUUID/;

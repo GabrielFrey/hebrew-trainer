@@ -66,9 +66,6 @@ function activeTab(path: string): NavKey | null {
  * App frame. Phone: compact header + bottom tab bar. Wide (iPad): side navigation, content centred.
  * `focused` (lessons): no navigation at all, the screen owns its own close button and progress.
  */
-/** Last tab the learner pressed; a delayed fallback only acts for the latest press. */
-let lastPressed = -1;
-
 export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
   const palette = usePalette();
   const scheme = useScheme();
@@ -131,12 +128,9 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
    * device), the tab is opened directly after a short wait so the bar always works.
    */
   const pressTab = (i: number) => {
-    lastPressed = i;
-    selectRef.current(i);
     const tab = TABS[i];
-    setTimeout(() => {
-      if (lastPressed === i && tab && routeRef.current !== i) go(tab.href);
-    }, 900);
+    // Open the screen at once; the next screen's drop starts where this one sat and flows to the new tab.
+    if (tab && routeRef.current !== i) go(tab.href);
   };
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
   const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : bottomInset + 96;
@@ -219,7 +213,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     TABS.map((tab, i) => {
       const shown = paint < 0 ? -1 : paint;
       const active = shown === i;
-      const color = active ? palette.indigo : palette.inkSoft;
+      const color = copy || active ? palette.indigo : palette.inkSoft;
       return (
         <Pressable
           key={tab.key}
@@ -250,7 +244,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       reduceMotion={reduceMotion}
       selectRef={selectRef}
       stamp={`${scheme}:${lang}:${paint}`}
-      mirror={Platform.OS === "web" && !reduceMotion ? tabButtons(vertical, true) : undefined}
+      mirror={!reduceMotion ? tabButtons(vertical, true) : undefined}
       onPaint={(next) => {
         if (next < 0) {
           flying.current = true;

@@ -26,6 +26,11 @@ import {
 } from "@/lib/tab-drop";
 import { usePalette, useScheme } from "@/lib/theme";
 
+/** Tab the drop sat on when the previous screen unmounted, so the next screen's drop flows on from there. */
+let lastIndex = -1;
+/** How much the drop magnifies the tab under it. */
+const LENS = 1.4;
+
 /**
  * Selection drop for the phone tab bar and the Duo landscape rail.
  * Icons and labels stay in layout. Only this drop moves.
@@ -63,9 +68,11 @@ export function TabDrop({
   children: ReactNode;
 }) {
   const vertical = axis === "vertical";
+  const palette = usePalette();
   const [bar, setBar] = useState({ width: 0, height: 0 });
   const rowRef = useRef<ComponentRef<typeof View> | null>(null);
   const placed = useRef(false);
+  const startFrom = useRef(lastIndex);
   const owned = useRef(0);
   const committed = useRef(index);
   const finishRef = useRef<(target: number) => void>(() => {});
@@ -85,6 +92,10 @@ export function TabDrop({
   const crossSize = useSharedValue(0);
   const indexSV = useSharedValue(index);
   const still = useSharedValue(reduceMotion);
+
+  useEffect(() => {
+    if (index >= 0) lastIndex = index;
+  }, [index]);
 
   useEffect(() => {
     still.value = reduceMotion;
@@ -192,6 +203,15 @@ export function TabDrop({
     if (!next.slice(0, count).every((n) => typeof n === "number")) return;
     if (!placed.current) {
       placed.current = true;
+      const from = startFrom.current;
+      const fromPos = from >= 0 && from !== index && from < count ? next[from] : undefined;
+      if (typeof fromPos === "number" && !reduceMotion) {
+        // Start where the drop was on the previous screen and flow to this tab.
+        pos.value = fromPos;
+        prev.value = fromPos;
+        runOnUI(springTo)(index, false);
+        return;
+      }
       pos.value = next[index];
       prev.value = next[index];
       return;
@@ -274,6 +294,26 @@ export function TabDrop({
       springTo(dropNearestCenter(at, centers.value), moved.value === 1);
     });
 
+  const lensStyle = useAnimatedStyle(() => {
+    const rest = alongRest.value;
+    const thick = crossSize.value * DROP_BULGE;
+    const dropW = vertical ? thick : rest;
+    const dropH = vertical ? rest : thick;
+    const px = vertical ? crossSize.value / 2 : pos.value;
+    const py = vertical ? pos.value : crossSize.value / 2;
+    const cx = barW.value / 2;
+    const cy = barH.value / 2;
+    return {
+      width: barW.value,
+      height: barH.value,
+      transform: [
+        { translateX: dropW / 2 - LENS * (px - cx) - cx },
+        { translateY: dropH / 2 - LENS * (py - cy) - cy },
+        { scale: LENS },
+      ],
+    };
+  });
+
   const dropStyle = useAnimatedStyle(() => {
     const rest = alongRest.value;
     const thick = crossSize.value * DROP_BULGE;
@@ -349,6 +389,17 @@ export function TabDrop({
               ]}
             >
               <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
+                {mirror ? (
+                  <>
+                    <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sand }]} />
+                    <Animated.View
+                      pointerEvents="none"
+                      style={[{ position: "absolute", left: 0, top: 0, flexDirection: vertical ? "column" : "row" }, lensStyle]}
+                    >
+                      {mirror}
+                    </Animated.View>
+                  </>
+                ) : null}
                 <DropGlass />
               </View>
             </Animated.View>

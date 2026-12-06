@@ -69,3 +69,4 @@ content/review/imports/cache/
 
 # build caches
 .cache/
+apps/mobile/biti-build/
