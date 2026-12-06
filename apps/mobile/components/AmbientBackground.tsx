@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { StyleSheet } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "@/components/svg";
 import { useA11y } from "@/lib/a11y";
@@ -8,7 +9,7 @@ import { useScheme } from "@/lib/theme";
  * Static and not scrolled. `boost` doubles the glow for the lesson-complete screen.
  * Increase Contrast keeps the surface flat.
  */
-export function AmbientBackground({ boost = false }: { boost?: boolean }) {
+export const AmbientBackground = memo(function AmbientBackground({ boost = false }: { boost?: boolean }) {
   const dark = useScheme() === "dark";
   const { increaseContrast } = useA11y();
   if (increaseContrast) return null;
@@ -37,4 +38,4 @@ export function AmbientBackground({ boost = false }: { boost?: boolean }) {
       <Ellipse cx="100%" cy="82%" rx="70%" ry="30%" fill="url(#amb-c)" />
     </Svg>
   );
-}
+});

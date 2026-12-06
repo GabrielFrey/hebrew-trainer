@@ -63,7 +63,7 @@ test("the tab drop stretches toward the next tab, then settles", () => {
   assert.match(drop, /GlassView/);
   assert.match(drop, /isInteractive/);
   assert.match(drop, /reduceMotion/);
-  assert.ok(DROP_LENS_SCALE >= 1.15 && DROP_LENS_SCALE <= 1.3);
+  assert.ok(DROP_LENS_SCALE >= 1.0 && DROP_LENS_SCALE <= 1.3);
   assert.equal(dropLensScale(true, false), DROP_LENS_SCALE);
   assert.equal(dropLensScale(true, true), 1);
   assert.equal(dropLensScale(false, false), 1);

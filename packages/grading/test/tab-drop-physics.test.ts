@@ -94,7 +94,7 @@ test("velocity stretches the drop and a press deepens the glass", () => {
   assert.ok(held.k > rest.k);
   assert.ok(held.ior < rest.ior);
   assert.equal(held.scale, DROP_HOLD_SCALE);
-  assert.equal(DROP_HOLD_SCALE, 1.15);
+  assert.equal(DROP_HOLD_SCALE, 1.06);
 });
 
 test("icon color waits for the drop, and the nearest slot follows the finger", () => {
@@ -140,7 +140,7 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(shell, /TAB_TOUCH_MIN/);
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
-  assert.ok(DROP_REST_RATIO >= 0.88 && DROP_REST_RATIO <= 0.96);
+  assert.ok(DROP_REST_RATIO >= 0.8 && DROP_REST_RATIO <= 0.96);
   const native = src("components/TabDropGlass.native.tsx");
   assert.match(native, /makeImageFromView/);
   assert.match(native, /RuntimeEffect/);

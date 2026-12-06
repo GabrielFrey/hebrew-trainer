@@ -258,7 +258,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         <AmbientBackground />
         <View style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
-            <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
+            <GlassSurface testID="app-header" opaque style={{ borderRadius: 24 }}>
               <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 }}>
                 {brand}
                 {stats}
@@ -269,7 +269,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           {content}
         </View>
         <View style={{ width: 88, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), paddingEnd: 12, justifyContent: "center" }}>
-          <GlassSurface testID="tab-rail" clip={false} style={{ borderRadius: 32 }}>
+          <GlassSurface testID="tab-rail" opaque clip={false} style={{ borderRadius: 32 }}>
             {tabs(true)}
           </GlassSurface>
         </View>
@@ -315,7 +315,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
       <AmbientBackground />
       <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
-        <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
+        <GlassSurface testID="app-header" opaque style={{ borderRadius: 24 }}>
           <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 }}>
             {brand}
             {stats}
@@ -325,7 +325,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       <StorageBanner lang={lang} />
       {content}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET, right: TAB_BAR_INSET, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
-        <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 32 }}>
+        <GlassSurface testID="tab-bar" opaque clip={false} style={{ borderRadius: 32 }}>
           {tabs(false)}
         </GlassSurface>
       </Animated.View>
