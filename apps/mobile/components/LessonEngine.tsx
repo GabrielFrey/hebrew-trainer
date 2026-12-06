@@ -242,9 +242,13 @@ export function LessonEngine({
               borderColor: sheetOk ? palette.correct : palette.incorrect,
             }}
           >
-            <BitiReaction correct={Boolean(sheetOk)} lang={lang} size={88} />
-            <Text style={{ color: glass.onSheet, fontSize: 20, fontWeight: "700" }}>{sheetOk ? t(lang, "engine.correct") : t(lang, "engine.incorrect")}</Text>
-            {state.lastBonus > 0 ? <Text style={{ color: glass.onSheet, fontWeight: "700" }}>{t(lang, "engine.bonus", { xp: state.lastBonus })}</Text> : null}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <BitiReaction correct={Boolean(sheetOk)} lang={lang} size={56} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: glass.onSheet, fontSize: 20, fontWeight: "700" }}>{sheetOk ? t(lang, "engine.correct") : t(lang, "engine.incorrect")}</Text>
+                {state.lastBonus > 0 ? <Text style={{ color: glass.onSheet, fontWeight: "700" }}>{t(lang, "engine.bonus", { xp: state.lastBonus })}</Text> : null}
+              </View>
+            </View>
             {!sheetOk && expected ? (
               <HebrewText pointed={expected} showNiqqud style={{ fontSize: 22, color: glass.onSheet, writingDirection: "rtl" }}>
                 {expected}
@@ -269,7 +273,15 @@ export function LessonEngine({
                 ))}
               </View>
             ) : null}
-            <SecondaryButton testID="engine-continue" label={t(lang, "engine.continue")} onPress={() => void continueOn()} />
+            <Pressable
+              testID="engine-continue"
+              accessibilityRole="button"
+              accessibilityLabel={t(lang, "engine.continue")}
+              onPress={() => void continueOn()}
+              style={{ minHeight: 52, borderRadius: 26, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 4 }}
+            >
+              <Text style={{ color: "#111827", fontSize: 17, fontWeight: "700" }}>{t(lang, "engine.continue")}</Text>
+            </Pressable>
           </View>
         ) : null}
       </View>
