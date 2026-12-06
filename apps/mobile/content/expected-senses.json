@@ -46,7 +46,7 @@
       "he": "של",
       "rank": 10,
       "en": "of",
-      "ru": "принадлежащий",
+      "ru": "чей; принадлежащий (кому-то)",
       "sense_source": "kaikki_first",
       "example_en": "Whose guitar is this?"
     },
@@ -278,7 +278,7 @@
       "he": "כאן",
       "rank": 34,
       "en": "Here, this place",
-      "ru": "это место",
+      "ru": "здесь",
       "sense_source": "kaikki_first",
       "example_en": "Everything is expensive here."
     },
@@ -438,7 +438,7 @@
       "he": "מי",
       "rank": 57,
       "en": "who, what person or persons",
-      "ru": "кто, какое лицо",
+      "ru": "кто",
       "sense_source": "kaikki_first",
       "example_en": "Who is that man?"
     },
@@ -558,7 +558,7 @@
       "he": "זו",
       "rank": 73,
       "en": "This",
-      "ru": "этот",
+      "ru": "эта, это",
       "sense_source": "kaikki_first",
       "example_en": "Is it a recent picture?"
     },
@@ -742,7 +742,7 @@
       "he": "אתם",
       "rank": 95,
       "en": "You, y'all, you guys",
-      "ru": "ты, вы все",
+      "ru": "вы",
       "sense_source": "kaikki_first",
       "example_en": "Where are you going?"
     },
@@ -790,7 +790,7 @@
       "he": "אלוהי",
       "rank": 99,
       "en": "a god",
-      "ru": "бог",
+      "ru": "бог (сопряжённая форма), божественный",
       "sense_source": "kaikki_first",
       "example_en": "You are blessed, oh Lord, our God and God of our fathers, God of Abraham, God of Isaac and God of Jacob."
     },
@@ -830,7 +830,7 @@
       "he": "לעזאזל",
       "rank": 106,
       "en": "Damn!, Hell!",
-      "ru": "Чёрт!, Ад!",
+      "ru": "Чёрт!, к чёрту!",
       "sense_source": "kaikki_first",
       "example_en": "They simply need to find a scapegoat."
     },
@@ -1126,7 +1126,7 @@
       "he": "בוטח",
       "rank": 154,
       "en": "trust",
-      "ru": "доверяю",
+      "ru": "доверять, полагаться",
       "sense_source": "opus",
       "example_en": "I trust him."
     },
@@ -1166,7 +1166,7 @@
       "he": "רואה",
       "rank": 160,
       "en": "see",
-      "ru": "вижу",
+      "ru": "видеть, видит",
       "sense_source": "opus",
       "example_en": "It's a thing which you use when you watch films."
     },
@@ -1238,7 +1238,7 @@
       "he": "איזה",
       "rank": 170,
       "en": "What, which; used in forming questions",
-      "ru": "что, который; для вопросов",
+      "ru": "какой, который",
       "sense_source": "kaikki_first",
       "example_en": "What a long cucumber!"
     },
@@ -1246,7 +1246,7 @@
       "he": "טובה",
       "rank": 176,
       "en": "good",
-      "ru": "хороший",
+      "ru": "хорошая",
       "sense_source": "opus",
       "example_en": "It's a good question."
     },
@@ -1342,7 +1342,7 @@
       "he": "כלום",
       "rank": 192,
       "en": "anything",
-      "ru": "что угодно",
+      "ru": "ничего; что-нибудь",
       "sense_source": "kaikki_first",
       "example_en": "There's no hurry."
     },
