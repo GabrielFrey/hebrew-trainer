@@ -5,12 +5,13 @@
 
 /**
  * Share of one measured tab the pill covers at rest.
- * Snug around that tab's icon and label (about 60–70%), never the neighbor.
+ * Wide enough for the icon and the full label (a 60% slice is a circle and clips the word)
+ * and still shorter than the slot, so it does not cover the next icon.
  */
-export const DROP_REST_RATIO = 0.66;
+export const DROP_REST_RATIO = 0.98;
 
-/** Pill thickness as a share of the bar. Stays inside the bar instead of bulging over it. */
-export const DROP_HEIGHT_RATIO = 0.75;
+/** Pill thickness as a share of the bar. Tall enough for icon + label, still inside the bar. */
+export const DROP_HEIGHT_RATIO = 0.9;
 
 /** Active icon and label drawn above the glass, relative to the resting tab glyph. */
 export const DROP_FACE_SCALE = 1.12;

@@ -214,7 +214,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     // The glyph on the pill is the active tint at full opacity, a little larger than the tab under it.
     const color = active ? palette.indigo : palette.inkSoft;
     const icon = face ? Math.round(24 * DROP_FACE_SCALE) : 24;
-    const font = face ? Math.round(11 * DROP_FACE_SCALE) : 11;
+    // The label stays at the bar size so the whole word fits in the capsule. The icon carries the 1.12 scale.
+    const font = 11;
     return (
       <>
         <View>
@@ -227,7 +228,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
             numberOfLines={1}
             adjustsFontSizeToFit={face}
             minimumFontScale={face ? 0.55 : undefined}
-            style={{ fontSize: font, lineHeight: face ? font + 1 : 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: face ? "100%" : undefined }}
+            style={{ fontSize: font, lineHeight: 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: face ? "100%" : undefined }}
           >
             {t(lang, tab.label)}
           </Text>

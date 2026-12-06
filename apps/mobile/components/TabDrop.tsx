@@ -335,8 +335,8 @@ export function TabDrop({
     const thick = cross * DROP_HEIGHT_RATIO;
     const g = pressGlass(press.value);
     const deform = dropDeform(rest, thick, vel.value);
-    const alongCap = slot > 0 ? slot / Math.max(rest, 1) : 1;
-    const alongScale = rest > 0 ? Math.min(alongCap, (deform.along / rest) * g.scale * stretch.value) : 1;
+    // Rest width stays under one tab. A fast drag may stretch to 1.5×, then springs back.
+    const alongScale = rest > 0 ? Math.min(1.5, (deform.along / rest) * g.scale * stretch.value) : 1;
     const crossCap = thick > 0 ? cross / thick : 1;
     const crossScale = thick > 0 ? Math.min(crossCap, (deform.cross / thick) * g.scale) : 1;
     const extra = Math.max(0, rest * alongScale - rest);
@@ -502,7 +502,7 @@ function DropGlass() {
   if (liquid) {
     return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
   }
-  return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999 }]} />;
+    return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 18 }]} />;
 }
 
 const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
@@ -510,20 +510,20 @@ const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom:
 const styles = StyleSheet.create({
   drop: {
     position: "absolute",
-    borderRadius: 999,
+    borderRadius: 18,
     shadowColor: "#000",
     shadowOpacity: 0.16,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
-  clip: { flex: 1, borderRadius: 999, overflow: "hidden" },
+  clip: { flex: 1, borderRadius: 18, overflow: "hidden" },
   faces: { ...fill, alignItems: "center", justifyContent: "center", zIndex: 2 },
-  face: { ...fill, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, zIndex: 2 },
+  face: { ...fill, alignItems: "center", justifyContent: "center", paddingHorizontal: 2, zIndex: 2 },
   // 1px inner highlight, ~25% white, stronger on the top and sides than the bottom edge.
   rim: {
     ...fill,
-    borderRadius: 999,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.26)",
     borderBottomColor: "rgba(255,255,255,0.10)",

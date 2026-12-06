@@ -149,8 +149,8 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(shell, /TAB_TOUCH_MIN/);
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
-  assert.ok(DROP_REST_RATIO >= 0.6 && DROP_REST_RATIO <= 0.7);
-  assert.equal(DROP_HEIGHT_RATIO, 0.75);
+  assert.ok(DROP_REST_RATIO >= 0.88 && DROP_REST_RATIO < 1);
+  assert.ok(DROP_HEIGHT_RATIO >= 0.8 && DROP_HEIGHT_RATIO < 1);
   assert.ok(DROP_FACE_SCALE >= 1.1 && DROP_FACE_SCALE <= 1.15);
   assert.equal(dropCoversSlot(100, 100, 60), true);
   assert.equal(dropCoversSlot(140, 100, 60), false);
