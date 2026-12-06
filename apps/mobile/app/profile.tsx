@@ -133,6 +133,24 @@ function ProfileInner() {
             ))}
           </View>
         </View>
+        <View testID="profile-theme" accessibilityRole="radiogroup" style={{ gap: 8 }}>
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.theme")}</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {(["system", "light", "dark"] as const).map((option) => (
+              <Chip
+                key={option}
+                testID={`profile-theme-${option}`}
+                accessibilityRole="radio"
+                on={prefs.theme === option}
+                label={t(lang, option === "system" ? "profile.themeSystem" : option === "light" ? "profile.themeLight" : "profile.themeDark")}
+                height={44}
+                fontSize={15}
+                flex={1}
+                onPress={() => void setPrefs({ theme: option })}
+              />
+            ))}
+          </View>
+        </View>
         <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
           {[1, 2, 3].map((n) => (

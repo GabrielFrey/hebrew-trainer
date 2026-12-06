@@ -1,7 +1,9 @@
 import { NotoSansHebrew_400Regular, NotoSansHebrew_700Bold, useFonts } from "@expo-google-fonts/noto-sans-hebrew";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { I18nManager, Pressable, Text, View } from "react-native";
+import { useEffect } from "react";
+import { Appearance, I18nManager, Pressable, Text, View } from "react-native";
+import { usePrefs } from "@/lib/prefs";
 import { BitiMascot } from "@/components/BitiMascot";
 import { deviceUiLang } from "@/lib/device-lang";
 import { t } from "@/lib/i18n";
@@ -54,6 +56,11 @@ function StackNav() {
 export default function Layout() {
   const scheme = useScheme();
   const palette = usePalette();
+  const { theme } = usePrefs();
+  // Keyboard, alerts and sheets follow the in-app choice too.
+  useEffect(() => {
+    Appearance.setColorScheme?.(theme === "system" ? "unspecified" : theme);
+  }, [theme]);
   const [loaded] = useFonts({ NotoSansHebrew_400Regular, NotoSansHebrew_700Bold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: palette.sand }} />;
   return (

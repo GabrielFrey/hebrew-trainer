@@ -159,7 +159,9 @@ test("placement accepts Latin answers when the learner chose Latin", () => {
 });
 
 test("answer-mode preference parses defensively", () => {
-  assert.deepEqual(parsePrefs(null), { answerMode: null, translit: true, niqqud: true, reminderAsked: false, reminderHour: null, reminderMinute: 0 });
+  assert.deepEqual(parsePrefs(null), { answerMode: null, translit: true, niqqud: true, reminderAsked: false, reminderHour: null, reminderMinute: 0, theme: "system" });
+  assert.equal(parsePrefs('{"theme":"dark"}').theme, "dark");
+  assert.equal(parsePrefs('{"theme":"neon"}').theme, "system");
   assert.equal(parsePrefs('{"answerMode":"latin"}').answerMode, "latin");
   assert.equal(parsePrefs('{"answerMode":"klingon"}').answerMode, null);
   assert.equal(parsePrefs("not json").answerMode, null);

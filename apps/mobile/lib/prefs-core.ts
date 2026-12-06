@@ -1,5 +1,6 @@
 /** Pure part of the preference store (no React Native imports) so it can run under node:test. */
 export type AnswerMode = "he" | "latin";
+export type ThemePref = "system" | "light" | "dark";
 export type Prefs = {
   /** null until the learner has picked; typing exercises then use Hebrew and show a hint. */
   answerMode: AnswerMode | null;
@@ -10,6 +11,8 @@ export type Prefs = {
   /** null while the daily reminder is off. */
   reminderHour: number | null;
   reminderMinute: number;
+  /** Colour scheme: follow the system or force light or dark. */
+  theme: ThemePref;
 };
 
 export const DEFAULTS: Prefs = {
@@ -19,6 +22,7 @@ export const DEFAULTS: Prefs = {
   reminderAsked: false,
   reminderHour: null,
   reminderMinute: 0,
+  theme: "system",
 };
 
 function clockHour(value: unknown): number | null {
@@ -40,6 +44,7 @@ export function parsePrefs(raw: string | null): Prefs {
       reminderAsked: p.reminderAsked === true,
       reminderHour: clockHour(p.reminderHour),
       reminderMinute: clockMinute(p.reminderMinute),
+      theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
     };
   } catch {
     return DEFAULTS;

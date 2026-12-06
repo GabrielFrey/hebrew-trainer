@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { DEFAULTS, parsePrefs, type AnswerMode, type Prefs } from "./prefs-core";
+import { DEFAULTS, parsePrefs, type AnswerMode, type Prefs, type ThemePref } from "./prefs-core";
 import { kvGet, kvSet } from "./storage";
 import { noteLocalWrite } from "./sync-schedule";
 
-export type { AnswerMode, Prefs };
+export type { AnswerMode, Prefs, ThemePref };
 
 /**
  * Learner preferences that outlive a session: how typed answers are entered and which reading aids

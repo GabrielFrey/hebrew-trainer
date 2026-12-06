@@ -1,11 +1,15 @@
 import { useColorScheme } from "react-native";
 import { color, glass, radius, space, type GlassTokens } from "@biti/design-tokens";
 import { useA11y } from "./a11y";
+import { usePrefs } from "./prefs";
 
 export type Palette = (typeof color)["light"] | (typeof color)["dark"] | (typeof color)["lightContrast"] | (typeof color)["darkContrast"];
 
+/** The learner's choice (Profile) wins; "system" follows the device. */
 export function useScheme(): "light" | "dark" {
-  return useColorScheme() === "dark" ? "dark" : "light";
+  const system = useColorScheme() === "dark" ? "dark" : "light";
+  const { theme } = usePrefs();
+  return theme === "light" || theme === "dark" ? theme : system;
 }
 
 /** Light/dark from the system. Increase Contrast swaps in the flat black/white surfaces. */
