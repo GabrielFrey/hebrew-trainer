@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { DailyGoal } from "@/components/DailyGoal";
 import { LearningPath } from "@/components/LearningPath";
 import { ScreenTitle } from "@/components/ScreenTitle";
@@ -40,29 +40,40 @@ function LearnInner() {
   const [streak, setStreak] = useState(0);
   const [hint, setHint] = useState<PathResponse["hint"]>(null);
 
-  useEffect(() => {
-    api<PathResponse>("/curriculum/path")
-      .then((d) => {
-        setDaily(d.daily || null);
-        setStreak(d.streak || 0);
-        setHint(d.hint || null);
-        setStages(d.stages || []);
-        setNodes(d.nodes);
-        setCurrentSlug(d.current_slug || null);
-        const now = new Date();
-        const prefs = getPrefs();
-        const dailyMinute = prefs.reminderHour == null ? null : prefs.reminderHour * 60 + prefs.reminderMinute;
-        void considerStreakNudge({
-          studiedToday: (d.daily?.lessons ?? 0) > 0,
-          minutesNow: now.getHours() * 60 + now.getMinutes(),
-          nudgeAtMinutes: 19 * 60,
-          dailyMinute,
-          title: t(lang, "reminders.title"),
-          body: t(lang, "reminders.body"),
-        });
-      })
-      .catch((e) => setError(String(e.message)));
-  }, [lang]);
+  // Refetch every time the screen regains focus: finishing a lesson pops back here without a remount.
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      api<PathResponse>("/curriculum/path")
+        .then((d) => {
+          if (!live) return;
+          setDaily(d.daily || null);
+          setStreak(d.streak || 0);
+          setHint(d.hint || null);
+          setStages(d.stages || []);
+          setNodes(d.nodes);
+          setCurrentSlug(d.current_slug || null);
+          const now = new Date();
+          const prefs = getPrefs();
+          const dailyMinute =
+            prefs.reminderHour == null
+              ? null
+              : prefs.reminderHour * 60 + prefs.reminderMinute;
+          void considerStreakNudge({
+            studiedToday: (d.daily?.lessons ?? 0) > 0,
+            minutesNow: now.getHours() * 60 + now.getMinutes(),
+            nudgeAtMinutes: 19 * 60,
+            dailyMinute,
+            title: t(lang, "reminders.title"),
+            body: t(lang, "reminders.body"),
+          });
+        })
+        .catch((e) => live && setError(String(e.message)));
+      return () => {
+        live = false;
+      };
+    }, [lang]),
+  );
 
   if (error) {
     return (
@@ -74,7 +85,11 @@ function LearnInner() {
           testID="learn-retry"
           onPress={() => {
             setError(null);
-            api<{ stages?: PathStage[]; nodes: PathNode[]; current_slug?: string }>("/curriculum/path")
+            api<{
+              stages?: PathStage[];
+              nodes: PathNode[];
+              current_slug?: string;
+            }>("/curriculum/path")
               .then((d) => {
                 setStages(d.stages || []);
                 setNodes(d.nodes);
@@ -83,35 +98,86 @@ function LearnInner() {
               .catch((e) => setError(String(e.message)));
           }}
         >
-          <Text style={{ color: palette.indigo, fontWeight: "600" }}>{t(lang, "onboarding.retry")}</Text>
+          <Text style={{ color: palette.indigo, fontWeight: "600" }}>
+            {t(lang, "onboarding.retry")}
+          </Text>
         </Pressable>
       </View>
     );
   }
-  if (!nodes.length && !stages.length) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
+  if (!nodes.length && !stages.length)
+    return (
+      <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>
+    );
 
   return (
     <View testID="learn-path" style={{ gap: 12 }}>
       <ScreenTitle>{t(lang, "nav.learn")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "path.intro")}</Text>
-      {daily ? <DailyGoal lang={lang} lessons={daily.lessons ?? 0} goal={daily.goal_lessons ?? 1} streak={streak} /> : null}
+      {daily ? (
+        <DailyGoal
+          lang={lang}
+          lessons={daily.lessons ?? 0}
+          goal={daily.goal_lessons ?? 1}
+          streak={streak}
+        />
+      ) : null}
       {hint ? (
-        <View testID={`adaptive-${hint.kind}`} style={{ backgroundColor: palette.paper, borderRadius: 20, padding: 14, gap: 10, borderWidth: 1, borderColor: palette.olive }}>
-          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 23 }}>{t(lang, hint.kind === "test_out" ? "path.hintTestOut" : "path.hintSlowDown")}</Text>
+        <View
+          testID={`adaptive-${hint.kind}`}
+          style={{
+            backgroundColor: palette.paper,
+            borderRadius: 20,
+            padding: 14,
+            gap: 10,
+            borderWidth: 1,
+            borderColor: palette.olive,
+          }}
+        >
+          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 23 }}>
+            {t(
+              lang,
+              hint.kind === "test_out"
+                ? "path.hintTestOut"
+                : "path.hintSlowDown",
+            )}
+          </Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
               if (hint.kind === "slow_down") return router.push("/review");
-              const stage = stages.find((s) => s.nodes.some((n) => n.slug === currentSlug) || s.checkpoint?.slug === currentSlug);
-              if (stage?.checkpoint?.status !== "planned" && stage?.checkpoint?.slug) router.push(`/learn/${stage.checkpoint.slug}`);
+              const stage = stages.find(
+                (s) =>
+                  s.nodes.some((n) => n.slug === currentSlug) ||
+                  s.checkpoint?.slug === currentSlug,
+              );
+              if (
+                stage?.checkpoint?.status !== "planned" &&
+                stage?.checkpoint?.slug
+              )
+                router.push(`/learn/${stage.checkpoint.slug}`);
             }}
-            style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 18, borderRadius: 999, backgroundColor: palette.olive }}
+            style={{
+              alignSelf: "flex-start",
+              minHeight: 44,
+              justifyContent: "center",
+              paddingHorizontal: 18,
+              borderRadius: 999,
+              backgroundColor: palette.olive,
+            }}
           >
-            <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, hint.kind === "test_out" ? "path.takeTest" : "path.goReview")}</Text>
+            <Text style={{ color: palette.paper, fontWeight: "700" }}>
+              {t(
+                lang,
+                hint.kind === "test_out" ? "path.takeTest" : "path.goReview",
+              )}
+            </Text>
           </Pressable>
         </View>
       ) : null}
-      {stages.length ? <LearningPath stages={stages} currentSlug={currentSlug} lang={lang} /> : null}
+      {stages.length ? (
+        <LearningPath stages={stages} currentSlug={currentSlug} lang={lang} />
+      ) : null}
     </View>
   );
 }
