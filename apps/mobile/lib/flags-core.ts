@@ -13,6 +13,7 @@ export const FLAG_DOCS = {
   lessonReviews: "Mix up to two due review words into each lesson as optional extra questions.",
   lessonEngineV2: "Play lessons as 14–20 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
   synthSample: "Read the sample answer of a picture-description step aloud with the device voice (expo-speech, he-IL). Only that sample; words and sentences still play only bundled human recordings. Off: no speaker on the sample unless a recording exists.",
+  progressSync: "Copy XP, lessons, streak and review cards to Supabase (anonymous sign-in, optional email code). Needs the EXPO_PUBLIC_SUPABASE_* variables. Off: progress stays on the device and nothing runs in the background.",
 } as const;
 
 export type Flag = keyof typeof FLAG_DOCS;
@@ -32,6 +33,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   lessonReviews: true,
   lessonEngineV2: true,
   synthSample: true,
+  progressSync: false,
 };
 
 export function parseFlags(env: string | undefined, defaults: Record<Flag, boolean> = DEFAULTS): Record<Flag, boolean> {

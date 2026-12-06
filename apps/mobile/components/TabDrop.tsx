@@ -206,6 +206,10 @@ export function TabDrop({
 
   const markOwned = () => {
     owned.current = 1;
+    // A gesture that never reports its end must not leave the bar locked.
+    setTimeout(() => {
+      if (owned.current === 1) owned.current = 0;
+    }, 700);
   };
   const clearOwnedLater = () => {
     owned.current = 2;

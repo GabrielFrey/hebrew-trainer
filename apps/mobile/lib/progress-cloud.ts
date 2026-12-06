@@ -3,6 +3,7 @@
  * The cloud session is stored apart from the lesson session so a demo login cannot replace it.
  */
 import { Platform } from "react-native";
+import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
 import { validEmail, type CloudSession } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
@@ -59,7 +60,7 @@ function env(): Record<string, string | undefined> {
 export function cloudSyncAvailable(): boolean {
   const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || "").trim();
   const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
-  return Boolean(url.startsWith("https://") && key);
+  return Boolean(flag("progressSync") && url.startsWith("https://") && key);
 }
 
 async function parseJson<T>(raw: string | null): Promise<T | null> {
