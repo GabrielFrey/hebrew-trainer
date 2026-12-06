@@ -54,7 +54,7 @@
     ],
     "ios": {
       "bundleIdentifier": "app.biti.hebrew",
-      "buildNumber": "19",
+      "buildNumber": "20",
       "supportsTablet": true,
       "privacyManifests": {
         "NSPrivacyTracking": false,
