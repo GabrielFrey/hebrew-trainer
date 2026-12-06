@@ -66,6 +66,9 @@ function activeTab(path: string): NavKey | null {
  * App frame. Phone: compact header + bottom tab bar. Wide (iPad): side navigation, content centred.
  * `focused` (lessons): no navigation at all, the screen owns its own close button and progress.
  */
+/** Last tab the learner pressed; a delayed fallback only acts for the latest press. */
+let lastPressed = -1;
+
 export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
   const palette = usePalette();
   const scheme = useScheme();
@@ -78,6 +81,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const [paint, setPaint] = useState(routeIndex);
   const flying = useRef(false);
   const selectRef = useRef<(index: number) => void>(() => {});
+  const routeRef = useRef(-1);
+  routeRef.current = routeIndex;
   const router = useRouter();
   const wide = useWide();
   const posture = useFoldPosture();
@@ -121,6 +126,18 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
+  /**
+   * The drop animates to the tab and then navigates. If that never completes (a gesture or shader failure on a
+   * device), the tab is opened directly after a short wait so the bar always works.
+   */
+  const pressTab = (i: number) => {
+    lastPressed = i;
+    selectRef.current(i);
+    const tab = TABS[i];
+    setTimeout(() => {
+      if (lastPressed === i && tab && routeRef.current !== i) go(tab.href);
+    }, 900);
+  };
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
   const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : bottomInset + 96;
 
@@ -210,7 +227,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           accessibilityRole="tab"
           accessibilityState={{ selected: routeIndex === i }}
           accessibilityLabel={t(lang, tab.label)}
-          onPress={copy ? undefined : () => selectRef.current(i)}
+          onPress={copy ? undefined : () => pressTab(i)}
           style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
         >
           <View>
