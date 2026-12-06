@@ -416,6 +416,8 @@ export const he = {
     feminine: "נקבה",
     done: "השיעור הושלם",
     accuracy: "{pct}% בניסיון הראשון",
+    notPassed: "עדיין לא עברת",
+    needPass: "יש להגיע ל־{need}% כדי לפתוח את השיעור הבא",
     finish: "המשך",
     typePrompt: "כתבו בעברית: «{gloss}»",
     letterHint: { one: "אות {count}", few: "{count} אותיות", many: "{count} אותיות", other: "{count} אותיות" },

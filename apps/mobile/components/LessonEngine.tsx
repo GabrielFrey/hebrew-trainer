@@ -298,8 +298,9 @@ export function LessonEngine({
         <AmbientBackground boost />
         <View style={{ gap: 16, padding: 24, alignItems: "center" }}>
           <AnimatedBiti size={96} mood="happy" lang={lang} state="cheer" />
-          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, "engine.done")}</Text>
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, done.passed === false ? "engine.notPassed" : "engine.done")}</Text>
           <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
+          {done.passed === false ? <Text testID="engine-need-pass" style={{ color: palette.inkSoft, fontSize: 16, textAlign: "center" }}>{t(lang, "engine.needPass", { need: 80 })}</Text> : null}
           {done.xp_awarded > 0 ? (
             <Pill icon="⭐" value={t(lang, "engine.bonus", { xp: done.xp_awarded })} color={palette.gold} />
           ) : (

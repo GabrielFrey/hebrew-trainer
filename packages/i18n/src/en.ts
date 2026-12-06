@@ -416,6 +416,8 @@ export const en = {
     feminine: "Feminine",
     done: "Lesson complete",
     accuracy: "{pct}% on the first try",
+    notPassed: "Not passed yet",
+    needPass: "Reach {need}% to open the next lesson",
     finish: "Continue",
     typePrompt: "Write in Hebrew: «{gloss}»",
     letterHint: { one: "{count} letter", few: "{count} letters", many: "{count} letters", other: "{count} letters" },

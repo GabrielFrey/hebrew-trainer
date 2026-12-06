@@ -416,6 +416,8 @@ export const ru = {
     feminine: "Женский род",
     done: "Урок пройден",
     accuracy: "{pct}% с первой попытки",
+    notPassed: "Пока не пройден",
+    needPass: "Наберите {need}%, чтобы открыть следующий урок",
     finish: "Дальше",
     typePrompt: "Напишите на иврите: «{gloss}»",
     letterHint: { one: "{count} буква", few: "{count} буквы", many: "{count} букв", other: "{count} букв" },

@@ -416,6 +416,8 @@ export const uk = {
     feminine: "Жіночий рід",
     done: "Урок пройдено",
     accuracy: "{pct}% з першої спроби",
+    notPassed: "Ще не складено",
+    needPass: "Наберіть {need}%, щоб відкрити наступний урок",
     finish: "Далі",
     typePrompt: "Напишіть івритом: «{gloss}»",
     letterHint: { one: "{count} літера", few: "{count} літери", many: "{count} літер", other: "{count} літер" },
