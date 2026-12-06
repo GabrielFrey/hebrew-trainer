@@ -142,6 +142,7 @@ export function GlassSurface({
   testID,
   clip = true,
   variant = "chrome",
+  opaque = false,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -149,6 +150,8 @@ export function GlassSurface({
   /** False lets a child, such as the tab lens, paint outside the surface. */
   clip?: boolean;
   variant?: GlassVariant;
+  /** Solid base under the gradients, for chrome that sits over scrolling content (header, tab bar). */
+  opaque?: boolean;
 }) {
   const palette = usePalette();
   const g = useGlassTokens();
@@ -167,7 +170,19 @@ export function GlassSurface({
     );
   }
 
-  const fill = variant === "chrome" ? g.chromeFill : g.cardFill;
+  const border = scheme === "dark" ? "rgba(255, 255, 255, 0.15)" : "rgba(16, 25, 42, 0.10)";
+  if (variant === "content" && !NATIVE_GLASS) {
+    // Cards repeat dozens of times in a list: no SVG, no onLayout state and no shadow, only a fill, one sheen and a hairline.
+    const sheen = scheme === "dark" ? 1 : 0.7;
+    return (
+      <View testID={testID} style={[{ borderRadius: radius, backgroundColor: opaque ? g.solid : g.cardFill, borderWidth: 1, borderColor: border, borderTopColor: rgba(g.light, scheme === "dark" ? 0.28 : 0.9) }, clip ? styles.clip : styles.open, style]}>
+        <LinearGradient pointerEvents="none" colors={[rgba(g.light, 0.1 * sheen), rgba(g.light, 0)]} locations={[0, 0.4]} style={StyleSheet.absoluteFill} />
+        {children}
+      </View>
+    );
+  }
+
+  const fill = opaque ? g.solid : variant === "chrome" ? g.chromeFill : g.cardFill;
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setSize((prev) => (Math.abs(prev.width - width) < 1 && Math.abs(prev.height - height) < 1 ? prev : { width, height }));
@@ -176,7 +191,6 @@ export function GlassSurface({
     Platform.OS === "android"
       ? { elevation: 8, shadowColor: "#000000" }
       : { shadowColor: "#000000", shadowOffset: { width: 0, height: 10 }, shadowOpacity: g.shadowOpacity, shadowRadius: 28 };
-  const border = scheme === "dark" ? "rgba(255, 255, 255, 0.15)" : "rgba(16, 25, 42, 0.10)";
   const sideColors =
     Platform.OS === "android"
       ? { borderColor: border }

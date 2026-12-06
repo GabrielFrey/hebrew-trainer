@@ -4,10 +4,10 @@
  */
 
 /** Share of each tab the drop covers at rest. Wide enough to read as the tab, with a gap on either side. */
-export const DROP_REST_RATIO = 0.9;
+export const DROP_REST_RATIO = 0.84;
 
 /** The drop stands taller than the bar so the two glass shapes weld along a meniscus. */
-export const DROP_BULGE = 1.22;
+export const DROP_BULGE = 1.08;
 
 /** Phone bar inset from each screen edge. The pill is shorter than a full-bleed bar. */
 export const TAB_BAR_INSET = 36;
@@ -24,7 +24,7 @@ export const DROP_LEAD = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mas
 export const DROP_TRAIL = { damping: 16, stiffness: 170, mass: 1 };
 
 /** Pressed size of the drop itself. The bar behind it does not scale. */
-export const DROP_HOLD_SCALE = 1.15;
+export const DROP_HOLD_SCALE = 1.06;
 export const DROP_LENS_SCALE = DROP_HOLD_SCALE;
 
 /** Magnification of the tab row sampled under the lens. */
