@@ -1,7 +1,7 @@
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
-import { PixelRatio, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
@@ -13,7 +13,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { TabDropGlass } from "@/components/TabDropGlass";
 import { useA11y } from "@/lib/a11y";
 import { glassBackend } from "@/lib/glass";
 import {
@@ -65,7 +64,6 @@ export function TabDrop({
 }) {
   const vertical = axis === "vertical";
   const [bar, setBar] = useState({ width: 0, height: 0 });
-  const [shaderReady, setShaderReady] = useState(false);
   const rowRef = useRef<ComponentRef<typeof View> | null>(null);
   const placed = useRef(false);
   const owned = useRef(0);
@@ -288,23 +286,6 @@ export function TabDrop({
     };
   });
 
-  const glassProps = {
-    rowRef,
-    pos,
-    vel,
-    press,
-    stretch,
-    alongRest,
-    crossSize,
-    vertical,
-    barWidth: bar.width,
-    barHeight: bar.height,
-    pixelRatio: PixelRatio.get(),
-    stamp,
-    mirror,
-    onReady: setShaderReady,
-  };
-
   return (
     <View style={{ paddingHorizontal: 2, paddingVertical: 2, minHeight: vertical ? 280 : undefined }}>
       <GestureDetector gesture={pan}>
@@ -354,19 +335,11 @@ export function TabDrop({
                 dropStyle,
               ]}
             >
-              <View style={{ flex: 1, borderRadius: 999, overflow: "hidden", opacity: shaderReady ? 0 : 1 }}>
+              <View style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
                 <DropGlass />
-                {!reduceMotion ? <TabDropGlass variant="inline" {...glassProps} /> : null}
-                {!reduceMotion && !shaderReady ? (
-                  <>
-                    <View pointerEvents="none" style={styles.frost} />
-                    <View pointerEvents="none" style={styles.rim} />
-                  </>
-                ) : null}
               </View>
             </Animated.View>
           ) : null}
-          {!reduceMotion ? <TabDropGlass variant="overlay" {...glassProps} /> : null}
         </View>
       </GestureDetector>
     </View>
@@ -384,15 +357,3 @@ function DropGlass() {
   return <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: 1.5, borderRadius: 999 }]} />;
 }
 
-const styles = StyleSheet.create({
-  frost: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(255,255,255,0.16)" },
-  rim: {
-    position: "absolute",
-    top: 1,
-    left: 10,
-    right: 10,
-    height: 1,
-    borderRadius: 1,
-    backgroundColor: "rgba(255,255,255,0.9)",
-  },
-});

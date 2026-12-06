@@ -31,8 +31,8 @@ export function LiquidGlassCard(props: LiquidCardProps) {
   const { reduceTransparency, increaseContrast } = useA11y();
   if (reduceTransparency || increaseContrast) return <LiquidGlassPlain {...props} />;
   if (glassBackend() === "liquid") return <NativeLiquidCard {...props} />;
-  if (!liquidEffect()) return <LiquidGlassPlain {...props} />;
-  return <SkiaLiquidCard {...props} />;
+  // Only the system Liquid Glass is used as a material; everywhere else the plain card.
+  return <LiquidGlassPlain {...props} />;
 }
 
 function useDropStyle({ press, pulse, dragY }: LiquidCardProps) {
