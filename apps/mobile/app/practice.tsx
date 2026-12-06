@@ -1,3 +1,4 @@
+import { peekScreen, putScreen, screenKey } from "@/lib/screen-cache";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -35,14 +36,19 @@ export function formatWait(ms: number, lang: UiLang): string {
 }
 
 function PracticeInner() {
-  const { lang } = useAuth();
+  const { lang, user } = useAuth();
   const palette = usePalette();
-  const [data, setData] = useState<PracticeData | null>(null);
-  const [titles, setTitles] = useState<Record<string, Record<string, string>>>({});
+  const dataKey = screenKey(user?.id, "/practice");
+  const titlesKey = screenKey(user?.id, "/curriculum/path#titles");
+  const [data, setData] = useState<PracticeData | null>(() => peekScreen<PracticeData>(dataKey) ?? null);
+  const [titles, setTitles] = useState<Record<string, Record<string, string>>>(() => peekScreen<Record<string, Record<string, string>>>(titlesKey) ?? {});
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<PracticeData>("/practice")
-      .then(setData)
+      .then((d) => {
+        putScreen(dataKey, d);
+        setData(d);
+      })
       .catch(() => setError("unavailable"));
     api<{ stages: PathStage[] }>("/curriculum/path")
       .then((path) => {
@@ -52,10 +58,11 @@ function PracticeInner() {
             if (node) map[node.slug] = node.title;
           }
         }
+        putScreen(titlesKey, map);
         setTitles(map);
       })
       .catch(() => undefined);
-  }, []);
+  }, [dataKey, titlesKey]);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const max = data.max_hearts ?? 5;
@@ -71,7 +78,7 @@ function PracticeInner() {
         ) : null}
       </Card>
 
-      <Card testID="practice-hearts">
+      <Card testID="practice-hearts" tint="gold">
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }} accessibilityLabel={t(lang, "lesson.hearts", { n: data.hearts })}>
           {"♥".repeat(data.hearts)}
           <Text style={{ color: palette.line }}>{"♡".repeat(Math.max(0, max - data.hearts))}</Text>
@@ -83,7 +90,7 @@ function PracticeInner() {
       </Card>
 
       {data.weak_patterns?.length ? (
-        <Card testID="practice-patterns">
+        <Card testID="practice-patterns" tint="indigo">
           <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.patternsTitle")}</Text>
           {data.weak_patterns.map((p) => (
             <View key={p.pattern} style={{ flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "space-between" }}>

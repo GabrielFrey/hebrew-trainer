@@ -96,7 +96,7 @@ export function LearningPath({
 
   return (
     <View testID="path-trail" style={{ gap: 18 }}>
-      {layout.map(({ stage, items, height, trail }) => {
+      {layout.map(({ stage, items, height, trail }, stageIndex) => {
         const done = stage.progress.completed;
         const total = Math.max(1, stage.progress.published);
         const pct = Math.round((done / total) * 100);
@@ -105,7 +105,7 @@ export function LearningPath({
         const opener = stage.opens_after ? stages.find((row) => row.id === stage.opens_after) : undefined;
         return (
           <View key={stage.id} testID={`stage-${stage.id}`}>
-            <GlassSurface testID={`stage-header-${stage.id}`} variant="content" style={{ borderRadius: 24 }}>
+            <GlassSurface testID={`stage-header-${stage.id}`} variant="content" tint={stageIndex % 2 ? "indigo" : "mint"} style={{ borderRadius: 24 }}>
             <View style={{ padding: 16, gap: 4 }}>
               <Text style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase" }}>
                 {stage.section ? t(lang, "path.section") : stage.ulpan} · {stage.cefr}

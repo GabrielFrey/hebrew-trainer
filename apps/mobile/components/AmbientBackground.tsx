@@ -1,4 +1,6 @@
 import { memo } from "react";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useGlassTilt } from "@/lib/glass-motion";
 import { StyleSheet } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "@/components/svg";
 import { useA11y } from "@/lib/a11y";
@@ -12,12 +14,17 @@ import { useScheme } from "@/lib/theme";
 export const AmbientBackground = memo(function AmbientBackground({ boost = false }: { boost?: boolean }) {
   const dark = useScheme() === "dark";
   const { increaseContrast } = useA11y();
+  const tilt = useGlassTilt();
+  const drift = useAnimatedStyle(() => ({
+    transform: [{ translateX: tilt.x.value * -28 }, { translateY: tilt.y.value * -28 }, { scale: 1.14 }],
+  }));
   if (increaseContrast) return null;
   const k = boost ? 2 : 1;
-  const mint = dark ? 0.13 * k : 0.07 * k;
-  const blue = dark ? 0.12 * k : 0.07 * k;
-  const mint2 = dark ? 0.1 * k : 0.05 * k;
+  const mint = dark ? 0.2 * k : 0.1 * k;
+  const blue = dark ? 0.18 * k : 0.1 * k;
+  const mint2 = dark ? 0.15 * k : 0.08 * k;
   return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, drift]}>
     <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill} testID="ambient-background">
       <Defs>
         <RadialGradient id="amb-a" cx="50%" cy="50%" rx="50%" ry="50%">
@@ -37,5 +44,6 @@ export const AmbientBackground = memo(function AmbientBackground({ boost = false
       <Ellipse cx="0%" cy="44%" rx="60%" ry="30%" fill="url(#amb-b)" />
       <Ellipse cx="100%" cy="82%" rx="70%" ry="30%" fill="url(#amb-c)" />
     </Svg>
+    </Animated.View>
   );
 });

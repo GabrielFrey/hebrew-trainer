@@ -1,6 +1,8 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useState, type ReactNode } from "react";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useGlassTilt } from "@/lib/glass-motion";
 import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop, SvgLinearGradient } from "@/components/svg";
 import { useA11y } from "./a11y";
@@ -133,6 +135,32 @@ const GlassLayers = memo(function GlassLayers({ radius, variant, width, height }
 });
 
 /**
+ * Moving light for lifted cards: a bright band and a tinted band slide across the card as the phone
+ * tilts, like light on a wet drop. Only transforms and opacity change, all on the UI thread.
+ */
+const LiveLight = memo(function LiveLight({ dark, glowRgb, light }: { dark: boolean; glowRgb: string; light: string }) {
+  const tilt = useGlassTilt();
+  const band = useAnimatedStyle(() => ({
+    opacity: 0.5 + Math.min(1, Math.abs(tilt.x.value)) * 0.5,
+    transform: [{ translateX: tilt.x.value * 140 }, { translateY: tilt.y.value * 16 }, { rotate: "18deg" }],
+  }));
+  const tinted = useAnimatedStyle(() => ({
+    opacity: 0.3 + Math.min(1, Math.abs(tilt.y.value)) * 0.6,
+    transform: [{ translateX: tilt.x.value * -100 }, { translateY: tilt.y.value * -10 }, { rotate: "18deg" }],
+  }));
+  return (
+    <>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: -40, bottom: -40, left: "20%", width: "24%" }, band]}>
+        <LinearGradient colors={[rgba(light, 0), rgba(light, dark ? 0.22 : 0.6), rgba(light, 0)]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: -40, bottom: -40, left: "52%", width: "20%" }, tinted]}>
+        <LinearGradient colors={[`rgba(${glowRgb}, 0)`, `rgba(${glowRgb}, ${dark ? 0.3 : 0.22})`, `rgba(${glowRgb}, 0)`]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+    </>
+  );
+});
+
+/**
  * Glass surface. `chrome`: header, tab bar, small controls. `content`: cards, near-opaque so text stays AA.
  * Reduce Transparency and Increase Contrast switch to a flat surface with a hairline, as before.
  */
@@ -143,6 +171,8 @@ export function GlassSurface({
   clip = true,
   variant = "chrome",
   opaque = false,
+  lift = true,
+  tint = "mint",
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -152,6 +182,10 @@ export function GlassSurface({
   variant?: GlassVariant;
   /** Solid base under the gradients, for chrome that sits over scrolling content (header, tab bar). */
   opaque?: boolean;
+  /** Content cards float: coloured glow, droplet corners, reflections. Long lists pass false for a flat, cheap card. */
+  lift?: boolean;
+  /** Colour of the glow under a lifted card. */
+  tint?: "mint" | "indigo" | "gold";
 }) {
   const palette = usePalette();
   const g = useGlassTokens();
@@ -172,12 +206,33 @@ export function GlassSurface({
 
   const border = scheme === "dark" ? "rgba(255, 255, 255, 0.15)" : "rgba(16, 25, 42, 0.10)";
   if (variant === "content" && !NATIVE_GLASS) {
-    // Cards repeat dozens of times in a list: no SVG, no onLayout state and no shadow, only a fill, one sheen and a hairline.
-    const sheen = scheme === "dark" ? 1 : 0.7;
+    const dark = scheme === "dark";
+    const sheen = dark ? 1 : 0.7;
+    const glow = tint === "indigo" ? palette.indigo : tint === "gold" ? palette.gold : palette.olive;
+    const glowRgb = tint === "indigo" ? "147, 180, 248" : tint === "gold" ? "231, 199, 102" : "94, 234, 212";
+    // Droplet corners: two opposite corners are fuller than the other two, so tiles read as separate drops.
+    const corners = lift
+      ? { borderTopLeftRadius: radius + 6, borderBottomRightRadius: radius + 6, borderTopRightRadius: Math.max(10, radius - 4), borderBottomLeftRadius: Math.max(10, radius - 4) }
+      : { borderRadius: radius };
+    const lifted: ViewStyle = lift
+      ? Platform.OS === "android"
+        ? { elevation: 10, shadowColor: glow }
+        : { shadowColor: glow, shadowOpacity: dark ? 0.42 : 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }
+      : {};
     return (
-      <View testID={testID} style={[{ borderRadius: radius, backgroundColor: opaque ? g.solid : g.cardFill, borderWidth: 1, borderColor: border, borderTopColor: rgba(g.light, scheme === "dark" ? 0.28 : 0.9) }, clip ? styles.clip : styles.open, style]}>
-        <LinearGradient pointerEvents="none" colors={[rgba(g.light, 0.1 * sheen), rgba(g.light, 0)]} locations={[0, 0.4]} style={StyleSheet.absoluteFill} />
-        {children}
+      <View testID={testID} style={[{ backgroundColor: opaque ? g.solid : g.cardFill }, corners, lifted, style, corners]}>
+        <View style={[corners, clip ? styles.clip : styles.open, { borderWidth: 1, borderColor: border, borderTopColor: rgba(g.light, dark ? 0.5 : 0.95), borderLeftColor: rgba(g.light, dark ? 0.28 : 0.7) }]}>
+          <LinearGradient pointerEvents="none" colors={[rgba(g.light, (lift ? 0.2 : 0.1) * sheen), rgba(g.light, 0)]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 0.85 }} locations={[0, 0.55]} style={StyleSheet.absoluteFill} />
+          {lift ? (
+            <>
+              <LinearGradient pointerEvents="none" colors={[`rgba(${glowRgb}, 0)`, `rgba(${glowRgb}, ${dark ? 0.2 : 0.14})`]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" }} />
+              <View pointerEvents="none" style={{ position: "absolute", top: 0, left: radius, right: radius, height: 1, backgroundColor: rgba(g.light, dark ? 0.7 : 1) }} />
+              <LiveLight dark={dark} glowRgb={glowRgb} light={g.light} />
+              <View pointerEvents="none" style={{ position: "absolute", top: 6, left: radius * 0.6, width: radius * 1.6, height: 3, borderRadius: 2, backgroundColor: rgba(g.light, dark ? 0.22 : 0.6), transform: [{ rotate: "-8deg" }] }} />
+            </>
+          ) : null}
+          {children}
+        </View>
       </View>
     );
   }

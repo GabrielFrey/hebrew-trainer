@@ -9,6 +9,7 @@ import {
   DROP_HOLD_SCALE,
   DROP_MAX_ELEMENTS,
   DROP_REST_RATIO,
+  dragTarget,
   DROP_STIFFNESS,
   commitTabPress,
   IOR_B,
@@ -120,7 +121,7 @@ test("the sdf pose stretches along the spring velocity and keeps a convex rim", 
   const drop = calm[1];
   const center = sceneNormal(drop.cx, drop.cy, calm, 16);
   const rim = sceneNormal(drop.cx, drop.cy - drop.hy, calm, 16);
-  assert.ok(drop.hy > calm[0].hy, "the drop stands proud of the bar");
+  assert.ok(drop.hy < calm[0].hy, "the drop sits inside the bar, it does not tower over it");
   assert.ok(center.z > rim.z);
 });
 
@@ -141,15 +142,16 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(shell, /TAB_TOUCH_MIN/);
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
-  assert.ok(DROP_REST_RATIO >= 0.8 && DROP_REST_RATIO <= 0.96);
-  const native = src("components/TabDropGlass.native.tsx");
-  assert.match(native, /makeImageFromView/);
-  assert.match(native, /RuntimeEffect/);
-  assert.match(native, /useDerivedValue/);
-  assert.match(native, /pointerEvents="none"/);
-  assert.match(native, /opaque=\{false\}/);
-  assert.match(native, /tab drop shader failed to compile/);
-  assert.match(native, /tab drop snapshot was empty/);
+  assert.ok(DROP_REST_RATIO >= 0.7 && DROP_REST_RATIO <= 0.96);
+  // One vector lens on every platform: no raster snapshot, no blur.
+  for (const file of ["components/TabDropGlass.tsx", "components/TabDropGlass.native.tsx"]) {
+    assert.match(src(file), /TabDropLens/);
+  }
+  const lens = src("components/TabDropLens.tsx");
+  assert.match(lens, /DROP_MAGNIFY/);
+  assert.match(lens, /pointerEvents="none"/);
+  assert.equal(lens.includes("makeImageFromView"), false);
+  assert.match(src("components/Shell.tsx"), /mirror=\{!reduceMotion/);
 });
 
 test("a tab press navigates whether or not the glass shader is ready", () => {
@@ -167,7 +169,8 @@ test("a tab press navigates whether or not the glass shader is ready", () => {
   assert.equal(drop.includes("owned.current"), false);
   assert.equal(drop.includes("shaderReady ? 0"), false);
   assert.match(drop, /pointerEvents="none"/);
-  assert.match(drop, /BlurView/);
+  assert.equal(drop.includes("BlurView"), false, "the drop body is clear glass, not a blur");
+  assert.match(drop, /onFinalize/);
   assert.match(drop, /zIndex: 1/);
   const shell = src("components/Shell.tsx");
   assert.match(shell, /onPress=\{copy \? undefined : \(\) => selectRef\.current\(i\)\}/);
@@ -183,4 +186,13 @@ test("the tab lens SkSL compiles with CanvasKit", async () => {
   const effect = ck.RuntimeEffect.Make(TAB_DROP_SKSL);
   assert.ok(effect, "RuntimeEffect.Make returned null");
   effect.delete();
+});
+
+test("a drag ends on the tab it is heading to, in both directions", () => {
+  const centers = [30, 90, 150, 210, 270];
+  assert.equal(dragTarget(150, 0, centers), 2);
+  assert.equal(dragTarget(130, 900, centers), 3);
+  assert.equal(dragTarget(170, -900, centers), 1);
+  assert.equal(dragTarget(10, -2000, centers), 0);
+  assert.equal(dragTarget(300, 2000, centers), 4);
 });

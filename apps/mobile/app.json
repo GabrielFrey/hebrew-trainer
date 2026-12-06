@@ -86,7 +86,8 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleDisplayName": "Biti"
+        "CFBundleDisplayName": "Biti",
+        "CADisableMinimumFrameDurationOnPhone": true
       }
     },
     "android": {
