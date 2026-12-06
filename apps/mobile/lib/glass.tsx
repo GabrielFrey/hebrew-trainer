@@ -1,8 +1,8 @@
+import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useState, type ReactNode } from "react";
 import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Defs, Ellipse, RadialGradient, Stop, SvgLinearGradient } from "@/components/svg";
 import { useA11y } from "./a11y";
 import { useGlassTokens, usePalette, useScheme } from "./theme";
 
@@ -18,7 +18,7 @@ function callFlag(fn: unknown): boolean {
  * Optional: on iOS 26 back the surface with the system glass (`GlassView`) and keep our edge light on top.
  * Off by default, so iOS and Android look identical.
  */
-export const NATIVE_GLASS = false;
+export const NATIVE_GLASS = true;
 
 /** Which native glass the device could offer. The tab lens reads this; `GlassSurface` itself never blurs. */
 export function glassBackend(): "liquid" | "blur" | "solid" {
@@ -35,99 +35,21 @@ type Layers = { radius: number; variant: GlassVariant; width: number; height: nu
 const rgba = (rgb: string, alpha: number) => `rgba(${rgb}, ${alpha})`;
 
 /**
- * Glass built from layers: fill, top sheen, diagonal sheen, soft light spots, bottom inner shade,
- * edge light, dispersion (tall elements only) and a specular dome. No BlurView, no backdrop-filter.
+ * Quiet finish on top of the material: a faint inner shade at the bottom and a one-pixel edge light.
+ * No painted highlights, spots or domes: the glow has to come from the material itself.
  */
-const GlassLayers = memo(function GlassLayers({ radius, variant, width, height }: Layers) {
+const GlassLayers = memo(function GlassLayers({ radius, width }: Layers) {
   const g = useGlassTokens();
   const dark = useScheme() === "dark";
-  const chrome = variant === "chrome";
-  const shade = dark ? 1 : 0.28;
-  const sheen = dark ? 1 : 0.7;
-  const topAlpha = (chrome ? 0.12 : 0.08) * sheen;
-  const domeHeight = Math.min(height * 0.3, 30);
-  const domeLeft = width * 0.07;
-  const domeWidth = width * 0.51;
   const edge = Math.max(0, Math.min(radius * 0.6, width / 2));
   return (
     <>
       <LinearGradient
-        colors={[rgba(g.light, topAlpha), rgba(g.light, 0)]}
-        locations={[0, chrome ? 0.46 : 0.4]}
-        style={StyleSheet.absoluteFill}
-      />
-      {chrome ? (
-        <LinearGradient
-          colors={[rgba(g.light, 0.08 * sheen), rgba(g.light, 0)]}
-          locations={[0, 0.38]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id="gl-spot" cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={`rgb(${g.light})`} stopOpacity={dark ? 0.16 : 0.5} />
-            <Stop offset="0.55" stopColor={`rgb(${g.light})`} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="gl-mint" cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0" stopColor="#5EEAD4" stopOpacity={dark ? 0.1 : 0.06} />
-            <Stop offset="0.62" stopColor="#5EEAD4" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Ellipse cx="10%" cy="0%" rx="60%" ry="70%" fill="url(#gl-spot)" />
-        <Ellipse cx="100%" cy="100%" rx="45%" ry="60%" fill="url(#gl-mint)" />
-      </Svg>
-      <LinearGradient
-        colors={[rgba(g.shade, 0), rgba(g.shade, 0.3 * shade)]}
+        colors={[rgba(g.shade, 0), rgba(g.shade, dark ? 0.18 : 0.08)]}
         locations={[0, 1]}
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "40%" }}
       />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden", borderRadius: radius }]}>
-        <View style={{ position: "absolute", top: 0, left: edge, right: edge, height: 1, backgroundColor: rgba(g.light, g.edgeTop) }} />
-        <LinearGradient
-          colors={[rgba(g.light, 0.45 * sheen), rgba(g.light, 0)]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3 }}
-        />
-        <LinearGradient
-          colors={[rgba(g.light, 0.45 * sheen), rgba(g.light, 0)]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 3 }}
-        />
-        <LinearGradient
-          colors={[rgba(g.shade, 0), rgba(g.shade, 0.6 * shade)]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 3 }}
-        />
-        <LinearGradient
-          colors={[rgba(g.shade, 0), rgba(g.shade, 0.6 * shade)]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: 3 }}
-        />
-        {height >= 40 ? (
-          <>
-            <View style={{ position: "absolute", top: radius * 0.4, bottom: radius * 0.4, left: 0, width: 1.5, backgroundColor: "rgba(255, 100, 160, 0.2)" }} />
-            <View style={{ position: "absolute", top: radius * 0.4, bottom: radius * 0.4, right: 0, width: 1.5, backgroundColor: "rgba(80, 160, 255, 0.24)" }} />
-          </>
-        ) : null}
-        {width > 0 && height > 0 ? (
-          <Svg width={domeWidth} height={domeHeight} style={{ position: "absolute", top: 2, left: domeLeft }}>
-            <Defs>
-              <SvgLinearGradient id="gl-dome" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={`rgb(${g.light})`} stopOpacity={dark ? 0.3 : 0.7} />
-                <Stop offset="1" stopColor={`rgb(${g.light})`} stopOpacity={0} />
-              </SvgLinearGradient>
-            </Defs>
-            <Ellipse cx={domeWidth / 2} cy={domeHeight} rx={domeWidth / 2} ry={domeHeight} fill="url(#gl-dome)" />
-          </Svg>
-        ) : null}
-      </View>
+      <View style={{ position: "absolute", top: 0, left: edge, right: edge, height: 1, backgroundColor: rgba(g.light, g.edgeTop) }} />
     </>
   );
 });
@@ -167,7 +89,11 @@ export function GlassSurface({
     );
   }
 
-  const fill = variant === "chrome" ? g.chromeFill : g.cardFill;
+  // Header and tab bar sit over scrolling content, so on iOS they are real material (the system lens on iOS 26,
+  // a backdrop blur before that). Cards stay near-opaque so text keeps its contrast.
+  const backend = glassBackend();
+  const material: "liquid" | "blur" | "none" = NATIVE_GLASS && variant === "chrome" && Platform.OS === "ios" ? (backend === "liquid" ? "liquid" : "blur") : "none";
+  const fill = material !== "none" ? "transparent" : variant === "chrome" ? g.chromeFill : g.cardFill;
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setSize((prev) => (Math.abs(prev.width - width) < 1 && Math.abs(prev.height - height) < 1 ? prev : { width, height }));
@@ -185,12 +111,11 @@ export function GlassSurface({
         : { borderTopColor: "rgba(255,255,255,0.9)", borderLeftColor: "rgba(16,25,42,0.08)", borderRightColor: "rgba(16,25,42,0.08)", borderBottomColor: "rgba(16,25,42,0.12)" };
 
   return (
-    <View testID={testID} style={[{ borderRadius: radius, backgroundColor: NATIVE_GLASS ? "transparent" : fill }, shadow, style]}>
+    <View testID={testID} style={[{ borderRadius: radius, backgroundColor: fill }, shadow, style]}>
       <View onLayout={onLayout} style={[{ borderRadius: radius }, clip ? styles.clip : styles.open]}>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
-          {NATIVE_GLASS && glassBackend() === "liquid" ? (
-            <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" colorScheme={scheme} />
-          ) : null}
+          {material === "liquid" ? <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" colorScheme={scheme} /> : null}
+          {material === "blur" ? <BlurView style={StyleSheet.absoluteFill} intensity={scheme === "dark" ? 55 : 70} tint={scheme === "dark" ? "dark" : "light"} /> : null}
           <GlassLayers radius={radius} variant={variant} width={size.width} height={size.height} />
         </View>
         {children}
