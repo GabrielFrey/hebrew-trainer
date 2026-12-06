@@ -1,3 +1,4 @@
+import { peekScreen, putScreen, screenKey } from "@/lib/screen-cache";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -33,20 +34,23 @@ export default function Learn() {
 }
 
 function LearnInner() {
-  const { lang } = useAuth();
+  const { lang, user } = useAuth();
   const palette = usePalette();
   const posture = useFoldPosture();
-  const [stages, setStages] = useState<PathStage[]>([]);
-  const [nodes, setNodes] = useState<PathNode[]>([]);
-  const [currentSlug, setCurrentSlug] = useState<string | null>(null);
+  const pathKey = screenKey(user?.id, "/curriculum/path", lang);
+  const cached = peekScreen<PathResponse>(pathKey);
+  const [stages, setStages] = useState<PathStage[]>(cached?.stages ?? []);
+  const [nodes, setNodes] = useState<PathNode[]>(cached?.nodes ?? []);
+  const [currentSlug, setCurrentSlug] = useState<string | null>(cached?.current_slug ?? null);
   const [error, setError] = useState<string | null>(null);
-  const [daily, setDaily] = useState<PathResponse["daily"] | null>(null);
-  const [streak, setStreak] = useState(0);
-  const [hint, setHint] = useState<PathResponse["hint"]>(null);
+  const [daily, setDaily] = useState<PathResponse["daily"] | null>(cached?.daily ?? null);
+  const [streak, setStreak] = useState(cached?.streak ?? 0);
+  const [hint, setHint] = useState<PathResponse["hint"]>(cached?.hint ?? null);
 
   useEffect(() => {
     api<PathResponse>("/curriculum/path")
       .then((d) => {
+        putScreen(pathKey, d);
         setDaily(d.daily || null);
         setStreak(d.streak || 0);
         setHint(d.hint || null);
@@ -66,7 +70,7 @@ function LearnInner() {
         });
       })
       .catch((e) => setError(String(e.message)));
-  }, [lang]);
+  }, [lang, pathKey]);
 
   if (error) {
     return (
@@ -101,7 +105,7 @@ function LearnInner() {
       <Text style={{ color: palette.inkSoft }}>{t(lang, "path.intro")}</Text>
       {daily ? <DailyGoal lang={lang} lessons={daily.lessons ?? 0} goal={daily.goal_lessons ?? 1} streak={streak} /> : null}
       {hint ? (
-        <GlassSurface testID={`adaptive-${hint.kind}`} variant="content" style={{ borderRadius: 22 }}>
+        <GlassSurface testID={`adaptive-${hint.kind}`} variant="content" tint="gold" style={{ borderRadius: 22 }}>
         <View style={{ padding: 14, gap: 10 }}>
           <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 23 }}>{t(lang, hint.kind === "test_out" ? "path.hintTestOut" : "path.hintSlowDown")}</Text>
           <View style={{ alignSelf: "flex-start" }}>

@@ -1,4 +1,4 @@
-import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
@@ -23,7 +23,7 @@ import {
   DROP_TRAIL,
   commitTabPress,
   dropDeform,
-  dropNearestCenter,
+  dragTarget,
   pressGlass,
 } from "@/lib/tab-drop";
 import { usePalette, useScheme } from "@/lib/theme";
@@ -210,9 +210,9 @@ export function TabDrop({
       if (Math.abs(travel) <= 8) return;
       moved.value = 1;
       phase.value = 1;
-      let next = origin.value + travel;
-      let lo = next;
-      let hi = next;
+      const next = origin.value + travel;
+      let lo = Infinity;
+      let hi = -Infinity;
       const list = centers.value;
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
@@ -220,16 +220,14 @@ export function TabDrop({
         lo = Math.min(lo, c);
         hi = Math.max(hi, c);
       }
-      pos.value = Math.max(lo, Math.min(hi, next));
+      pos.value = lo > hi ? next : Math.max(lo, Math.min(hi, next));
       vel.value = speed;
     })
-    .onEnd((event) => {
+    .onFinalize(() => {
       releasePress();
-      if (still.value || centers.value.length < count) return;
-      const travel = vertical ? event.translationY : event.translationX;
-      const at = origin.value + travel;
-      const next = dropNearestCenter(at, centers.value);
-      runOnJS(pressFromGesture)(next);
+      if (still.value || phase.value !== 1) return;
+      // A drag always ends in a snap, also when the gesture is cancelled, so the drop is never left mid-bar.
+      runOnJS(pressFromGesture)(dragTarget(pos.value, vel.value, centers.value));
     });
 
   const dropStyle = useAnimatedStyle(() => {
@@ -311,7 +309,6 @@ export function TabDrop({
               <View pointerEvents="none" style={{ flex: 1, borderRadius: 999, overflow: "hidden" }}>
                 <DropGlass />
                 {!reduceMotion ? <TabDropGlass variant="inline" {...glassProps} /> : null}
-                <View pointerEvents="none" style={styles.frost} />
                 <View pointerEvents="none" style={styles.rim} />
               </View>
             </Animated.View>
@@ -346,9 +343,11 @@ function DropGlass() {
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {reduceTransparency ? null : (
-        <BlurView pointerEvents="none" intensity={55} tint={scheme === "dark" ? "dark" : "light"} style={StyleSheet.absoluteFill} />
-      )}
+      <LinearGradient
+        pointerEvents="none"
+        colors={scheme === "dark" ? ["rgba(255,255,255,0.16)", "rgba(255,255,255,0.03)"] : ["rgba(255,255,255,0.55)", "rgba(255,255,255,0.12)"]}
+        style={StyleSheet.absoluteFill}
+      />
       {liquid ? (
         <GlassView pointerEvents="none" style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />
       ) : (
@@ -359,14 +358,11 @@ function DropGlass() {
 }
 
 const styles = StyleSheet.create({
-  frost: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(255,255,255,0.16)" },
   rim: {
-    position: "absolute",
-    top: 1,
-    left: 10,
-    right: 10,
-    height: 1,
-    borderRadius: 1,
-    backgroundColor: "rgba(255,255,255,0.9)",
+    ...StyleSheet.absoluteFill,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.45)",
+    borderTopColor: "rgba(255,255,255,0.9)",
   },
 });

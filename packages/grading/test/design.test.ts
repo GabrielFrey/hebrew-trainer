@@ -84,3 +84,24 @@ test("graded answers show the mascot, a new word only offers Next, and a choice 
   assert.match(reaction, /biti-cheer/);
   assert.match(reaction, /biti-sorry/);
 });
+
+test("tab screens swap instantly and reopen with their last data", () => {
+  const layout = src("app/_layout.tsx");
+  assert.match(layout, /animation: "none"/);
+  for (const route of ["learn/index", "practice", "alphabet", "verbs", "profile"]) assert.ok(layout.includes(`"${route}"`), route);
+  for (const file of ["app/practice.tsx", "app/alphabet.tsx", "app/verbs.tsx", "app/learn/index.tsx"]) assert.match(src(file), /peekScreen/);
+  assert.match(src("lib/screen-cache.ts"), /userId/);
+});
+
+test("the glass light follows the device on the UI thread and ProMotion is enabled", () => {
+  const motion = src("lib/glass-motion.tsx");
+  assert.match(motion, /useAnimatedSensor\(SensorType\.GRAVITY/);
+  assert.match(motion, /useFrameCallback/);
+  assert.match(motion, /reduceMotion/);
+  assert.equal(motion.includes("setState"), false, "no React state per frame");
+  assert.match(src("app/_layout.tsx"), /GlassMotionProvider/);
+  assert.match(src("lib/glass.tsx"), /LiveLight/);
+  assert.match(src("components/AmbientBackground.tsx"), /useGlassTilt/);
+  const app = JSON.parse(src("app.json"));
+  assert.equal(app.expo.ios.infoPlist.CADisableMinimumFrameDurationOnPhone, true);
+});

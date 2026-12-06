@@ -85,7 +85,7 @@ function ProfileInner() {
         ["📚", String(stats?.lessons_done ?? "–"), t(lang, "profile.statLessons")],
         ["🧠", String(stats?.words ?? "–"), t(lang, "profile.statWords")],
       ].map(([icon, value, label]) => (
-        <Card key={label} radius={22} padding={16} gap={4} style={{ flexBasis: "46%", flexGrow: 1 }}>
+        <Card key={label} tint={(["gold", "mint", "indigo", "mint"] as const)[["🔥", "⭐", "📚", "🧠"].indexOf(icon)] ?? "mint"} radius={22} padding={16} gap={4} style={{ flexBasis: "46%", flexGrow: 1 }}>
           <Text style={{ fontSize: 22, color: palette.ink }}>{icon}</Text>
           <Text style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{value}</Text>
           <Text style={{ fontSize: 14, color: palette.inkSoft }}>{label}</Text>
@@ -96,7 +96,7 @@ function ProfileInner() {
 
   const settings = (
     <View style={{ gap: 14 }}>
-      <Card testID="profile-settings" gap={12}>
+      <Card testID="profile-settings" tint="indigo" gap={12}>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.settings")}</Text>
         <Pressable
           testID="change-level"

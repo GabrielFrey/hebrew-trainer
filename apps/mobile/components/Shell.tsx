@@ -233,7 +233,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       reduceMotion={reduceMotion}
       selectRef={selectRef}
       stamp={`${scheme}:${lang}:${paint}`}
-      mirror={Platform.OS === "web" && !reduceMotion ? tabButtons(vertical, true) : undefined}
+      mirror={!reduceMotion ? tabButtons(vertical, true) : undefined}
       onPaint={(next) => {
         if (next < 0) {
           flying.current = true;

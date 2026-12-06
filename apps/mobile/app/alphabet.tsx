@@ -1,3 +1,4 @@
+import { peekScreen, putScreen, screenKey } from "@/lib/screen-cache";
 import { Card } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
@@ -33,13 +34,17 @@ export default function Alphabet() {
 function AlphaInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [data, setData] = useState<Alpha | null>(null);
+  const alphaKey = screenKey(undefined, "/alphabet");
+  const [data, setData] = useState<Alpha | null>(() => peekScreen<Alpha>(alphaKey) ?? null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<Alpha>("/alphabet")
-      .then(setData)
+      .then((d) => {
+        putScreen(alphaKey, d);
+        setData(d);
+      })
       .catch(() => setError("unavailable"));
-  }, []);
+  }, [alphaKey]);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return null;
   const name = (l: Letter) => (typeof l.name === "string" ? l.name : loc(l.name, lang));
@@ -48,7 +53,7 @@ function AlphaInner() {
       <ScreenTitle>{t(lang, "nav.alphabet")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "alphabet.cursiveNote")}</Text>
       {data.print.map((l) => (
-        <Card key={l.glyph} testID={`letter-${l.glyph}`} radius={20} padding={14} gap={4}>
+        <Card key={l.glyph} testID={`letter-${l.glyph}`} lift={false} radius={20} padding={14} gap={4}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={{ color: palette.ink, fontWeight: "600" }}>
               {name(l)}
@@ -76,7 +81,7 @@ function AlphaInner() {
           <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.finals")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {data.finals.map((f) => (
-              <Card key={f.glyph} testID={`final-${f.glyph}`} radius={20} padding={14} gap={4} style={{ width: "30%" }} inner={{ alignItems: "center" }}>
+              <Card key={f.glyph} testID={`final-${f.glyph}`} lift={false} radius={20} padding={14} gap={4} style={{ width: "30%" }} inner={{ alignItems: "center" }}>
                 <HebrewText style={{ fontSize: 32, lineHeight: 50, textAlign: "center" }}>{`${f.base} → ${f.glyph}`}</HebrewText>
               </Card>
             ))}
@@ -87,7 +92,7 @@ function AlphaInner() {
         <>
           <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.dagesh")}</Text>
           {data.variants.map((v) => (
-            <Card key={v.id} testID={`variant-${v.id}`} radius={20} padding={14} gap={4} inner={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <Card key={v.id} testID={`variant-${v.id}`} lift={false} radius={20} padding={14} gap={4} inner={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ color: palette.inkSoft }}>
                 {v.translit.join(" / ")} · {loc(v.sound, lang)}
               </Text>

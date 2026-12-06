@@ -1,3 +1,4 @@
+import { GlassMotionProvider } from "@/lib/glass-motion";
 import { NotoSansHebrew_400Regular, NotoSansHebrew_700Bold, useFonts } from "@expo-google-fonts/noto-sans-hebrew";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -39,6 +40,8 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   );
 }
 
+const TAB_ROUTES = ["learn/index", "practice", "alphabet", "verbs", "profile"];
+
 function StackNav() {
   const palette = usePalette();
   return (
@@ -47,7 +50,12 @@ function StackNav() {
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
       }}
-    />
+    >
+      {/* Tabs swap instantly: no slide-in, so a tap on the bar is not followed by a 350 ms transition. */}
+      {TAB_ROUTES.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ animation: "none" }} />
+      ))}
+    </Stack>
   );
 }
 
@@ -61,7 +69,9 @@ export default function Layout() {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
-          <StackNav />
+          <GlassMotionProvider>
+            <StackNav />
+          </GlassMotionProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

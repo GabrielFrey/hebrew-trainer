@@ -301,6 +301,8 @@ export function Card({
   gap = 10,
   style,
   inner,
+  lift = true,
+  tint = "mint",
 }: {
   children: ReactNode;
   testID?: string;
@@ -309,9 +311,11 @@ export function Card({
   gap?: number;
   style?: StyleProp<ViewStyle>;
   inner?: StyleProp<ViewStyle>;
+  lift?: boolean;
+  tint?: "mint" | "indigo" | "gold";
 }) {
   return (
-    <GlassSurface testID={testID} variant="content" style={[{ borderRadius: radius }, style]}>
+    <GlassSurface testID={testID} variant="content" lift={lift} tint={tint} style={[{ borderRadius: radius }, style]}>
       <View style={[{ padding, gap }, inner]}>{children}</View>
     </GlassSurface>
   );

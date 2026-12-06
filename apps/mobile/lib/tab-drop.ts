@@ -4,10 +4,10 @@
  */
 
 /** Share of each tab the drop covers at rest. Wide enough to read as the tab, with a gap on either side. */
-export const DROP_REST_RATIO = 0.84;
+export const DROP_REST_RATIO = 0.76;
 
-/** The drop stands taller than the bar so the two glass shapes weld along a meniscus. */
-export const DROP_BULGE = 1.08;
+/** Drop thickness as a share of the bar. Below 1 the drop sits inside the bar instead of towering over it. */
+export const DROP_BULGE = 0.9;
 
 /** Phone bar inset from each screen edge. The pill is shorter than a full-bleed bar. */
 export const TAB_BAR_INSET = 36;
@@ -94,6 +94,15 @@ export function dropNearestCenter(position: number, centers: number[]): number {
     }
   }
   return best;
+}
+
+/**
+ * Tab a drag ends on: the nearest centre to where the drop is heading, so a quick flick
+ * reaches the next tab in either direction. Velocity is in px/s and projected 0.12 s ahead.
+ */
+export function dragTarget(position: number, velocity: number, centers: number[]): number {
+  "worklet";
+  return dropNearestCenter(position + velocity * 0.12, centers);
 }
 
 /** Slot origin along the bar. RTL flips the visual order; the icons themselves stay put. */

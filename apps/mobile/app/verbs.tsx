@@ -1,3 +1,4 @@
+import { peekScreen, putScreen, screenKey } from "@/lib/screen-cache";
 import { Card, Chip } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -34,15 +35,19 @@ export default function Verbs() {
 function VerbsInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [items, setItems] = useState<Paradigm[]>([]);
+  const verbsKey = screenKey(undefined, "/verbs");
+  const [items, setItems] = useState<Paradigm[]>(() => peekScreen<Paradigm[]>(verbsKey) ?? []);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [binyan, setBinyan] = useState("all");
   useEffect(() => {
     api<{ paradigms: Paradigm[] }>("/verbs")
-      .then((d) => setItems(d.paradigms))
+      .then((d) => {
+        putScreen(verbsKey, d.paradigms);
+        setItems(d.paradigms);
+      })
       .catch(() => setError("unavailable"));
-  }, []);
+  }, [verbsKey]);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   return (
     <View testID="verbs" style={{ gap: 10 }}>
@@ -65,7 +70,7 @@ function VerbsInner() {
       {items.filter((p) => binyan === "all" || p.binyan === binyan).map((p) => {
         const key = `${p.root}-${p.binyan}-${p.infinitive_pointed}`;
         return (
-          <Card key={key} radius={22} padding={14} gap={6}>
+          <Card key={key} lift={false} radius={22} padding={14} gap={6}>
             <Pressable
               testID={`verb-${p.root}`}
               accessibilityRole="button"
