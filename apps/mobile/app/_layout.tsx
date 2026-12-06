@@ -39,18 +39,14 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   );
 }
 
-const TAB_ROUTES = new Set(["learn", "practice", "review", "alphabet", "verbs", "profile"]);
-
 function StackNav() {
   const palette = usePalette();
   return (
     <Stack
-      screenOptions={({ route }) => ({
+      screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
-        // Tab screens swap in place, so the tab bar stays put and its drop flows to the new tab.
-        ...(TAB_ROUTES.has(route.name) ? { animation: "none" as const } : {}),
-      })}
+      }}
     />
   );
 }

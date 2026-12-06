@@ -142,8 +142,6 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: wide ? 28 : 16, paddingBottom: bottomPad, gap: 16, width: "100%", maxWidth, alignSelf: "center" }}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-        automaticallyAdjustKeyboardInsets
         scrollEventThrottle={16}
         onScroll={(event) => {
           if (focused || wide || rail) return;
