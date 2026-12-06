@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
@@ -42,13 +43,12 @@ function AlphaInner() {
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return null;
   const name = (l: Letter) => (typeof l.name === "string" ? l.name : loc(l.name, lang));
-  const card = { backgroundColor: palette.paper, borderRadius: 18, padding: 12, gap: 4 } as const;
   return (
     <View testID="alphabet" style={{ gap: 12 }}>
       <ScreenTitle>{t(lang, "nav.alphabet")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "alphabet.cursiveNote")}</Text>
       {data.print.map((l) => (
-        <View key={l.glyph} testID={`letter-${l.glyph}`} style={card}>
+        <Card key={l.glyph} testID={`letter-${l.glyph}`} radius={20} padding={14} gap={4}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={{ color: palette.ink, fontWeight: "600" }}>
               {name(l)}
@@ -69,16 +69,16 @@ function AlphaInner() {
               <HebrewText style={{ fontSize: 22, lineHeight: 38 }}>{l.example.he}</HebrewText>
             </View>
           ) : null}
-        </View>
+        </Card>
       ))}
       {data.finals?.length ? (
         <>
           <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.finals")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {data.finals.map((f) => (
-              <View key={f.glyph} testID={`final-${f.glyph}`} style={{ ...card, width: "30%", alignItems: "center" }}>
+              <Card key={f.glyph} testID={`final-${f.glyph}`} radius={20} padding={14} gap={4} style={{ width: "30%" }} inner={{ alignItems: "center" }}>
                 <HebrewText style={{ fontSize: 32, lineHeight: 50, textAlign: "center" }}>{`${f.base} → ${f.glyph}`}</HebrewText>
-              </View>
+              </Card>
             ))}
           </View>
         </>
@@ -87,12 +87,12 @@ function AlphaInner() {
         <>
           <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.dagesh")}</Text>
           {data.variants.map((v) => (
-            <View key={v.id} testID={`variant-${v.id}`} style={{ ...card, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <Card key={v.id} testID={`variant-${v.id}`} radius={20} padding={14} gap={4} inner={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ color: palette.inkSoft }}>
                 {v.translit.join(" / ")} · {loc(v.sound, lang)}
               </Text>
               <HebrewText style={{ fontSize: 32, lineHeight: 50 }}>{v.pair.join("  ")}</HebrewText>
-            </View>
+            </Card>
           ))}
         </>
       ) : null}

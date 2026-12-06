@@ -1,9 +1,11 @@
+import { Card, Chip } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
+import { CloudSyncCard } from "@/components/CloudSyncCard";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { TabDrop } from "@/components/TabDrop";
@@ -55,7 +57,6 @@ function ProfileInner() {
   const version = Constants.expoConfig?.version || "1.0.0";
   const courseKey = COURSE_KEY[user.course_id || "he-en"] || "onboarding.courseHeEn";
   const currentGoal = goal ?? user.daily_goal_lessons ?? 1;
-  const card = { backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 12 } as const;
 
   async function chooseGoal(n: number) {
     setGoal(n);
@@ -74,8 +75,8 @@ function ProfileInner() {
       style={{ minHeight: 48, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}
     >
       <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{label}</Text>
-      <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: on ? palette.indigo : palette.track, alignItems: on ? "flex-end" : "flex-start" }}>
-        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: palette.paper }} />
+      <View style={{ width: 48, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? palette.indigo : palette.track, alignItems: on ? "flex-end" : "flex-start" }}>
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: palette.paper }} />
       </View>
     </Pressable>
   );
@@ -88,18 +89,18 @@ function ProfileInner() {
         ["📚", String(stats?.lessons_done ?? "–"), t(lang, "profile.statLessons")],
         ["🧠", String(stats?.words ?? "–"), t(lang, "profile.statWords")],
       ].map(([icon, value, label]) => (
-        <View key={label} style={{ flexBasis: "46%", flexGrow: 1, backgroundColor: palette.paper, borderRadius: 20, padding: 16, gap: 4 }}>
+        <Card key={label} radius={22} padding={16} gap={4} style={{ flexBasis: "46%", flexGrow: 1 }}>
           <Text style={{ fontSize: 22, color: palette.ink }}>{icon}</Text>
           <Text style={{ fontSize: 26, fontWeight: "700", color: palette.ink }}>{value}</Text>
           <Text style={{ fontSize: 14, color: palette.inkSoft }}>{label}</Text>
-        </View>
+        </Card>
       ))}
     </View>
   );
 
   const settings = (
     <View style={{ gap: 14 }}>
-      <View testID="profile-settings" style={card}>
+      <Card testID="profile-settings" gap={12}>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.settings")}</Text>
         <Pressable
           testID="change-level"
@@ -116,53 +117,36 @@ function ProfileInner() {
         </Pressable>
         <View testID="profile-language" accessibilityRole="radiogroup" style={{ gap: 8 }}>
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.interfaceLanguage")}</Text>
-          <GlassSurface clip={false} style={{ borderRadius: 28 }}>
-            <TabDrop
-              index={UI_LANGUAGE_OPTIONS.findIndex((option) => option.code === lang)}
-              count={UI_LANGUAGE_OPTIONS.length}
-              reduceMotion={reduceMotion}
-              onCommit={(next) => {
-                const option = UI_LANGUAGE_OPTIONS[next];
-                if (option && option.code !== lang) void setLanguage(option.code);
-              }}
-            >
-              {UI_LANGUAGE_OPTIONS.map((option) => {
-                const active = lang === option.code;
-                return (
-                  <Pressable
-                    key={option.code}
-                    testID={`profile-lang-${option.code}`}
-                    accessibilityRole="radio"
-                    accessibilityLabel={option.label}
-                    accessibilityState={{ selected: active }}
-                    onPress={() => void setLanguage(option.code)}
-                    style={{ flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" }}
-                  >
-                    <Text allowFontScaling maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 15, color: active ? palette.indigo : palette.ink, fontWeight: active ? "700" : "500" }}>
-                      {option.short}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </TabDrop>
-          </GlassSurface>
-          <Text testID="profile-lang-current" style={{ color: palette.ink, fontSize: 15, fontWeight: "600" }}>
-            {UI_LANGUAGE_OPTIONS.find((option) => option.code === lang)?.label}
-          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {UI_LANGUAGE_OPTIONS.map((option) => (
+              <Chip
+                key={option.code}
+                testID={`profile-lang-${option.code}`}
+                accessibilityRole="radio"
+                accessibilityLabel={option.label}
+                on={lang === option.code}
+                label={option.label}
+                height={44}
+                fontSize={15}
+                onPress={() => void setLanguage(option.code)}
+              />
+            ))}
+          </View>
         </View>
         <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "progress.goal")}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
           {[1, 2, 3].map((n) => (
-            <Pressable
+            <Chip
               key={n}
               testID={`profile-goal-${n}`}
               accessibilityRole="radio"
-              accessibilityState={{ selected: currentGoal === n }}
+              on={currentGoal === n}
+              label={t(lang, "profile.goalN", { n })}
+              height={44}
+              fontSize={15}
+              flex={1}
               onPress={() => void chooseGoal(n)}
-              style={{ flex: 1, minHeight: 44, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: currentGoal === n ? palette.indigo : palette.line, backgroundColor: currentGoal === n ? palette.sand : palette.paper }}
-            >
-              <Text style={{ color: palette.ink, fontWeight: currentGoal === n ? "700" : "500" }}>{t(lang, "profile.goalN", { n })}</Text>
-            </Pressable>
+            />
           ))}
         </View>
         <AnswerModeSwitch showHint={false} />
@@ -189,15 +173,18 @@ function ProfileInner() {
             <Text style={{ color: palette.indigo, fontSize: 16 }}>{prefs.reminderHour == null ? t(lang, "reminders.off") : "19:00"}</Text>
           </Pressable>
         ) : null}
-      </View>
+      </Card>
       {paywallOn() ? (
-        <Pressable testID="profile-plus" accessibilityRole="button" onPress={() => router.push("/plus")} style={[card, { minHeight: 56, justifyContent: "center" }]}>
-          <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>{t(lang, "plus.title")}</Text>
-          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, plus.plus ? "plus.active" : "plus.subtitle")}</Text>
+        <Pressable testID="profile-plus" accessibilityRole="button" onPress={() => router.push("/plus")} style={{ minHeight: 56 }}>
+          <Card gap={12}>
+            <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>{t(lang, "plus.title")}</Text>
+            <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, plus.plus ? "plus.active" : "plus.subtitle")}</Text>
+          </Card>
         </Pressable>
       ) : null}
+      <CloudSyncCard />
       <BackupCard />
-      <View style={card}>
+      <Card gap={12}>
         <Link href="/attribution" asChild>
           <Pressable testID="attribution-link" accessibilityRole="link" accessibilityLabel={t(lang, "attribution.open")} style={{ minHeight: 44, justifyContent: "center" }}>
             <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "attribution.open")}</Text>
@@ -223,7 +210,7 @@ function ProfileInner() {
         >
           <Text style={{ textAlign: "center", color: palette.pomegranate, fontWeight: "600" }}>{t(lang, "profile.signOut")}</Text>
         </Pressable>
-      </View>
+      </Card>
     </View>
   );
 

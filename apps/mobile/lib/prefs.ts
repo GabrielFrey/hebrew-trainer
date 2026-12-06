@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULTS, parsePrefs, type AnswerMode, type Prefs } from "./prefs-core";
 import { kvGet, kvSet } from "./storage";
+import { noteLocalWrite } from "./sync-schedule";
 
 export type { AnswerMode, Prefs };
 
@@ -40,6 +41,7 @@ export async function setPrefs(patch: Partial<Prefs>): Promise<void> {
   state = { ...state, ...patch };
   listeners.forEach((l) => l());
   await writeRaw(JSON.stringify(state));
+  noteLocalWrite();
 }
 
 function subscribe(listener: () => void) {

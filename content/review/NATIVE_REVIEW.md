@@ -177,3 +177,12 @@ The lesson engine builds 10–14 challenges from Hebrew that is already in the c
 | Cloze dialogues | A gap is cut only from a sentence or dialogue line that already exists. Gender (זכר/נקבה) is shown only when that word's `gender` is `m` or `f` (10 published rows). | Two- and three-line dialogues with the blank marked, and gender on the missing word. |
 | Vocalization check | Dicta and MILA are not called. Their terms do not clearly allow storing automated niqqud in a commercial app. | A native pass on any future import's `hebrew_nikud` before it can leave `review_status: pending`. |
 
+
+## "No XP" completion state (Liquid Glass pass)
+
+New UI strings `lessonComplete.noXp` / `lessonComplete.noXpCaption` shown when a finished lesson awards 0 XP. Ukrainian («Без XP», «цього разу») and Russian were specified by the owner; the others are plain translations.
+
+| Locale | Strings | Why it needs a native look |
+| --- | --- | --- |
+| he | `ללא XP` / `הפעם` | Written without a native speaker; check wording and the mixed Hebrew/Latin "XP" in RTL. |
+| es, fr | `Sin XP` / `esta vez`; `Sans XP` / `cette fois` | Short phrases; confirm tone. |

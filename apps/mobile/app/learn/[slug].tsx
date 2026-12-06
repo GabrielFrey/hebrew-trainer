@@ -11,6 +11,7 @@ import { AudioButton } from "@/components/AudioButton";
 import { LessonHud } from "@/components/LessonHud";
 import { Shell, useWide } from "@/components/Shell";
 import { Translit } from "@/components/Translit";
+import { PrimaryButton as UiPrimaryButton, SecondaryButton as UiSecondaryButton } from "@/components/ui";
 import { api, remoteEnabled, userFacingError, type Exercise, type Lesson } from "@/lib/api";
 import { GlassSurface } from "@/lib/glass";
 import { useAuth } from "@/lib/auth";
@@ -480,30 +481,11 @@ function ActionBar({ children }: { children: React.ReactNode }) {
 }
 
 export function PrimaryButton({ label, onPress, disabled, testID, tone = "olive" }: { label: string; onPress: () => void; disabled?: boolean; testID?: string; tone?: "olive" | "rust" | "gold" }) {
-  const palette = usePalette();
-  const bg = disabled ? palette.sandDeep : tone === "rust" ? palette.pomegranate : tone === "gold" ? palette.gold : palette.olive;
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{ minHeight: 48, borderRadius: 999, backgroundColor: bg, justifyContent: "center", paddingHorizontal: 24 }}
-    >
-      <Text style={{ color: disabled ? palette.ink : palette.paper, fontSize: 18, fontWeight: "700", textAlign: "center" }}>{label}</Text>
-    </Pressable>
-  );
+  return <UiPrimaryButton label={label} onPress={onPress} disabled={disabled} testID={testID} tone={tone} />;
 }
 
 export function SecondaryButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
-  const palette = usePalette();
-  return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderColor: palette.line, backgroundColor: palette.paper, justifyContent: "center", paddingHorizontal: 20 }}>
-      <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "600", textAlign: "center" }}>{label}</Text>
-    </Pressable>
-  );
+  return <UiSecondaryButton label={label} onPress={onPress} testID={testID} />;
 }
 
 /** Teach step: the lesson's new material, one card at a time (words) or as a whole (dialogues, verses). */

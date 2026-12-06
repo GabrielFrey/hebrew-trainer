@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
-import { usePalette } from "@/lib/theme";
+import { useGlassTokens, usePalette } from "@/lib/theme";
 
 const ROWS = [
   ["ק", "ר", "א", "ט", "ו", "ן", "ם", "פ"],
@@ -39,17 +39,18 @@ export function HebrewKeyboard({
   compact?: boolean;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const { lang } = useAuth();
   // Keys share each row (like a system keyboard) so a full row fits a phone without wrapping.
   const keyStyle = {
     flex: 1,
     maxWidth: 52,
-    minHeight: compact ? 40 : 48,
-    borderRadius: 10,
+    minHeight: compact ? 42 : 52,
+    borderRadius: 13,
     borderWidth: 1,
     borderBottomWidth: 3,
-    borderColor: palette.line,
-    backgroundColor: palette.paper,
+    borderColor: glass.rowBorder,
+    backgroundColor: glass.cardFill,
     alignItems: "center" as const,
     justifyContent: "center" as const,
     paddingVertical: 6,
@@ -62,9 +63,9 @@ export function HebrewKeyboard({
         style={{
           minHeight: 52,
           borderRadius: 16,
-          borderWidth: 2,
-          borderColor: palette.line,
-          backgroundColor: palette.paper,
+          borderWidth: 1.5,
+          borderColor: glass.rowBorder,
+          backgroundColor: glass.cardFill,
           paddingHorizontal: 12,
           justifyContent: "center",
         }}
@@ -109,7 +110,7 @@ export function HebrewKeyboard({
               accessibilityLabel={n.name}
               disabled={disabled}
               onPress={() => onChange(value + n.mark)}
-              style={[keyStyle, { backgroundColor: palette.sandDeep }]}
+              style={[keyStyle, { backgroundColor: glass.trackBg }]}
             >
               <Text style={{ fontSize: 18, color: palette.ink }} {...({ lang: "he" } as object)}>
                 א{n.mark}

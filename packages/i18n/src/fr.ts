@@ -298,6 +298,17 @@ export const fr = {
     statWords: "Mots en révision",
     interfaceLanguage: "Langue de l’interface",
     goalN: "{n} / jour",
+    syncTitle: "Progression sur un autre appareil",
+    syncNote: "Les leçons restent sur ce téléphone. Ajoutez un e-mail pour les retrouver après une réinstallation.",
+    syncEmail: "E-mail",
+    syncSend: "Envoyer un code",
+    syncCode: "Code reçu par e-mail",
+    syncConfirm: "Confirmer",
+    syncSent: "Code envoyé. Consultez votre e-mail.",
+    syncLinked: "E-mail enregistré. Vous pouvez retrouver cette progression sur un nouveau téléphone.",
+    syncRestored: "La progression de l’e-mail est fusionnée sur ce téléphone.",
+    syncFailed: "Le service d’enregistrement est injoignable. La progression sur ce téléphone est inchangée.",
+    syncEmailInvalid: "Saisissez un e-mail valide.",
   },
   verbs: {
     title: "Verbes",
@@ -374,6 +385,10 @@ export const fr = {
     again: "Réessayer",
     cont: "Continuer",
     mic: "Enregistrer votre réponse",
+  },
+  lessonComplete: {
+    noXp: "Sans XP",
+    noXpCaption: "cette fois",
   },
   engine: {
     newWord: "Mot nouveau",

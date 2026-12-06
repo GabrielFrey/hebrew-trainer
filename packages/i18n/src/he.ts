@@ -298,6 +298,17 @@ export const he = {
     statWords: "מילים בחזרה",
     interfaceLanguage: "שפת ממשק",
     goalN: "{n} ביום",
+    syncTitle: "התקדמות במכשיר אחר",
+    syncNote: "השיעורים נשארים בטלפון הזה. הוסיפו אימייל כדי להחזיר אותם אחרי התקנה מחדש.",
+    syncEmail: "אימייל",
+    syncSend: "שליחת קוד",
+    syncCode: "הקוד מהאימייל",
+    syncConfirm: "אישור",
+    syncSent: "הקוד נשלח. בדקו את תיבת האימייל.",
+    syncLinked: "האימייל נשמר. אפשר לשחזר את ההתקדמות בטלפון חדש.",
+    syncRestored: "ההתקדמות מהאימייל מוזגה לטלפון הזה.",
+    syncFailed: "שירות השמירה לא זמין. ההתקדמות בטלפון הזה לא השתנתה.",
+    syncEmailInvalid: "הכניסו כתובת אימייל תקינה.",
   },
   verbs: {
     title: "פעלים",
@@ -374,6 +385,10 @@ export const he = {
     again: "נסו שוב",
     cont: "המשך",
     mic: "הקלטת תשובה",
+  },
+  lessonComplete: {
+    noXp: "ללא XP",
+    noXpCaption: "הפעם",
   },
   engine: {
     newWord: "מילה חדשה",

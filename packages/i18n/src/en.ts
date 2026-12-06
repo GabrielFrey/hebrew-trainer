@@ -298,6 +298,17 @@ export const en = {
     statWords: "Words in review",
     interfaceLanguage: "Interface language",
     goalN: "{n}/day",
+    syncTitle: "Progress on another device",
+    syncNote: "Lessons stay on this phone. Add an email to bring them back after a reinstall.",
+    syncEmail: "Email",
+    syncSend: "Send a code",
+    syncCode: "Code from the email",
+    syncConfirm: "Confirm",
+    syncSent: "Code sent. Check your email.",
+    syncLinked: "Email saved. You can restore this progress on a new phone.",
+    syncRestored: "Progress from your email is merged onto this phone.",
+    syncFailed: "Could not reach the save service. Progress on this phone is unchanged.",
+    syncEmailInvalid: "Enter a valid email.",
   },
   verbs: {
     title: "Verb explorer",
@@ -374,6 +385,10 @@ export const en = {
     again: "Try again",
     cont: "Continue",
     mic: "Record your answer",
+  },
+  lessonComplete: {
+    noXp: "No XP",
+    noXpCaption: "this time",
   },
   engine: {
     newWord: "New word",

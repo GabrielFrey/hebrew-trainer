@@ -1,3 +1,4 @@
+import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -57,24 +58,20 @@ function PracticeInner() {
   }, []);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
-  const card = { backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 10 } as const;
-  const primary = { minHeight: 52, justifyContent: "center" as const, borderRadius: 999, paddingHorizontal: 20, backgroundColor: palette.olive };
   const max = data.max_hearts ?? 5;
   return (
     <View testID="practice" style={{ gap: 16 }}>
       <ScreenTitle>{t(lang, "practice.title")}</ScreenTitle>
 
-      <View testID="practice-review" style={card}>
+      <Card testID="practice-review">
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.reviewDue", { count: data.due_cards })}</Text>
         <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 22 }}>{t(lang, "practice.reviewNote")}</Text>
         {data.due_cards ? (
-          <Pressable testID="practice-start-review" accessibilityRole="button" onPress={() => router.push("/review")} style={primary}>
-            <Text style={{ color: palette.paper, fontWeight: "700", textAlign: "center", fontSize: 17 }}>{t(lang, "practice.startReview")}</Text>
-          </Pressable>
+          <PrimaryButton testID="practice-start-review" label={t(lang, "practice.startReview")} onPress={() => router.push("/review")} />
         ) : null}
-      </View>
+      </Card>
 
-      <View testID="practice-hearts" style={card}>
+      <Card testID="practice-hearts">
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }} accessibilityLabel={t(lang, "lesson.hearts", { n: data.hearts })}>
           {"♥".repeat(data.hearts)}
           <Text style={{ color: palette.line }}>{"♡".repeat(Math.max(0, max - data.hearts))}</Text>
@@ -83,30 +80,23 @@ function PracticeInner() {
           {data.next_heart_ms != null ? t(lang, "practice.nextHeart", { time: formatWait(data.next_heart_ms, lang) }) : t(lang, "practice.heartsFull")}
         </Text>
         <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 22 }}>{t(lang, "practice.earnHeart")}</Text>
-      </View>
+      </Card>
 
       {data.weak_patterns?.length ? (
-        <View testID="practice-patterns" style={card}>
+        <Card testID="practice-patterns">
           <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.patternsTitle")}</Text>
           {data.weak_patterns.map((p) => (
             <View key={p.pattern} style={{ flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "space-between" }}>
               <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>{isolateHebrew(t(lang, `practice.pattern_${p.pattern}`))}</Text>
               {p.pattern === "word_order" || p.pattern === "meaning" ? null : (
-                <Pressable
-                  testID={`drill-${p.pattern}`}
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/review?focus=${p.pattern}`)}
-                  style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: palette.indigo }}
-                >
-                  <Text style={{ color: palette.indigo, fontWeight: "600" }}>{t(lang, "practice.drill")}</Text>
-                </Pressable>
+                <Chip testID={`drill-${p.pattern}`} label={t(lang, "practice.drill")} height={44} fontSize={15} onPress={() => router.push(`/review?focus=${p.pattern}`)} />
               )}
             </View>
           ))}
-        </View>
+        </Card>
       ) : null}
 
-      <View style={card}>
+      <Card>
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.weak")}</Text>
         {data.weak_lessons.length ? (
           data.weak_lessons.map((slug) => (
@@ -123,7 +113,7 @@ function PracticeInner() {
         ) : (
           <Text style={{ color: palette.inkSoft }}>{t(lang, "practice.noWeak")}</Text>
         )}
-      </View>
+      </Card>
     </View>
   );
 }
