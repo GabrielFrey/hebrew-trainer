@@ -73,7 +73,7 @@ function unlocked(slug: string, done: Record<string, number>, overrides: Overrid
   if (!stageOpen(spec.level, done, overrides)) return false;
   if (isGate(spec.kind) || spec.kind === "exam") return true;
   for (const prereq of spec.prerequisites || []) {
-    if (prereq in done) continue;
+    if ((done[prereq] || 0) + 1e-9 >= PASS) continue;
     const prev = lessonBySlug(prereq);
     if (prev && prev.level !== spec.level && stageOpen(spec.level, done, overrides)) continue;
     return false;

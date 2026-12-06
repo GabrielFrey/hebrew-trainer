@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Image, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { LiquidGlassCard } from "@/components/LiquidGlassCard";
 import { CHECK_HE, type DescribeStep } from "@/content/describe-scenes";
@@ -97,7 +98,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
   const wave = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.18 * pulse.value }], opacity: 0.6 + 0.4 * pulse.value }));
 
   function check() {
-    const res = gradeDescription(answer, step.targetKeywordsHe, lessonWords);
+    const res = gradeDescription(answer, step.targetKeywordsHe, lessonWords, step.sampleAnswerPlain);
     setGrade(res);
     if (Platform.OS !== "web") void Haptics.notificationAsync(res.result === "correct" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
   }
@@ -167,8 +168,10 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
             placeholder={t(lang, "describe.ph")}
             placeholderTextColor={palette.inkSoft}
             multiline
+            showSoftInputOnFocus={false}
             style={{ minHeight: 96, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 14, fontSize: 20, lineHeight: 30, color: palette.ink, backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, writingDirection: "rtl", textAlign: heAlign }}
           />
+          <HebrewKeyboard value={answer} onChange={setAnswer} niqqud={false} preview={false} compact />
           <Pressable
             testID="describe-check"
             accessibilityRole="button"
@@ -198,7 +201,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
               );
             })}
           </Text>
-          <Text style={{ color: palette.inkSoft }}>{t(lang, "describe.found", { n: grade.hits.length, need: grade.need })}</Text>
+          <Text style={{ color: palette.inkSoft }}>{t(lang, "describe.found", { n: grade.found, need: grade.need })}</Text>
           {grade.missing.length ? (
             <Text style={{ color: palette.inkSoft }}>
               {t(lang, "describe.missing")}: <Text style={{ writingDirection: "rtl" }}>{grade.missing.slice(0, 3).join(" · ")}</Text>

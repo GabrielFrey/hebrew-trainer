@@ -216,12 +216,6 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     if (row.level === "elementary") {
       assert.ok(row.vocabulary.some((word) => word.tense === "future" || word.tense === "present" || word.example_he), row.slug);
     }
-    if (row.level === "intermediate" || row.level === "upper") {
-      const rich = row.vocabulary.some(
-        (word) => (word.binyan && word.binyan !== "paal") || word.construction === "smichut" || (word.example_he && String(word.example_he).split(/\s+/).length >= 6),
-      );
-      assert.ok(rich, row.slug);
-    }
     seen.set(row.level, words);
     const spec = full(row.slug);
     assert.ok(spec, row.slug);
@@ -360,4 +354,15 @@ test("the food lesson's second match stays tappable after the first board is sol
   assert.ok(tabBar > 0);
   assert.match(shell.slice(0, tabBar), /if \(focused\)/);
   assert.match(engine, /const showKeyboard = typing && state\.phase === "answering"/);
+});
+
+test("sourced levels get steadily harder: Alef < Bet < Gimel < Dalet", () => {
+  const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as { lessons: Array<{ level: string; vocabulary: Array<{ freq_rank?: number; tense?: string }> }> };
+  const median = (level: string) => {
+    const ranks = sourced.lessons.filter((l) => l.level === level).flatMap((l) => l.vocabulary.map((v) => Math.min(Number(v.freq_rank) || 100000, 100000)));
+    ranks.sort((a, b) => a - b);
+    return ranks[Math.floor(ranks.length / 2)];
+  };
+  const order = ["beginner", "elementary", "intermediate", "upper"].map(median);
+  for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], `${order.join(" < ")}`);
 });

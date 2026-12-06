@@ -1092,6 +1092,7 @@ function ExerciseBody({
             value={value}
             onChangeText={setValue}
             editable={!revealed}
+            showSoftInputOnFocus={false}
             autoCapitalize="none"
             autoCorrect={false}
             style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.paper, borderRadius: 18, padding: 14, fontSize: 34, lineHeight: 52, textAlign: "right", writingDirection: "rtl", color: palette.ink, fontFamily: "NotoSansHebrew_400Regular" }}

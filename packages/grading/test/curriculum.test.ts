@@ -167,3 +167,15 @@ test("passing the Gimel gate continues the main path into Dalet; sections open a
   assert.deepEqual(sourcedCore.opensNext("upper"), ["idioms", "advanced"]);
   assert.deepEqual(sourcedCore.opensNext("advanced"), ["literary", "fluent"]);
 });
+
+test("a failed or practised lesson never unlocks the next one", () => {
+  const lessons = catalog.lessons.filter((l) => l.level === "beginner" && l.kind === "lesson" && l.prerequisites.length);
+  const spec = lessons.find((l) => l.prerequisites[0] && catalog.lessons.some((p) => p.slug === l.prerequisites[0] && p.level === "beginner"));
+  assert.ok(spec);
+  const prev = spec!.prerequisites[0];
+  const gates = Object.fromEntries(Object.values(catalog.checkpointSlugs as Record<string, string>).map((g) => [g, 1]));
+  const done: Record<string, number> = { ...gates, [prev]: 0.4 };
+  assert.equal(core.unlocked(spec!.slug, done), false, "attempted below pass must not unlock");
+  done[prev] = 0.9;
+  assert.equal(core.unlocked(spec!.slug, done), true);
+});

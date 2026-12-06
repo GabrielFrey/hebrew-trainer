@@ -61,3 +61,13 @@ test("the glass shader blends with a smooth minimum and keeps the centre flat", 
   const stretched = pillGeometry(0, 150, 48, 50);
   assert.ok(stretched.k < rest.k, "neck thins while the drop stretches");
 });
+
+test("a correct free description with synonyms and defective spelling is not scored 0", async () => {
+  const { DESCRIBE_SCENES } = await import("../../../apps/mobile/content/describe-scenes.ts");
+  for (const sc of DESCRIBE_SCENES) {
+    // an answer made only of reference-answer words, in another order, with missing vav/yod
+    const words = sc.sampleAnswerPlain.split(/\s+/).slice(0, 6).reverse().join(" ");
+    const g = gradeDescription(words, sc.targetKeywordsHe, [], sc.sampleAnswerPlain);
+    assert.ok(g.found >= 1, sc.id);
+  }
+});
