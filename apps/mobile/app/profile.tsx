@@ -54,7 +54,8 @@ function ProfileInner() {
     api<Stats>("/me/stats").then(setStats).catch(() => undefined);
   }, [refresh]);
   if (!user) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
-  const version = Constants.expoConfig?.version || "1.0.0";
+  const build = Constants.expoConfig?.ios?.buildNumber;
+  const version = `${Constants.expoConfig?.version || "1.0.0"}${build ? ` (${build})` : ""}`;
   const courseKey = COURSE_KEY[user.course_id || "he-en"] || "onboarding.courseHeEn";
   const currentGoal = goal ?? user.daily_goal_lessons ?? 1;
 
