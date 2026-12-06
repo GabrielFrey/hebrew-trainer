@@ -217,17 +217,30 @@ export function TabDrop({
   };
 
   const pan = Gesture.Pan()
-    .minDistance(0)
+    // Only a real drag takes the touch. A plain tap stays with the tab's own Pressable, so it works even if the
+    // gesture or animation layer fails on a device.
+    .activeOffsetX(vertical ? [-400, 400] : [-10, 10])
+    .activeOffsetY(vertical ? [-10, 10] : [-400, 400])
+    .failOffsetY(vertical ? [-400, 400] : [-24, 24])
+    .failOffsetX(vertical ? [-24, 24] : [-400, 400])
     .enabled(!reduceMotion && index >= 0)
     .onTouchesDown(() => {
       if (still.value) return;
-      runOnJS(markOwned)();
       press.value = withTiming(1, { duration: 140 });
+    })
+    .onTouchesUp(() => {
+      press.value = withTiming(0, { duration: 180 });
+    })
+    .onTouchesCancelled(() => {
+      press.value = withTiming(0, { duration: 180 });
     })
     .onBegin(() => {
       if (still.value) return;
       origin.value = pos.value;
       moved.value = 0;
+    })
+    .onStart(() => {
+      runOnJS(markOwned)();
     })
     .onUpdate((event) => {
       if (still.value) return;
@@ -255,7 +268,7 @@ export function TabDrop({
     .onFinalize((event) => {
       press.value = withTiming(0, { duration: 180 });
       runOnJS(clearOwnedLater)();
-      if (still.value || centers.value.length < count) return;
+      if (still.value || centers.value.length < count || moved.value !== 1) return;
       const pointer = vertical ? event.y : event.x;
       const at = moved.value === 1 ? pos.value : pointer;
       springTo(dropNearestCenter(at, centers.value), moved.value === 1);
