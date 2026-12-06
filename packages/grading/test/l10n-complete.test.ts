@@ -44,12 +44,12 @@ const HEB = new RegExp("[\\u0590-\\u05FF]");
 test("no interface string is left in the wrong script", () => {
   for (const lang of ["ru", "uk"]) {
     for (const [key, value] of Object.entries(flat(dictionaries[lang]))) {
-      if (key === "brand.name" || key.startsWith("plus.") || !words(String(value))) continue;
+      if (key === "brand.name" || key === "conversation.biti" || key.startsWith("plus.") || !words(String(value))) continue;
       assert.ok(CYR.test(String(value)), `${lang} ${key} has no Cyrillic: ${value}`);
     }
   }
   for (const [key, value] of Object.entries(flat(he))) {
-    if (key === "brand.name" || key.startsWith("plus.") || !words(String(value))) continue;
+    if (key === "brand.name" || key === "conversation.biti" || key.startsWith("plus.") || !words(String(value))) continue;
     assert.ok(HEB.test(String(value)), `he ${key} has no Hebrew: ${value}`);
   }
   for (const lang of ["es", "fr"]) {

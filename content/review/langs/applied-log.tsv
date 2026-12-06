@@ -76,3 +76,611 @@ es	s:src-beginner-6:קשר:gloss	atar, conectar (él ató)	vínculo, relación
 es	s:src-beginner-20:העיר:gloss	despertar, advertir (él)	ciudad
 es	s:src-beginner-7:סתם:gloss	obstruir, tapar	sin más, por gusto
 es	s:src-elementary-14:יריב:gloss	disputar, oponerse	adversario, rival
+es	s:src-beginner-175:פה:gloss	aquí	boca
+es	s:src-beginner-58:חול:example	hasta donde alcanza la vista, solo hay arena.	Hasta donde alcanza la vista, solo hay arena.
+es	s:src-elementary-254:חול:example	hasta donde alcanza la vista, solo hay arena.	Hasta donde alcanza la vista, solo hay arena.
+es	c:i:slang-latet-barosh-237:lit	dar con todo	dar un golpe en la cabeza
+es	c:d:basic-body-d0:reply1	Compraremos entradas.	Compraremos billetes.
+es	v:hufal-kns:gloss	ser puesto en marcha, ser introducido	ser introducido
+es	ui:lesson.comboCount	Racha ×{n}	Combo ×{n}
+es	ui:lesson.combo	Racha	Combo
+es	ui:exam.passNeed	Hace falta un 80% para aprobar	Necesitas un 80% para aprobar
+es	ui:exam.failed	Todavía no	Aún no
+es	ui:progress.goal	Meta del día	Meta diaria
+es	ui:privacy.back	Volver	Atrás
+es	ui:reminders.off	No	Desactivado
+es	ui:describe.again	Otra vez	Reintentar
+es	ui:engine.incorrect	Casi	No del todo
+es	ui:engine.combo	Racha ×{n}	Combo ×{n}
+fr	s:src-beginner-175:פה:gloss	ici	bouche
+fr	s:src-intermediate-212:יסחט:gloss	presser, presser, essorer	presser, essorer
+fr	c:i:slang-latet-barosh-237:lit	mettre le paquet	frapper à la tête
+fr	v:hufal-kns:gloss	être mis en marche, être introduit	être introduit
+fr	v:lavash:gloss	porter, s'habiller de	porter, mettre
+fr	a:ayin:sound	Presque muette en hébreu moderne, comme l'alef	Presque muette en hébreu moderne, comme l’alef
+fr	ui:lesson.niqqudOn	oui	activé
+fr	ui:lesson.niqqudOff	non	désactivé
+fr	ui:lesson.readingAids	Aides à la lecture : niqqoud et translittération	Aides à la lecture : niqqud et translittération
+fr	ui:exam.score	Score {percent} %	Résultat : {percent} %
+ru	s:src-beginner-74:עצב:gloss	причинять боль, причинять скорбь	причинять боль, причинять горе
+ru	s:src-beginner-175:פה:gloss	здесь	рот
+ru	s:src-beginner-200:לעזאזל:gloss	Чёрт!, к чёрту!	Чёрт! К чёрту!
+ru	s:src-beginner-288:הלאה!:gloss	Вперёд!, Дальше!	Вперёд! Дальше!
+ru	s:src-upper-167:ייער:gloss	облесять, засаживать лесом	облесить, засаживать лесом
+ru	s:src-elementary-161:פונה:example	Вы обращаетесь ко мне?	Ты ко мне обращаешься?
+ru	s:src-intermediate-151:מטבע:example	Он полный болван, от природы равнодушный и неспособный мыслить рационально.	Она тупа как пробка, от природы бесчувственна и не способна мыслить рационально.
+ru	c:w:lekhaim:example	За жизнь!	За жизнь, спасибо!
+ru	c:d:intermediate-time-d0:reply0	Пять ок, я обновлю.	Пять — нормально, я обновлю.
+ru	c:d:advanced-travel-d0:title	На границе терминала	В терминале
+ru	c:d:expert-tech-d0:title	Двухфакторка	Двухфакторная защита
+ru	v:lamad:gloss	учить	учиться / изучать
+ru	v:rakhav:gloss	ехать верхом / на	ехать (верхом, на транспорте)
+ru	v:shakhav:gloss	лежать	ложиться
+ru	a:he:sound	Лёгкий «х» на выдохе, часто не слышен в конце слова	Лёгкий выдох «h», часто не слышен в конце слова
+ru	ui:nav.review	Повтор	Повторение
+ru	ui:onboarding.goal	Дневная цель	Цель дня
+ru	ui:lesson.errorBody	Бити споткнулся. Прогресс сохранён на устройстве.	Biti споткнулся. Прогресс сохранён на устройстве.
+ru	ui:lesson.retry	Попробовать снова	Повторить
+ru	ui:lesson.listeningSkipped	Задания на слух не обязательны, пока нет звука.	Задания на слух пропускаются, пока нет звука.
+ru	ui:lesson.celebrate	Бити открыл окошко.	Biti открыл окошко.
+ru	ui:lesson.goalMet	Дневная цель выполнена!	Цель дня выполнена!
+ru	ui:lesson.continue	Продолжить	Дальше
+ru	ui:path.opensAfter	Откроется после врат: {stage}	Откроется после врат этапа {stage}
+ru	ui:path.intro	Идите по тропе. Бити стоит на текущем уроке. Врата этапа можно сдать досрочно.	Идите по тропе. Biti стоит на текущем уроке. Врата этапа можно сдать досрочно.
+ru	ui:practice.weak	Уроки для шлифовки	Уроки на доработку
+ru	ui:mascot.idle	Бити, маленький робот, ждёт	Biti, маленький робот, ждёт
+ru	ui:mascot.happy	Бити радуется верному ответу	Biti радуется верному ответу
+ru	ui:mascot.think	Бити думает над почти верным ответом	Biti думает над почти верным ответом
+ru	ui:mascot.sad	Бити подбадривает после ошибки	Biti подбадривает после ошибки
+ru	ui:mascot.streak	Бити празднует серию	Biti празднует серию
+ru	ui:conversation.biti	Бити	Biti
+ru	ui:reminders.body	Бити ждёт: один короткий урок сохранит вашу серию.	Biti ждёт: один короткий урок сохранит вашу серию.
+ru	ui:describe.again	Ещё раз	Повторить
+en	s:src-beginner-2:קרה:gloss	To happen, occur, go on	to happen, occur, go on
+en	s:src-beginner-3:מת:gloss	To die	to die
+en	s:src-beginner-4:עשה:gloss	To do	to do
+en	s:src-beginner-6:רב:gloss	A rabbi	a rabbi
+en	s:src-beginner-8:מלא:gloss	To fill, to become full	to fill, to become full
+en	s:src-beginner-9:ראה:gloss	To see, to have vision	to see, to have vision
+en	s:src-beginner-9:רצה:gloss	To want	to want
+en	s:src-beginner-10:כלל:gloss	To include	to include
+en	s:src-beginner-11:יצא:gloss	To go out	to go out
+en	s:src-beginner-14:בזה:gloss	To be degraded	to be degraded
+en	s:src-beginner-19:צד:gloss	A side	a side
+en	s:src-beginner-20:הפך:gloss	To turn about	to turn about
+en	s:src-beginner-21:צדק:gloss	To be right	to be right
+en	s:src-beginner-22:עלה:gloss	To ascend, rise, go up	to ascend, rise, go up
+en	s:src-beginner-28:נכנס:gloss	To work in	to work in
+en	s:src-beginner-29:רץ:gloss	To run; to move forward quickly on legs	to run; to move forward quickly on legs
+en	s:src-beginner-31:סדר:gloss	To order, to organize	to order, to organize
+en	s:src-beginner-33:ירד:gloss	To go down, descend	to go down, descend
+en	s:src-beginner-34:דאג:gloss	To worry, to be concerned	to worry, to be concerned
+en	s:src-beginner-39:כלא:gloss	To jail, to lock up, to hold prisoner	to jail, to lock up, to hold prisoner
+en	s:src-beginner-42:בגד:gloss	To betray	to betray
+en	s:src-beginner-43:נסע:gloss	To travel	to travel
+en	s:src-beginner-43:עצר:gloss	To stop	to stop
+en	s:src-beginner-46:השעה:gloss	To be delayed or deferred to a later time	to be delayed or deferred to a later time
+en	s:src-beginner-46:זרק:gloss	To throw, to toss	to throw, to toss
+en	s:src-beginner-51:שכב:gloss	To lie down, to be lying down, to recline	to lie down, to be lying down, to recline
+en	s:src-beginner-52:קץ:gloss	An end	an end
+en	s:src-beginner-56:נחת:gloss	To land	to land
+en	s:src-beginner-62:משל:gloss	To rule, to reign, to govern	to rule, to reign, to govern
+en	s:src-beginner-63:קרע:gloss	To tear, to rip, to rend; to tear apart	to tear, to rip, to rend; to tear apart
+en	s:src-beginner-68:נכס:gloss	To buy property	to buy property
+en	s:src-beginner-72:לן:gloss	To stay overnight	to stay overnight
+en	s:src-beginner-74:חלה:gloss	To become sick, to be ill	to become sick, to be ill
+en	s:src-beginner-76:סגר:gloss	To close	to close
+en	s:src-beginner-77:רשם:gloss	To inscribe	to inscribe
+en	s:src-beginner-79:בכה:gloss	To cry, weep	to cry, weep
+en	s:src-beginner-81:אסף:gloss	To gather, to collect	to gather, to collect
+en	s:src-beginner-88:סדק:gloss	To crack, to fracture	to crack, to fracture
+en	s:src-beginner-90:ברא:gloss	To create	to create
+en	s:src-beginner-92:תרם:gloss	To donate	to donate
+en	s:src-beginner-96:תלה:gloss	To hang, as on a hook or hanger	to hang, as on a hook or hanger
+en	s:src-beginner-98:שפך:gloss	To spill	to spill
+en	s:src-beginner-99:שחה:gloss	To swim	to swim
+en	s:src-beginner-100:חבק:gloss	To clasp, embrace	to clasp, embrace
+en	s:src-beginner-104:חסך:gloss	To save	to save
+en	s:src-beginner-106:פשר:gloss	To melt: to become liquid	to melt: to become liquid
+en	s:src-beginner-107:נטה:gloss	To tilt: to slope or incline; to slant	to tilt: to slope or incline; to slant
+en	s:src-beginner-113:לעס:gloss	To chew	to chew
+en	s:src-beginner-113:תהה:gloss	To wonder	to wonder
+en	s:src-beginner-114:ענד:gloss	To put on	to put on
+en	s:src-beginner-116:בדל:gloss	To divide	to divide
+en	s:src-beginner-120:חמץ:gloss	To leaven, ferment	to leaven, ferment
+en	s:src-beginner-120:זבח:gloss	To slaughter, to kill	to slaughter, to kill
+en	s:src-beginner-121:רדה:gloss	To tread down, that is, subjugate	to tread down, that is, subjugate
+en	s:src-beginner-143:רחץ:gloss	To wash	to wash
+en	s:src-beginner-148:כפל:gloss	To double, fold double, double over	to double, fold double, double over
+en	s:src-beginner-149:חפף:gloss	To wash	to wash
+en	s:src-beginner-156:לקח חלק:gloss	To take part	to take part
+en	s:src-beginner-159:יצא מהארון:gloss	To come out of the closet, to come out	to come out of the closet, to come out
+en	s:src-beginner-159:עשה את שלו:gloss	To do one's part	to do one's part
+en	s:src-beginner-160:בא על החתום:gloss	To undersign	to undersign
+en	s:src-beginner-175:פה:gloss	here	mouth
+en	s:src-beginner-185:יפעם:gloss	To beat, to strike, to knock	to beat, to strike, to knock
+en	s:src-beginner-189:אלה:gloss	A goddess	a goddess
+en	s:src-beginner-190:קורה:gloss	To happen, occur, go on	to happen, occur, go on
+en	s:src-beginner-196:יבטח:gloss	To rely on, to have faith in, to depend on	to rely on, to have faith in, to depend on
+en	s:src-beginner-197:משג:gloss	A concept	a concept
+en	s:src-beginner-198:סוף:gloss	An end, a finish	an end, a finish
+en	s:src-beginner-200:לעזאזל:gloss	Damn!, Hell!	Damn! Hell!
+en	s:src-beginner-201:יקרה:gloss	To happen, occur, go on	to happen, occur, go on
+en	s:src-beginner-211:נוכל:gloss	A swindler	a swindler
+en	s:src-beginner-217:סכוי:gloss	A chance, probability, possibility	a chance, probability, possibility
+en	s:src-beginner-218:מקרה:gloss	A case, an instance, an occurrence, an event	a case, an instance, an occurrence, an event
+en	s:src-beginner-231:שועה:gloss	To look, gaze at or about	to look, gaze at or about
+en	s:src-beginner-232:חברה:gloss	A female friend	a female friend
+en	s:src-beginner-233:יעשה:gloss	To do	to do
+en	s:src-beginner-244:ספור:gloss	A story	a story
+en	s:src-beginner-246:ימות:gloss	To die	to die
+en	s:src-beginner-246:יבוא:gloss	To come	to come
+en	s:src-beginner-255:יסתם:gloss	To stop, to stop up, clog, to close or seal	to stop, to stop up, clog, to close or seal
+en	s:src-beginner-256:סותם:gloss	To stop, to stop up, clog, to close or seal	to stop, to stop up, clog, to close or seal
+en	s:src-beginner-257:כדור:gloss	A ball or orb or other spherical object	a ball or orb or other spherical object
+en	s:src-beginner-258:מעבר:gloss	A passage, passing-place, crossing, crosswalk	a passage, passing-place, crossing, crosswalk
+en	s:src-beginner-260:מסבה:gloss	A party	a party
+en	s:src-beginner-265:המון:gloss	A crowd, a mass	a crowd, a mass
+en	s:src-beginner-277:יוצא:gloss	To go out	to go out
+en	s:src-beginner-278:בוס:gloss	A boss, manager, supervisor	a boss, manager, supervisor
+en	s:src-beginner-279:יכלל:gloss	To include	to include
+en	s:src-beginner-282:מספר:gloss	A number, a numeral	a number, a numeral
+en	s:src-beginner-284:חזרת:gloss	A return, returning, going back	a return, returning, going back
+en	s:src-beginner-285:שניה:gloss	A second	a second
+en	s:src-beginner-288:הלאה!:gloss	Forward!, Onward!, Keep going!	Forward! Onward! Keep going!
+en	s:src-beginner-293:סגן:gloss	A deputy, a second-in-command	a deputy, a second-in-command
+en	s:src-beginner-297:ימספר:gloss	To number: to assign a number or numbers to	to number: to assign a number or numbers to
+en	s:src-beginner-300:מושג:gloss	An idea	an idea
+en	s:src-elementary-5:חבר:gloss	A friend	a friend
+en	s:src-elementary-7:נוכל:gloss	A swindler	a swindler
+en	s:src-elementary-7:סוף:gloss	An end, a finish	an end, a finish
+en	s:src-elementary-9:מקרה:gloss	A case, an instance, an occurrence, an event	a case, an instance, an occurrence, an event
+en	s:src-elementary-12:מוכר:gloss	A salesperson, a salesman	a salesperson, a salesman
+en	s:src-elementary-13:תכנית:gloss	A program, a plan	a program, a plan
+en	s:src-elementary-20:איש:gloss	A man, adult male human being	a man, adult male human being
+en	s:src-elementary-20:אידיוט:gloss	A idiot	a idiot
+en	s:src-elementary-23:בוקר:gloss	A morning, dawn	a morning, dawn
+en	s:src-elementary-26:הזדמנות:gloss	An opportunity, a chance	an opportunity, a chance
+en	s:src-elementary-29:ישעה:gloss	To look, gaze at or about	to look, gaze at or about
+en	s:src-elementary-30:סוכן:gloss	An agent	an agent
+en	s:src-elementary-35:יבזה:gloss	To be degraded	to be degraded
+en	s:src-elementary-37:שנוי:gloss	A change	a change
+en	s:src-elementary-39:ירצה:gloss	To want	to want
+en	s:src-elementary-47:משרד:gloss	An office	an office
+en	s:src-elementary-48:שניית:gloss	A second	a second
+en	s:src-elementary-51:יעיר:gloss	To wake, awaken, wake up	to wake, awaken, wake up
+en	s:src-elementary-51:פגישה:gloss	A meeting, an appointment, a date	a meeting, an appointment, a date
+en	s:src-elementary-57:ימלא:gloss	To fill, to become full	to fill, to become full
+en	s:src-elementary-57:צובא:gloss	To assemble	to assemble
+en	s:src-elementary-59:שחקן:gloss	A player	a player
+en	s:src-elementary-67:יאפשר:gloss	To permit: to enable, to make possible	to permit: to enable, to make possible
+en	s:src-elementary-68:הופך:gloss	To turn about	to turn about
+en	s:src-elementary-69:כוון:gloss	A direction, an orientation, a heading	a direction, an orientation, a heading
+en	s:src-elementary-70:יפל:gloss	To fall: to be pulled downward by gravity	to fall: to be pulled downward by gravity
+en	s:src-elementary-72:מחיר:gloss	A price, cost	a price, cost
+en	s:src-elementary-74:ידון:gloss	To judge	to judge
+en	s:src-elementary-85:יהפך:gloss	To turn about	to turn about
+en	s:src-elementary-87:צעירה:gloss	A young woman, a female youth	a young woman, a female youth
+en	s:src-elementary-87:המון:gloss	A crowd, a mass	a crowd, a mass
+en	s:src-elementary-93:החלטה:gloss	A decision	a decision
+en	s:src-elementary-94:יצדק:gloss	To be right	to be right
+en	s:src-elementary-95:נופל:gloss	To fall: to be pulled downward by gravity	to fall: to be pulled downward by gravity
+en	s:src-elementary-100:הפסקה:gloss	A break, an intermission, an interval	a break, an intermission, an interval
+en	s:src-elementary-101:שוטח:gloss	To spread out	to spread out
+en	s:src-elementary-102:כלל:gloss	A rule, a norm	a rule, a norm
+en	s:src-elementary-103:כדור:gloss	A ball or orb or other spherical object	a ball or orb or other spherical object
+en	s:src-elementary-103:העסקה:gloss	A bargain, a deal	a bargain, a deal
+en	s:src-elementary-106:דואג:gloss	To worry, to be concerned	to worry, to be concerned
+en	s:src-elementary-107:ישמן:gloss	To grow or become fat, such as by overeating	to grow or become fat, such as by overeating
+en	s:src-elementary-110:כולא:gloss	To jail, to lock up, to hold prisoner	to jail, to lock up, to hold prisoner
+en	s:src-elementary-112:יעלה:gloss	To ascend, rise, go up	to ascend, rise, go up
+en	s:src-elementary-113:צעירת:gloss	A young woman, a female youth	a young woman, a female youth
+en	s:src-elementary-114:יצבא:gloss	To assemble	to assemble
+en	s:src-elementary-118:בוס:gloss	A boss, manager, supervisor	a boss, manager, supervisor
+en	s:src-elementary-119:סודר:gloss	To order, to organize	to order, to organize
+en	s:src-elementary-120:עלה:gloss	A leaf	a leaf
+en	s:src-elementary-121:מזכיר:gloss	A secretary	a secretary
+en	s:src-elementary-123:יורד:gloss	To go down, descend	to go down, descend
+en	s:src-elementary-127:יסדר:gloss	To order, to organize	to order, to organize
+en	s:src-elementary-133:אבטחת:gloss	The act of protecting from danger	the act of protecting from danger
+en	s:src-elementary-134:העסקת:gloss	A bargain, a deal	a bargain, a deal
+en	s:src-elementary-134:סיפור:gloss	A story	a story
+en	s:src-elementary-135:יורת:gloss	A shooter	a shooter
+en	s:src-elementary-137:רועש:gloss	To be noisy	to be noisy
+en	s:src-elementary-141:ישטח:gloss	To spread out	to spread out
+en	s:src-elementary-143:מעבר:gloss	A passage, passing-place, crossing, crosswalk	a passage, passing-place, crossing, crosswalk
+en	s:src-elementary-145:נושא:gloss	A subject, a topic, an issue	a subject, a topic, an issue
+en	s:src-elementary-145:ידאג:gloss	To worry, to be concerned	to worry, to be concerned
+en	s:src-elementary-147:ירעש:gloss	To be noisy	to be noisy
+en	s:src-elementary-148:הפך:gloss	The opposite, contrary	the opposite, contrary
+en	s:src-elementary-150:יכלא:gloss	To jail, to lock up, to hold prisoner	to jail, to lock up, to hold prisoner
+en	s:src-elementary-151:יכון:gloss	To direct	to direct
+en	s:src-elementary-152:פרופסור:gloss	A professor	a professor
+en	s:src-elementary-154:יירה:gloss	To flow as water	to flow as water
+en	s:src-elementary-157:פגישת:gloss	A meeting, an appointment, a date	a meeting, an appointment, a date
+en	s:src-elementary-158:גרת:gloss	A female convert to Judaism	a female convert to Judaism
+en	s:src-elementary-160:סגן:gloss	A deputy, a second-in-command	a deputy, a second-in-command
+en	s:src-elementary-163:יכנס:gloss	To work in	to work in
+en	s:src-elementary-163:בוגד:gloss	To betray	to betray
+en	s:src-elementary-164:עצת:gloss	A piece of advice or counsel, a suggestion	a piece of advice or counsel, a suggestion
+en	s:src-elementary-165:סובל:gloss	To bear, to tolerate	to bear, to tolerate
+en	s:src-elementary-165:המראת:gloss	A takeoff, a departure	a takeoff, a departure
+en	s:src-elementary-166:צד:gloss	A side	a side
+en	s:src-elementary-166:עוצר:gloss	To stop	to stop
+en	s:src-elementary-167:כועס:gloss	To be angry	to be angry
+en	s:src-elementary-167:ירוץ:gloss	To run; to move forward quickly on legs	to run; to move forward quickly on legs
+en	s:src-elementary-167:הקלת:gloss	A lightening, an easing, a relief	a lightening, an easing, a relief
+en	s:src-elementary-171:נוחת:gloss	To land	to land
+en	s:src-elementary-172:יבגד:gloss	To betray	to betray
+en	s:src-elementary-176:יסבל:gloss	To bear, to tolerate	to bear, to tolerate
+en	s:src-elementary-177:יזרק:gloss	To throw, to toss	to throw, to toss
+en	s:src-elementary-178:זורק:gloss	To throw, to toss	to throw, to toss
+en	s:src-elementary-178:נרצח:gloss	To be murdered	to be murdered
+en	s:src-elementary-179:יעצר:gloss	To stop	to stop
+en	s:src-elementary-185:יסע:gloss	To travel	to travel
+en	s:src-elementary-186:נורת:gloss	A light bulb	a light bulb
+en	s:src-elementary-188:גן:gloss	A garden	a garden
+en	s:src-elementary-194:נוכס:gloss	To buy property	to buy property
+en	s:src-elementary-200:שוכב:gloss	To lie down, to be lying down, to recline	to lie down, to be lying down, to recline
+en	s:src-elementary-201:עת:gloss	A time	a time
+en	s:src-elementary-202:תקיפת:gloss	An assault, a battery	an assault, a battery
+en	s:src-elementary-208:החלטת:gloss	A decision	a decision
+en	s:src-elementary-212:יפנים:gloss	To absorb, to assimilate mentally	to absorb, to assimilate mentally
+en	s:src-elementary-215:מסיבת:gloss	A party	a party
+en	s:src-elementary-219:חקירת:gloss	An investigation, an inquiry	an investigation, an inquiry
+en	s:src-elementary-219:מפקד:gloss	A commander, a commanding officer	a commander, a commanding officer
+en	s:src-elementary-221:אסיר:gloss	A prisoner, inmate, captive, bondsman	a prisoner, inmate, captive, bondsman
+en	s:src-elementary-222:כתבת:gloss	A news article, a report	a news article, a report
+en	s:src-elementary-223:יפצה:gloss	To compensate	to compensate
+en	s:src-elementary-224:יכעס:gloss	To be angry	to be angry
+en	s:src-elementary-225:פוגש:gloss	To meet	to meet
+en	s:src-elementary-226:גבול:gloss	A border, a boundary, a limit, a line	a border, a boundary, a limit, a line
+en	s:src-elementary-228:שינוי:gloss	A change	a change
+en	s:src-elementary-231:קורע:gloss	To tear, to rip, to rend; to tear apart	to tear, to rip, to rend; to tear apart
+en	s:src-elementary-238:אתר:gloss	A site	a site
+en	s:src-elementary-239:תלונת:gloss	A complaint	a complaint
+en	s:src-elementary-246:ימשל:gloss	To rule, to reign, to govern	to rule, to reign, to govern
+en	s:src-elementary-247:יקרע:gloss	To tear, to rip, to rend; to tear apart	to tear, to rip, to rend; to tear apart
+en	s:src-elementary-251:בובת:gloss	A doll, puppet, plush toy etc	a doll, puppet, plush toy etc
+en	s:src-elementary-254:אולם:gloss	A hall	a hall
+en	s:src-elementary-255:כיתת:gloss	A class, a course	a class, a course
+en	s:src-elementary-255:הסכם:gloss	An agreement, contract, accord	an agreement, contract, accord
+en	s:src-elementary-256:כיוון:gloss	A direction, an orientation, a heading	a direction, an orientation, a heading
+en	s:src-elementary-257:התקף:gloss	A fit, attack	a fit, attack
+en	s:src-elementary-258:יצמח:gloss	To sprout, grow; to bring forth	to sprout, grow; to bring forth
+en	s:src-elementary-258:יקיץ:gloss	To wake up, to awaken, to wake	to wake up, to awaken, to wake
+en	s:src-elementary-259:צומח:gloss	To sprout, grow; to bring forth	to sprout, grow; to bring forth
+en	s:src-elementary-259:ינכס:gloss	To buy property	to buy property
+en	s:src-elementary-259:כישוף:gloss	An act of magic	an act of magic
+en	s:src-elementary-260:תותח:gloss	A cannon	a cannon
+en	s:src-elementary-268:פח:gloss	A snare, trap	a snare, trap
+en	s:src-elementary-271:ישחרר:gloss	To free, release, let go	to free, release, let go
+en	s:src-elementary-274:תקלת:gloss	A fault, mishap, hitch, problem, incident	a fault, mishap, hitch, problem, incident
+en	s:src-elementary-277:מנהיג:gloss	A leader	a leader
+en	s:src-elementary-277:יקבל:gloss	To receive, to get	to receive, to get
+en	s:src-elementary-278:ציפור:gloss	A small bird, a sparrow	a small bird, a sparrow
+en	s:src-elementary-282:אהוב:gloss	A loved one	a loved one
+en	s:src-elementary-282:תור:gloss	An appointment	an appointment
+en	s:src-elementary-287:ינחת:gloss	To land	to land
+en	s:src-elementary-287:דרקון:gloss	A serpent, considered an emblem of idolatry	a serpent, considered an emblem of idolatry
+en	s:src-elementary-287:שרשרת:gloss	A chain	a chain
+en	s:src-elementary-288:הפסקת:gloss	A break, an intermission, an interval	a break, an intermission, an interval
+en	s:src-elementary-288:ידוח:gloss	To report	to report
+en	s:src-elementary-288:ידיד:gloss	A friend	a friend
+en	s:src-elementary-289:המתנת:gloss	A wait	a wait
+en	s:src-elementary-291:תובע:gloss	A plaintiff, complainant, claimant	a plaintiff, complainant, claimant
+en	s:src-elementary-297:ענקית:gloss	A giant	a giant
+en	s:src-elementary-297:יציל:gloss	To save, to rescue	to save, to rescue
+en	s:src-elementary-298:ציור:gloss	A painting or drawing	a painting or drawing
+en	s:src-elementary-300:כותב:gloss	A writer or author	a writer or author
+en	s:src-intermediate-3:אידיוט:gloss	A idiot	a idiot
+en	s:src-intermediate-6:מחיר:gloss	A price, cost	a price, cost
+en	s:src-intermediate-6:הזדמנות:gloss	An opportunity, a chance	an opportunity, a chance
+en	s:src-intermediate-7:שחקן:gloss	A player	a player
+en	s:src-intermediate-8:אחוז:gloss	A hundredth, a percent	a hundredth, a percent
+en	s:src-intermediate-10:יורד:gloss	A emigrant from Israel	a emigrant from Israel
+en	s:src-intermediate-11:מוכר:gloss	A salesperson, a salesman	a salesperson, a salesman
+en	s:src-intermediate-12:סוכן:gloss	An agent	an agent
+en	s:src-intermediate-13:משרד:gloss	An office	an office
+en	s:src-intermediate-16:חשוד:gloss	A suspect	a suspect
+en	s:src-intermediate-21:פרופסור:gloss	A professor	a professor
+en	s:src-intermediate-22:רקע:gloss	A background	a background
+en	s:src-intermediate-23:אוסף:gloss	To gather, to collect	to gather, to collect
+en	s:src-intermediate-23:דמות:gloss	An image, a picture, a likeness	an image, a picture, a likeness
+en	s:src-intermediate-24:מזכיר:gloss	A secretary	a secretary
+en	s:src-intermediate-29:העברת:gloss	A transfer	a transfer
+en	s:src-intermediate-32:מומחה:gloss	A expert	a expert
+en	s:src-intermediate-34:טראומת:gloss	A trauma	a trauma
+en	s:src-intermediate-35:נכס:gloss	A piece of property	a piece of property
+en	s:src-intermediate-39:נכה:gloss	A cripple	a cripple
+en	s:src-intermediate-40:אסון:gloss	A catastrophe, a disaster	a catastrophe, a disaster
+en	s:src-intermediate-40:גובה:gloss	A height, an altitude	a height, an altitude
+en	s:src-intermediate-42:סוגר:gloss	To close	to close
+en	s:src-intermediate-44:יאסף:gloss	To gather, to collect	to gather, to collect
+en	s:src-intermediate-45:תחפשת:gloss	A costume	a costume
+en	s:src-intermediate-48:תקופת:gloss	An era, age, epoch, period	an era, age, epoch, period
+en	s:src-intermediate-49:צינור:gloss	A pipe, a piece of piping	a pipe, a piece of piping
+en	s:src-intermediate-54:יועץ:gloss	An adviser or advisor	an adviser or advisor
+en	s:src-intermediate-56:נשיא:gloss	A president	a president
+en	s:src-intermediate-57:יהנה:gloss	To enjoy	to enjoy
+en	s:src-intermediate-61:שיא:gloss	A record, a peak	a record, a peak
+en	s:src-intermediate-63:אישיות:gloss	A person's personality	a person's personality
+en	s:src-intermediate-64:תלמיד:gloss	A student, pupil, disciple	a student, pupil, disciple
+en	s:src-intermediate-69:מטופל:gloss	A patient	a patient
+en	s:src-intermediate-70:סגנון:gloss	A style	a style
+en	s:src-intermediate-70:ירשם:gloss	To inscribe	to inscribe
+en	s:src-intermediate-70:צל:gloss	A shadow	a shadow
+en	s:src-intermediate-71:שופך:gloss	To spill	to spill
+en	s:src-intermediate-74:פסל:gloss	A statue, a sculpture	a statue, a sculpture
+en	s:src-intermediate-76:ישכב:gloss	To lie down, to be lying down, to recline	to lie down, to be lying down, to recline
+en	s:src-intermediate-76:תחנת:gloss	A station	a station
+en	s:src-intermediate-77:מקלט:gloss	A receiver	a receiver
+en	s:src-intermediate-77:מחט:gloss	A needle	a needle
+en	s:src-intermediate-78:יבכה:gloss	To cry, weep	to cry, weep
+en	s:src-intermediate-83:יסדק:gloss	To crack, to fracture	to crack, to fracture
+en	s:src-intermediate-83:דיווח:gloss	A news report; an act of news reporting	a news report; an act of news reporting
+en	s:src-intermediate-84:בדיקת:gloss	An examination, check-up, test, trial	an examination, check-up, test, trial
+en	s:src-intermediate-85:התקפת:gloss	An attack	an attack
+en	s:src-intermediate-86:תאריך:gloss	A calendar date	a calendar date
+en	s:src-intermediate-87:מרשם:gloss	A prescription	a prescription
+en	s:src-intermediate-90:כביסת:gloss	A laundering, a washing	a laundering, a washing
+en	s:src-intermediate-91:מפגש:gloss	A gathering, meet-up, convention	a gathering, meet-up, convention
+en	s:src-intermediate-93:ילון:gloss	To stay overnight	to stay overnight
+en	s:src-intermediate-93:רושם:gloss	To inscribe	to inscribe
+en	s:src-intermediate-94:כוסית:gloss	A shot glass, a cup, a glass especially small	a shot glass, a cup, a glass especially small
+en	s:src-intermediate-94:יסקרן:gloss	To interest, intrigue	to interest, intrigue
+en	s:src-intermediate-95:ערוץ:gloss	A channel in the geographic sense	a channel in the geographic sense
+en	s:src-intermediate-95:זריקת:gloss	A throw	a throw
+en	s:src-intermediate-98:בורא:gloss	To create	to create
+en	s:src-intermediate-98:קדוש:gloss	A saint	a saint
+en	s:src-intermediate-99:סיבוב:gloss	The act of turning, rotating, or revolving	the act of turning, rotating, or revolving
+en	s:src-intermediate-100:ילקח:gloss	To be taken	to be taken
+en	s:src-intermediate-100:יסגר:gloss	To close, to be closed	to close, to be closed
+en	s:src-intermediate-101:בוכה:gloss	To cry, weep	to cry, weep
+en	s:src-intermediate-103:קורס:gloss	A course	a course
+en	s:src-intermediate-104:יביא:gloss	To bring	to bring
+en	s:src-intermediate-114:יסתים:gloss	To finish, to be completed	to finish, to be completed
+en	s:src-intermediate-115:יחידת:gloss	A unit, an organizational unit	a unit, an organizational unit
+en	s:src-intermediate-115:יתלה:gloss	To hang, as on a hook or hanger	to hang, as on a hook or hanger
+en	s:src-intermediate-118:יכניס:gloss	To bring in	to bring in
+en	s:src-intermediate-119:יברא:gloss	To create	to create
+en	s:src-intermediate-119:גור:gloss	A cub	a cub
+en	s:src-intermediate-121:חובק:gloss	To clasp, embrace	to clasp, embrace
+en	s:src-intermediate-123:כביש:gloss	A road, a street, especially a highway	a road, a street, especially a highway
+en	s:src-intermediate-124:אהובת:gloss	A loved one	a loved one
+en	s:src-intermediate-125:סודק:gloss	To crack, to fracture	to crack, to fracture
+en	s:src-intermediate-127:ביטוי:gloss	An expression	an expression
+en	s:src-intermediate-129:התנצלות:gloss	An apology	an apology
+en	s:src-intermediate-133:תורם:gloss	To donate	to donate
+en	s:src-intermediate-134:בכיר:gloss	A senior official	a senior official
+en	s:src-intermediate-135:ביקור:gloss	A visit	a visit
+en	s:src-intermediate-135:תרגיל:gloss	An exercise	an exercise
+en	s:src-intermediate-137:הצלת:gloss	A rescue, a saving	a rescue, a saving
+en	s:src-intermediate-139:יחלה:gloss	To become sick, to be ill	to become sick, to be ill
+en	s:src-intermediate-141:שורת:gloss	A row; for example, a line of text	a row; for example, a line of text
+en	s:src-intermediate-142:יבטיח:gloss	To promise	to promise
+en	s:src-intermediate-145:ילמד:gloss	To teach	to teach
+en	s:src-intermediate-147:נחת:gloss	A marine	a marine
+en	s:src-intermediate-147:ינצח:gloss	To win	to win
+en	s:src-intermediate-150:סטודנט:gloss	A student	a student
+en	s:src-intermediate-152:מחלקת:gloss	A department	a department
+en	s:src-intermediate-152:ישפך:gloss	To spill	to spill
+en	s:src-intermediate-154:יתרם:gloss	To donate	to donate
+en	s:src-intermediate-157:תולה:gloss	To hang, as on a hook or hanger	to hang, as on a hook or hanger
+en	s:src-intermediate-160:בודל:gloss	To divide	to divide
+en	s:src-intermediate-160:מועמד:gloss	A candidate or nominee	a candidate or nominee
+en	s:src-intermediate-164:להיט:gloss	A hit	a hit
+en	s:src-intermediate-166:ימדד:gloss	To measure: to determine the size of	to measure: to determine the size of
+en	s:src-intermediate-169:יצלם:gloss	To photograph, to take a photograph of	to photograph, to take a photograph of
+en	s:src-intermediate-170:קוץ:gloss	A thorn	a thorn
+en	s:src-intermediate-170:יורדת:gloss	A emigrant from Israel	a emigrant from Israel
+en	s:src-intermediate-171:בורג:gloss	A screw, a bolt	a screw, a bolt
+en	s:src-intermediate-174:מחברת:gloss	A notebook, a copybook	a notebook, a copybook
+en	s:src-intermediate-175:תוצאת:gloss	A result, an outcome, an effect	a result, an outcome, an effect
+en	s:src-intermediate-177:ויכוח:gloss	An argument, a verbal dispute, a quarrel	an argument, a verbal dispute, a quarrel
+en	s:src-intermediate-178:מחמד:gloss	A pleasant, precious, or lovely thing	a pleasant, precious, or lovely thing
+en	s:src-intermediate-179:שוחה:gloss	To swim	to swim
+en	s:src-intermediate-181:יפסיק:gloss	To stop, to cease, to desist, to terminate	to stop, to cease, to desist, to terminate
+en	s:src-intermediate-184:פטיש:gloss	A hammer	a hammer
+en	s:src-intermediate-184:יחליט:gloss	To opt, choose, decide	to opt, choose, decide
+en	s:src-intermediate-186:יפגש:gloss	To meet, to have a meeting with, to meet	to meet, to have a meeting with, to meet
+en	s:src-intermediate-186:חוסך:gloss	To save	to save
+en	s:src-intermediate-195:אוצר:gloss	A treasure	a treasure
+en	s:src-intermediate-196:יעביר:gloss	To hand over	to hand over
+en	s:src-intermediate-198:צייר:gloss	An artist who creates two-dimensional art	an artist who creates two-dimensional art
+en	s:src-intermediate-200:ימשך:gloss	To continue, to last, to go on	to continue, to last, to go on
+en	s:src-intermediate-203:יחסך:gloss	To save	to save
+en	s:src-intermediate-203:מודד:gloss	To measure: to determine the size of	to measure: to determine the size of
+en	s:src-intermediate-205:סופת:gloss	A storm	a storm
+en	s:src-intermediate-212:ישיג:gloss	To obtain, procure, come by	to obtain, procure, come by
+en	s:src-intermediate-214:יתהה:gloss	To wonder	to wonder
+en	s:src-intermediate-216:עונד:gloss	To wear	to wear
+en	s:src-intermediate-217:יכריח:gloss	To force, make, require, obligate	to force, make, require, obligate
+en	s:src-intermediate-218:ייצא:gloss	To export: to sell to a foreign country	to export: to sell to a foreign country
+en	s:src-intermediate-219:יכיר:gloss	To know	to know
+en	s:src-intermediate-220:נוטה:gloss	To tilt: to slope or incline; to slant	to tilt: to slope or incline; to slant
+en	s:src-intermediate-222:הכנסת:gloss	A bringing in	a bringing in
+en	s:src-intermediate-223:ממוצע:gloss	An average	an average
+en	s:src-intermediate-225:ימציא:gloss	To invent	to invent
+en	s:src-intermediate-225:ידמין:gloss	To imagine, envision, picture	to imagine, envision, picture
+en	s:src-intermediate-227:יבדל:gloss	To divide	to divide
+en	s:src-intermediate-228:טירון:gloss	A new recruit	a new recruit
+en	s:src-intermediate-229:יענד:gloss	To wear	to wear
+en	s:src-intermediate-231:יחסל:gloss	To terminate, to eradicate	to terminate, to eradicate
+en	s:src-intermediate-231:אופנוע:gloss	A motorcycle, motorbike	a motorcycle, motorbike
+en	s:src-intermediate-231:ימנע:gloss	To refrain, avoid, abstain	to refrain, avoid, abstain
+en	s:src-intermediate-234:יגיש:gloss	To submit, to hand in	to submit, to hand in
+en	s:src-intermediate-236:שביל:gloss	A trail, a path	a trail, a path
+en	s:src-intermediate-237:ממשלת:gloss	A government	a government
+en	s:src-intermediate-238:לועס:gloss	To chew	to chew
+en	s:src-intermediate-238:תוהה:gloss	To wonder	to wonder
+en	s:src-intermediate-241:פרקליט:gloss	An attorney, an advocate, a lawyer	an attorney, an advocate, a lawyer
+en	s:src-intermediate-244:יזמין:gloss	To invite	to invite
+en	s:src-intermediate-248:ילעס:gloss	To chew	to chew
+en	s:src-intermediate-252:יפנק:gloss	To pamper	to pamper
+en	s:src-intermediate-254:יספיק:gloss	To be enough, to suffice	to be enough, to suffice
+en	s:src-intermediate-258:מתחזה:gloss	An impostor	an impostor
+en	s:src-intermediate-261:ישחה:gloss	To swim	to swim
+en	s:src-intermediate-261:יוביל:gloss	To lead: to guide or conduct with the hand	to lead: to guide or conduct with the hand
+en	s:src-intermediate-261:יפרסם:gloss	To advertise, publicize	to advertise, publicize
+en	s:src-intermediate-262:ינגן:gloss	To play, to play music	to play, to play music
+en	s:src-intermediate-263:יסכן:gloss	To endanger or risk, to put in danger or at risk	to endanger or risk, to put in danger or at risk
+en	s:src-intermediate-265:יתיחס:gloss	To treat, to act	to treat, to act
+en	s:src-intermediate-266:יתעלה:gloss	To outdo, to exceed	to outdo, to exceed
+en	s:src-intermediate-266:מברשת:gloss	A brush	a brush
+en	s:src-intermediate-267:יוכיח:gloss	To reprove, rebuke	to reprove, rebuke
+en	s:src-intermediate-267:יפנה:gloss	To be cleared or evacuated	to be cleared or evacuated
+en	s:src-intermediate-268:יסגל:gloss	To adapt	to adapt
+en	s:src-intermediate-274:יחבק:gloss	To clasp, embrace	to clasp, embrace
+en	s:src-upper-1:כופל:gloss	To double, fold double, double over	to double, fold double, double over
+en	s:src-upper-2:רודה:gloss	To tread down, that is, subjugate	to tread down, that is, subjugate
+en	s:src-upper-3:רוחף:gloss	To brood; by implication to be relaxed	to brood; by implication to be relaxed
+en	s:src-upper-7:פוצה:gloss	To open one's mouth	to open one's mouth
+en	s:src-upper-13:נושה:gloss	To forget	to forget
+en	s:src-upper-16:זובח:gloss	To slaughter, to kill	to slaughter, to kill
+en	s:src-upper-27:יטיס:gloss	To fly	to fly
+en	s:src-upper-28:ירעיל:gloss	To poison: to administer poison to someone	to poison: to administer poison to someone
+en	s:src-upper-30:ידליק:gloss	To light, light up, ignite	to light, light up, ignite
+en	s:src-upper-30:יתחבר:gloss	To connect	to connect
+en	s:src-upper-31:יפחיד:gloss	To scare, to frighten	to scare, to frighten
+en	s:src-upper-32:ישה:gloss	To forget	to forget
+en	s:src-upper-37:יוסיף:gloss	To add to	to add to
+en	s:src-upper-38:יתיצב:gloss	To stand: to become upright	to stand: to become upright
+en	s:src-upper-38:יתקבל:gloss	To be received, to be accepted	to be received, to be accepted
+en	s:src-upper-39:ימשיך:gloss	To continue, to still do	to continue, to still do
+en	s:src-upper-40:יתחתן:gloss	To marry, to get married, to wed	to marry, to get married, to wed
+en	s:src-upper-53:יקליט:gloss	To record, to tape	to record, to tape
+en	s:src-upper-53:יתקין:gloss	To install: to connect or set up for use	to install: to connect or set up for use
+en	s:src-upper-54:יודא:gloss	To verify, confirm, ascertain, authenticate	to verify, confirm, ascertain, authenticate
+en	s:src-upper-54:יתפלל:gloss	To pray, to daven	to pray, to daven
+en	s:src-upper-55:יסתדר:gloss	To turn out OK	to turn out OK
+en	s:src-upper-55:יתפוצץ:gloss	To explode, to blow up, to detonate	to explode, to blow up, to detonate
+en	s:src-upper-57:יכפל:gloss	To double, fold double, double over	to double, fold double, double over
+en	s:src-upper-60:יחמץ:gloss	To leaven, ferment	to leaven, ferment
+en	s:src-upper-60:יצרך:gloss	To consume	to consume
+en	s:src-upper-65:ירחץ:gloss	To wash	to wash
+en	s:src-upper-70:יחפף:gloss	To wash	to wash
+en	s:src-upper-81:יזבח:gloss	To slaughter, to kill	to slaughter, to kill
+en	s:src-upper-90:רוחץ:gloss	To wash	to wash
+en	s:src-upper-91:קוצץ:gloss	To be cut	to be cut
+en	s:src-upper-94:יתלונן:gloss	To complain: to express feelings of pain	to complain: to express feelings of pain
+en	s:src-upper-97:ירשע:gloss	To be convicted, to be found guilty	to be convicted, to be found guilty
+en	s:src-upper-97:ילהיט:gloss	To heat, to arouse, to excite	to heat, to arouse, to excite
+en	s:src-upper-100:יתקרב:gloss	To approach, to become closer, to draw near	to approach, to become closer, to draw near
+en	s:src-upper-101:יתנהל:gloss	To be conducted, carried out, underway	to be conducted, carried out, underway
+en	s:src-upper-101:חופף:gloss	To wash	to wash
+en	s:src-upper-104:יזהר:gloss	To be careful or cautious; to watch out	to be careful or cautious; to watch out
+en	s:src-upper-106:ישתפר:gloss	To improve, to become better	to improve, to become better
+en	s:src-upper-106:יחלט:gloss	To be decided	to be decided
+en	s:src-upper-107:ימתג:gloss	To brand, be branded	to brand, be branded
+en	s:src-upper-107:יענש:gloss	To be punished	to be punished
+en	s:src-upper-108:ירטב:gloss	To get wet, to become wet	to get wet, to become wet
+en	s:src-upper-111:ירחיק:gloss	To make more distant	to make more distant
+en	s:src-upper-113:יתיבש:gloss	To dry, to dry out	to dry, to dry out
+en	s:src-upper-115:יתאבד:gloss	To commit suicide, to take one's own life	to commit suicide, to take one's own life
+en	s:src-upper-118:ירדה:gloss	To tread down, that is, subjugate	to tread down, that is, subjugate
+en	s:src-upper-119:ירעל:gloss	To be poisoned	to be poisoned
+en	s:src-upper-120:ימנגל:gloss	To barbecue or grill food on a mangal	to barbecue or grill food on a mangal
+en	s:src-upper-121:יפגין:gloss	To demonstrate, to protest	to demonstrate, to protest
+en	s:src-upper-123:יאכזב:gloss	To disappoint: to be or cause a disappointment	to disappoint: to be or cause a disappointment
+en	s:src-upper-127:יטלפן:gloss	To telephone, to phone, to call	to telephone, to phone, to call
+en	s:src-upper-127:יוליד:gloss	To give birth, to sire, to beget	to give birth, to sire, to beget
+en	s:src-upper-128:יתנגד:gloss	To oppose, to be opposed	to oppose, to be opposed
+en	s:src-upper-128:ידגיש:gloss	To emphasize: to put emphasis on	to emphasize: to put emphasis on
+en	s:src-upper-129:יטלגרף:gloss	To telegraph, to wire, to send a telegraph	to telegraph, to wire, to send a telegraph
+en	s:src-upper-130:ישפר:gloss	To improve, to make better	to improve, to make better
+en	s:src-upper-131:יצע:gloss	To be proposed, to be suggested	to be proposed, to be suggested
+en	s:src-upper-132:יתבלבל:gloss	To become confused, to confuse things	to become confused, to confuse things
+en	s:src-upper-133:יקצץ:gloss	To be cut, chopped	to be cut, chopped
+en	s:src-upper-134:יחקה:gloss	To mimic, copy, imitate	to mimic, copy, imitate
+en	s:src-upper-138:יסכל:gloss	To prevent, thwart, cancel, void, cause to fail	to prevent, thwart, cancel, void, cause to fail
+en	s:src-upper-138:יגיר:gloss	To convert to Judaism	to convert to Judaism
+en	s:src-upper-139:יקפל:gloss	To fold; to fold up	to fold; to fold up
+en	s:src-upper-140:ילבב:gloss	To fry potato pancakes	to fry potato pancakes
+en	s:src-upper-140:יצטט:gloss	To quote	to quote
+en	s:src-upper-141:יכבס:gloss	To wash, to launder	to wash, to launder
+en	s:src-upper-145:יבכר:gloss	To give birth for the first time	to give birth for the first time
+en	s:src-upper-151:יחתן:gloss	To marry	to marry
+en	s:src-upper-169:ייאש:gloss	To despair	to despair
+en	s:src-upper-174:ידאיג:gloss	To worry, to concern	to worry, to concern
+en	s:src-upper-175:יצטרך:gloss	To need	to need
+en	s:src-upper-176:יצחיק:gloss	To make laugh, to amuse	to make laugh, to amuse
+en	s:src-upper-180:יבשל:gloss	To cook: to prepare for eating	to cook: to prepare for eating
+en	s:src-upper-180:יפתע:gloss	To be surprised	to be surprised
+en	s:src-upper-181:יתרגז:gloss	To get angry, to anger, to become angry	to get angry, to anger, to become angry
+en	s:src-upper-182:יכיל:gloss	To contain	to contain
+en	s:src-upper-188:ירגיז:gloss	To anger: to make someone angry	to anger: to make someone angry
+en	s:src-upper-188:יתמלא:gloss	To fill up	to fill up
+en	s:src-upper-190:יתרגל:gloss	To exercise, to practise	to exercise, to practise
+en	s:src-upper-191:ילכלך:gloss	To dirty, soil, get dirty	to dirty, soil, get dirty
+en	s:src-upper-191:יתפקד:gloss	To function, operate, work	to function, operate, work
+en	s:src-upper-192:יטרפד:gloss	To torpedo: to powerfully undermine	to torpedo: to powerfully undermine
+en	s:src-upper-192:יבקבק:gloss	To bottle: to seal into a bottle	to bottle: to seal into a bottle
+en	s:src-upper-197:יאכלס:gloss	To populate: to supply with inhabitants	to populate: to supply with inhabitants
+en	s:src-upper-197:יאלתר:gloss	To improvise	to improvise
+en	s:src-upper-211:יתקרר:gloss	To cool, cool off, cool down	to cool, cool off, cool down
+en	s:src-upper-212:יועיל:gloss	To be useful, beneficial, of use	to be useful, beneficial, of use
+en	s:src-upper-212:יקליק:gloss	To click	to click
+en	s:src-upper-213:ינהיג:gloss	To lead: to conduct or direct with authority	to lead: to conduct or direct with authority
+en	s:src-upper-213:ימליח:gloss	To salt	to salt
+en	s:src-upper-214:יכתיר:gloss	To crown, to coronate	to crown, to coronate
+en	s:src-upper-214:יקביל:gloss	To parallel, to be parallel to	to parallel, to be parallel to
+en	s:src-upper-215:יתרבה:gloss	To proliferate	to proliferate
+en	s:src-upper-215:יתבשל:gloss	To cook, to be cooked	to cook, to be cooked
+en	s:src-upper-219:ילבין:gloss	To bleach	to bleach
+en	s:src-upper-223:יבדיל:gloss	To separate	to separate
+en	s:src-upper-224:ירחיב:gloss	To widen, to expand	to widen, to expand
+en	s:src-upper-225:יתיקר:gloss	To become more expensive, to go up in price	to become more expensive, to go up in price
+en	s:src-upper-225:יתכנס:gloss	To congregate, gather, convene, converge, meet	to congregate, gather, convene, converge, meet
+en	s:src-upper-225:יסתפק:gloss	To have enough, to be satisfied	to have enough, to be satisfied
+en	s:src-upper-225:יתקיף:gloss	To attack	to attack
+en	s:src-upper-239:יזניח:gloss	To neglect: not to take care of	to neglect: not to take care of
+en	s:src-upper-239:יתבקש:gloss	To be asked or requested	to be asked or requested
+en	s:src-upper-240:יתחפש:gloss	To disguise oneself	to disguise oneself
+en	s:src-upper-243:יאביס:gloss	To feed	to feed
+en	s:src-upper-248:יתחסן:gloss	To be/get vaccinated	to be/get vaccinated
+en	s:src-upper-248:ימקים:gloss	To localize	to localize
+en	s:src-upper-249:יאמיר:gloss	To rise, to go up, to climb	to rise, to go up, to climb
+en	s:src-upper-254:יחרים:gloss	To confiscate	to confiscate
+en	s:src-upper-256:יתעיף:gloss	To get, become tired	to get, become tired
+en	s:src-upper-256:ישתהד:gloss	To become a shaheed	to become a shaheed
+en	s:src-upper-257:יסתמן:gloss	To appear, become apparent	to appear, become apparent
+en	s:src-upper-258:יתחדד:gloss	To sharpen	to sharpen
+en	s:src-upper-264:יתיאש:gloss	To give up, to despair	to give up, to despair
+en	s:src-upper-267:ילעיט:gloss	To stuff, to cause another to gorge	to stuff, to cause another to gorge
+en	s:src-upper-269:יתחזר:gloss	To pig out or overindulge, especially in food	to pig out or overindulge, especially in food
+en	s:src-upper-274:יזיק:gloss	To damage, to do damage, to hurt	to damage, to do damage, to hurt
+en	s:src-upper-275:יבטא:gloss	To pronounce a word, etc	to pronounce a word, etc
+en	s:src-upper-280:יתחשמל:gloss	To receive an electric shock	to receive an electric shock
+en	s:src-upper-281:ישתכנז:gloss	To adopt Ashkenazi mannerisms	to adopt Ashkenazi mannerisms
+en	s:src-upper-284:יתאקלם:gloss	To acclimatize	to acclimatize
+en	s:src-upper-289:יטגן:gloss	To be fried	to be fried
+en	s:src-upper-291:יוזז:gloss	To be moved	to be moved
+en	s:src-upper-293:ייסד:gloss	To establish, to found	to establish, to found
+en	s:src-upper-296:יתחקר:gloss	To be investigated	to be investigated
+en	s:src-upper-298:יתאחד:gloss	To unite: to come together as one	to unite: to come together as one
+en	s:src-beginner-6:אלי:example	Are you headed towards me?	Do you mean me?
+he	ui:onboarding.reviewFlag	הטקסטים באוקראינית, ספרדית וצרפתית ממתינים לדובר יליד.	הטקסטים באוקראינית, ספרדית וצרפתית ממתינים לבדיקה של דובר שפת אם.
+he	ui:placement.hint	אפשר לדלג. מקלידים עברית או תעתיק.	אפשר לדלג. מקלידים את המילה בעברית או בתעתיק.
+he	ui:lesson.needsReview	ממתין לבדיקה של דובר ילידי	ממתין לבדיקה של דובר שפת אם
+he	ui:lesson.errorBody	ביתי נתקע. ההתקדמות שמורה במכשיר.	Biti נתקע. ההתקדמות שמורה במכשיר.
+he	ui:lesson.answerModeHint	עברית או תעתיק.	בחרו איך להקליד תשובות. אפשר לשנות בכל עת בפרופיל.
+he	ui:lesson.latinPlaceholder	תעתיק	כתבו את התעתיק, למשל shalom
+he	ui:lesson.empty	אין שיעורים מפורסמים.	אין עדיין שיעורים שפורסמו.
+he	ui:lesson.legendary	שער אגדה	שער אגדי
+he	ui:lesson.celebrate	ביתי פתח חלון.	Biti פתח חלון.
+he	ui:path.intro	לכו בשביל. ביתי עומד על השיעור הנוכחי. אפשר להיבחן בשער בלי לסיים כל צומת.	לכו בשביל. Biti עומד על השיעור הנוכחי. אפשר להיבחן בשער בלי לסיים כל צומת.
+he	ui:checkpoint.xpNote	XP מגיע מהבודק, לא מהמורה המלאכותי.	XP מגיע מהבודק, לא מהמורה הדיגיטלי.
+he	ui:exam.passed	המבחן עבר	עברת את המבחן
+he	ui:mascot.idle	ביתי, רובוט קטן, ממתין	Biti, רובוט קטן, ממתין
+he	ui:mascot.happy	ביתי שמח על תשובה נכונה	Biti שמח על תשובה נכונה
+he	ui:mascot.think	ביתי חושב על תשובה כמעט נכונה	Biti חושב על תשובה כמעט נכונה
+he	ui:mascot.sad	ביתי מעודד אחרי טעות	Biti מעודד אחרי טעות
+he	ui:mascot.streak	ביתי חוגג רצף	Biti חוגג רצף
+he	ui:profile.backupFailed	זה לא גיבוי של ביתי, או שלא הצלחנו לשמור אותו.	זה לא גיבוי של Biti, או שלא הצלחנו לשמור אותו.
+he	ui:alphabet.cursiveNote	צורות כתב יד עדיין לא נכללו; מוצגות אותיות דפוס.	צורות כתב עדיין לא נכללו; מוצגות אותיות דפוס.
+he	ui:reminders.body	ביטי מחכה: שיעור קצר אחד ישמור על הרצף.	Biti מחכה: שיעור קצר אחד ישמור על הרצף.
+he	ui:plus.benefitSections	הפרקים ניבים ועברית ספרותית	פרקי ניבים ועברית ספרותית
+he	ui:describe.again	שוב	נסו שוב
+he	ui:engine.turtle	לאט	איטי
+he	ui:conversation.biti	ביתי	Biti
