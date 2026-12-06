@@ -1,9 +1,6 @@
 import { memo } from "react";
-<<<<<<< HEAD
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useGlassTilt } from "@/lib/glass-motion";
-=======
->>>>>>> 6cd495dd8e6425bdcd701ae5242d99f256381cf7
 import { StyleSheet } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "@/components/svg";
 import { useA11y } from "@/lib/a11y";

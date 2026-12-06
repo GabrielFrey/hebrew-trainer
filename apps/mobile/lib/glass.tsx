@@ -171,11 +171,8 @@ export function GlassSurface({
   clip = true,
   variant = "chrome",
   opaque = false,
-<<<<<<< HEAD
   lift = true,
   tint = "mint",
-=======
->>>>>>> 6cd495dd8e6425bdcd701ae5242d99f256381cf7
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -185,13 +182,10 @@ export function GlassSurface({
   variant?: GlassVariant;
   /** Solid base under the gradients, for chrome that sits over scrolling content (header, tab bar). */
   opaque?: boolean;
-<<<<<<< HEAD
   /** Content cards float: coloured glow, droplet corners, reflections. Long lists pass false for a flat, cheap card. */
   lift?: boolean;
   /** Colour of the glow under a lifted card. */
   tint?: "mint" | "indigo" | "gold";
-=======
->>>>>>> 6cd495dd8e6425bdcd701ae5242d99f256381cf7
 }) {
   const palette = usePalette();
   const g = useGlassTokens();
@@ -212,7 +206,6 @@ export function GlassSurface({
 
   const border = scheme === "dark" ? "rgba(255, 255, 255, 0.15)" : "rgba(16, 25, 42, 0.10)";
   if (variant === "content" && !NATIVE_GLASS) {
-<<<<<<< HEAD
     const dark = scheme === "dark";
     const sheen = dark ? 1 : 0.7;
     const glow = tint === "indigo" ? palette.indigo : tint === "gold" ? palette.gold : palette.olive;
@@ -240,14 +233,6 @@ export function GlassSurface({
           ) : null}
           {children}
         </View>
-=======
-    // Cards repeat dozens of times in a list: no SVG, no onLayout state and no shadow, only a fill, one sheen and a hairline.
-    const sheen = scheme === "dark" ? 1 : 0.7;
-    return (
-      <View testID={testID} style={[{ borderRadius: radius, backgroundColor: opaque ? g.solid : g.cardFill, borderWidth: 1, borderColor: border, borderTopColor: rgba(g.light, scheme === "dark" ? 0.28 : 0.9) }, clip ? styles.clip : styles.open, style]}>
-        <LinearGradient pointerEvents="none" colors={[rgba(g.light, 0.1 * sheen), rgba(g.light, 0)]} locations={[0, 0.4]} style={StyleSheet.absoluteFill} />
-        {children}
->>>>>>> 6cd495dd8e6425bdcd701ae5242d99f256381cf7
       </View>
     );
   }
