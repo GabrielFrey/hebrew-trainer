@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { DailyGoal } from "@/components/DailyGoal";
+import { PrimaryButton } from "@/components/ui";
+import { GlassSurface } from "@/lib/glass";
 import { LearningPath } from "@/components/LearningPath";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
@@ -99,20 +101,23 @@ function LearnInner() {
       <Text style={{ color: palette.inkSoft }}>{t(lang, "path.intro")}</Text>
       {daily ? <DailyGoal lang={lang} lessons={daily.lessons ?? 0} goal={daily.goal_lessons ?? 1} streak={streak} /> : null}
       {hint ? (
-        <View testID={`adaptive-${hint.kind}`} style={{ backgroundColor: palette.paper, borderRadius: 20, padding: 14, gap: 10, borderWidth: 1, borderColor: palette.olive }}>
+        <GlassSurface testID={`adaptive-${hint.kind}`} variant="content" style={{ borderRadius: 22 }}>
+        <View style={{ padding: 14, gap: 10 }}>
           <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 23 }}>{t(lang, hint.kind === "test_out" ? "path.hintTestOut" : "path.hintSlowDown")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              if (hint.kind === "slow_down") return router.push("/review");
-              const stage = stages.find((s) => s.nodes.some((n) => n.slug === currentSlug) || s.checkpoint?.slug === currentSlug);
-              if (stage?.checkpoint?.status !== "planned" && stage?.checkpoint?.slug) router.push(`/learn/${stage.checkpoint.slug}`);
-            }}
-            style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 18, borderRadius: 999, backgroundColor: palette.olive }}
-          >
-            <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, hint.kind === "test_out" ? "path.takeTest" : "path.goReview")}</Text>
-          </Pressable>
+          <View style={{ alignSelf: "flex-start" }}>
+            <PrimaryButton
+              label={t(lang, hint.kind === "test_out" ? "path.takeTest" : "path.goReview")}
+              height={44}
+              fontSize={15}
+              onPress={() => {
+                if (hint.kind === "slow_down") return router.push("/review");
+                const stage = stages.find((s) => s.nodes.some((n) => n.slug === currentSlug) || s.checkpoint?.slug === currentSlug);
+                if (stage?.checkpoint?.status !== "planned" && stage?.checkpoint?.slug) router.push(`/learn/${stage.checkpoint.slug}`);
+              }}
+            />
+          </View>
         </View>
+        </GlassSurface>
       ) : null}
       {stages.length ? <LearningPath stages={stages} currentSlug={currentSlug} lang={lang} /> : null}
     </View>
@@ -122,20 +127,17 @@ function LearnInner() {
     <View testID="book-split" style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
       <View style={{ flex: 1 }}>{board}</View>
       <View testID="hinge-gap" style={{ width: 28, alignSelf: "stretch" }} />
-      <View testID="book-detail" style={{ flex: 1, backgroundColor: palette.paper, borderRadius: 28, padding: 22, gap: 12, borderWidth: 2, borderColor: palette.line }}>
+      <GlassSurface testID="book-detail" variant="content" style={{ flex: 1, borderRadius: 28 }}>
+        <View style={{ padding: 22, gap: 12 }}>
         <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{t(lang, "path.current")}</Text>
         <Text style={{ color: palette.ink, fontSize: 28, lineHeight: 36, fontWeight: "700" }}>{current ? loc(current.title, lang) : t(lang, "nav.learn")}</Text>
         {current?.unlocked ? (
-          <Pressable
-            testID="book-open"
-            accessibilityRole="button"
-            onPress={() => router.push(`/learn/${current.slug}`)}
-            style={{ alignSelf: "flex-start", minHeight: 48, justifyContent: "center", paddingHorizontal: 20, borderRadius: 999, backgroundColor: palette.olive }}
-          >
-            <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, "lesson.continue")}</Text>
-          </Pressable>
+          <View style={{ alignSelf: "flex-start" }}>
+            <PrimaryButton testID="book-open" label={t(lang, "lesson.continue")} height={48} onPress={() => router.push(`/learn/${current.slug}`)} />
+          </View>
         ) : null}
-      </View>
+        </View>
+      </GlassSurface>
     </View>
   );
 }

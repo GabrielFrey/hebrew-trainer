@@ -368,6 +368,10 @@ export const ru = {
     lockedLesson: "Этот этап входит в Biti Plus. Пройденные уроки остаются открытыми.",
     see: "Узнать о Biti Plus",
   },
+  lessonComplete: {
+    noXp: "Без XP",
+    noXpCaption: "в этот раз",
+  },
   engine: {
     newWord: "Новое слово",
     check: "Проверить",

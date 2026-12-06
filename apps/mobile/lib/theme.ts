@@ -1,5 +1,5 @@
 import { useColorScheme } from "react-native";
-import { color, radius, space } from "@biti/design-tokens";
+import { color, glass, radius, space, type GlassTokens } from "@biti/design-tokens";
 import { useA11y } from "./a11y";
 
 export type Palette = (typeof color)["light"] | (typeof color)["dark"] | (typeof color)["lightContrast"] | (typeof color)["darkContrast"];
@@ -21,3 +21,8 @@ export const layout = {
   radius,
   hebrewSize: 32,
 } as const;
+
+/** Glass layer tokens for the current scheme. */
+export function useGlassTokens(): GlassTokens {
+  return useScheme() === "dark" ? glass.dark : glass.light;
+}

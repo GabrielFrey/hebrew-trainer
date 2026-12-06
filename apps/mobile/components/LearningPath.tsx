@@ -1,7 +1,9 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { I18nManager, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
-import { BitiMascot } from "@/components/BitiMascot";
+import { AnimatedBiti } from "@/components/AnimatedBiti";
+import { GlassProgress } from "@/components/ui";
+import { GlassSurface } from "@/lib/glass";
 import { useShellScroll } from "@/components/Shell";
 import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
@@ -10,7 +12,7 @@ import { loc, t, tp } from "@/lib/i18n";
 import { layoutPath, type PathLayoutItem } from "@/lib/path-layout";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
-import { usePalette } from "@/lib/theme";
+import { useGlassTokens, usePalette } from "@/lib/theme";
 import { useFoldPosture } from "@/lib/use-fold";
 
 type NodeState = "locked" | "available" | "current" | "completed";
@@ -45,6 +47,7 @@ export function LearningPath({
   lang: UiLang;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const posture = useFoldPosture();
   const rtl = I18nManager.isRTL || lang === "he";
   const scroll = useShellScroll();
@@ -102,17 +105,8 @@ export function LearningPath({
         const opener = stage.opens_after ? stages.find((row) => row.id === stage.opens_after) : undefined;
         return (
           <View key={stage.id} testID={`stage-${stage.id}`}>
-            <View
-              testID={`stage-header-${stage.id}`}
-              style={{
-                backgroundColor: palette.paper,
-                borderRadius: 24,
-                padding: 16,
-                borderWidth: 1,
-                borderColor: palette.line,
-                gap: 4,
-              }}
-            >
+            <GlassSurface testID={`stage-header-${stage.id}`} variant="content" style={{ borderRadius: 24 }}>
+            <View style={{ padding: 16, gap: 4 }}>
               <Text style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase" }}>
                 {stage.section ? t(lang, "path.section") : stage.ulpan} · {stage.cefr}
               </Text>
@@ -134,8 +128,8 @@ export function LearningPath({
                   {t(lang, "path.opensAfter", { stage: loc(opener?.title, lang) || stage.opens_after })}
                 </Text>
               ) : null}
-              <View style={{ height: 8, borderRadius: 99, backgroundColor: palette.track, marginTop: 10, overflow: "hidden" }}>
-                <View style={{ width: `${pct}%`, height: "100%", backgroundColor: palette.olive }} />
+              <View style={{ marginTop: 10 }}>
+                <GlassProgress pct={pct} height={8} />
               </View>
               <Pressable
                 testID={`stage-toggle-${stage.id}`}
@@ -149,12 +143,13 @@ export function LearningPath({
                 </Text>
               </Pressable>
             </View>
+            </GlassSurface>
             <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
               <Svg width={trailWidth} height={height} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
                 <Path
                   d={trail.line}
                   fill="none"
-                  stroke={palette.line}
+                  stroke={glass.pathBase}
                   strokeWidth={4}
                   strokeLinecap="round"
                   strokeDasharray={stage.open ? undefined : "10 12"}
@@ -212,6 +207,7 @@ function DuoBoard({
   columns: number;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const flat = stages.flatMap((stage) => [...stage.nodes, stage.checkpoint].filter(Boolean));
   const current = flat.find((node) => node.slug === currentSlug) || flat.find((node) => node.unlocked && !node.completed) || flat[0];
   const home = stages.find((stage) => stage.nodes.some((node) => node.slug === current?.slug) || stage.checkpoint?.slug === current?.slug);
@@ -229,7 +225,7 @@ function DuoBoard({
           onPress={() => current.unlocked !== false && router.push(`/learn/${current.slug}`)}
           style={{ minHeight: 200, borderRadius: 28, backgroundColor: palette.olive, padding: 22, gap: 10, justifyContent: "flex-end" }}
         >
-          <BitiMascot size={72} mood="idle" lang={lang} />
+          <AnimatedBiti size={72} mood="idle" lang={lang} state="idle" />
           <Text style={{ color: palette.paper, fontSize: 13, fontWeight: "700" }}>{t(lang, "path.current")}</Text>
           <Text style={{ color: palette.paper, fontSize: 32, lineHeight: 40, fontWeight: "700" }}>{isolateHebrew(loc(current.title, lang))}</Text>
           <Text style={{ color: palette.paper, fontSize: 18, fontWeight: "700" }}>{t(lang, "lesson.continue")}</Text>
@@ -287,6 +283,7 @@ function TrailNode({
   lang: UiLang;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const state = nodeState(node, currentSlug);
   const gate = node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary";
   const open = state !== "locked";
@@ -294,11 +291,11 @@ function TrailNode({
   const word = nodeWord(node, currentSlug, lang);
   const subtitle = PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en;
   // Colour rule: olive = the next thing to do, gold = achieved / tests, indigo = open, grey = locked. Rust is kept for errors.
-  const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (exam || gate ? palette.gold : palette.indigo) : palette.line;
-  const fill = state === "current" ? palette.olive : open ? palette.paper : palette.sandDeep;
+  const border = state === "completed" ? palette.gold : state === "current" ? palette.olive : state === "available" ? (exam || gate ? palette.gold : palette.indigo) : glass.pathBase;
+  const fill = state === "current" ? palette.olive : open ? glass.cardFill : glass.trackBg;
   return (
     <View style={{ width: "100%", alignItems: "center" }}>
-      {state === "current" ? <BitiMascot size={48} mood="idle" lang={lang} /> : null}
+      {state === "current" ? <AnimatedBiti size={48} mood="idle" lang={lang} state="idle" /> : null}
       <Pressable
         testID={`path-${node.slug}`}
         accessibilityRole="button"
@@ -314,11 +311,16 @@ function TrailNode({
           borderColor: border,
           backgroundColor: fill,
           borderBottomWidth: 7,
+          shadowColor: state === "current" ? glass.mintGlow : "#000",
+          shadowOpacity: state === "current" ? 0.6 : 0.25,
+          shadowRadius: state === "current" ? 14 : 8,
+          shadowOffset: { width: 0, height: state === "current" ? 0 : 4 },
+          elevation: open ? 4 : 0,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <Text style={{ color: state === "current" ? palette.paper : palette.ink, fontSize: 22, fontWeight: "700" }}>
+        <Text style={{ color: state === "current" ? glass.mintText : palette.ink, fontSize: 22, fontWeight: "700" }}>
           {(exam || gate) && state !== "completed" ? "🏆" : state === "completed" ? "✓" : state === "locked" ? "🔒" : "★"}
         </Text>
       </Pressable>

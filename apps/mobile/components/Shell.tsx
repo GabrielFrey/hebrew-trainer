@@ -1,11 +1,13 @@
 import { usePathname, useRouter } from "expo-router";
-import { createContext, type ComponentRef, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ComponentRef, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BitiMascot } from "@/components/BitiMascot";
+import { AmbientBackground } from "@/components/AmbientBackground";
+import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { NavIcon, type NavKey } from "@/components/NavIcon";
 import { TabDrop } from "@/components/TabDrop";
 import { StorageBanner } from "@/components/StorageBanner";
+import { Pill } from "@/components/ui";
 import { useA11y } from "@/lib/a11y";
 import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -37,6 +39,22 @@ const ShellScrollCtx = createContext<RefObject<ShellScrollView | null> | null>(n
 
 export function useShellScroll() {
   return useContext(ShellScrollCtx);
+}
+
+type FooterSetter = (node: ReactNode | null) => void;
+const ShellFooterCtx = createContext<FooterSetter | null>(null);
+
+/**
+ * Pins content to the bottom of a focused (lesson) shell, above the safe area.
+ * The setter is stable, so a screen can call it from an effect without a render loop.
+ */
+export function useShellFooter(node: ReactNode | null): boolean {
+  const set = useContext(ShellFooterCtx);
+  useEffect(() => {
+    set?.(node);
+  });
+  useEffect(() => () => set?.(null), [set]);
+  return set != null;
 }
 
 function activeTab(path: string): NavKey | null {
@@ -72,6 +90,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
   const tabHidden = useRef(false);
+  const [footer, setFooterState] = useState<ReactNode | null>(null);
+  const setFooter = useCallback<FooterSetter>((node) => setFooterState((prev) => (prev === node ? prev : node)), []);
 
   useEffect(() => {
     // The connection badge only matters when a server is configured; the offline 1.0 build never shows it.
@@ -140,10 +160,18 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   if (focused) {
     return (
-      <View testID="focused-shell" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
-        <StorageBanner lang={lang} />
-        {content}
-      </View>
+      <ShellFooterCtx.Provider value={setFooter}>
+        <View testID="focused-shell" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
+          <AmbientBackground />
+          <StorageBanner lang={lang} />
+          {content}
+          {footer ? (
+            <View testID="shell-footer" style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), width: "100%", maxWidth, alignSelf: "center" }}>
+              {footer}
+            </View>
+          ) : null}
+        </View>
+      </ShellFooterCtx.Provider>
     );
   }
 
@@ -154,22 +182,14 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           {t(lang, "states.offlineBadge")}
         </Text>
       ) : null}
-      <GlassSurface style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
-        <Text testID="header-streak" accessibilityLabel={`${user.streak} ${t(lang, "progress.streak")}`} style={{ color: palette.ink, fontSize: 13, fontWeight: "700" }}>
-          🔥{user.streak}
-        </Text>
-      </GlassSurface>
-      <GlassSurface style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
-        <Text testID="header-hearts" accessibilityLabel={`${user.hearts} ${t(lang, "progress.hearts")}`} style={{ color: palette.pomegranate, fontSize: 13, fontWeight: "700" }}>
-          ♥{user.hearts}
-        </Text>
-      </GlassSurface>
+      <Pill testID="header-streak" icon="🔥" value={user.streak} color={palette.gold} accessibilityLabel={`${user.streak} ${t(lang, "progress.streak")}`} />
+      <Pill testID="header-hearts" icon="♥" value={user.hearts} color={palette.pomegranate} accessibilityLabel={`${user.hearts} ${t(lang, "progress.hearts")}`} />
     </View>
   );
 
   const brand = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-      <BitiMascot size={wide ? 48 : 36} lang={lang} />
+      <AnimatedBiti size={wide ? 48 : 36} lang={lang} state="idle" grounded={false} />
       <View>
         <Text testID="brand-name" style={{ fontSize: wide ? 20 : 18, fontWeight: "700", color: palette.ink }}>
           {t(lang, "brand.name")}
@@ -235,6 +255,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   if (rail) {
     return (
       <View testID="duo-landscape" style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
+        <AmbientBackground />
         <View style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
             <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
@@ -259,6 +280,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   if (wide && posture === "compact") {
     return (
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
+        <AmbientBackground />
         <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
           <View style={{ marginBottom: 18 }}>{brand}</View>
           {TABS.map((tab) => {
@@ -291,6 +313,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
+      <AmbientBackground />
       <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
         <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
           <View testID="mobile-chrome" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 }}>
