@@ -10,6 +10,7 @@ import {
   DROP_MAX_ELEMENTS,
   DROP_REST_RATIO,
   DROP_STIFFNESS,
+  commitTabPress,
   IOR_B,
   IOR_G,
   IOR_R,
@@ -145,4 +146,41 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(native, /makeImageFromView/);
   assert.match(native, /RuntimeEffect/);
   assert.match(native, /useDerivedValue/);
+  assert.match(native, /pointerEvents="none"/);
+  assert.match(native, /opaque=\{false\}/);
+  assert.match(native, /tab drop shader failed to compile/);
+  assert.match(native, /tab drop snapshot was empty/);
+});
+
+test("a tab press navigates whether or not the glass shader is ready", () => {
+  assert.equal(commitTabPress(2, 5, false), 2);
+  assert.equal(commitTabPress(2, 5, true), 2);
+  assert.equal(commitTabPress(0, 5, false), 0);
+  assert.equal(commitTabPress(-1, 5, false), null);
+  assert.equal(commitTabPress(5, 5, false), null);
+  assert.equal(commitTabPress(1.5, 5, false), null);
+  const drop = src("components/TabDrop.tsx");
+  const press = drop.slice(drop.indexOf("const pressTab"), drop.indexOf("const pressRef"));
+  assert.match(press, /commitTabPress/);
+  assert.ok(press.indexOf("onCommit(next)") < press.indexOf("animateTo"), "navigation is not waiting on the spring");
+  assert.equal(drop.includes("minDistance(0)"), false);
+  assert.equal(drop.includes("owned.current"), false);
+  assert.equal(drop.includes("shaderReady ? 0"), false);
+  assert.match(drop, /pointerEvents="none"/);
+  assert.match(drop, /BlurView/);
+  assert.match(drop, /zIndex: 1/);
+  const shell = src("components/Shell.tsx");
+  assert.match(shell, /onPress=\{copy \? undefined : \(\) => selectRef\.current\(i\)\}/);
+});
+
+test("the tab lens SkSL compiles with CanvasKit", async () => {
+  const { createRequire } = await import("node:module");
+  const { dirname, join } = await import("node:path");
+  const require = createRequire(import.meta.url);
+  const init = require("canvaskit-wasm/full");
+  const wasmDir = dirname(require.resolve("canvaskit-wasm/full"));
+  const ck = await init({ locateFile: (file: string) => join(wasmDir, file) });
+  const effect = ck.RuntimeEffect.Make(TAB_DROP_SKSL);
+  assert.ok(effect, "RuntimeEffect.Make returned null");
+  effect.delete();
 });

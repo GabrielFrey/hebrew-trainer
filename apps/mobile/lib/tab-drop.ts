@@ -37,6 +37,16 @@ export const IOR_B = 0.68;
 export const DROP_MAX_ELEMENTS = 4;
 export const DROP_ELEM_STRIDE = 6;
 
+/**
+ * A tab press always navigates. `glassReady` is ignored on purpose: a missing
+ * shader, snapshot, or Skia runtime must not swallow the tap.
+ */
+export function commitTabPress(index: number, count: number, glassReady: boolean): number | null {
+  void glassReady;
+  if (!Number.isInteger(index) || index < 0 || index >= count) return null;
+  return index;
+}
+
 export function dropRestWidth(tabWidth: number): number {
   return tabWidth * DROP_REST_RATIO;
 }
