@@ -368,6 +368,10 @@ export const he = {
     lockedLesson: "השלב הזה הוא חלק מ־Biti Plus. שיעורים שסיימת נשארים פתוחים.",
     see: "מה יש ב־Biti Plus",
   },
+  lessonComplete: {
+    noXp: "ללא XP",
+    noXpCaption: "הפעם",
+  },
   engine: {
     newWord: "מילה חדשה",
     check: "בדיקה",

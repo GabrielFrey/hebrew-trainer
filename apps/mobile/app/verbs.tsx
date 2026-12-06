@@ -1,3 +1,4 @@
+import { Card, Chip } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
@@ -49,23 +50,22 @@ function VerbsInner() {
       <Text testID="verbs-count" style={{ color: palette.inkSoft }}>{t(lang, "verbs.count", { count: items.length })}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {BINYANIM.map((b) => (
-          <Pressable
+          <Chip
             key={b}
             testID={`binyan-${b}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: binyan === b }}
+            on={binyan === b}
+            label={b === "all" ? t(lang, "verbs.all") : b}
             accessibilityLabel={b === "all" ? t(lang, "verbs.all") : b}
+            height={44}
+            fontSize={15}
             onPress={() => setBinyan(b)}
-            style={{ minHeight: 44, justifyContent: "center", borderRadius: 999, paddingHorizontal: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: binyan === b ? palette.indigo : palette.paper }}
-          >
-            <Text style={{ color: binyan === b ? palette.paper : palette.ink }}>{b === "all" ? t(lang, "verbs.all") : b}</Text>
-          </Pressable>
+          />
         ))}
       </View>
       {items.filter((p) => binyan === "all" || p.binyan === binyan).map((p) => {
         const key = `${p.root}-${p.binyan}-${p.infinitive_pointed}`;
         return (
-          <View key={key} style={{ backgroundColor: palette.paper, borderRadius: 22, padding: 14, gap: 6 }}>
+          <Card key={key} radius={22} padding={14} gap={6}>
             <Pressable
               testID={`verb-${p.root}`}
               accessibilityRole="button"
@@ -113,7 +113,7 @@ function VerbsInner() {
                 </View>
               </View>
             ) : null}
-          </View>
+          </Card>
         );
       })}
     </View>

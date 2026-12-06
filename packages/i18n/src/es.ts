@@ -368,6 +368,10 @@ export const es = {
     lockedLesson: "Esta etapa forma parte de Biti Plus. Tus lecciones terminadas siguen abiertas.",
     see: "Ver Biti Plus",
   },
+  lessonComplete: {
+    noXp: "Sin XP",
+    noXpCaption: "esta vez",
+  },
   engine: {
     newWord: "Palabra nueva",
     check: "Comprobar",

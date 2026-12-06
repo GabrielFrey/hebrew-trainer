@@ -121,6 +121,74 @@ export const color = {
   },
 } as const;
 
+/**
+ * Liquid Glass layers (docs/design-system.md, "Glass"). Built from gradients, hairline edges
+ * and shadows only, so Android and iOS look the same: no BlurView, no backdrop-filter.
+ * Accent hues are NOT repeated here: mint = `olive`, periwinkle = `indigo`, gold = `gold`.
+ * Only what the palette does not have lives here. Increase Contrast ignores this set (flat surfaces).
+ */
+export const glass = {
+  dark: {
+    cardFill: "rgba(27, 37, 54, 0.92)",
+    chromeFill: "rgba(34, 47, 64, 0.82)",
+    solid: "#1F2A3A",
+    rowBorder: "rgba(232, 238, 245, 0.55)",
+    okSurface: "rgba(18, 76, 74, 0.94)",
+    badSurface: "rgba(120, 42, 22, 0.94)",
+    onSheet: "#FFFFFF",
+    trackBg: "rgba(255, 255, 255, 0.12)",
+    pathBase: "rgba(147, 170, 200, 0.34)",
+    pathHi: "rgba(255, 255, 255, 0.22)",
+    lockGold: "#E7C766",
+    warm: "#FF9A5C",
+    muted: "#93A1B3",
+    /** Specular and edge light, white on dark glass. */
+    light: "255, 255, 255",
+    shade: "0, 0, 0",
+    glowTop: 0.12,
+    edgeTop: 0.38,
+    shadowOpacity: 0.38,
+    /** Mint primary button. */
+    mintFace: ["#8CF4E4", "#5EEAD4", "#3FCDB8"],
+    mintText: "#06241E",
+    mintGlow: "#5EEAD4",
+    /** Selected chip / segment (periwinkle). */
+    chipFace: ["#B5CCFB", "#93B4F8", "#7498EA"],
+    chipText: "#0B1A33",
+    chipGlow: "rgba(147, 180, 248, 0.28)",
+    barFace: ["#9CF7E9", "#5EEAD4", "#33C4AE"],
+  },
+  light: {
+    cardFill: "rgba(255, 255, 255, 0.94)",
+    chromeFill: "rgba(255, 255, 255, 0.86)",
+    solid: "#FFFFFF",
+    rowBorder: "rgba(16, 25, 42, 0.28)",
+    okSurface: "rgba(215, 237, 234, 0.97)",
+    badSurface: "rgba(255, 237, 213, 0.97)",
+    onSheet: "#10192A",
+    trackBg: "rgba(16, 25, 42, 0.10)",
+    pathBase: "rgba(74, 85, 104, 0.30)",
+    pathHi: "rgba(255, 255, 255, 0.70)",
+    lockGold: "#854D0E",
+    warm: "#9A3412",
+    muted: "#4A5568",
+    light: "255, 255, 255",
+    shade: "16, 25, 42",
+    glowTop: 0.9,
+    edgeTop: 0.95,
+    shadowOpacity: 0.14,
+    mintFace: ["#1B8279", "#0C5F58", "#094B46"],
+    mintText: "#FFFFFF",
+    mintGlow: "#0C5F58",
+    chipFace: ["#2E6AAA", "#184A82", "#103A68"],
+    chipText: "#FFFFFF",
+    chipGlow: "rgba(24, 74, 130, 0.22)",
+    barFace: ["#2A9A90", "#0C5F58", "#094B46"],
+  },
+} as const;
+
+export type GlassTokens = (typeof glass)["dark"] | (typeof glass)["light"];
+
 function srgbChannel(hex: string, index: number): number {
   const n = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
   return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;

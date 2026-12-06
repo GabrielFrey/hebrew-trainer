@@ -6,7 +6,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, Text, useWindowDimensions, Vibration, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { AmbientBackground } from "@/components/AmbientBackground";
+import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { BitiReaction } from "@/components/BitiReaction";
+import { useShellFooter } from "@/components/Shell";
+import { Card, GlassProgress, Pill, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { AudioButton } from "@/components/AudioButton";
@@ -26,7 +30,8 @@ import {
   type LessonChallenge,
   type MatchBoard,
 } from "@/lib/lesson-engine";
-import { usePalette } from "@/lib/theme";
+import { GlassSurface } from "@/lib/glass";
+import { useGlassTokens, usePalette } from "@/lib/theme";
 import { useFoldPosture } from "@/lib/use-fold";
 
 type Grade = { result: string; rule_ids?: string[] };
@@ -69,6 +74,7 @@ export function LessonEngine({
   onFinished: () => void;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const tabletop = useFoldPosture() === "tabletop";
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -189,41 +195,104 @@ export function LessonEngine({
   const showPoints = niqqud && (!faded || xray);
   const sheetOk = grade?.result === "correct";
 
+  const ready = current
+    ? current.kind === "newWord" ||
+      (current.kind === "wordBank" && bank.length >= 3) ||
+      (current.kind === "matchPairs" && Boolean(current.left) && Object.keys(pairs).length === current.left?.length) ||
+      (current.kind === "freeInput" && typed.trim().length > 0) ||
+      ((current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue") && Boolean(choice))
+    : false;
+
+  const actions =
+    current && !done ? (
+      <View style={{ gap: 12 }}>
+        {state.phase === "answering" ? (
+          <PrimaryButton
+            testID="engine-check"
+            label={current.kind === "newWord" ? t(lang, "engine.next") : t(lang, "engine.check")}
+            disabled={!ready || busy}
+            onPress={() => void (current.kind === "newWord" ? advanceIntro() : check())}
+          />
+        ) : null}
+        {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
+        {state.phase === "feedbackShown" && grade ? (
+          <View
+            testID="engine-feedback"
+            style={{
+              borderRadius: 28,
+              padding: 16,
+              gap: 8,
+              backgroundColor: sheetOk ? glass.okSurface : glass.badSurface,
+              borderWidth: 1,
+              borderColor: sheetOk ? palette.correct : palette.incorrect,
+            }}
+          >
+            <BitiReaction correct={Boolean(sheetOk)} lang={lang} size={88} />
+            <Text style={{ color: glass.onSheet, fontSize: 20, fontWeight: "700" }}>{sheetOk ? t(lang, "engine.correct") : t(lang, "engine.incorrect")}</Text>
+            {state.lastBonus > 0 ? <Text style={{ color: glass.onSheet, fontWeight: "700" }}>{t(lang, "engine.bonus", { xp: state.lastBonus })}</Text> : null}
+            {!sheetOk && expected ? (
+              <HebrewText pointed={expected} showNiqqud style={{ fontSize: 22, color: glass.onSheet, writingDirection: "rtl" }}>
+                {expected}
+              </HebrewText>
+            ) : null}
+            {current.shoresh && current.shoreshFamily && current.shoreshFamily.length >= 2 ? (
+              <View testID="engine-shoresh" style={{ gap: 4 }}>
+                <Text style={{ color: glass.onSheet, fontWeight: "700" }}>{t(lang, "engine.shoresh")}: {current.shoresh}</Text>
+                {current.shoreshFamily.slice(0, 3).map((item) => (
+                  <Text key={item.he} style={{ color: glass.onSheet, writingDirection: "rtl", textAlign: "right" }}>
+                    {item.he} · {glossText(item.label, lang)}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+            <SecondaryButton testID="engine-continue" label={t(lang, "engine.continue")} onPress={() => void continueOn()} />
+          </View>
+        ) : null}
+      </View>
+    ) : null;
+  const pinned = useShellFooter(actions);
+
+
   if (done) {
     const percent = Math.round((done.accuracy || 0) * 100);
     if (lesson.kind === "exam") {
       const ok = done.passed !== false;
       return (
-        <View testID={ok ? "exam-pass" : "exam-fail"} style={{ gap: 16, backgroundColor: palette.paper, borderRadius: 28, padding: 24, borderWidth: 2, borderColor: ok ? palette.olive : palette.incorrect }}>
+        <GlassSurface testID={ok ? "exam-pass" : "exam-fail"} variant="content" style={{ borderRadius: 28 }}>
+        <AmbientBackground boost />
+        <View style={{ gap: 16, padding: 24 }}>
           <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, ok ? "exam.passed" : "exam.failed")}</Text>
           <Text testID="exam-score" style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "exam.score", { percent })}</Text>
           <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 23 }}>{t(lang, ok ? "exam.passedNote" : "exam.failedNote")}</Text>
-          <Pressable testID="engine-finish" accessibilityRole="button" onPress={onFinished} style={{ minHeight: 48, borderRadius: 999, backgroundColor: palette.olive, justifyContent: "center" }}>
-            <Text style={{ textAlign: "center", color: palette.sand, fontWeight: "700" }}>{t(lang, "engine.finish")}</Text>
-          </Pressable>
+          <PrimaryButton testID="engine-finish" label={t(lang, "engine.finish")} onPress={onFinished} />
         </View>
+        </GlassSurface>
       );
     }
     return (
-      <View testID="engine-done" style={{ gap: 16, backgroundColor: palette.paper, borderRadius: 28, padding: 24 }}>
-        <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink }}>{t(lang, "engine.done")}</Text>
-        <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
-        <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.bonus", { xp: done.xp_awarded })}</Text>
-        <Pressable testID="engine-finish" accessibilityRole="button" onPress={onFinished} style={{ minHeight: 48, borderRadius: 999, backgroundColor: palette.olive, justifyContent: "center" }}>
-          <Text style={{ textAlign: "center", color: palette.sand, fontWeight: "700" }}>{t(lang, "engine.finish")}</Text>
-        </Pressable>
-      </View>
+      <GlassSurface testID="engine-done" variant="content" style={{ borderRadius: 28 }}>
+        <AmbientBackground boost />
+        <View style={{ gap: 16, padding: 24, alignItems: "center" }}>
+          <AnimatedBiti size={96} mood="happy" lang={lang} state="cheer" />
+          <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, "engine.done")}</Text>
+          <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
+          {done.xp_awarded > 0 ? (
+            <Pill icon="⭐" value={t(lang, "engine.bonus", { xp: done.xp_awarded })} color={palette.gold} />
+          ) : (
+            <View testID="engine-no-xp" style={{ alignItems: "center", gap: 2 }}>
+              <Pill icon="⭐" value={t(lang, "lessonComplete.noXp")} color={glass.muted} />
+              <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "lessonComplete.noXpCaption")}</Text>
+            </View>
+          )}
+          <View style={{ alignSelf: "stretch" }}>
+            <PrimaryButton testID="engine-finish" label={t(lang, "engine.finish")} onPress={onFinished} />
+          </View>
+        </View>
+      </GlassSurface>
     );
   }
 
   if (!current) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
-
-  const ready =
-    current.kind === "newWord" ||
-    (current.kind === "wordBank" && bank.length >= 3) ||
-    (current.kind === "matchPairs" && current.left && Object.keys(pairs).length === current.left.length) ||
-    (current.kind === "freeInput" && typed.trim().length > 0) ||
-    ((current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue") && Boolean(choice));
 
   const typing = current.kind === "freeInput";
   const showKeyboard = typing && state.phase === "answering";
@@ -238,15 +307,26 @@ export function LessonEngine({
     <View testID="lesson-engine" style={{ flexGrow: 1, minHeight: tabletop || showKeyboard ? available : undefined, gap: tabletop ? 0 : 16, justifyContent: tabletop ? "space-between" : undefined }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Pressable testID="engine-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: palette.ink, fontSize: 22 }}>×</Text>
+          <GlassSurface style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ color: palette.ink, fontSize: 22 }}>×</Text>
+          </GlassSurface>
         </Pressable>
-        <View style={{ flex: 1, height: 12, borderRadius: 999, backgroundColor: palette.sandDeep, overflow: "hidden" }}>
-          <Animated.View testID="engine-progress" style={{ width, height: "100%", backgroundColor: palette.olive }} />
+        <View style={{ flex: 1 }}>
+          <GlassProgress
+            height={12}
+            pct={0}
+            fill={<Animated.View testID="engine-progress" style={{ width, height: "100%", borderRadius: 6, backgroundColor: palette.olive }} />}
+          />
         </View>
         {state.combo >= 3 ? <Text style={{ color: palette.indigo, fontWeight: "700" }}>{t(lang, "engine.combo", { n: state.combo })}</Text> : null}
       </View>
       {error ? <Text style={{ color: palette.incorrect }}>{error}</Text> : null}
-      <View style={{ gap: 12, backgroundColor: palette.paper, borderRadius: 24, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
+      <View style={{ marginTop: 24, flex: tabletop ? 1 : undefined }}>
+      <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
+        <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
+      </View>
+      <GlassSurface variant="content" style={{ borderRadius: 28, flex: tabletop ? 1 : undefined }}>
+      <View style={{ gap: 12, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
         {typing ? (
           <View testID="engine-type-prompt" style={{ gap: 4 }}>
             <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 30, fontWeight: "700" }}>
@@ -316,47 +396,13 @@ export function LessonEngine({
           </View>
         ) : null}
       </View>
+      </GlassSurface>
+      </View>
       {tabletop ? <View testID="hinge-gap" style={{ height: 28 }} /> : null}
       <View style={{ gap: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "flex-end" : undefined }}>
       {showKeyboard ? <View style={{ flexGrow: 1, minHeight: 12 }} /> : null}
       {showKeyboard ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} /> : null}
-      {state.phase === "answering" ? (
-        <Pressable
-          testID="engine-check"
-          accessibilityRole="button"
-          disabled={!ready || busy}
-          onPress={() => void (current.kind === "newWord" ? advanceIntro() : check())}
-          style={{ minHeight: 48, borderRadius: 999, justifyContent: "center", backgroundColor: ready ? palette.olive : palette.sandDeep }}
-        >
-          <Text style={{ textAlign: "center", fontWeight: "700", color: ready ? palette.sand : palette.ink }}>{current.kind === "newWord" ? t(lang, "engine.next") : t(lang, "engine.check")}</Text>
-        </Pressable>
-      ) : null}
-      {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
-      {state.phase === "feedbackShown" && grade ? (
-        <View testID="engine-feedback" style={{ borderRadius: 28, padding: 16, gap: 8, backgroundColor: sheetOk ? palette.correctBg : palette.incorrectBg }}>
-          <BitiReaction correct={Boolean(sheetOk)} lang={lang} />
-          <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "700" }}>{sheetOk ? t(lang, "engine.correct") : t(lang, "engine.incorrect")}</Text>
-          {state.lastBonus > 0 ? <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.bonus", { xp: state.lastBonus })}</Text> : null}
-          {!sheetOk && expected ? (
-            <HebrewText pointed={expected} showNiqqud style={{ fontSize: 22, color: palette.ink, writingDirection: "rtl" }}>
-              {expected}
-            </HebrewText>
-          ) : null}
-          {current.shoresh && current.shoreshFamily && current.shoreshFamily.length >= 2 ? (
-            <View testID="engine-shoresh" style={{ gap: 4 }}>
-              <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.shoresh")}: {current.shoresh}</Text>
-              {current.shoreshFamily.slice(0, 3).map((item) => (
-                <Text key={item.he} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right" }}>
-                  {item.he} · {glossText(item.label, lang)}
-                </Text>
-              ))}
-            </View>
-          ) : null}
-          <Pressable testID="engine-continue" accessibilityRole="button" onPress={() => void continueOn()} style={{ minHeight: 48, borderRadius: 999, backgroundColor: palette.paper, justifyContent: "center" }}>
-            <Text style={{ textAlign: "center", color: palette.ink, fontWeight: "700" }}>{t(lang, "engine.continue")}</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      {pinned ? null : actions}
       </View>
     </View>
   );
@@ -453,8 +499,9 @@ function ChoiceList({
   expected: string | null;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 10 }}>
       {challenge.gender ? <Text style={{ color: palette.inkSoft }}>{challenge.gender === "f" ? t(lang, "engine.feminine") : t(lang, "engine.masculine")}</Text> : null}
       {(challenge.choices || []).map((item) => {
         const selected = choice === item.id;
@@ -462,8 +509,9 @@ function ChoiceList({
         const isAnswer = item.he ? item.he === expected : label === expected;
         const isRight = revealed && (correct ? selected : isAnswer);
         const isWrong = revealed && selected && correct === false;
-        const border = isRight ? palette.correct : isWrong ? palette.incorrect : selected ? palette.indigo : palette.line;
-        const fill = isRight ? palette.correctBg : isWrong ? palette.incorrectBg : selected ? palette.selectedBg : palette.paper;
+        const border = isRight ? palette.correct : isWrong ? palette.incorrect : selected ? palette.indigo : glass.rowBorder;
+        const fill = isRight ? glass.okSurface : isWrong ? glass.badSurface : selected ? palette.selectedBg : glass.cardFill;
+        const ink = isRight || isWrong ? glass.onSheet : palette.ink;
         const mark = isWrong ? palette.incorrect : isRight ? palette.correct : palette.indigo;
         return (
           <Pressable
@@ -472,7 +520,7 @@ function ChoiceList({
             accessibilityState={{ selected, disabled: revealed }}
             disabled={revealed}
             onPress={() => setChoice(item.id)}
-            style={{ minHeight: 52, borderRadius: 16, borderWidth: selected || isRight || isWrong ? 3 : 1.5, borderColor: border, backgroundColor: fill, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 }}
+            style={{ minHeight: 58, borderRadius: 18, borderWidth: selected || isRight || isWrong ? 2.5 : 1, borderColor: border, backgroundColor: fill, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10 }}
           >
             <View
               style={{
@@ -486,9 +534,9 @@ function ChoiceList({
             />
             <Text style={{ color: palette.indigo, width: 22 }}>{iconFor(item.icon)}</Text>
             {challenge.direction === "gloss" || challenge.kind === "listening" || !item.he ? (
-              <Text style={{ color: palette.ink, fontSize: 17, flex: 1 }}>{label}</Text>
+              <Text style={{ color: ink, fontSize: 17, flex: 1 }}>{label}</Text>
             ) : (
-              <HebrewText pointed={item.he} showNiqqud={showPoints} style={{ fontSize: 20, color: palette.ink, writingDirection: "rtl", flex: 1 }}>
+              <HebrewText pointed={item.he} showNiqqud={showPoints} style={{ fontSize: 20, color: ink, writingDirection: "rtl", flex: 1 }}>
                 {item.he}
               </HebrewText>
             )}
@@ -511,14 +559,15 @@ function WordBank({
   showPoints: boolean;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const used = new Map<string, number>();
   for (const token of bank) used.set(token, (used.get(token) || 0) + 1);
   const seen = new Map<string, number>();
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ minHeight: 52, borderRadius: 16, backgroundColor: palette.sand, padding: 8, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
+      <View style={{ minHeight: 52, borderRadius: 16, backgroundColor: glass.trackBg, padding: 8, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
         {bank.map((token, i) => (
-          <Pressable key={`${token}-${i}`} accessibilityRole="button" onPress={() => setBank(bank.filter((_, index) => index !== i))} style={{ minHeight: 44, paddingHorizontal: 10, borderRadius: 12, backgroundColor: palette.paper, justifyContent: "center" }}>
+          <Pressable key={`${token}-${i}`} accessibilityRole="button" onPress={() => setBank(bank.filter((_, index) => index !== i))} style={{ minHeight: 44, paddingHorizontal: 10, borderRadius: 14, backgroundColor: glass.cardFill, borderWidth: 1, borderColor: glass.rowBorder, justifyContent: "center" }}>
             <HebrewText pointed={token} showNiqqud={showPoints} style={{ color: palette.ink, writingDirection: "rtl" }}>
               {token}
             </HebrewText>
@@ -532,7 +581,7 @@ function WordBank({
           const spent = taken < (used.get(token) || 0);
           if (spent) return null;
           return (
-            <Pressable key={`${token}-pool-${i}`} accessibilityRole="button" onPress={() => setBank([...bank, token])} style={{ minHeight: 44, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: palette.line, justifyContent: "center" }}>
+            <Pressable key={`${token}-pool-${i}`} accessibilityRole="button" onPress={() => setBank([...bank, token])} style={{ minHeight: 44, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: glass.rowBorder, backgroundColor: glass.cardFill, justifyContent: "center" }}>
               <HebrewText pointed={token} showNiqqud={showPoints} style={{ color: palette.ink, writingDirection: "rtl" }}>
                 {token}
               </HebrewText>
@@ -556,6 +605,7 @@ function MatchGrid({
   onSolved: (locked: Record<string, string>) => void;
 }) {
   const palette = usePalette();
+  const glass = useGlassTokens();
   const answer = challenge.pairs || {};
   const labels = challenge.labels || {};
   const [board, setBoard] = useState<MatchBoard>(freshMatchBoard);
@@ -587,22 +637,23 @@ function MatchGrid({
     const held = board.pick?.side === side && board.pick.id === id;
     const done = board.locked[id] != null || Object.values(board.locked).includes(id);
     const bad = board.flash.includes(id);
-    const border = done ? palette.correct : bad ? palette.incorrect : held ? palette.indigo : palette.line;
-    const fill = done ? palette.correctBg : bad ? palette.incorrectBg : held ? palette.selectedBg : palette.paper;
+    const border = done ? palette.correct : bad ? palette.incorrect : held ? palette.indigo : glass.rowBorder;
+    const fill = done ? glass.okSurface : bad ? glass.badSurface : held ? palette.selectedBg : glass.cardFill;
+    const ink = done || bad ? glass.onSheet : palette.ink;
     return (
       <Pressable
         key={`${side}-${id}`}
         accessibilityRole="button"
         disabled={done}
         onPress={() => tap(side, id)}
-        style={{ minHeight: 48, minWidth: 0, borderRadius: 12, justifyContent: "center", paddingHorizontal: 8, paddingVertical: 6, backgroundColor: fill, borderWidth: held || done || bad ? 3 : 1.5, borderColor: border }}
+        style={{ minHeight: 48, minWidth: 0, borderRadius: 14, justifyContent: "center", paddingHorizontal: 8, paddingVertical: 6, backgroundColor: fill, borderWidth: held || done || bad ? 2.5 : 1, borderColor: border }}
       >
         {side === "left" ? (
-          <HebrewText pointed={id} showNiqqud={showPoints} style={{ color: palette.ink, writingDirection: "rtl", textAlign: "right", fontSize: 18, lineHeight: 28 }}>
+          <HebrewText pointed={id} showNiqqud={showPoints} style={{ color: ink, writingDirection: "rtl", textAlign: "right", fontSize: 18, lineHeight: 28 }}>
             {id}
           </HebrewText>
         ) : (
-          <Text style={{ color: palette.ink, fontSize: 16 }}>{matchLabel(labels[id], lang)}</Text>
+          <Text style={{ color: ink, fontSize: 16 }}>{matchLabel(labels[id], lang)}</Text>
         )}
       </Pressable>
     );

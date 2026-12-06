@@ -79,6 +79,7 @@ test("chrome is glass and content cards stay on opaque paper", () => {
   assert.match(shell, /testID="side-nav"/);
   assert.match(src("lib/glass.tsx"), /isReduceTransparencyEnabled|reduceTransparency/);
   assert.match(src("lib/glass.tsx"), /increaseContrast/);
-  assert.match(src("components/DailyGoal.tsx"), /backgroundColor: palette\.paper/);
-  assert.doesNotMatch(src("components/DailyGoal.tsx"), /GlassSurface/);
+  // Liquid Glass v4: content cards are layered glass too; lib/glass.tsx falls back to opaque paper under Reduce Transparency / Increase Contrast.
+  assert.match(src("components/DailyGoal.tsx"), /GlassSurface/);
+  assert.match(src("lib/glass.tsx"), /palette\.paper/);
 });
