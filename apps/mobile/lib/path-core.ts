@@ -3,6 +3,7 @@ import type { PathNode, PathStage, User } from "./api";
 import type { LocalSession } from "./session";
 import { review as fsrsReview } from "./fsrs.ts";
 import { today } from "./offline-content.ts";
+import { courseLevelId } from "./level-choice.ts";
 import { cardableRows, stageOverrides, wordCardId } from "./progress-core.ts";
 import { examsFor, waivedSlugs, type ExamRecord } from "./section-exam.ts";
 
@@ -214,8 +215,22 @@ function seedCreditedCards(session: LocalSession, stageIds: string[]) {
 function applyPlacement(session: LocalSession, level: string) {
   const main = catalog.levels.filter((row) => !row.section);
   const ids = main.map((row) => row.id);
-  const idx = Math.max(0, ids.indexOf(level));
   const titles = catalog.stageTitles as Record<string, Record<string, string>>;
+  const metaFor = (meta: (typeof main)[number]) => ({ id: meta.id, ulpan: meta.ulpan, cefr: meta.cefr, title: titles[meta.id] || { en: meta.ulpan } });
+  // "Alef" is beginner. An unknown name must not fall through to stage 0 (Pre-Alef).
+  const known = (value: string | undefined) => {
+    const named = courseLevelId(value);
+    if (named && ids.includes(named)) return named;
+    if (value && ids.includes(value)) return value;
+    return "";
+  };
+  const idx = ids.indexOf(known(level));
+  if (idx < 0) {
+    const current = ids.indexOf(known(session.user?.level));
+    const meta = main[current >= 0 ? current : 0];
+    if (current < 0 && meta) session.user = { ...session.user, level: meta.id as User["level"] };
+    return metaFor(meta);
+  }
   const gates = catalog.checkpointSlugs as Record<string, string>;
   const credited = ids.slice(0, idx);
   session.credited = session.credited || {};
@@ -235,9 +250,9 @@ function applyPlacement(session: LocalSession, level: string) {
   }
   session.credited_migrated = true;
   seedCreditedCards(session, credited);
-  const meta = main[idx] || main[0];
+  const meta = main[idx];
   session.user = { ...session.user, level: meta.id as User["level"] };
-  return { id: meta.id, ulpan: meta.ulpan, cefr: meta.cefr, title: titles[meta.id] || { en: meta.ulpan } };
+  return metaFor(meta);
 }
 
 /**
