@@ -9,7 +9,6 @@ import Animated, {
   runOnJS,
   runOnUI,
   useAnimatedStyle,
-  useFrameCallback,
   useSharedValue,
   withSpring,
   withTiming,
@@ -18,21 +17,20 @@ import { useA11y } from "@/lib/a11y";
 import { glassBackend } from "@/lib/glass";
 import {
   DROP_HEIGHT_RATIO,
-  DROP_HOLD_SCALE,
-  DROP_LEAD,
+  DROP_LIFT,
+  DROP_LIFT_SPRING,
   DROP_REST_RATIO,
   DROP_SETTLE,
   DROP_STRETCH_MAX,
-  DROP_TRAIL,
   LENS_SCALE,
-  dropDragEdges,
+  dropDragBox,
   dropNearestCenter,
   dropStretchExtra,
   releaseTabPress,
   springStep,
   suppressTabPress,
 } from "@/lib/tab-drop";
-import { usePalette, useScheme } from "@/lib/theme";
+import { useScheme } from "@/lib/theme";
 
 /**
  * Edges live outside the component. Each screen mounts its own Shell, so a
@@ -58,6 +56,11 @@ function createEdges() {
     finger: makeMutable(0),
     span: makeMutable(0),
     spanV: makeMutable(0),
+    bias: makeMutable(0),
+    biasV: makeMutable(0),
+    lift: makeMutable(1),
+    follow: makeMutable(-1),
+    nav: makeMutable(-1),
     worst: makeMutable(0),
     work: makeMutable(0),
   };
@@ -74,11 +77,12 @@ type Axis = "horizontal" | "vertical";
 
 /**
  * Selection pill for the phone tab bar and the Duo landscape rail.
- * The bar does not move. While the finger is down the leading edge is written
- * on the UI thread, 1:1 with the finger, and the width eases with finger speed.
- * No spring is allocated per frame. Releasing springs both edges onto the
- * nearest measured tab (stiffness 480, damping ratio ≈ 0.59) with one wobble.
- * A tap changes the page at once and the two edges glide across in about 300ms.
+ * The bar does not move. While the finger is down the center is written on the
+ * UI thread, 1:1 with the finger, and the stretch eases behind it. Reversing
+ * direction slides the stretch across instead of dropping samples. Releasing
+ * springs both edges onto the nearest tab, and the page changes when that
+ * spring finishes so a new screen never mounts mid-glide. The whole pill
+ * scales up while it moves and springs back to 1 at rest.
  * Under the pill, the gray row stays put. A sharp copy in the active tint is
  * clipped to the pill and scaled by LENS_SCALE around the pill center, so the
  * part inside the glass reads as active and the part outside stays gray.
@@ -126,6 +130,11 @@ export function TabDrop({
   const finger = store.finger;
   const span = store.span;
   const spanV = store.spanV;
+  const bias = store.bias;
+  const biasV = store.biasV;
+  const lift = store.lift;
+  const follow = store.follow;
+  const nav = store.nav;
   const worst = store.worst;
   const work = store.work;
 
@@ -145,7 +154,7 @@ export function TabDrop({
 
   const moved = useSharedValue(0);
   const origin = useSharedValue(0);
-  const peakTravel = useSharedValue(0);
+  const lastTravel = useSharedValue(0);
   const stamp = useSharedValue(0);
   const here = useSharedValue(focused ? 1 : 0);
 
@@ -153,15 +162,16 @@ export function TabDrop({
     here.value = focused ? 1 : 0;
   }, [focused, here]);
 
-  useFrameCallback((frame) => {
-    if (here.value !== 1 || phase.value === 0) return;
-    const ms = frame.timeSincePreviousFrame;
-    if (ms == null || ms <= 0 || ms > 80) return;
-    if (ms > worst.value) worst.value = ms;
-  });
-
   const commit = (target: number) => {
     commitRef.current(target);
+  };
+  // If the spring callback never fires, the tab still opens. This does not move the pill.
+  const armFallback = (target: number) => {
+    setTimeout(() => {
+      if (nav.value !== target) return;
+      nav.value = -1;
+      commitRef.current(target);
+    }, 700);
   };
   const holdPress = () => {
     suppressTabPress();
@@ -184,8 +194,18 @@ export function TabDrop({
     onCommit(target);
   };
 
+  // Page changes when the pill has arrived, so mounting the next screen cannot hitch the spring.
+  const arrive = (target: number) => {
+    "worklet";
+    if (Math.abs(lift.value - 1) > 0.02) lift.value = withSpring(1, DROP_LIFT_SPRING);
+    if (nav.value !== target) return;
+    nav.value = -1;
+    runOnJS(commit)(target);
+  };
+
   const glideTo = (target: number, reduced: number) => {
     "worklet";
+    // The finger owns the edges. A new tap may retarget a glide; layout never calls this while one is running.
     if (phase.value === 1) return;
     if (target < 0) return;
     const dest = centers.value[target];
@@ -200,29 +220,29 @@ export function TabDrop({
       phase.value = 0;
       settling.value = target;
       targetCenter.value = dest;
+      lift.value = 1;
       return;
     }
-    // A drag release already started the settle spring toward this tab.
-    // Layout noise of a few points must not replace that spring. A real move
-    // (a new tap, or a rotation) is much larger and falls through.
-    if (phase.value === 2 && settling.value === target && Math.abs(targetCenter.value - dest) < 24) return;
     const mid = (edgeMin.value + edgeMax.value) / 2;
     const width = edgeMax.value - edgeMin.value;
     const centerDelta = Math.abs(mid - dest);
     const widthDelta = Math.abs(width - rest);
-    if (phase.value === 0 && centerDelta < 1.5 && widthDelta < 2) {
+    if (centerDelta < 1.5 && widthDelta < 2) {
       targetCenter.value = dest;
       settling.value = target;
+      arrive(target);
       return;
     }
     // A remeasure of a resting pill, or Reduce Motion: move without a spring.
-    // A real tab change is a slot or more, so it takes the spring below.
-    if (reduced || (phase.value === 0 && centerDelta < 12)) {
+    if (reduced || centerDelta < 12) {
       edgeMin.value = destMin;
       edgeMax.value = destMax;
       phase.value = 0;
       settling.value = target;
       targetCenter.value = dest;
+      lift.value = 1;
+      bias.value = 0;
+      arrive(target);
       return;
     }
     phase.value = 2;
@@ -230,17 +250,17 @@ export function TabDrop({
     targetCenter.value = dest;
     const goingHigh = dest >= mid;
     lead.value = goingHigh ? 1 : -1;
+    lift.value = withSpring(reduced ? 1 : DROP_LIFT, DROP_LIFT_SPRING);
     const done = (finished?: boolean) => {
       "worklet";
-      if (finished && phase.value === 2 && settling.value === target) phase.value = 0;
+      if (!(finished && phase.value === 2 && settling.value === target)) return;
+      phase.value = 0;
+      bias.value = 0;
+      arrive(target);
     };
-    if (goingHigh) {
-      edgeMax.value = withSpring(destMax, DROP_LEAD);
-      edgeMin.value = withSpring(destMin, DROP_TRAIL, done);
-    } else {
-      edgeMin.value = withSpring(destMin, DROP_LEAD);
-      edgeMax.value = withSpring(destMax, DROP_TRAIL, done);
-    }
+    // One spring config on both edges, so the pill translates instead of stepping.
+    edgeMin.value = withSpring(destMin, DROP_SETTLE, done);
+    edgeMax.value = withSpring(destMax, DROP_SETTLE);
   };
 
   const glideRef = useRef(glideTo);
@@ -286,7 +306,10 @@ export function TabDrop({
     }
     // Incomplete layout must not erase centers carried from the previous screen.
     if (centers.value.length < count && !complete) return;
-    runOnUI(glideRef.current)(indexRef.current, reduceRef.current ? 1 : 0);
+    // The finger and the settle spring own the edges until they finish.
+    if (phase.value === 1 || phase.value === 2) return;
+    const aim = follow.value >= 0 ? follow.value : indexRef.current;
+    runOnUI(glideRef.current)(aim, reduceRef.current ? 1 : 0);
   };
 
   useEffect(() => {
@@ -301,8 +324,16 @@ export function TabDrop({
     selectRef.current = (next: number) => {
       if (phase.value === 1) return;
       indexRef.current = next;
-      publish();
-      onCommit(next);
+      follow.value = next;
+      nav.value = next;
+      if (ready.value !== 1 || !(restW.value > 0)) {
+        nav.value = -1;
+        onCommit(next);
+        return;
+      }
+      // Glide on this screen, then open the tab when the spring rests.
+      runOnUI(glideRef.current)(next, reduceRef.current ? 1 : 0);
+      armFallback(next);
     };
   }
 
@@ -314,15 +345,21 @@ export function TabDrop({
     phase.value = 2;
     settling.value = target;
     targetCenter.value = dest;
+    follow.value = target;
+    nav.value = target;
+    lift.value = withSpring(DROP_LIFT, DROP_LIFT_SPRING);
     const done = (finished?: boolean) => {
       "worklet";
-      if (finished && phase.value === 2 && settling.value === target) phase.value = 0;
+      if (!(finished && phase.value === 2 && settling.value === target)) return;
+      phase.value = 0;
+      bias.value = 0;
+      biasV.value = 0;
+      arrive(target);
     };
-    // Same spring on both edges. The trailing one has farther to travel, so the
-    // stretch contracts as the pill wobbles onto the tab center.
+    // Same spring on both edges, so the stretch contracts as the pill settles.
     edgeMin.value = withSpring(dest - rest / 2, DROP_SETTLE, done);
     edgeMax.value = withSpring(dest + rest / 2, DROP_SETTLE);
-    runOnJS(commit)(target);
+    runOnJS(armFallback)(target);
   };
 
   const pan = Gesture.Pan()
@@ -334,20 +371,25 @@ export function TabDrop({
     .enabled(!reduceMotion && index >= 0 && focused)
     .onTouchesDown(() => {
       if (reduceMotion) return;
-      press.value = withTiming(1, { duration: 120 });
+      press.value = withTiming(1, { duration: 90 });
+      lift.value = withSpring(DROP_LIFT, DROP_LIFT_SPRING);
     })
     .onTouchesUp(() => {
-      press.value = withTiming(0, { duration: 180 });
+      press.value = withTiming(0, { duration: 160 });
+      // A tap that never became a drag settles the lift here. A drag keeps it until the spring rests.
+      if (moved.value !== 1) lift.value = withSpring(1, DROP_LIFT_SPRING);
     })
     .onTouchesCancelled(() => {
-      press.value = withTiming(0, { duration: 180 });
+      press.value = withTiming(0, { duration: 160 });
+      if (moved.value !== 1) lift.value = withSpring(1, DROP_LIFT_SPRING);
     })
     .onBegin(() => {
       origin.value = (edgeMin.value + edgeMax.value) / 2;
       moved.value = 0;
-      peakTravel.value = 0;
+      lastTravel.value = 0;
       span.value = Math.max(restW.value, edgeMax.value - edgeMin.value);
       spanV.value = 0;
+      biasV.value = 0;
       stamp.value = 0;
       worst.value = 0;
       work.value = 0;
@@ -358,10 +400,15 @@ export function TabDrop({
       const speed = vertical ? event.velocityY : event.velocityX;
       const started = performance.now();
       if (Math.abs(travel) <= 8 && moved.value !== 1) return;
-      // A cancelled pointer on web can report translation 0 at the end and yank the pill home.
-      if (moved.value === 1 && Math.abs(travel) + 24 < Math.abs(peakTravel.value)) return;
-      if (Math.abs(travel) > Math.abs(peakTravel.value)) peakTravel.value = travel;
-      if (moved.value !== 1) runOnJS(holdPress)();
+      // A cancelled pointer can report translation 0 for one sample and yank the pill home.
+      // A real reversal changes travel smoothly and must be followed.
+      const previous = lastTravel.value;
+      lastTravel.value = travel;
+      if (moved.value === 1 && Math.abs(travel) < 1 && Math.abs(previous) > 16) return;
+      if (moved.value !== 1) {
+        runOnJS(holdPress)();
+        lift.value = withSpring(DROP_LIFT, DROP_LIFT_SPRING);
+      }
       moved.value = 1;
       phase.value = 1;
       const list = centers.value;
@@ -379,24 +426,30 @@ export function TabDrop({
       const rest = restW.value;
       if (!(rest > 0)) return;
       let dir = lead.value >= 0 ? 1 : -1;
-      if (speed > 40) dir = 1;
-      else if (speed < -40) dir = -1;
+      if (speed > 80) dir = 1;
+      else if (speed < -80) dir = -1;
       lead.value = dir;
       const slot = slotW.value;
       const cap = slot > 0 ? slot * DROP_STRETCH_MAX : rest * DROP_STRETCH_MAX;
       const extra = dropStretchExtra(speed, slot);
       const now = performance.now();
       const prev = stamp.value;
-      const dt = prev > 0 && now > prev ? (now - prev) / 1000 : 1 / 120;
+      const dt = prev > 0 && now > prev ? Math.min(0.032, (now - prev) / 1000) : 1 / 120;
       stamp.value = now;
+      if (dt * 1000 > worst.value && dt < 0.08) worst.value = dt * 1000;
       const targetSpan = Math.min(cap, rest + extra);
       const stepped = springStep(span.value > 0 ? span.value : rest, spanV.value, targetSpan, dt, 240, 20);
       const nextSpan = Math.max(rest, Math.min(cap, stepped.pos));
       span.value = nextSpan;
       spanV.value = stepped.vel;
-      const edges = dropDragEdges(at, rest, nextSpan - rest, dir);
-      edgeMin.value = edges.min;
-      edgeMax.value = edges.max;
+      // Bias eases toward the trailing side, so reversing the finger does not pop the edges.
+      const targetBias = dir * (nextSpan - rest) / 2;
+      const biasStep = springStep(bias.value, biasV.value, targetBias, dt, 160, 18);
+      bias.value = biasStep.pos;
+      biasV.value = biasStep.vel;
+      const box = dropDragBox(at, nextSpan, biasStep.pos);
+      edgeMin.value = box.min;
+      edgeMax.value = box.max;
       const spent = performance.now() - started;
       if (spent > work.value) work.value = spent;
     })
@@ -438,9 +491,8 @@ export function TabDrop({
   const pillStyle = useAnimatedStyle(() => {
     const box = clampedSpan(edgeMin.value, edgeMax.value, slotW.value, lead.value, restH.value);
     const cross = vertical ? barW.value : barH.value;
-    const held = phase.value === 0 ? press.value : 0;
-    const scale = 1 + (DROP_HOLD_SCALE - 1) * held;
     const shown = here.value === 1 && ready.value === 1 && box.w > 1 && box.h > 1 ? 1 : 0;
+    const scale = lift.value;
     if (vertical) {
       return {
         top: box.a,
@@ -498,16 +550,11 @@ export function TabDrop({
   const coreLensStyle = useAnimatedStyle(() =>
     lensFrame(LENS_SCALE, 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
   );
-  const washStyle = useAnimatedStyle(() => ({
-    // Pressed glass is clearer. The sharp row above this wash does not fade.
-    opacity: 0.14 * (1 - 0.75 * press.value),
-  }));
-
   const glyphs = faces && faces.length > 0 ? faces : [];
   const lens = glyphs.map((glyph, slot) => (
-    <LensCell key={slot} slot={slot} axis={axis}>
+    <View key={slot} style={styles.lensCell}>
       {isValidElement(glyph) ? cloneElement(glyph) : glyph}
-    </LensCell>
+    </View>
   ));
 
   return (
@@ -553,7 +600,6 @@ export function TabDrop({
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
               <DropGlass />
-              <Animated.View pointerEvents="none" style={[styles.wash, washStyle]} />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                 {lens}
               </Animated.View>
@@ -567,39 +613,19 @@ export function TabDrop({
   );
 }
 
-function LensCell({ slot, axis, children }: { slot: number; axis: Axis; children: ReactNode }) {
-  const store = EDGES[axis];
-  const style = useAnimatedStyle(() => {
-    const c = store.centers.value[slot];
-    const a = store.min.value;
-    const b = store.max.value;
-    const slotW = store.slotW.value;
-    if (typeof c !== "number" || !(b > a)) return { opacity: 0 };
-    const mid = (a + b) / 2;
-    const reach = Math.max(slotW * 0.55, (b - a) / 2);
-    const band = slotW > 0 ? slotW * 0.28 : 12;
-    const dist = Math.abs(c - mid);
-    const t = 1 - Math.min(1, Math.max(0, (dist - (reach - band)) / Math.max(1, band)));
-    return { opacity: t };
-  });
-  return <Animated.View style={[styles.lensCell, style]}>{children}</Animated.View>;
-}
-
-function DropGlass({ bare = false }: { bare?: boolean }) {
-  const palette = usePalette();
+function DropGlass() {
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
+  // Clear, not frosted. A blur that resizes with the pill resamples every frame and reads as milk.
+  // Where the OS has Liquid Glass, use the clear effect with interaction off. Everywhere else, a faint tint.
   if (liquid) {
     return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />;
   }
   return (
     <View
       pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: bare ? 0 : 1.5, borderRadius: 14, zIndex: 0 },
-      ]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.10)", zIndex: 0 }]}
     />
   );
 }
@@ -609,15 +635,9 @@ const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom:
 const styles = StyleSheet.create({
   drop: {
     position: "absolute",
-    backgroundColor: "rgba(255,255,255,0.01)",
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
+    backgroundColor: "transparent",
   },
-  clip: { flex: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.02)" },
-  wash: { ...fill, backgroundColor: "#fff", zIndex: 1 },
+  clip: { flex: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "transparent" },
   lensRow: { position: "absolute", flexDirection: "row" },
   lensCol: { position: "absolute", flexDirection: "column" },
   lensCell: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -628,15 +648,16 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderLeftColor: "rgba(255,70,60,0.35)",
-    borderRightColor: "rgba(70,140,255,0.35)",
+    borderLeftColor: "rgba(255,255,255,0.28)",
+    borderRightColor: "rgba(255,255,255,0.16)",
     zIndex: 4,
   },
-  // Thin white inner rim, strongest along the top edge. Soft shadow lives on the pill.
+  // Hairline so the capsule reads on a light bar, with the bright edge along the top. No fill, no shadow.
   rim: {
     ...fill,
     borderRadius: 14,
-    borderTopWidth: 1,
+    borderWidth: 1,
+    borderColor: "rgba(36,50,68,0.16)",
     borderTopColor: "rgba(255,255,255,0.75)",
     zIndex: 5,
   },

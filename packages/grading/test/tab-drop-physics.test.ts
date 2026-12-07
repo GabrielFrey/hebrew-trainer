@@ -10,6 +10,7 @@ import {
   DROP_HEIGHT_RATIO,
   DROP_HOLD_SCALE,
   DROP_LEAD,
+  DROP_LIFT,
   DROP_MAX_ELEMENTS,
   DROP_REST_RATIO,
   DROP_STIFFNESS,
@@ -21,6 +22,7 @@ import {
   TAB_BAR_INSET,
   TAB_TOUCH_MIN,
   dropClampTrailing,
+  dropDragBox,
   dropDragEdges,
   dropLabelSlotFraction,
   dropStretchExtra,
@@ -173,6 +175,10 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   const dragLeft = dropDragEdges(100, 50, 20, -1);
   assert.equal(dragLeft.min, 75);
   assert.equal(dragLeft.max, 145);
+  const box = dropDragBox(100, 70, 10);
+  assert.equal(box.min, 55);
+  assert.equal(box.max, 125);
+  assert.ok(DROP_LIFT >= 1.1 && DROP_LIFT <= 1.15);
   assert.ok(dropLabelSlotFraction() * LENS_SCALE < DROP_REST_RATIO);
   assert.equal(dropCoversSlot(100, 100, 60), true);
   assert.equal(dropCoversSlot(140, 100, 60), false);
@@ -198,7 +204,7 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(drop, /makeMutable/);
   assert.match(drop, /LENS_SCALE/);
   assert.match(drop, /translationX/);
-  assert.match(drop, /dropDragEdges/);
+  assert.match(drop, /dropDragBox/);
   assert.equal(drop.includes("DROP_TRACK"), false);
   assert.match(drop, /withSpring/);
   assert.match(drop, /rgba\(255,255,255,0\.75\)/);

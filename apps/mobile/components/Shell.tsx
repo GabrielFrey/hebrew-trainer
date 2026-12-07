@@ -123,21 +123,23 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
   /**
-   * The drop animates to the tab and then navigates. If that never completes (a gesture or shader failure on a
-   * device), the tab is opened directly after a short wait so the bar always works.
+   * The drop glides to the tab on the UI thread, then the route changes. If the spring never reports
+   * that it rested, the tab still opens after a short wait.
    */
   const pressTab = (i: number) => {
     // A horizontal drag commits on release. The press under the finger's start must not override that.
     if (tabPressSuppressed()) return;
     const tab = TABS[i];
-    // Open the screen at once; the next screen's drop starts where this one sat and flows to the new tab.
     if (tab && routeRef.current !== i) {
       markTabTap(tab.href);
-      go(tab.href);
+      // The pill glides on this screen. The route changes when the spring rests.
+      selectRef.current(i);
     }
   };
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
-  const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : bottomInset + 96;
+  // The bar floats over the scroller. Clear its touch height, the home indicator, and a gap
+  // so the last rows (Profile's daily goal included) can sit fully above it.
+  const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 72;
 
   const setTabHidden = (next: boolean) => {
     if (tabHidden.current === next) return;

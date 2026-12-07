@@ -67,6 +67,15 @@ export const DROP_STRETCH_MAX = 2;
 
 /** Pressed size of the drop itself. The bar behind it does not scale. Height stays put while a drag stretches. */
 export const DROP_HOLD_SCALE = 1.15;
+
+/**
+ * Uniform scale while the pill is dragged or gliding. It springs back to 1
+ * once the pill is resting on a tab. 1.1–1.15, like the glass lifting.
+ */
+export const DROP_LIFT = 1.12;
+
+/** Scale spring. ζ ≈ 0.62, so the lift eases in and settles without stepping. */
+export const DROP_LIFT_SPRING = { damping: 20, stiffness: 260, mass: 1 };
 export const DROP_LENS_SCALE = LENS_SCALE;
 
 /** Magnification of the tab row sampled under the lens. */
@@ -155,6 +164,17 @@ export function dropDragEdges(finger: number, rest: number, extra: number, dir: 
     return { max, min: max - width };
   }
   const min = finger - half;
+  return { min, max: min + width };
+}
+
+/**
+ * Pill edges while dragging. `center` is the finger. `bias` shifts the stretch
+ * behind the motion and is itself eased, so reversing direction does not swap
+ * the edges in one frame. Positive bias stretches toward the left.
+ */
+export function dropDragBox(center: number, width: number, bias: number): { min: number; max: number } {
+  "worklet";
+  const min = center - width / 2 - bias;
   return { min, max: min + width };
 }
 
