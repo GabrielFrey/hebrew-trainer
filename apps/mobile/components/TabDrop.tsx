@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   makeMutable,
+  type SharedValue,
   runOnJS,
   runOnUI,
   useAnimatedStyle,
@@ -538,7 +539,6 @@ export function TabDrop({
     return { ...frame, left: alongOffset, top: crossOffset };
   };
 
-  const scheme = useScheme();
   const coreLensStyle = useAnimatedStyle(() =>
     lensFrame(1 + (LENS_SCALE_MOVING - 1) * Math.min(1, Math.max(0, (lift.value - 1) / (DROP_LIFT - 1))), 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
   );
@@ -585,16 +585,14 @@ export function TabDrop({
                   publish();
                 }}
               >
-                {child}
+                <SlotFade slot={slot} centers={centers} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW}>
+                  {child}
+                </SlotFade>
               </View>
             ))}
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <View
-                pointerEvents="none"
-                style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(30,38,54,0.97)" : "rgba(247,249,252,0.97)" }]}
-              />
               <DropGlass />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                 {lens}
@@ -607,6 +605,26 @@ export function TabDrop({
       </GestureDetector>
     </View>
   );
+}
+
+/** Fades a tab out where the drop covers it, so only the loupe copy is drawn there and the label stays sharp. */
+function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
+  slot: number;
+  centers: SharedValue<number[]>;
+  edgeMin: SharedValue<number>;
+  edgeMax: SharedValue<number>;
+  slotW: SharedValue<number>;
+  children: ReactNode;
+}) {
+  const style = useAnimatedStyle(() => {
+    const c = centers.value[slot];
+    const half = slotW.value * 0.4;
+    if (c === undefined || half <= 0) return { opacity: 1 };
+    const overlap = Math.min(edgeMax.value, c + half) - Math.max(edgeMin.value, c - half);
+    const cover = Math.min(1, Math.max(0, overlap / (half * 2)));
+    return { opacity: 1 - cover };
+  });
+  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
 function DropGlass() {

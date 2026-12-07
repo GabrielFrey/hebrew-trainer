@@ -20,7 +20,7 @@ export const DROP_HEIGHT_RATIO = 0.9;
 export const LENS_SCALE = 1.18;
 
 /** Magnification while the drop is lifted (moving). At rest the row is shown at 1, like the iOS 26 tab bar. */
-export const LENS_SCALE_MOVING = 1.28;
+export const LENS_SCALE_MOVING = 1.22;
 
 /** Extra scale in the rim ring only, so the edge reads as bent. The center stays at LENS_SCALE. */
 export const LENS_EDGE_EXTRA = 0.08;
@@ -57,7 +57,7 @@ export const DROP_SETTLE = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, m
 export const DROP_LEAD = { damping: 56, stiffness: 1600, mass: 1 };
 
 /** Trailing edge. Softer, so it lags. A tap or a drag finishes in about 300ms. */
-export const DROP_TRAIL = { damping: 23, stiffness: 320, mass: 1 };
+export const DROP_TRAIL = { damping: 28, stiffness: 560, mass: 1 };
 
 /**
  * Leading edge while the finger is down. Stiff enough that the edge stays
