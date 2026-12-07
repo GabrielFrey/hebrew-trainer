@@ -368,6 +368,7 @@ export const uk = {
   },
   audio: {
     play: "Прослухати запис",
+    slowHint: "Утримуйте, щоб почути повільно",
   },
   plus: {
     title: "Biti Plus",

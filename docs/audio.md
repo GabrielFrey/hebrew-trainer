@@ -1,7 +1,17 @@
-# Recorded audio (flag `recordedAudio`, on in the store build)
+# Pronunciation audio (flag `recordedAudio`, on in the store build)
 
-Biti only plays **human recordings by native speakers**. There is no text-to-speech path in the app, and
-`validRef()` rejects any clip that is not `source: "recorded"` with a named speaker and a licence.
+Biti plays **bundled clips only**: native-speaker recordings (`source: "recorded"`) and pre-rendered synthetic
+clips (`source: "synth"`, made offline by `scripts/build_word_audio.py`). There is no on-device or remote
+text-to-speech at runtime, and `validRef()` rejects any other source or a clip without a speaker/voice and a licence.
+
+## Synthetic word pack
+
+`python3 scripts/build_word_audio.py` renders every word, slang item, idiom, example sentence and dialogue line
+in `curriculum.json` with the macOS `he-IL` voice (Carmit) into `apps/mobile/assets/audio/words/*.m4a`
+(AAC 48 kbps, incremental), then regenerates `content/audio/index.json` (pack `words-synth`),
+`lib/audio-bundle.ts` (sha256 per file) and `lib/audio-assets.ts` (Metro `require`s). Native-speaker packs listed
+before `words-synth` win. Swap `synth()` for a neural engine (Azure `he-IL-HilaNeural` / `AvriNeural`) to improve
+quality without touching the app. Tap the speaker button to play, long-press to play at 0.7× speed.
 
 ## Data
 

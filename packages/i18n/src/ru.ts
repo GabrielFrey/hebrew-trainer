@@ -368,6 +368,7 @@ export const ru = {
   },
   audio: {
     play: "Прослушать запись",
+    slowHint: "Удерживайте, чтобы услышать медленно",
   },
   plus: {
     title: "Biti Plus",

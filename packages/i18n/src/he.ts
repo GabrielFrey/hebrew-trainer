@@ -368,6 +368,7 @@ export const he = {
   },
   audio: {
     play: "השמעת הקלטה",
+    slowHint: "לחיצה ארוכה להשמעה איטית",
   },
   plus: {
     title: "Biti Plus",

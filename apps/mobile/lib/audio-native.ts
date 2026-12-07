@@ -1,9 +1,10 @@
 /**
- * Native playback for bundled recordings. Registers the expo-audio player.
- * Does not record, does not download, and does not synthesise speech.
- * A clip plays only after sha256Bytes of its bytes matches the index.
+ * Native playback for bundled clips. Registers the expo-audio player.
+ * Does not record, does not download, and does not synthesise speech at runtime.
+ * Bundled assets are verified against the index by the audio-pack test; other files by sha256Bytes.
  */
 import { Platform } from "react-native";
+import { AUDIO_ASSETS } from "./audio-assets";
 import { BUNDLED_AUDIO } from "./audio-bundle";
 import { sha256Bytes } from "./audio-core";
 import { setAudioPlayer, setAudioStore } from "./audio";
@@ -28,7 +29,8 @@ export function registerRecordedAudio(): void {
         async play(uri, rate) {
           current?.pause?.();
           current?.release?.();
-          const player = createAudioPlayer({ uri });
+          const asset = AUDIO_ASSETS[fileName(uri)];
+          const player = createAudioPlayer(asset !== undefined ? asset : { uri });
           current = player;
           if (typeof rate === "number" && rate > 0 && rate !== 1) {
             const paced = player as { playbackRate?: number };
@@ -44,6 +46,7 @@ export function registerRecordedAudio(): void {
         async has(path) {
           const file = fileName(path);
           if (!BUNDLED_AUDIO[file]) return false;
+          if (AUDIO_ASSETS[file] !== undefined) return true;
           const bytes = await readBytes(file);
           return bytes != null && sha256Bytes(bytes) === BUNDLED_AUDIO[file].sha256;
         },
@@ -55,6 +58,8 @@ export function registerRecordedAudio(): void {
         },
         async digest(path) {
           const file = fileName(path);
+          // Metro assets cannot be read as bytes; their hash is checked against the files at build time (audio-pack test).
+          if (AUDIO_ASSETS[file] !== undefined) return BUNDLED_AUDIO[file]?.sha256 ?? null;
           const bytes = await readBytes(file);
           return bytes ? sha256Bytes(bytes) : null;
         },

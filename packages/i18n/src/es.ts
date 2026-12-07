@@ -368,6 +368,7 @@ export const es = {
   },
   audio: {
     play: "Reproducir grabación",
+    slowHint: "Mantén pulsado para oírlo despacio",
   },
   plus: {
     title: "Biti Plus",
