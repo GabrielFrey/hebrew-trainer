@@ -24,7 +24,7 @@ const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }>
   { key: "practice", href: "/practice", label: "nav.practice", match: ["/practice", "/review"] },
   { key: "alphabet", href: "/alphabet", label: "nav.alphabet", match: ["/alphabet"] },
   { key: "verbs", href: "/verbs", label: "nav.verbs", match: ["/verbs"] },
-  { key: "profile", href: "/profile", label: "nav.profile", match: ["/profile", "/privacy"] },
+  { key: "profile", href: "/profile", label: "nav.profile", match: ["/profile", "/privacy", "/biti"] },
 ];
 
 /** Width from which the app uses a side navigation and two-pane layouts (iPad, wide web). */

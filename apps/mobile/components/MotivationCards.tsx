@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { BitiMascot } from "@/components/BitiMascot";
 import { Card, Chip, GlassProgress } from "@/components/ui";
@@ -101,5 +102,24 @@ export function LookCard({ lang }: { lang: UiLang }) {
           )))
         : null}
     </Card>
+  );
+}
+
+/** Profile entry to the separate Biti screen (look and outfits), so the menu itself stays short. */
+export function BitiLinkCard({ lang }: { lang: UiLang }) {
+  const palette = usePalette();
+  return (
+    <Pressable testID="biti-open" accessibilityRole="button" accessibilityLabel={t(lang, "profile.bitiOpen")} onPress={() => router.push("/biti")} style={{ minHeight: 56 }}>
+      <Card gap={0} padding={14}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+          <BitiMascot size={56} mood="happy" lang={lang} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontSize: 17, fontWeight: "700", color: palette.ink }}>{t(lang, "profile.bitiOpen")}</Text>
+            <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "profile.bitiOpenNote")}</Text>
+          </View>
+          <Text style={{ color: palette.indigo, fontSize: 24 }}>›</Text>
+        </View>
+      </Card>
+    </Pressable>
   );
 }
