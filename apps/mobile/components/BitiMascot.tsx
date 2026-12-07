@@ -1,7 +1,8 @@
 import { View } from "react-native";
 import type { UiLang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
-import { useWornOutfit } from "@/lib/outfit-store";
+import { useBitiLook, useWornOutfit } from "@/lib/outfit-store";
+import type { BitiLook } from "@/lib/biti-look";
 import type { OutfitId } from "@/lib/outfits";
 import Svg, { Circle, Ellipse, Line, Path } from "./svg";
 
@@ -17,6 +18,7 @@ const INK = "#142033";
 const GOLD = "#FCD34D";
 const TEAL = "#0C5F58";
 const TERRACOTTA = "#B45309";
+const HAIR = "#4A2E1F";
 
 /** Accessories drawn over the unchanged mascot. Palette only: navy, cream, teal, terracotta, gold. */
 function Outfit({ id }: { id: OutfitId }) {
@@ -128,18 +130,91 @@ function Outfit({ id }: { id: OutfitId }) {
   }
 }
 
+/** Hair that sits behind the head. */
+function HairBack({ hair }: { hair: BitiLook["hair"] }) {
+  if (hair === "long")
+    return <Path d="M30 52 Q24 96 34 104 Q44 98 44 84 L76 84 Q76 98 86 104 Q96 96 90 52 Q60 8 30 52 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+  if (hair === "ponytail")
+    return <Path d="M84 42 Q108 40 104 66 Q102 86 92 94 Q96 74 88 62 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+  return null;
+}
+
+/** Hair over the top of the head, drawn after the face plate and before the eyes. */
+function HairFront({ hair }: { hair: BitiLook["hair"] }) {
+  switch (hair) {
+    case "short":
+      return <Path d="M33 50 Q30 29 60 28.5 Q90 29 87 50 Q76 38 60 40 Q44 38 33 50 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+    case "curly":
+      return (
+        <Path
+          d="M32 50 Q24 40 34 34 Q32 24 44 26 Q50 17 60 24 Q70 17 76 26 Q88 24 86 34 Q96 40 88 50 Q76 39 60 41 Q44 39 32 50 Z"
+          fill={HAIR}
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      );
+    case "long":
+    case "ponytail":
+      return <Path d="M32 52 Q30 29 60 28.5 Q90 29 88 52 Q80 40 66 38 Q50 44 32 52 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+    case "bun":
+      return (
+        <>
+          <Circle cx="60" cy="19" r="9" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" />
+          <Path d="M32 52 Q30 29 60 28.5 Q90 29 88 52 Q80 40 66 38 Q50 44 32 52 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
+function FacialHair({ face }: { face: BitiLook["face"] }) {
+  if (face === "beard")
+    return <Path d="M33 66 Q32 97 60 99 Q88 97 87 66 Q82 87 60 87 Q38 87 33 66 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+  if (face === "mustache")
+    return <Path d="M46 70 Q53 63 60 67.5 Q67 63 74 70 Q67 73 60 70.5 Q53 73 46 70 Z" fill={HAIR} stroke={OUTLINE} strokeWidth="1.2" strokeLinejoin="round" />;
+  return null;
+}
+
+function Lashes() {
+  return (
+    <Path
+      d="M33.5 49 L29.5 45.5 M36.5 45.5 L33.8 41.5 M86.5 49 L90.5 45.5 M83.5 45.5 L86.2 41.5"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+  );
+}
+
+function HairBow() {
+  return (
+    <>
+      <Path d="M38 35 L49 29 L49 41 Z M38 35 L27 29 L27 41 Z" fill={TERRACOTTA} stroke={OUTLINE} strokeWidth="1.4" strokeLinejoin="round" />
+      <Circle cx="38" cy="35" r="2.6" fill={GOLD} stroke={OUTLINE} strokeWidth="1" />
+    </>
+  );
+}
+
 export function BitiMascot({
   mood = "idle",
   size = 88,
   lang = "en",
   outfit,
+  look,
 }: {
   mood?: BitiMood;
   size?: number;
   lang?: UiLang;
   /** Defaults to the outfit the learner wears; pass null for none or an id to preview one. */
   outfit?: OutfitId | null;
+  /** Defaults to the look the learner chose; pass one to preview it. */
+  look?: BitiLook;
 }) {
+  const own = useBitiLook();
+  const shape = look ?? own;
   const worn = useWornOutfit();
   const dressed = outfit === undefined ? worn : outfit;
   const happy = mood === "happy" || mood === "streak";
@@ -158,6 +233,7 @@ export function BitiMascot({
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={t(lang, `mascot.${mood}`)}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
+        <HairBack hair={shape.hair} />
         <Circle cx="28" cy="58" r="12.4" fill={CREAM} />
         <Circle cx="92" cy="58" r="12.4" fill={CREAM} />
         <Circle cx="28" cy="58" r="10.6" fill={NAVY} />
@@ -173,6 +249,9 @@ export function BitiMascot({
         <Path d="M39 48 Q60 41.5 81 48" fill="none" stroke={PLATE} strokeWidth="2.4" strokeLinecap="round" />
         <Ellipse cx="41" cy="68.5" rx="6.4" ry="3.8" fill={CHEEK} />
         <Ellipse cx="79" cy="68.5" rx="6.4" ry="3.8" fill={CHEEK} />
+        <HairFront hair={shape.hair} />
+        {shape.sex === "girl" ? <HairBow /> : null}
+        <FacialHair face={shape.face} />
         <Line
           x1="60"
           y1="29.5"
@@ -218,6 +297,7 @@ export function BitiMascot({
         <Circle cx={74.5 + pupilDx + 2.4} cy={55 + pupilDy - 2.6} r="2.7" fill="#FFFFFF" />
         <Circle cx={45.5 + pupilDx - 2.6} cy={55 + pupilDy + 2.4} r="1.15" fill="#FFFFFF" />
         <Circle cx={74.5 + pupilDx - 2.6} cy={55 + pupilDy + 2.4} r="1.15" fill="#FFFFFF" />
+        {shape.sex === "girl" ? <Lashes /> : null}
         <Path d={smile} fill="none" stroke={INK} strokeWidth={mouthW} strokeLinecap="round" />
         {mood === "happy" ? (
           <Path

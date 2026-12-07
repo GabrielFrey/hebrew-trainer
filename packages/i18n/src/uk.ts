@@ -325,6 +325,11 @@ export const uk = {
     outfitOn: "Одягнено",
     outfitOff: "Одягнути",
     outfitLocked: "Від {count} слів",
+    lookTitle: "Вигляд",
+    lookNote: "Оберіть, як виглядає Бiті. Усе безкоштовно.",
+    lookStyle: "Образ",
+    lookHair: "Волосся",
+    lookFace: "Волосся на обличчі",
   },
   verbs: {
     title: "Дієслова",
@@ -386,6 +391,7 @@ export const uk = {
     see: "Дізнатися про Biti Plus",
   },
   outfit: { cap: "Кепка", scarf: "Шарф", glasses: "Окуляри", crown: "Корона", medal: "Медаль", bowtie: "Метелик", headphones: "Навушники", beret: "Берет", shades: "Темні окуляри", gradcap: "Шапочка випускника", wizard: "Капелюх чарівника", halo: "Німб", laurel: "Лаври", stars: "Зірки", jewelcrown: "Корона з камінням" },
+  look: { boy: "Хлопчик", girl: "Дівчинка", none: "Без волосся", short: "Коротке", curly: "Кучері", long: "Довге", ponytail: "Хвіст", bun: "Пучок", clean: "Гладко", mustache: "Вуса", beard: "Борода" },
   describe: {
     title: "Опишіть картинку",
     ph: "Пишіть тут івритом…",

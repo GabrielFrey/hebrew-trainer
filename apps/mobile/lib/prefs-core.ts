@@ -1,6 +1,8 @@
 /** Pure part of the preference store (no React Native imports) so it can run under node:test. */
 export type AnswerMode = "he" | "latin";
 export type ThemePref = "system" | "light" | "dark";
+import { DEFAULT_LOOK, parseLook, type BitiLook } from "./biti-look.ts";
+
 export type Prefs = {
   /** null until the learner has picked; typing exercises then use Hebrew and show a hint. */
   answerMode: AnswerMode | null;
@@ -15,6 +17,8 @@ export type Prefs = {
   theme: ThemePref;
   /** Chosen Biti outfit id, or null for none. Only worn while it is unlocked. */
   outfit: string | null;
+  /** How Biti looks: boy or girl, hair, facial hair. */
+  look: BitiLook;
 };
 
 export const DEFAULTS: Prefs = {
@@ -26,6 +30,7 @@ export const DEFAULTS: Prefs = {
   reminderMinute: 0,
   theme: "system",
   outfit: null,
+  look: DEFAULT_LOOK,
 };
 
 function clockHour(value: unknown): number | null {
@@ -49,6 +54,7 @@ export function parsePrefs(raw: string | null): Prefs {
       reminderMinute: clockMinute(p.reminderMinute),
       theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
       outfit: typeof p.outfit === "string" ? p.outfit : null,
+      look: parseLook(p.look),
     };
   } catch {
     return DEFAULTS;

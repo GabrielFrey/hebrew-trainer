@@ -325,6 +325,11 @@ export const ru = {
     outfitOn: "Надето",
     outfitOff: "Надеть",
     outfitLocked: "От {count} слов",
+    lookTitle: "Внешность",
+    lookNote: "Выберите, как выглядит Бити. Всё бесплатно.",
+    lookStyle: "Образ",
+    lookHair: "Волосы",
+    lookFace: "Растительность на лице",
   },
   verbs: {
     title: "Глаголы",
@@ -386,6 +391,7 @@ export const ru = {
     see: "Узнать о Biti Plus",
   },
   outfit: { cap: "Кепка", scarf: "Шарф", glasses: "Очки", crown: "Корона", medal: "Медаль", bowtie: "Бабочка", headphones: "Наушники", beret: "Берет", shades: "Тёмные очки", gradcap: "Шапочка выпускника", wizard: "Колпак мага", halo: "Нимб", laurel: "Лавры", stars: "Звёзды", jewelcrown: "Корона с камнями" },
+  look: { boy: "Мальчик", girl: "Девочка", none: "Без волос", short: "Короткие", curly: "Кудри", long: "Длинные", ponytail: "Хвост", bun: "Пучок", clean: "Гладко", mustache: "Усы", beard: "Борода" },
   describe: {
     title: "Опишите картинку",
     ph: "Пишите здесь на иврите…",

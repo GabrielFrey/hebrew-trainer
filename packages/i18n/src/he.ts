@@ -325,6 +325,11 @@ export const he = {
     outfitOn: "לבוש",
     outfitOff: "ללבוש",
     outfitLocked: "ב־{count} מילים",
+    lookTitle: "מראה",
+    lookNote: "בחרו איך Biti נראה. הכול בחינם.",
+    lookStyle: "סגנון",
+    lookHair: "שיער",
+    lookFace: "שיער פנים",
   },
   verbs: {
     title: "פעלים",
@@ -386,6 +391,7 @@ export const he = {
     see: "מה יש ב־Biti Plus",
   },
   outfit: { cap: "כובע", scarf: "צעיף", glasses: "משקפיים", crown: "כתר", medal: "מדליה", bowtie: "עניבת פרפר", headphones: "אוזניות", beret: "כומתה", shades: "משקפי שמש", gradcap: "כובע בוגרים", wizard: "כובע קוסם", halo: "הילה", laurel: "זר דפנה", stars: "כוכבים", jewelcrown: "כתר תכשיטים" },
+  look: { boy: "ילד", girl: "ילדה", none: "קירח", short: "קצר", curly: "מתולתל", long: "ארוך", ponytail: "קוקו", bun: "פקעת", clean: "מגולח", mustache: "שפם", beard: "זקן" },
   describe: {
     title: "תארו את התמונה",
     ph: "כתבו כאן בעברית…",

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { DEFAULTS, parsePrefs, type AnswerMode, type Prefs, type ThemePref } from "./prefs-core";
 import { kvGet, kvSet } from "./storage";
 import { noteLocalWrite } from "./sync-schedule";
-import { setWornOutfit } from "./outfit-store";
+import { setBitiLook, setWornOutfit } from "./outfit-store";
 import { isOutfitId } from "./outfits";
 
 export type { AnswerMode, Prefs, ThemePref };
@@ -30,6 +30,7 @@ export async function loadPrefs(): Promise<Prefs> {
   if (!loaded) {
     state = parsePrefs(await readRaw());
     setWornOutfit(isOutfitId(state.outfit) ? state.outfit : null);
+    setBitiLook(state.look);
     loaded = true;
     listeners.forEach((l) => l());
   }
@@ -43,6 +44,7 @@ export function getPrefs(): Prefs {
 export async function setPrefs(patch: Partial<Prefs>): Promise<void> {
   state = { ...state, ...patch };
   if ("outfit" in patch) setWornOutfit(isOutfitId(state.outfit) ? state.outfit : null);
+  if ("look" in patch) setBitiLook(state.look);
   listeners.forEach((l) => l());
   await writeRaw(JSON.stringify(state));
   noteLocalWrite();

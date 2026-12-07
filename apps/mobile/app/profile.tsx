@@ -6,7 +6,7 @@ import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
 import { CloudSyncCard } from "@/components/CloudSyncCard";
-import { CollectionCard, MemoryCard } from "@/components/MotivationCards";
+import { CollectionCard, LookCard, MemoryCard } from "@/components/MotivationCards";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { TabDrop } from "@/components/TabDrop";
@@ -128,6 +128,7 @@ function ProfileInner() {
   const memory = (
     <View style={{ gap: 16 }}>
       <MemoryCard lang={lang} words={stats?.words ?? 0} freezes={stats?.freezes ?? 0} />
+      <LookCard lang={lang} />
       <CollectionCard lang={lang} words={stats?.words ?? 0} />
     </View>
   );

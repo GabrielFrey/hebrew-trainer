@@ -325,6 +325,11 @@ export const en = {
     outfitOn: "Worn",
     outfitOff: "Wear",
     outfitLocked: "At {count} words",
+    lookTitle: "Look",
+    lookNote: "Pick how Biti looks. All free.",
+    lookStyle: "Style",
+    lookHair: "Hair",
+    lookFace: "Facial hair",
   },
   verbs: {
     title: "Verb explorer",
@@ -386,6 +391,7 @@ export const en = {
     see: "See Biti Plus",
   },
   outfit: { cap: "Cap", scarf: "Scarf", glasses: "Glasses", crown: "Crown", medal: "Medal", bowtie: "Bow tie", headphones: "Headphones", beret: "Beret", shades: "Shades", gradcap: "Graduation cap", wizard: "Wizard hat", halo: "Halo", laurel: "Laurel", stars: "Stars", jewelcrown: "Jewel crown" },
+  look: { boy: "Boy", girl: "Girl", none: "Bald", short: "Short", curly: "Curly", long: "Long", ponytail: "Ponytail", bun: "Bun", clean: "Clean", mustache: "Mustache", beard: "Beard" },
   describe: {
     title: "Describe the picture",
     ph: "Write here in Hebrew…",
