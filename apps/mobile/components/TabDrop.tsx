@@ -23,6 +23,7 @@ import {
   DROP_SETTLE,
   DROP_STRETCH_MAX,
   LENS_SCALE,
+  LENS_SCALE_MOVING,
   dropDragBox,
   dropNearestCenter,
   dropStretchExtra,
@@ -538,7 +539,7 @@ export function TabDrop({
   };
 
   const coreLensStyle = useAnimatedStyle(() =>
-    lensFrame(LENS_SCALE, 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
+    lensFrame(1 + (LENS_SCALE_MOVING - 1) * Math.min(1, Math.max(0, (lift.value - 1) / (DROP_LIFT - 1))), 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
   );
   const glyphs = faces && faces.length > 0 ? faces : [];
   const lens = glyphs.map((glyph, slot) => (

@@ -19,6 +19,9 @@ export const DROP_HEIGHT_RATIO = 0.8;
  */
 export const LENS_SCALE = 1.18;
 
+/** Magnification while the drop is lifted (moving). At rest the row is shown at 1, like the iOS 26 tab bar. */
+export const LENS_SCALE_MOVING = 1.28;
+
 /** Extra scale in the rim ring only, so the edge reads as bent. The center stays at LENS_SCALE. */
 export const LENS_EDGE_EXTRA = 0.08;
 
