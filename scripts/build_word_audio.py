@@ -9,7 +9,9 @@ Clips are keyed by the unpointed text (same key as lib/audio-core.ts `audioKey`)
   apps/mobile/lib/audio-assets.ts        (file -> require(...), native only)
 
 Usage: python3 scripts/build_word_audio.py [--limit N] [--voice Carmit] [--rate 150]
-A neural engine (Azure he-IL-HilaNeural / AvriNeural) can replace `synth()` later without touching the app.
+NOT FOR SHIPPING: the macOS licence forbids distributing system-voice audio publicly or commercially, so the
+default engine needs --allow-system-voice (local experiments only). Use a commercially licensed voice for release
+and turn on the `synthAudio` flag. A neural engine (Azure he-IL-HilaNeural / AvriNeural) can replace `synth()` later without touching the app.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -70,7 +72,10 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--voice", default="Carmit")
     ap.add_argument("--rate", type=int, default=150)
+    ap.add_argument("--allow-system-voice", action="store_true", help="acknowledge the macOS voice licence limits (local use only)")
     args = ap.parse_args()
+    if not args.allow_system_voice:
+        raise SystemExit("Refusing to render: the macOS voice licence forbids shipping its audio. Pass --allow-system-voice for local use only.")
 
     OUT.mkdir(parents=True, exist_ok=True)
     texts = collect()

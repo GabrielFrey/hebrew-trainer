@@ -4,7 +4,12 @@ Biti plays **bundled clips only**: native-speaker recordings (`source: "recorded
 clips (`source: "synth"`, made offline by `scripts/build_word_audio.py`). There is no on-device or remote
 text-to-speech at runtime, and `validRef()` rejects any other source or a clip without a speaker/voice and a licence.
 
-## Synthetic word pack
+## Synthetic word pack (currently removed and switched off)
+
+**Status:** the macOS Carmit clips were removed from the bundle because the macOS licence (section 2F) forbids
+distributing system-voice audio in public or commercial products. Playback of `source: "synth"` clips is behind the
+flag `synthAudio` (default off) and `index.json` has no packs. The script and code stay; to bring this back, render
+with a commercially licensed voice, regenerate the bundle and enable the flag.
 
 `python3 scripts/build_word_audio.py` renders every word, slang item, idiom, example sentence and dialogue line
 in `curriculum.json` with the macOS `he-IL` voice (Carmit) into `apps/mobile/assets/audio/words/*.m4a`
