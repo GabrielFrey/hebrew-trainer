@@ -582,7 +582,7 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <DropGlass />
+              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} restW={restW} restH={restH} lift={lift} />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                 {lens}
               </Animated.View>
@@ -616,21 +616,45 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-function DropGlass() {
+function DropGlass({ vertical, edgeMin, edgeMax, restW, restH, lift }: {
+  vertical: boolean;
+  edgeMin: SharedValue<number>;
+  edgeMax: SharedValue<number>;
+  restW: SharedValue<number>;
+  restH: SharedValue<number>;
+  lift: SharedValue<number>;
+}) {
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
-  // Clear, not frosted. A blur that resizes with the pill resamples every frame and reads as milk.
-  // Where the OS has Liquid Glass, use the clear effect with interaction off. Everywhere else, a faint tint.
-  if (liquid) {
-    return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />;
-  }
-  return (
+  // A native glass view that changes size every frame re-renders its whole effect. It keeps one size and only
+  // slides (transform) with the pill's middle; the stretch is covered by the faint tint behind it.
+  const glassStyle = useAnimatedStyle(() => {
+    const grow = lift.value;
+    const along = Math.max(1, restW.value * grow);
+    const cross = Math.max(1, restH.value * grow);
+    const span = Math.abs(edgeMax.value - edgeMin.value) * grow;
+    const left = Math.max(0, (span - along) / 2);
+    const pos = vertical ? { width: cross, height: along } : { width: along, height: cross };
+    return { ...pos, transform: [vertical ? { translateY: left } : { translateX: left }] };
+  });
+  const tint = (
     <View
       pointerEvents="none"
       style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.10)", zIndex: 0 }]}
     />
   );
+  if (liquid) {
+    return (
+      <>
+        {tint}
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, zIndex: 0 }, glassStyle]}>
+          <GlassView pointerEvents="none" style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />
+        </Animated.View>
+      </>
+    );
+  }
+  return tint;
 }
 
 const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
