@@ -1,6 +1,7 @@
 import { drainQueue } from "./offline";
 import { apiHostLabel, defaultApiBase } from "./api-host";
 import { canServeLocally, localHandle } from "./local-api";
+import { courseLevelId } from "./level-choice";
 import { deviceFirst } from "./progress-route";
 import { applyUiLanguage } from "./ui-language";
 import { t } from "./i18n";
@@ -266,12 +267,24 @@ export async function demoLogin(body: {
   role?: string;
   course_id?: string;
   daily_goal_lessons?: number;
+  /** Level chosen on the onboarding screen. Omitted for a learner who already has a save. */
+  level?: string;
 }): Promise<User> {
   const existing = await loadSession();
   if (existing?.user) return existing.user;
+  const { level, ...rest } = body;
   const payload = {
-    ...body,
-    email: body.role === "editor" ? "demo-editor@biti.local" : `demo-${newId("demo")}@biti.local`,
+    ...rest,
+    email: rest.role === "editor" ? "demo-editor@biti.local" : `demo-${newId("demo")}@biti.local`,
+  };
+  const withChosenLevel = async (user: User): Promise<User> => {
+    const id = courseLevelId(level);
+    if (!id) return user;
+    const placed = await localHandle<{ user: User }>("/level", {
+      method: "POST",
+      body: JSON.stringify({ level: id }),
+    });
+    return placed.user;
   };
   const startLocal = async (): Promise<User> => {
     lastConnection = "offline";
@@ -282,7 +295,7 @@ export async function demoLogin(body: {
     access = "";
     return data.user;
   };
-  if (!remoteEnabled()) return startLocal();
+  if (!remoteEnabled()) return withChosenLevel(await startLocal());
   try {
     const data = await remoteFetch<{ access_token: string; user: User }>(
       "/auth/demo",
@@ -300,9 +313,9 @@ export async function demoLogin(body: {
       badges: [],
       apiBase: defaultApiBase(),
     });
-    return data.user;
+    return withChosenLevel(data.user);
   } catch {
-    return startLocal();
+    return withChosenLevel(await startLocal());
   }
 }
 

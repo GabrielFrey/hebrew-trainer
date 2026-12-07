@@ -12,6 +12,7 @@ import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "@/content/lesson-migration.json";
 import { makePath, type PathCatalog } from "./path-core";
 import { t, type UiLang } from "./i18n";
+import { courseLevelId } from "./level-choice";
 import { keptSession } from "./session-keep";
 import { newId, loadSession, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { applyUiLanguage } from "./ui-language";
@@ -503,9 +504,9 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
 
   if (method === "POST" && path === "/level") {
     const session = sessionOrThrow();
-    const level = String(body.level || "");
+    const level = courseLevelId(String(body.level || ""));
     const allowed = ["starter", "beginner", "elementary", "intermediate", "upper"].filter((id) => catalog.levels.some((row) => row.id === id && !row.section));
-    if (!allowed.includes(level)) throw new Error("bad_level");
+    if (!level || !allowed.includes(level)) throw new Error("bad_level");
     const placed = rememberPlacement(session, level);
     await saveSession(session);
     return { level: placed.id, stage: placed, user: session.user } as T;

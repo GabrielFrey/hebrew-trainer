@@ -4,6 +4,7 @@
  * SRS cards and settings follow the later updated_at.
  * An empty remote never erases local lessons.
  */
+import { courseLevelId, type CourseLevel } from "./level-choice.ts";
 import { currentStreak, type DailyLessons, type StreakState } from "./progress-core.ts";
 import type { DailyXp, SrsCard } from "./offline-content.ts";
 import type { LocalSession } from "./session.ts";
@@ -17,6 +18,8 @@ export type SrsSync = { card: SrsCard; updated_at: string };
 export type ProgressSettings = {
   ui_language: UiCode;
   motivation: string;
+  /** Null when an older profile was saved before the level was synced. That is not Pre-Alef. */
+  level: CourseLevel | null;
   daily_goal_xp: number;
   daily_goal_lessons: number | null;
   niqqud_default: boolean;
@@ -121,6 +124,7 @@ export function snapshotFromSession(session: LocalSession, prefs: PrefsSlice): P
     settings: {
       ui_language: langOf(user.ui_language, "en"),
       motivation: user.motivation || "",
+      level: courseLevelId(user.level),
       daily_goal_xp: num(user.daily_goal_xp, 20),
       daily_goal_lessons: typeof user.daily_goal_lessons === "number" ? user.daily_goal_lessons : null,
       niqqud_default: user.niqqud_default !== false,
@@ -233,6 +237,10 @@ function mergeExam(a?: ExamSync, b?: ExamSync): ExamSync | undefined {
   };
 }
 
+function mergeSettings(newer: ProgressSettings, older: ProgressSettings): ProgressSettings {
+  return { ...newer, level: newer.level ?? older.level };
+}
+
 function mergeSrs(a?: SrsSync, b?: SrsSync): SrsSync | undefined {
   if (!a) return b;
   if (!b) return a;
@@ -243,6 +251,7 @@ function mergeSrs(a?: SrsSync, b?: SrsSync): SrsSync | undefined {
 export function mergeProgress(local: ProgressSnapshot, remote: ProgressSnapshot | null): ProgressSnapshot {
   if (!remote) return local;
   const newer = timeOf(local.profile_updated_at) >= timeOf(remote.profile_updated_at) ? local : remote;
+  const older = newer === local ? remote : local;
   const lessons: Record<string, LessonSync> = {};
   for (const slug of new Set([...Object.keys(local.lessons), ...Object.keys(remote.lessons)])) {
     const row = mergeLesson(local.lessons[slug], remote.lessons[slug]);
@@ -268,7 +277,7 @@ export function mergeProgress(local: ProgressSnapshot, remote: ProgressSnapshot 
     history: newer.history,
     errors: mergeCounts(local.errors, remote.errors),
     badges: [...new Set([...local.badges, ...remote.badges])].sort(),
-    settings: newer.settings,
+    settings: mergeSettings(newer.settings, older.settings),
     profile_updated_at: canonTime(newer.profile_updated_at),
     lessons,
     exams,
@@ -322,6 +331,7 @@ export function applySnapshot(session: LocalSession, snap: ProgressSnapshot): Lo
       streak: currentStreak(snap.streak ?? undefined),
       ui_language: langOf(settings.ui_language, session.user.ui_language),
       motivation: settings.motivation,
+      level: settings.level ?? session.user.level,
       daily_goal_xp: settings.daily_goal_xp,
       daily_goal_lessons: settings.daily_goal_lessons ?? undefined,
       niqqud_default: settings.niqqud_default,
@@ -407,6 +417,7 @@ export function snapshotFromRemote(profileBody: unknown, lessonBody: unknown, ex
     settings: {
       ui_language: langOf(settings.ui_language, "en"),
       motivation: typeof settings.motivation === "string" ? settings.motivation : "",
+      level: courseLevelId(typeof settings.level === "string" ? settings.level : null),
       daily_goal_xp: num(settings.daily_goal_xp, 20),
       daily_goal_lessons: typeof settings.daily_goal_lessons === "number" ? settings.daily_goal_lessons : null,
       niqqud_default: settings.niqqud_default !== false,
