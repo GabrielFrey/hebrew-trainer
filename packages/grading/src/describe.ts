@@ -78,7 +78,7 @@ export function gradeDescription(answer: string, targetKeywords: string[], lesso
       lesson.add(tokens[i]);
     }
   });
-  // Words of the reference answer are as good as the listed keywords: a learner may describe the scene with any of them.
+  // Words of this picture's reference answer count. A lesson word that is not in the picture does not.
   const refStems = describeTokens(reference).map(stemHebrew).filter((r) => r.length >= 3);
   const matched = new Set<number>();
   let refHits = 0;
@@ -90,11 +90,11 @@ export function gradeDescription(answer: string, targetKeywords: string[], lesso
     }
   });
   const found = new Set<number>();
-  for (const kw of hits) found.add(stems.findIndex((s) => same(s, stemHebrew(kw))));
+  for (const kw of hits) {
+    const at = stems.findIndex((s) => same(s, stemHebrew(kw)));
+    if (at >= 0) found.add(at);
+  }
   matched.forEach((i) => found.add(i));
-  stems.forEach((s, i) => {
-    if (lessonStems.some((l) => same(s, l))) found.add(i);
-  });
   const total = found.size;
   const need = Math.min(targetKeywords.length, Math.max(2, Math.ceil(targetKeywords.length / 3)));
   const enough = tokens.length >= 3;
