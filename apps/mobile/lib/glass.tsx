@@ -58,6 +58,9 @@ export function GlassSurface({
     return (
       <View
         testID={testID}
+        // The soft shadow and three gradients are drawn once and then moved as a bitmap while scrolling.
+        // Without this, every visible card redrew its blurred shadow off-screen each frame (17-20 fps on a Pro Max).
+        shouldRasterizeIOS
         style={[
           {
             borderRadius: radius,

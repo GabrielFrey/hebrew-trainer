@@ -1,5 +1,5 @@
 import { Card, Chip } from "@/components/ui";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
 import { Translit } from "@/components/Translit";
@@ -24,17 +24,8 @@ type Paradigm = {
 
 const BINYANIM = ["all", "paal", "nifal", "piel", "pual", "hifil", "hufal", "hitpael"];
 
-const PAGE = 6;
 
 let verbCache: Paradigm[] | null = null;
-
-export default function Verbs() {
-  return (
-    <Shell>
-      <VerbsInner />
-    </Shell>
-  );
-}
 
 function verbKey(p: Paradigm) {
   return `${p.root}-${p.binyan}-${p.infinitive_pointed}`;
@@ -96,14 +87,13 @@ const VerbCard = memo(function VerbCard({ p, isOpen, lang, onToggle }: { p: Para
   );
 });
 
-function VerbsInner() {
+export default function Verbs() {
   const { lang } = useAuth();
   const palette = usePalette();
   const [items, setItems] = useState<Paradigm[]>(verbCache || []);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [binyan, setBinyan] = useState("all");
-  const [limit, setLimit] = useState(PAGE);
   const toggle = useCallback((key: string) => setOpen((cur) => (cur === key ? null : key)), []);
   useEffect(() => {
     const job = afterDrop(() => {
@@ -116,16 +106,17 @@ function VerbsInner() {
     });
     return () => job.cancel();
   }, []);
-  const filtered = items.filter((p) => binyan === "all" || p.binyan === binyan);
-  const shown = filtered.slice(0, limit);
-  // The whole list still appears, but in small batches after the first paint, so the tab switch is not blocked.
-  useEffect(() => {
-    if (limit >= filtered.length) return;
-    const id = setTimeout(() => setLimit((n) => n + PAGE), 40);
-    return () => clearTimeout(id);
-  }, [limit, filtered.length]);
-  if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  return (
+  const filtered = useMemo(() => items.filter((p) => binyan === "all" || p.binyan === binyan), [items, binyan]);
+  if (error) {
+    return (
+      <Shell>
+        <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>
+      </Shell>
+    );
+  }
+  // All 167 cards stay available, but the list is virtualised: only the cards near the screen exist, so the
+  // tab opens at once and memory stays flat (the full list of shadowed cards was exhausting the phone).
+  const header = (
     <View testID="verbs" style={{ gap: 10 }}>
       <ScreenTitle>{t(lang, "verbs.title")}</ScreenTitle>
       <Text testID="verbs-count" style={{ color: palette.inkSoft }}>{t(lang, "verbs.count", { count: items.length })}</Text>
@@ -139,17 +130,22 @@ function VerbsInner() {
             accessibilityLabel={b === "all" ? t(lang, "verbs.all") : b}
             height={44}
             fontSize={15}
-            onPress={() => {
-              setBinyan(b);
-              setLimit(PAGE);
-            }}
+            onPress={() => setBinyan(b)}
           />
         ))}
       </View>
-      {shown.map((p) => {
-        const key = verbKey(p);
-        return <VerbCard key={key} p={p} isOpen={open === key} lang={lang} onToggle={toggle} />;
-      })}
     </View>
+  );
+  return (
+    <Shell
+      list={{
+        data: filtered,
+        keyExtractor: verbKey,
+        renderItem: (p: Paradigm) => <VerbCard p={p} isOpen={open === verbKey(p)} lang={lang} onToggle={toggle} />,
+        header,
+        extra: `${open}|${lang}`,
+        gap: 10,
+      }}
+    />
   );
 }

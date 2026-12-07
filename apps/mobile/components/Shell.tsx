@@ -1,6 +1,6 @@
 import { useIsFocused, usePathname, useRouter } from "expo-router";
 import { createContext, type ComponentRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Animated, FlatList, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
@@ -67,7 +67,18 @@ function activeTab(path: string): NavKey | null {
  * App frame. Phone: compact header + bottom tab bar. Wide (iPad): side navigation, content centred.
  * `focused` (lessons): no navigation at all, the screen owns its own close button and progress.
  */
-export function Shell({ children, focused = false, wideContent = false }: { children: ReactNode; focused?: boolean; wideContent?: boolean }) {
+/** A long list the shell scrolls itself, so only the rows near the screen are mounted (Verbs: 167 cards). */
+export type ShellList = {
+  data: readonly unknown[];
+  keyExtractor: (item: never) => string;
+  renderItem: (item: never) => ReactElement;
+  header: ReactNode;
+  /** Anything the rows depend on besides `data`, so an opened row re-renders. */
+  extra?: unknown;
+  gap?: number;
+};
+
+export function Shell({ children, focused = false, wideContent = false, list }: { children?: ReactNode; focused?: boolean; wideContent?: boolean; list?: ShellList }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
@@ -159,26 +170,49 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     Animated.spring(tabShift, { toValue, useNativeDriver: true, speed: 18, bounciness: 4 }).start();
   };
 
+  const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    if (focused || wide || rail) return;
+    const y = event.nativeEvent.contentOffset.y;
+    const dy = y - scrollY.current;
+    scrollY.current = y;
+    if (y < 12) setTabHidden(false);
+    else if (dy > 12) setTabHidden(true);
+    else if (dy < -12) setTabHidden(false);
+  };
+  const contentStyle = { padding: wide ? 28 : 16, paddingBottom: bottomPad, gap: 16, width: "100%" as const, maxWidth, alignSelf: "center" as const };
+
   const content = (
     <ShellScrollCtx.Provider value={scrollRef}>
-      <ScrollView
-        ref={scrollRef}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: wide ? 28 : 16, paddingBottom: bottomPad, gap: 16, width: "100%", maxWidth, alignSelf: "center" }}
-        keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={(event) => {
-          if (focused || wide || rail) return;
-          const y = event.nativeEvent.contentOffset.y;
-          const dy = y - scrollY.current;
-          scrollY.current = y;
-          if (y < 12) setTabHidden(false);
-          else if (dy > 12) setTabHidden(true);
-          else if (dy < -12) setTabHidden(false);
-        }}
-      >
-        {children}
-      </ScrollView>
+      {list ? (
+        <FlatList
+          data={list.data as unknown[]}
+          extraData={list.extra}
+          keyExtractor={list.keyExtractor as (item: unknown) => string}
+          renderItem={({ item }) => (list.renderItem as (item: unknown) => ReactElement)(item)}
+          ListHeaderComponent={<View style={{ gap: 10, marginBottom: list.gap ?? 10 }}>{list.header}</View>}
+          ItemSeparatorComponent={() => <View style={{ height: list.gap ?? 10 }} />}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ ...contentStyle, gap: 0 }}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={onScroll}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          updateCellsBatchingPeriod={30}
+          windowSize={7}
+        />
+      ) : (
+        <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={contentStyle}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={onScroll}
+        >
+          {children}
+        </ScrollView>
+      )}
     </ShellScrollCtx.Provider>
   );
 
