@@ -385,7 +385,7 @@ export const es = {
     lockedLesson: "Esta etapa forma parte de Biti Plus. Tus lecciones terminadas siguen abiertas.",
     see: "Ver Biti Plus",
   },
-  outfit: { cap: "Gorra", scarf: "Bufanda", glasses: "Gafas", crown: "Corona", medal: "Medalla" },
+  outfit: { cap: "Gorra", scarf: "Bufanda", glasses: "Gafas", crown: "Corona", medal: "Medalla", bowtie: "Pajarita", headphones: "Auriculares", beret: "Boina", shades: "Gafas de sol", gradcap: "Birrete", wizard: "Sombrero de mago", halo: "Aureola", laurel: "Laurel", stars: "Estrellas", jewelcrown: "Corona de joyas" },
   describe: {
     title: "Describe la imagen",
     ph: "Escribe aquí en hebreo…",

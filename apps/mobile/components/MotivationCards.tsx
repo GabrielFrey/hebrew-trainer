@@ -56,7 +56,7 @@ export function CollectionCard({ lang, words }: { lang: UiLang; words: number })
               }}
             >
               <BitiMascot size={56} mood="happy" lang={lang} outfit={o.id} />
-              <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "600" }}>{t(lang, `outfit.${o.id}`)}</Text>
+              <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: palette.ink, fontSize: 13, fontWeight: "600", textAlign: "center" }}>{t(lang, `outfit.${o.id}`)}</Text>
               <Text style={{ color: palette.inkSoft, fontSize: 11, textAlign: "center" }}>{open ? (on ? t(lang, "profile.outfitOn") : t(lang, "profile.outfitOff")) : t(lang, "profile.outfitLocked", { count: o.at })}</Text>
             </Pressable>
           );

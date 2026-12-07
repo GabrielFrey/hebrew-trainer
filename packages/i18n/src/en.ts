@@ -385,7 +385,7 @@ export const en = {
     lockedLesson: "This stage is part of Biti Plus. Your finished lessons stay open.",
     see: "See Biti Plus",
   },
-  outfit: { cap: "Cap", scarf: "Scarf", glasses: "Glasses", crown: "Crown", medal: "Medal" },
+  outfit: { cap: "Cap", scarf: "Scarf", glasses: "Glasses", crown: "Crown", medal: "Medal", bowtie: "Bow tie", headphones: "Headphones", beret: "Beret", shades: "Shades", gradcap: "Graduation cap", wizard: "Wizard hat", halo: "Halo", laurel: "Laurel", stars: "Stars", jewelcrown: "Jewel crown" },
   describe: {
     title: "Describe the picture",
     ph: "Write here in Hebrew…",

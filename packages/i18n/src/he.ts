@@ -385,7 +385,7 @@ export const he = {
     lockedLesson: "השלב הזה הוא חלק מ־Biti Plus. שיעורים שסיימת נשארים פתוחים.",
     see: "מה יש ב־Biti Plus",
   },
-  outfit: { cap: "כובע", scarf: "צעיף", glasses: "משקפיים", crown: "כתר", medal: "מדליה" },
+  outfit: { cap: "כובע", scarf: "צעיף", glasses: "משקפיים", crown: "כתר", medal: "מדליה", bowtie: "עניבת פרפר", headphones: "אוזניות", beret: "כומתה", shades: "משקפי שמש", gradcap: "כובע בוגרים", wizard: "כובע קוסם", halo: "הילה", laurel: "זר דפנה", stars: "כוכבים", jewelcrown: "כתר תכשיטים" },
   describe: {
     title: "תארו את התמונה",
     ph: "כתבו כאן בעברית…",

@@ -19,5 +19,6 @@ test("the list starts at 25, 50, 100, 150, 200 and only grows", () => {
   for (let i = 1; i < WORD_MILESTONES.length; i++) assert.ok(WORD_MILESTONES[i] > WORD_MILESTONES[i - 1]);
   assert.equal(nextWordMilestone(0), 25);
   assert.equal(nextWordMilestone(200), 300);
+  assert.equal(nextWordMilestone(4999), 5000);
   assert.equal(nextWordMilestone(5000), null);
 });

@@ -385,7 +385,7 @@ export const ru = {
     lockedLesson: "Этот этап входит в Biti Plus. Пройденные уроки остаются открытыми.",
     see: "Узнать о Biti Plus",
   },
-  outfit: { cap: "Кепка", scarf: "Шарф", glasses: "Очки", crown: "Корона", medal: "Медаль" },
+  outfit: { cap: "Кепка", scarf: "Шарф", glasses: "Очки", crown: "Корона", medal: "Медаль", bowtie: "Бабочка", headphones: "Наушники", beret: "Берет", shades: "Тёмные очки", gradcap: "Шапочка выпускника", wizard: "Колпак мага", halo: "Нимб", laurel: "Лавры", stars: "Звёзды", jewelcrown: "Корона с камнями" },
   describe: {
     title: "Опишите картинку",
     ph: "Пишите здесь на иврите…",

@@ -1,5 +1,5 @@
 /** Word counts at which Biti stops the lesson-end screen to celebrate how many words are in memory. */
-export const WORD_MILESTONES = [25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000] as const;
+export const WORD_MILESTONES = [25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000] as const;
 
 /**
  * The biggest milestone passed by going from `before` to `after` words, or null.
