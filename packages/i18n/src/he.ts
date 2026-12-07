@@ -418,6 +418,8 @@ export const he = {
     accuracy: "{pct}% בניסיון הראשון",
     notPassed: "עדיין לא עברת",
     needPass: "יש להגיע ל־{need}% כדי לפתוח את השיעור הבא",
+    milestoneTitle: "{count} מילים בזיכרון!",
+    milestoneBody: "Biti גאה בכם. המשיכו כך!",
     finish: "המשך",
     typePrompt: "כתבו בעברית: «{gloss}»",
     letterHint: { one: "אות {count}", few: "{count} אותיות", many: "{count} אותיות", other: "{count} אותיות" },

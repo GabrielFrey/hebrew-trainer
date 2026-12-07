@@ -10,7 +10,7 @@ import { Sparkle } from "@/components/ui";
 import { useA11y } from "@/lib/a11y";
 import type { UiLang } from "@/lib/i18n";
 
-export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap";
+export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone";
 
 export function AnimatedBiti({
   mood = "idle",
@@ -35,6 +35,7 @@ export function AnimatedBiti({
   const sx = useSharedValue(1);
   const sy = useSharedValue(1);
   const rot = useSharedValue(0);
+  const hop = useSharedValue(0);
 
   function reset() {
     cancelAnimation(y);
@@ -42,6 +43,8 @@ export function AnimatedBiti({
     cancelAnimation(sx);
     cancelAnimation(sy);
     cancelAnimation(rot);
+    cancelAnimation(hop);
+    hop.value = 0;
   }
 
   useEffect(() => {
@@ -82,8 +85,19 @@ export function AnimatedBiti({
       sx.value = 1;
       sy.value = 1;
     } else if (state === "tap") {
-      sx.value = withSequence(withTiming(0.94, { duration: 90 }), withSpring(1, { damping: 10, stiffness: 240 }));
-      sy.value = withSequence(withTiming(0.94, { duration: 90 }), withSpring(1, { damping: 10, stiffness: 240 }));
+      // Squash, a small hop, and a happy wiggle on the way down.
+      sx.value = withSequence(withTiming(1.08, { duration: 80 }), withTiming(0.95, { duration: 140 }), withSpring(1, { damping: 8, stiffness: 220 }));
+      sy.value = withSequence(withTiming(0.88, { duration: 80 }), withTiming(1.07, { duration: 140 }), withSpring(1, { damping: 8, stiffness: 220 }));
+      y.value = withSequence(withTiming(0, { duration: 80 }), withTiming(-size * 0.12, { duration: 140, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 150, easing: Easing.in(Easing.quad) }));
+      rot.value = withSequence(withTiming(0, { duration: 80 }), withTiming(-5, { duration: 100 }), withTiming(5, { duration: 110 }), withSpring(0, { damping: 6, stiffness: 180 }));
+    } else if (state === "milestone") {
+      // Crouch, leap with a full spin, land with a squash, rest, repeat.
+      const up = size * 0.3;
+      y.value = withRepeat(withSequence(withTiming(size * 0.03, { duration: 160 }), withTiming(-up, { duration: 380, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 340, easing: Easing.in(Easing.quad) }), withTiming(0, { duration: 920 })), -1);
+      rot.value = withRepeat(withSequence(withTiming(0, { duration: 160 }), withTiming(360, { duration: 720, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 0 }), withTiming(0, { duration: 920 })), -1);
+      sx.value = withRepeat(withSequence(withTiming(1.1, { duration: 160 }), withTiming(0.94, { duration: 380 }), withTiming(1.12, { duration: 340 }), withSpring(1, { damping: 7, stiffness: 200 }), withTiming(1, { duration: 700 })), -1);
+      sy.value = withRepeat(withSequence(withTiming(0.88, { duration: 160 }), withTiming(1.08, { duration: 380 }), withTiming(0.88, { duration: 340 }), withSpring(1, { damping: 7, stiffness: 200 }), withTiming(1, { duration: 700 })), -1);
+      x.value = 0;
     }
     return reset;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,11 +113,35 @@ export function AnimatedBiti({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nudge]);
 
+  // Idle life: every few seconds Biti looks around, hops or wiggles. Rotation, x and `hop` only,
+  // so the breathing loop on y and the scale keeps running underneath.
+  useEffect(() => {
+    if (state !== "idle" || reduceMotion) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let n = 0;
+    const play = () => {
+      const pick = n++ % 3;
+      if (pick === 0) {
+        rot.value = withSequence(withTiming(-5, { duration: 380, easing: Easing.inOut(Easing.sin) }), withTiming(5, { duration: 700, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 380, easing: Easing.inOut(Easing.sin) }));
+        x.value = withSequence(withTiming(-size * 0.025, { duration: 380 }), withTiming(size * 0.025, { duration: 700 }), withTiming(0, { duration: 380 }));
+      } else if (pick === 1) {
+        hop.value = withSequence(withTiming(-size * 0.09, { duration: 170, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 190, easing: Easing.in(Easing.quad) }), withTiming(-size * 0.04, { duration: 130, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 140, easing: Easing.in(Easing.quad) }));
+      } else {
+        rot.value = withSequence(withTiming(-4, { duration: 80 }), withTiming(4, { duration: 120 }), withTiming(-3, { duration: 110 }), withTiming(3, { duration: 110 }), withTiming(0, { duration: 100 }));
+      }
+      timer = setTimeout(play, 3200 + Math.random() * 3800);
+    };
+    timer = setTimeout(play, 2200 + Math.random() * 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, reduceMotion, size]);
+
   const animated = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],
+    transform: [{ translateX: x.value }, { translateY: y.value + hop.value }, { rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],
     transformOrigin: "50% 92%",
   }));
-  const sparks = state === "correct" || state === "cheer";
+  const sparks = state === "correct" || state === "cheer" || state === "milestone";
+  const big = state === "milestone";
   const shadowStyle =
     Platform.OS === "ios" ? { shadowColor: "#000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 8 } : null;
   return (
@@ -130,6 +168,14 @@ export function AnimatedBiti({
           <Sparkle size={Math.max(10, size * 0.18)} color="#FFD36B" delay={0} style={{ top: size * 0.04, left: -size * 0.04 }} />
           <Sparkle size={Math.max(10, size * 0.14)} color="#5EEAD4" delay={600} style={{ top: -size * 0.02, right: size * 0.02 }} />
           <Sparkle size={Math.max(10, size * 0.12)} color="#FFD36B" delay={1100} style={{ top: size * 0.38, right: -size * 0.06 }} />
+          {big ? (
+            <>
+              <Sparkle size={Math.max(10, size * 0.16)} color="#F472B6" delay={300} style={{ top: size * 0.3, left: -size * 0.1 }} />
+              <Sparkle size={Math.max(10, size * 0.13)} color="#A78BFA" delay={800} style={{ top: -size * 0.06, left: size * 0.3 }} />
+              <Sparkle size={Math.max(10, size * 0.15)} color="#5EEAD4" delay={1400} style={{ top: size * 0.6, right: -size * 0.08 }} />
+              <Sparkle size={Math.max(10, size * 0.11)} color="#FFD36B" delay={1700} style={{ top: size * 0.62, left: -size * 0.06 }} />
+            </>
+          ) : null}
         </>
       ) : null}
     </View>

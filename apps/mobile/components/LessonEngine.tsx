@@ -39,7 +39,7 @@ import { adaptTranslit } from "@/lib/translit-lang";
 import { useFoldPosture } from "@/lib/use-fold";
 
 type Grade = { result: string; rule_ids?: string[] };
-type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number };
+type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number; words_total?: number; word_milestone?: number | null };
 
 const ICONS: Record<string, string> = { noun: "◆", verb: "▸", adjective: "●", adverb: "✦", other: "○" };
 
@@ -309,7 +309,13 @@ export function LessonEngine({
       <GlassSurface testID="engine-done" variant="content" style={{ borderRadius: 28 }}>
         <AmbientBackground boost />
         <View style={{ gap: 16, padding: 24, alignItems: "center" }}>
-          <AnimatedBiti size={96} mood="happy" lang={lang} state="cheer" />
+          <AnimatedBiti size={done.word_milestone ? 128 : 96} mood="happy" lang={lang} state={done.word_milestone ? "milestone" : "cheer"} />
+          {done.word_milestone ? (
+            <View testID="word-milestone" style={{ alignItems: "center", gap: 4 }}>
+              <Text style={{ fontSize: 24, fontWeight: "800", color: palette.indigo, textAlign: "center" }}>{t(lang, "engine.milestoneTitle", { count: done.word_milestone })}</Text>
+              <Text style={{ fontSize: 16, color: palette.inkSoft, textAlign: "center" }}>{t(lang, "engine.milestoneBody")}</Text>
+            </View>
+          ) : null}
           <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, done.passed === false ? "engine.notPassed" : "engine.done")}</Text>
           <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
           {done.passed === false ? <Text testID="engine-need-pass" style={{ color: palette.inkSoft, fontSize: 16, textAlign: "center" }}>{t(lang, "engine.needPass", { need: 80 })}</Text> : null}

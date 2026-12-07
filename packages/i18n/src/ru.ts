@@ -418,6 +418,8 @@ export const ru = {
     accuracy: "{pct}% с первой попытки",
     notPassed: "Пока не пройден",
     needPass: "Наберите {need}%, чтобы открыть следующий урок",
+    milestoneTitle: "{count} слов в памяти!",
+    milestoneBody: "Biti вами гордится. Так держать!",
     finish: "Дальше",
     typePrompt: "Напишите на иврите: «{gloss}»",
     letterHint: { one: "{count} буква", few: "{count} буквы", many: "{count} букв", other: "{count} букв" },

@@ -16,6 +16,7 @@ import { keptSession } from "./session-keep";
 import { newId, loadSession, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
+import { crossedWordMilestone } from "./word-milestones";
 import { flag } from "./flags";
 import {
   buildExamScript,
@@ -688,6 +689,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!isGate(spec.kind) && spec.kind !== "exam") session.history = pushHistory(session.history, accuracy);
     let newCards = 0;
     session.srs = session.srs || {};
+    const wordsBefore = Object.values(session.srs).filter((c) => c.kind === "word").length;
     let passed = accuracy + 1e-9 >= (spec.threshold || PASS);
     if (spec.kind === "exam") {
       const graded = v2 ? v2.filter((item) => item.graded) : mandatory;
@@ -730,6 +732,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
         review.push({ id: e.id, prompt: (e as { prompt?: Record<string, string> }).prompt, he: acc[0] });
       }
     }
+    const wordsAfter = Object.values(session.srs).filter((c) => c.kind === "word").length;
     // A finished attempt is never replayed; dropping it keeps the stored progress small.
     delete session.attempts[attempt.id];
     await saveSession(session);
@@ -746,6 +749,8 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       streak_froze: streak.froze,
       daily: { lessons: dailyLessons(session.daily_lessons), goal_lessons: session.user.daily_goal_lessons || 1 },
       new_cards: newCards,
+      words_total: wordsAfter,
+      word_milestone: passed ? crossedWordMilestone(wordsBefore, wordsAfter) : null,
       hint: flag("adaptive") && !isGate(spec.kind) ? adaptiveHint(session.history) : null,
     } as T;
   }

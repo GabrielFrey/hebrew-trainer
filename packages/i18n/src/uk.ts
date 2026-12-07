@@ -418,6 +418,8 @@ export const uk = {
     accuracy: "{pct}% з першої спроби",
     notPassed: "Ще не складено",
     needPass: "Наберіть {need}%, щоб відкрити наступний урок",
+    milestoneTitle: "{count} слів у пам’яті!",
+    milestoneBody: "Biti пишається вами. Так тримати!",
     finish: "Далі",
     typePrompt: "Напишіть івритом: «{gloss}»",
     letterHint: { one: "{count} літера", few: "{count} літери", many: "{count} літер", other: "{count} літер" },

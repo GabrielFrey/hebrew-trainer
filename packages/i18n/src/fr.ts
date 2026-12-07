@@ -418,6 +418,8 @@ export const fr = {
     accuracy: "{pct} % du premier coup",
     notPassed: "Pas encore réussie",
     needPass: "Atteignez {need} % pour ouvrir la leçon suivante",
+    milestoneTitle: "{count} mots en mémoire !",
+    milestoneBody: "Biti est fier de vous. Continuez !",
     finish: "Continuer",
     typePrompt: "Écrivez en hébreu : «{gloss}»",
     letterHint: { one: "{count} lettre", few: "{count} lettres", many: "{count} lettres", other: "{count} lettres" },
