@@ -524,8 +524,8 @@ export function TabDrop({
     const alongOffset = innerAlong / 2 - S * center;
     const crossOffset = innerCross / 2 - (barCross * S) / 2;
     const frame = { width: Math.max(1, barWidth * S), height: Math.max(1, barHeight * S) };
-    if (vertical) return { ...frame, left: crossOffset, top: alongOffset };
-    return { ...frame, left: alongOffset, top: crossOffset };
+    if (vertical) return { ...frame, left: 0, top: 0, transform: [{ translateX: crossOffset }, { translateY: alongOffset }] };
+    return { ...frame, left: 0, top: 0, transform: [{ translateX: alongOffset }, { translateY: crossOffset }] };
   };
 
   const coreLensStyle = useAnimatedStyle(() =>
@@ -582,7 +582,7 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} restW={restW} restH={restH} lift={lift} />
+              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                 {lens}
               </Animated.View>
@@ -616,27 +616,27 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-function DropGlass({ vertical, edgeMin, edgeMax, restW, restH, lift }: {
+function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift }: {
   vertical: boolean;
   edgeMin: SharedValue<number>;
   edgeMax: SharedValue<number>;
-  restW: SharedValue<number>;
+  slotW: SharedValue<number>;
   restH: SharedValue<number>;
   lift: SharedValue<number>;
 }) {
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
-  // A native glass view that changes size every frame re-renders its whole effect. It keeps one size and only
-  // slides (transform) with the pill's middle; the stretch is covered by the faint tint behind it.
+  // A native glass view that is resized or scaled every frame re-renders its whole effect. This one is built once at
+  // the largest size the drop can stretch to and only slides; the pill around it (layout only) clips it to the
+  // stretching shape, so the glass seems to stretch like the real one without ever being resized.
   const glassStyle = useAnimatedStyle(() => {
-    const grow = lift.value;
-    const along = Math.max(1, restW.value * grow);
-    const cross = Math.max(1, restH.value * grow);
-    const span = Math.abs(edgeMax.value - edgeMin.value) * grow;
-    const left = Math.max(0, (span - along) / 2);
-    const pos = vertical ? { width: cross, height: along } : { width: along, height: cross };
-    return { ...pos, transform: [vertical ? { translateY: left } : { translateX: left }] };
+    const full = Math.max(1, slotW.value * DROP_STRETCH_MAX * DROP_LIFT);
+    const cross = Math.max(1, restH.value * DROP_LIFT);
+    const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), slotW.value * DROP_STRETCH_MAX) * lift.value;
+    const shift = (span - full) / 2;
+    const pos = vertical ? { width: cross, height: full } : { width: full, height: cross };
+    return { ...pos, transform: [vertical ? { translateY: shift } : { translateX: shift }] };
   });
   const tint = (
     <View
