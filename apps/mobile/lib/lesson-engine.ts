@@ -8,7 +8,7 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
-import type { DescribeStep } from "../content/describe-scenes.ts";
+import { sceneForLesson, type DescribeStep } from "../content/describe-scenes.ts";
 
 export const ENGINE_MIN = 14;
 export const ENGINE_MAX = 20;
@@ -660,7 +660,17 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   }
   const fitted = fit(lesson.slug, out);
   if (fitted.length < ENGINE_MIN) return null;
-  // The picture-description step is no longer generated: without a model that sees the image it cannot be graded.
+  const scene = lesson.kind === "exam" ? null : sceneForLesson(lesson.slug, lesson.theme);
+  if (scene) {
+    if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 14–20
+    fitted.push({
+      id: `${lesson.slug}:describe`,
+      kind: "describe_picture",
+      graded: false,
+      prompt: { he: scene.promptHe, ...scene.prompts },
+      describe: scene,
+    });
+  }
   return fitted;
 }
 
