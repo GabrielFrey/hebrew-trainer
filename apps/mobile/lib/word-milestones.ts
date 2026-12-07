@@ -15,3 +15,11 @@ export function crossedWordMilestone(before: number, after: number): number | nu
 export function nextWordMilestone(count: number): number | null {
   return WORD_MILESTONES.find((m) => m > count) ?? null;
 }
+
+/** Where `count` sits between the last milestone passed and the next one (0–100), for a progress bar. */
+export function milestoneProgress(count: number): { prev: number; next: number | null; pct: number } {
+  const next = nextWordMilestone(count);
+  const prev = [...WORD_MILESTONES].reverse().find((m) => m <= count) ?? 0;
+  if (next === null) return { prev, next, pct: 100 };
+  return { prev, next, pct: Math.round(((count - prev) / (next - prev)) * 100) };
+}

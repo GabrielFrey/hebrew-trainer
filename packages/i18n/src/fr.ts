@@ -151,6 +151,9 @@ export const fr = {
     keepPractising: "Continuez à vous entraîner",
     keepPractisingNote: "La leçon suivante est ouverte et les mots manqués vous attendent dans Pratique.",
     retryLesson: "Refaire la leçon",
+    freezeEarned: "Série de 7 jours ! Vous gagnez un gel de série.",
+    comebackPrompt: "Votre série de {streak} jours s’est interrompue. Terminez une leçon de plus aujourd’hui pour la retrouver.",
+    comebackDone: "Série retrouvée : {streak} jours !",
   },
   path: {
     showLessons: "Afficher les leçons ({count})",
@@ -313,6 +316,15 @@ export const fr = {
     syncRestored: "La progression de l’e-mail est fusionnée sur ce téléphone.",
     syncFailed: "Le service d’enregistrement est injoignable. La progression sur ce téléphone est inchangée.",
     syncEmailInvalid: "Saisissez un e-mail valide.",
+    wordsMemory: "Mots en mémoire",
+    nextGoal: "Prochain objectif : {count} mots",
+    allGoalsDone: "Tous les objectifs de mots sont atteints",
+    freezes: "Gels de série en réserve : {n}",
+    collection: "Collection",
+    collectionNote: "Biti reçoit une nouvelle tenue à chaque objectif de mots.",
+    outfitOn: "Porté",
+    outfitOff: "Porter",
+    outfitLocked: "À {count} mots",
   },
   verbs: {
     title: "Verbes",
@@ -347,6 +359,7 @@ export const fr = {
     off: "Désactivé",
     ask: "Trois leçons terminées. Activer un rappel chaque jour à 19:00 ?",
     enable: "Activer le rappel",
+    adaptiveNote: "Biti choisit l’heure où vous étudiez d’habitude.",
   },
   audio: {
     play: "Écouter l’enregistrement",
@@ -372,6 +385,7 @@ export const fr = {
     lockedLesson: "Cette étape fait partie de Biti Plus. Vos leçons terminées restent ouvertes.",
     see: "Découvrir Biti Plus",
   },
+  outfit: { cap: "Casquette", scarf: "Écharpe", glasses: "Lunettes", crown: "Couronne", medal: "Médaille" },
   describe: {
     title: "Décrivez l’image",
     ph: "Écrivez ici en hébreu…",

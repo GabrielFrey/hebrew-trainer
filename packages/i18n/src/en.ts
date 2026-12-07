@@ -151,6 +151,9 @@ export const en = {
     keepPractising: "Keep practising",
     keepPractisingNote: "The next lesson is open, and the words you missed are waiting in Practice.",
     retryLesson: "Retry this lesson",
+    freezeEarned: "7-day streak! You earned a streak freeze.",
+    comebackPrompt: "Your {streak}-day streak broke. Finish one more lesson today to bring it back.",
+    comebackDone: "Streak restored: {streak} days!",
   },
   path: {
     showLessons: "Show lessons ({count})",
@@ -313,6 +316,15 @@ export const en = {
     syncRestored: "Progress from your email is merged onto this phone.",
     syncFailed: "Could not reach the save service. Progress on this phone is unchanged.",
     syncEmailInvalid: "Enter a valid email.",
+    wordsMemory: "Words in memory",
+    nextGoal: "Next goal: {count} words",
+    allGoalsDone: "All word goals reached",
+    freezes: "Streak freezes saved: {n}",
+    collection: "Collection",
+    collectionNote: "Biti gets a new outfit at every word goal.",
+    outfitOn: "Worn",
+    outfitOff: "Wear",
+    outfitLocked: "At {count} words",
   },
   verbs: {
     title: "Verb explorer",
@@ -347,6 +359,7 @@ export const en = {
     off: "Off",
     ask: "Three lessons done. Turn on a daily reminder at 19:00?",
     enable: "Turn on reminder",
+    adaptiveNote: "Biti picks the hour you usually study.",
   },
   audio: {
     play: "Play recording",
@@ -372,6 +385,7 @@ export const en = {
     lockedLesson: "This stage is part of Biti Plus. Your finished lessons stay open.",
     see: "See Biti Plus",
   },
+  outfit: { cap: "Cap", scarf: "Scarf", glasses: "Glasses", crown: "Crown", medal: "Medal" },
   describe: {
     title: "Describe the picture",
     ph: "Write here in Hebrew…",

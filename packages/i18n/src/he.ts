@@ -151,6 +151,9 @@ export const he = {
     keepPractising: "ממשיכים לתרגל",
     keepPractisingNote: "השיעור הבא פתוח, והמילים שטעיתם בהן מחכות בתרגול.",
     retryLesson: "לנסות שוב את השיעור",
+    freezeEarned: "רצף של 7 ימים! קיבלתם הקפאת רצף.",
+    comebackPrompt: "הרצף של {streak} ימים נקטע. סיימו עוד שיעור אחד היום כדי להחזיר אותו.",
+    comebackDone: "הרצף הוחזר: {streak} ימים!",
   },
   path: {
     showLessons: "הצגת השיעורים ({count})",
@@ -313,6 +316,15 @@ export const he = {
     syncRestored: "ההתקדמות מהאימייל מוזגה לטלפון הזה.",
     syncFailed: "שירות השמירה לא זמין. ההתקדמות בטלפון הזה לא השתנתה.",
     syncEmailInvalid: "הכניסו כתובת אימייל תקינה.",
+    wordsMemory: "מילים בזיכרון",
+    nextGoal: "היעד הבא: {count} מילים",
+    allGoalsDone: "כל יעדי המילים הושגו",
+    freezes: "הקפאות רצף שמורות: {n}",
+    collection: "אוסף",
+    collectionNote: "ל־Biti יש תלבושת חדשה בכל יעד מילים.",
+    outfitOn: "לבוש",
+    outfitOff: "ללבוש",
+    outfitLocked: "ב־{count} מילים",
   },
   verbs: {
     title: "פעלים",
@@ -347,6 +359,7 @@ export const he = {
     off: "כבוי",
     ask: "שלושה שיעורים הושלמו. להפעיל תזכורת יומית ב־19:00?",
     enable: "להפעיל תזכורת",
+    adaptiveNote: "Biti בוחר את השעה שבה אתם בדרך כלל לומדים.",
   },
   audio: {
     play: "השמעת הקלטה",
@@ -372,6 +385,7 @@ export const he = {
     lockedLesson: "השלב הזה הוא חלק מ־Biti Plus. שיעורים שסיימת נשארים פתוחים.",
     see: "מה יש ב־Biti Plus",
   },
+  outfit: { cap: "כובע", scarf: "צעיף", glasses: "משקפיים", crown: "כתר", medal: "מדליה" },
   describe: {
     title: "תארו את התמונה",
     ph: "כתבו כאן בעברית…",

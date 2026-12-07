@@ -13,6 +13,8 @@ export type Prefs = {
   reminderMinute: number;
   /** Colour scheme: follow the system or force light or dark. */
   theme: ThemePref;
+  /** Chosen Biti outfit id, or null for none. Only worn while it is unlocked. */
+  outfit: string | null;
 };
 
 export const DEFAULTS: Prefs = {
@@ -23,6 +25,7 @@ export const DEFAULTS: Prefs = {
   reminderHour: null,
   reminderMinute: 0,
   theme: "system",
+  outfit: null,
 };
 
 function clockHour(value: unknown): number | null {
@@ -45,6 +48,7 @@ export function parsePrefs(raw: string | null): Prefs {
       reminderHour: clockHour(p.reminderHour),
       reminderMinute: clockMinute(p.reminderMinute),
       theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
+      outfit: typeof p.outfit === "string" ? p.outfit : null,
     };
   } catch {
     return DEFAULTS;

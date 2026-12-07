@@ -151,6 +151,9 @@ export const uk = {
     keepPractising: "Тренуйтеся далі",
     keepPractisingNote: "Наступний урок відкритий, а слова з помилками чекають у «Практиці».",
     retryLesson: "Пройти урок ще раз",
+    freezeEarned: "Серія 7 днів! Ви отримали заморозку серії.",
+    comebackPrompt: "Серія в {streak} дн. перервалась. Пройдіть ще один урок сьогодні, щоб повернути її.",
+    comebackDone: "Серію відновлено: {streak} дн.!",
   },
   path: {
     showLessons: "Показати уроки ({count})",
@@ -313,6 +316,15 @@ export const uk = {
     syncRestored: "Прогрес з пошти об’єднано з цим телефоном.",
     syncFailed: "Служба збереження недоступна. Прогрес на цьому телефоні не змінився.",
     syncEmailInvalid: "Введіть коректну пошту.",
+    wordsMemory: "Слів у пам’яті",
+    nextGoal: "Наступна мета: {count} слів",
+    allGoalsDone: "Усі цілі зі слів досягнуто",
+    freezes: "Заморозок серії в запасі: {n}",
+    collection: "Колекція",
+    collectionNote: "За кожну мету зі слів Biti отримує новий одяг.",
+    outfitOn: "Одягнено",
+    outfitOff: "Одягнути",
+    outfitLocked: "Від {count} слів",
   },
   verbs: {
     title: "Дієслова",
@@ -347,6 +359,7 @@ export const uk = {
     off: "Вимк.",
     ask: "Три уроки позаду. Увімкнути щоденне нагадування о 19:00?",
     enable: "Увімкнути нагадування",
+    adaptiveNote: "Biti обирає годину, коли ви зазвичай навчаєтесь.",
   },
   audio: {
     play: "Прослухати запис",
@@ -372,6 +385,7 @@ export const uk = {
     lockedLesson: "Цей етап входить до Biti Plus. Пройдені уроки лишаються відкритими.",
     see: "Дізнатися про Biti Plus",
   },
+  outfit: { cap: "Кепка", scarf: "Шарф", glasses: "Окуляри", crown: "Корона", medal: "Медаль" },
   describe: {
     title: "Опишіть картинку",
     ph: "Пишіть тут івритом…",

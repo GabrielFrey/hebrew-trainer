@@ -1,6 +1,8 @@
 import { View } from "react-native";
 import type { UiLang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
+import { useWornOutfit } from "@/lib/outfit-store";
+import type { OutfitId } from "@/lib/outfits";
 import Svg, { Circle, Ellipse, Line, Path } from "./svg";
 
 export type BitiMood = "idle" | "happy" | "think" | "sad" | "streak";
@@ -12,15 +14,61 @@ const PLATE = "#E7DCC8";
 const CHEEK = "#E8C4B0";
 const INK = "#142033";
 
+const GOLD = "#FCD34D";
+const TEAL = "#0C5F58";
+const TERRACOTTA = "#B45309";
+
+/** Accessories drawn over the unchanged mascot. Palette only: navy, cream, teal, terracotta, gold. */
+function Outfit({ id }: { id: OutfitId }) {
+  switch (id) {
+    case "cap":
+      return (
+        <>
+          <Path d="M35 40 Q60 20 85 40 Q60 33 35 40 Z" fill={TEAL} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />
+          <Circle cx="60" cy="24" r="3.4" fill={GOLD} stroke={OUTLINE} strokeWidth="1.2" />
+        </>
+      );
+    case "scarf":
+      return (
+        <>
+          <Path d="M41 92 Q60 101 79 92" fill="none" stroke={TERRACOTTA} strokeWidth="6.4" strokeLinecap="round" />
+          <Path d="M72 96 L76 107" fill="none" stroke={TERRACOTTA} strokeWidth="5.6" strokeLinecap="round" />
+        </>
+      );
+    case "glasses":
+      return (
+        <>
+          <Circle cx="45.5" cy="55" r="13.8" fill="none" stroke={TEAL} strokeWidth="2.4" />
+          <Circle cx="74.5" cy="55" r="13.8" fill="none" stroke={TEAL} strokeWidth="2.4" />
+          <Line x1="59.3" y1="54" x2="60.7" y2="54" stroke={TEAL} strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      );
+    case "crown":
+      return <Path d="M44 34 L47 19 L54 28 L60 16 L66 28 L73 19 L76 34 Z" fill={GOLD} stroke={OUTLINE} strokeWidth="1.6" strokeLinejoin="round" />;
+    case "medal":
+      return (
+        <>
+          <Path d="M52 84 L60 96 M68 84 L60 96" fill="none" stroke={TERRACOTTA} strokeWidth="3.2" strokeLinecap="round" />
+          <Circle cx="60" cy="99" r="5.6" fill={GOLD} stroke={OUTLINE} strokeWidth="1.4" />
+        </>
+      );
+  }
+}
+
 export function BitiMascot({
   mood = "idle",
   size = 88,
   lang = "en",
+  outfit,
 }: {
   mood?: BitiMood;
   size?: number;
   lang?: UiLang;
+  /** Defaults to the outfit the learner wears; pass null for none or an id to preview one. */
+  outfit?: OutfitId | null;
 }) {
+  const worn = useWornOutfit();
+  const dressed = outfit === undefined ? worn : outfit;
   const happy = mood === "happy" || mood === "streak";
   const sad = mood === "sad";
   const smile = happy
@@ -108,6 +156,7 @@ export function BitiMascot({
             strokeLinejoin="round"
           />
         ) : null}
+        {dressed ? <Outfit id={dressed} /> : null}
       </Svg>
     </View>
   );

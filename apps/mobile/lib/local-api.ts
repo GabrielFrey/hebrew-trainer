@@ -17,6 +17,7 @@ import { newId, loadSession, peekSession, saveSession, type LocalAttempt, type L
 import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
 import { crossedWordMilestone } from "./word-milestones";
+import { recordStudyHour, usualStudyHour } from "./reminders-core";
 import { flag } from "./flags";
 import {
   buildExamScript,
@@ -53,6 +54,7 @@ import {
   pushHistory,
   regenHearts,
   stageOverrides,
+  storedStreak,
   touchStreak,
   weakPatterns,
   wordCardId,
@@ -460,6 +462,8 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       xp: session.user.xp_total,
       streak: session.user.streak,
       badges: session.badges.length,
+      freezes: session.streak?.freezes ?? 0,
+      usual_hour: usualStudyHour(session.study_hours),
     } as T;
   }
 
@@ -683,9 +687,10 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
     const before = currentStreak(session.streak);
     const streak = touchStreak(session.streak);
-    session.streak = { count: streak.count, last_day: streak.last_day, freeze_week: streak.freeze_week ?? null };
+    session.streak = storedStreak(streak);
     session.user = { ...session.user, streak: streak.count };
     session.daily_lessons = addDailyLesson(session.daily_lessons);
+    session.study_hours = recordStudyHour(session.study_hours, new Date().getHours());
     if (!isGate(spec.kind) && spec.kind !== "exam") session.history = pushHistory(session.history, accuracy);
     let newCards = 0;
     session.srs = session.srs || {};
@@ -747,6 +752,11 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       streak: streak.count,
       streak_extended: streak.count > before,
       streak_froze: streak.froze,
+      streak_restored: streak.restored,
+      streak_earned_freeze: streak.earned_freeze,
+      streak_comeback_need: streak.comeback_need,
+      streak_comeback_to: streak.saved?.count ?? 0,
+      streak_freezes: streak.freezes ?? 0,
       daily: { lessons: dailyLessons(session.daily_lessons), goal_lessons: session.user.daily_goal_lessons || 1 },
       new_cards: newCards,
       words_total: wordsAfter,
@@ -798,7 +808,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     }
     const before = currentStreak(session.streak);
     const streak = touchStreak(session.streak);
-    session.streak = { count: streak.count, last_day: streak.last_day, freeze_week: streak.freeze_week ?? null };
+    session.streak = storedStreak(streak);
     session.user = { ...session.user, streak: streak.count };
     await saveSession(session);
     return {

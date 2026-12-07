@@ -1,7 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { BitiMascot } from "@/components/BitiMascot";
+import { LessonRewards } from "@/components/LessonRewards";
 import { ReminderOffer } from "@/components/ReminderOffer";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
@@ -45,6 +47,11 @@ type CompleteResult = {
   streak?: number;
   streak_extended?: boolean;
   streak_froze?: boolean;
+  streak_restored?: boolean;
+  streak_earned_freeze?: boolean;
+  streak_comeback_need?: number;
+  streak_comeback_to?: number;
+  word_milestone?: number | null;
   daily?: { lessons: number; goal_lessons: number };
   new_cards?: number;
 };
@@ -669,7 +676,11 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
   const goal = done.daily;
   return (
     <View testID={gate ? "checkpoint-pass" : "lesson-complete"} style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
-      <BitiMascot lang={lang} mood={done.passed === false ? "think" : done.streak_extended ? "streak" : "happy"} size={120} />
+      {done.word_milestone ? (
+        <AnimatedBiti lang={lang} mood="happy" state="milestone" size={140} />
+      ) : (
+        <BitiMascot lang={lang} mood={done.passed === false ? "think" : done.streak_extended ? "streak" : "happy"} size={120} />
+      )}
       <Text testID="feedback-result" style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>
         {gate ? t(lang, "checkpoint.passed") : done.passed === false ? t(lang, "lesson.keepPractising") : t(lang, "lesson.complete")}
       </Text>
@@ -682,7 +693,7 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
         {done.streak ? <Stat label={t(lang, "progress.streak")} value={`🔥 ${done.streak}`} /> : null}
       </View>
       {done.streak_extended && done.streak ? <Text testID="streak-up" style={{ color: palette.gold, fontSize: 18, fontWeight: "700" }}>{t(lang, "lesson.streakUp", { n: done.streak })}</Text> : null}
-      {done.streak_froze ? <Text style={{ color: palette.inkSoft, textAlign: "center" }}>{t(lang, "lesson.streakFroze")}</Text> : null}
+      <LessonRewards lang={lang} done={done} />
       {goal ? (
         <Text style={{ color: goal.lessons >= goal.goal_lessons ? palette.olive : palette.inkSoft, fontSize: 16, fontWeight: "600" }}>
           {goal.lessons >= goal.goal_lessons ? t(lang, "lesson.goalMet") : t(lang, "path.dailyGoal", { done: goal.lessons, goal: goal.goal_lessons })}
