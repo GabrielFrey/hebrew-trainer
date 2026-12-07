@@ -24,6 +24,8 @@ type Paradigm = {
 
 const BINYANIM = ["all", "paal", "nifal", "piel", "pual", "hifil", "hufal", "hitpael"];
 
+const PAGE = 20;
+
 let verbCache: Paradigm[] | null = null;
 
 export default function Verbs() {
@@ -41,6 +43,7 @@ function VerbsInner() {
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [binyan, setBinyan] = useState("all");
+  const [limit, setLimit] = useState(PAGE);
   useEffect(() => {
     const job = afterDrop(() => {
       api<{ paradigms: Paradigm[] }>("/verbs")
@@ -52,6 +55,8 @@ function VerbsInner() {
     });
     return () => job.cancel();
   }, []);
+  const filtered = items.filter((p) => binyan === "all" || p.binyan === binyan);
+  const shown = filtered.slice(0, limit);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   return (
     <View testID="verbs" style={{ gap: 10 }}>
@@ -67,14 +72,17 @@ function VerbsInner() {
             accessibilityLabel={b === "all" ? t(lang, "verbs.all") : b}
             height={44}
             fontSize={15}
-            onPress={() => setBinyan(b)}
+            onPress={() => {
+              setBinyan(b);
+              setLimit(PAGE);
+            }}
           />
         ))}
       </View>
-      {items.filter((p) => binyan === "all" || p.binyan === binyan).map((p) => {
+      {shown.map((p) => {
         const key = `${p.root}-${p.binyan}-${p.infinitive_pointed}`;
         return (
-          <Card key={key} radius={22} padding={14} gap={6}>
+          <Card key={key} flat radius={22} padding={14} gap={6}>
             <Pressable
               testID={`verb-${p.root}`}
               accessibilityRole="button"
@@ -125,6 +133,9 @@ function VerbsInner() {
           </Card>
         );
       })}
+      {filtered.length > shown.length ? (
+        <Chip testID="verbs-more" on={false} label={`+${Math.min(PAGE * 2, filtered.length - shown.length)} ▾`} height={44} fontSize={15} onPress={() => setLimit(limit + PAGE * 2)} />
+      ) : null}
     </View>
   );
 }

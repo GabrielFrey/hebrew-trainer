@@ -21,7 +21,7 @@ export function glassBackend(): "liquid" | "blur" | "solid" {
   return "solid";
 }
 
-export type GlassVariant = "chrome" | "content";
+export type GlassVariant = "chrome" | "content" | "flat";
 
 /**
  * The only glass in the app is the system Liquid Glass (iOS 26): the surface is a `GlassView` and everything
@@ -89,6 +89,14 @@ export function GlassSurface({
           />
           {children}
         </View>
+      </View>
+    );
+  }
+
+  if (variant === "flat") {
+    return (
+      <View testID={testID} style={[styles.solid, styles.clip, { backgroundColor: g.cardFill, borderColor: palette.line }, style]}>
+        {children}
       </View>
     );
   }

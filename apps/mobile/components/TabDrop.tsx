@@ -158,8 +158,16 @@ export function TabDrop({
   const stamp = useSharedValue(0);
   const here = useSharedValue(focused ? 1 : 0);
 
+  // Show at once; hide a beat late. The next screen may still be busy mounting, and the old pill keeps the drop on screen until it paints.
   useEffect(() => {
-    here.value = focused ? 1 : 0;
+    if (focused) {
+      here.value = 1;
+      return;
+    }
+    const id = setTimeout(() => {
+      here.value = 0;
+    }, 400);
+    return () => clearTimeout(id);
   }, [focused, here]);
 
   const commit = (target: number) => {
