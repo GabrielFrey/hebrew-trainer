@@ -9,7 +9,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, wi
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { LiquidGlassCard } from "@/components/LiquidGlassCard";
-import { CHECK_HE, type DescribeStep } from "@/content/describe-scenes";
+import { CHECK_HE, pictureCheck, type DescribeStep } from "@/content/describe-scenes";
 import { SCENE_IMAGES } from "@/content/scene-images";
 import { hasAudio, playAudio } from "@/lib/audio";
 import { flag } from "@/lib/flags";
@@ -37,6 +37,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
   const [spoke, setSpoke] = useState(false);
   const [grade, setGrade] = useState<DescribeGrade | null>(null);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const grounded = pictureCheck(step);
   const image = SCENE_IMAGES[step.id] ?? step.imageSource;
 
   const press = useSharedValue(0);
@@ -104,14 +105,15 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
       setSpoke(true);
       void recorder.stop().catch(() => undefined);
     }
-    const res = gradeDescription(answer, step.targetKeywordsHe, lessonWords, step.sampleAnswerPlain);
+    // Keywords and the reference come from this step, the same id as the photo above.
+    const res = gradeDescription(answer, grounded.keywords, lessonWords, grounded.reference);
     setGrade(res);
     if (Platform.OS !== "web") void Haptics.notificationAsync(res.result === "correct" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
   }
 
   function listen() {
     tap(Haptics.ImpactFeedbackStyle.Light);
-    if (hasAudio(step.sampleAnswerPlain)) return void playAudio(step.sampleAnswerPlain);
+    if (hasAudio(grounded.reference)) return void playAudio(grounded.reference);
     if (!flag("synthSample")) return;
     void Speech.stop();
     // The pointed text gives the voice the vowels it would otherwise have to guess.
@@ -120,7 +122,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
 
   const used = useMemo(() => new Set((grade?.usedTokens || []).map(stemHebrew)), [grade]);
   const lessonSet = useMemo(() => new Set((grade?.usedLessonWords || []).map(stemHebrew)), [grade]);
-  const canListen = hasAudio(step.sampleAnswerPlain) || flag("synthSample");
+  const canListen = hasAudio(grounded.reference) || flag("synthSample");
   const ready = describeTokens(answer).length >= 2;
   const prompt = (step.prompts as Record<string, string>)[lang] || step.prompts.en;
   const heAlign = rtl ? "left" : "right"; // RN mirrors left/right under RTL, so this is always the Hebrew start edge
@@ -129,10 +131,15 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
     <View testID="describe-picture" style={{ gap: 14 }}>
       <View testID="describe-scene" style={{ height: 200, borderRadius: 28, overflow: "hidden", backgroundColor: palette.paper, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: palette.line }}>
         {image ? (
-          <Image source={image} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel={t(lang, "describe.title")} />
+          <Image source={image} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel={step.sampleAnswerPlain} />
         ) : (
           <Text style={{ fontSize: 76 }} accessibilityLabel={t(lang, "describe.title")}>{step.emoji}</Text>
         )}
+        {image && step.credit ? (
+          <Text testID="describe-credit" style={{ position: "absolute", left: 8, bottom: 8, maxWidth: "92%", color: "#FFFFFF", fontSize: 11, lineHeight: 14, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 8, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 3 }}>
+            {step.credit}
+          </Text>
+        ) : null}
       </View>
 
       <LiquidGlassCard
@@ -217,7 +224,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: palette.inkSoft, fontWeight: "700", fontSize: 13 }}>{t(lang, "describe.sample")}</Text>
               <HebrewText pointed={step.sampleAnswerHe} showNiqqud={niqqud} style={{ fontSize: 20, lineHeight: 32, color: palette.ink, writingDirection: "rtl", textAlign: heAlign }}>
-                {step.sampleAnswerPlain}
+                {grounded.reference}
               </HebrewText>
             </View>
             {canListen ? (
