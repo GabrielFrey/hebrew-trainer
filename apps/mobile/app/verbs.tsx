@@ -24,7 +24,7 @@ type Paradigm = {
 
 const BINYANIM = ["all", "paal", "nifal", "piel", "pual", "hifil", "hufal", "hitpael"];
 
-const PAGE = 20;
+const PAGE = 12;
 
 let verbCache: Paradigm[] | null = null;
 
@@ -57,6 +57,12 @@ function VerbsInner() {
   }, []);
   const filtered = items.filter((p) => binyan === "all" || p.binyan === binyan);
   const shown = filtered.slice(0, limit);
+  // The whole list still appears, but in small batches after the first paint, so the tab switch is not blocked.
+  useEffect(() => {
+    if (limit >= filtered.length) return;
+    const id = setTimeout(() => setLimit((n) => n + PAGE), 50);
+    return () => clearTimeout(id);
+  }, [limit, filtered.length]);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   return (
     <View testID="verbs" style={{ gap: 10 }}>
@@ -82,7 +88,7 @@ function VerbsInner() {
       {shown.map((p) => {
         const key = `${p.root}-${p.binyan}-${p.infinitive_pointed}`;
         return (
-          <Card key={key} flat radius={22} padding={14} gap={6}>
+          <Card key={key} radius={22} padding={14} gap={6}>
             <Pressable
               testID={`verb-${p.root}`}
               accessibilityRole="button"
@@ -133,9 +139,6 @@ function VerbsInner() {
           </Card>
         );
       })}
-      {filtered.length > shown.length ? (
-        <Chip testID="verbs-more" on={false} label={`+${Math.min(PAGE * 2, filtered.length - shown.length)} ▾`} height={44} fontSize={15} onPress={() => setLimit(limit + PAGE * 2)} />
-      ) : null}
     </View>
   );
 }

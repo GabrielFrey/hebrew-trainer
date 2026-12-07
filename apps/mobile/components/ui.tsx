@@ -301,7 +301,6 @@ export function Card({
   gap = 10,
   style,
   inner,
-  flat = false,
 }: {
   children: ReactNode;
   testID?: string;
@@ -310,11 +309,9 @@ export function Card({
   gap?: number;
   style?: StyleProp<ViewStyle>;
   inner?: StyleProp<ViewStyle>;
-  /** Long lists: no gradients or shadow, so hundreds of rows mount cheaply. */
-  flat?: boolean;
 }) {
   return (
-    <GlassSurface testID={testID} variant={flat ? "flat" : "content"} style={[{ borderRadius: radius }, style]}>
+    <GlassSurface testID={testID} variant="content" style={[{ borderRadius: radius }, style]}>
       <View style={[{ padding, gap }, inner]}>{children}</View>
     </GlassSurface>
   );

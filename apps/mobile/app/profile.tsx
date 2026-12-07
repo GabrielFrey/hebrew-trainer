@@ -53,6 +53,13 @@ function ProfileInner() {
   const prefs = usePrefs();
   const [stats, setStats] = useState<Stats | null>(statsCache);
   const [goal, setGoal] = useState<number | null>(null);
+  // Same screen, mounted in three steps: the top paints first, the lower cards follow a frame or two later.
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    if (stage >= 2) return;
+    const id = setTimeout(() => setStage(stage + 1), stage === 0 ? 30 : 90);
+    return () => clearTimeout(id);
+  }, [stage]);
   useEffect(() => {
     const job = afterDrop(() => {
       refresh().catch(() => undefined);
@@ -277,15 +284,15 @@ function ProfileInner() {
         <View style={{ flexDirection: "row", gap: 20, alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 16 }}>
             {progress}
-            {memory}
+            {stage >= 1 ? memory : null}
           </View>
-          <View style={{ flex: 1 }}>{settings}</View>
+          <View style={{ flex: 1 }}>{stage >= 2 ? settings : null}</View>
         </View>
       ) : (
         <>
           {progress}
-          {memory}
-          {settings}
+          {stage >= 1 ? memory : null}
+          {stage >= 2 ? settings : null}
         </>
       )}
     </View>
