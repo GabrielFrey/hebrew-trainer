@@ -538,6 +538,7 @@ export function TabDrop({
     return { ...frame, left: alongOffset, top: crossOffset };
   };
 
+  const scheme = useScheme();
   const coreLensStyle = useAnimatedStyle(() =>
     lensFrame(1 + (LENS_SCALE_MOVING - 1) * Math.min(1, Math.max(0, (lift.value - 1) / (DROP_LIFT - 1))), 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
   );
@@ -590,6 +591,10 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
+              <View
+                pointerEvents="none"
+                style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(30,38,54,0.97)" : "rgba(247,249,252,0.97)" }]}
+              />
               <DropGlass />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                 {lens}

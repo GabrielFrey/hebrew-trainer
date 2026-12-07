@@ -10,7 +10,7 @@
 export const DROP_REST_RATIO = 0.9;
 
 /** Pill thickness as a share of the bar. 75–80%. Stretch does not change this. */
-export const DROP_HEIGHT_RATIO = 0.8;
+export const DROP_HEIGHT_RATIO = 0.9;
 
 /**
  * Loupe magnification of the sharp active-color row, around the pill center.

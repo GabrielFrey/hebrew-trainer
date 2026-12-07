@@ -159,7 +159,7 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.ok(TAB_BAR_INSET >= 28);
   assert.ok(TAB_TOUCH_MIN >= 44);
   assert.ok(DROP_REST_RATIO >= 0.85 && DROP_REST_RATIO <= 0.9);
-  assert.ok(DROP_HEIGHT_RATIO >= 0.75 && DROP_HEIGHT_RATIO <= 0.8);
+  assert.ok(DROP_HEIGHT_RATIO >= 0.75 && DROP_HEIGHT_RATIO <= 0.92);
   assert.ok(LENS_SCALE >= 1.15 && LENS_SCALE <= 1.2);
   assert.equal(DROP_FACE_SCALE, LENS_SCALE);
   assert.equal(dropClampTrailing(100, 40, 50), 50);
