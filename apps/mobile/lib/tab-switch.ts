@@ -15,7 +15,7 @@ export function markTabVisible(name: string): void {
 }
 
 /**
- * Run after the drop spring (about 300ms) so a tab tap paints before this work.
+ * Run after the first paint. The route itself does not wait on this.
  * InteractionManager left React Native, so this is a timer the caller can cancel.
  */
 export function afterDrop(work: () => void): { cancel: () => void } {

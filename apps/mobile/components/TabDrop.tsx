@@ -60,7 +60,6 @@ function createEdges() {
     biasV: makeMutable(0),
     lift: makeMutable(1),
     follow: makeMutable(-1),
-    nav: makeMutable(-1),
     worst: makeMutable(0),
     work: makeMutable(0),
   };
@@ -79,10 +78,11 @@ type Axis = "horizontal" | "vertical";
  * Selection pill for the phone tab bar and the Duo landscape rail.
  * The bar does not move. While the finger is down the center is written on the
  * UI thread, 1:1 with the finger, and the stretch eases behind it. Reversing
- * direction slides the stretch across instead of dropping samples. Releasing
- * springs both edges onto the nearest tab, and the page changes when that
- * spring finishes so a new screen never mounts mid-glide. The whole pill
- * scales up while it moves and springs back to 1 at rest.
+ * direction slides the stretch across instead of dropping samples. A tap and a
+ * drag release open the next screen in that same turn. The spring keeps
+ * running on these shared edges, and the next screen's layout must not
+ * retarget it. The whole pill scales up while it moves and springs back to 1
+ * at rest.
  * Under the pill, the gray row stays put. A sharp copy in the active tint is
  * clipped to the pill and scaled by LENS_SCALE around the pill center, so the
  * part inside the glass reads as active and the part outside stays gray.
@@ -134,7 +134,6 @@ export function TabDrop({
   const biasV = store.biasV;
   const lift = store.lift;
   const follow = store.follow;
-  const nav = store.nav;
   const worst = store.worst;
   const work = store.work;
 
@@ -165,14 +164,6 @@ export function TabDrop({
   const commit = (target: number) => {
     commitRef.current(target);
   };
-  // If the spring callback never fires, the tab still opens. This does not move the pill.
-  const armFallback = (target: number) => {
-    setTimeout(() => {
-      if (nav.value !== target) return;
-      nav.value = -1;
-      commitRef.current(target);
-    }, 700);
-  };
   const holdPress = () => {
     suppressTabPress();
   };
@@ -194,13 +185,10 @@ export function TabDrop({
     onCommit(target);
   };
 
-  // Page changes when the pill has arrived, so mounting the next screen cannot hitch the spring.
-  const arrive = (target: number) => {
+  // The route has already changed. This only puts the pill back to its rest size.
+  const restLift = () => {
     "worklet";
     if (Math.abs(lift.value - 1) > 0.02) lift.value = withSpring(1, DROP_LIFT_SPRING);
-    if (nav.value !== target) return;
-    nav.value = -1;
-    runOnJS(commit)(target);
   };
 
   const glideTo = (target: number, reduced: number) => {
@@ -230,7 +218,8 @@ export function TabDrop({
     if (centerDelta < 1.5 && widthDelta < 2) {
       targetCenter.value = dest;
       settling.value = target;
-      arrive(target);
+      phase.value = 0;
+      restLift();
       return;
     }
     // A remeasure of a resting pill, or Reduce Motion: move without a spring.
@@ -242,7 +231,6 @@ export function TabDrop({
       targetCenter.value = dest;
       lift.value = 1;
       bias.value = 0;
-      arrive(target);
       return;
     }
     phase.value = 2;
@@ -256,7 +244,7 @@ export function TabDrop({
       if (!(finished && phase.value === 2 && settling.value === target)) return;
       phase.value = 0;
       bias.value = 0;
-      arrive(target);
+      restLift();
     };
     // One spring config on both edges, so the pill translates instead of stepping.
     edgeMin.value = withSpring(destMin, DROP_SETTLE, done);
@@ -325,28 +313,31 @@ export function TabDrop({
       if (phase.value === 1) return;
       indexRef.current = next;
       follow.value = next;
-      nav.value = next;
-      if (ready.value !== 1 || !(restW.value > 0)) {
-        nav.value = -1;
-        onCommit(next);
-        return;
+      if (ready.value === 1 && restW.value > 0) {
+        // Claim the edges before the route changes, so the next screen's layout cannot start a second spring.
+        phase.value = 2;
+        settling.value = next;
+        runOnUI(glideRef.current)(next, reduceRef.current ? 1 : 0);
       }
-      // Glide on this screen, then open the tab when the spring rests.
-      runOnUI(glideRef.current)(next, reduceRef.current ? 1 : 0);
-      armFallback(next);
+      onCommit(next);
     };
   }
 
   const releaseTo = (target: number) => {
     "worklet";
+    follow.value = target;
+    // The screen changes on release. The spring below keeps running on the shared edges.
+    runOnJS(commit)(target);
     const dest = centers.value[target];
     const rest = restW.value;
-    if (typeof dest !== "number" || !(rest > 0)) return;
+    if (typeof dest !== "number" || !(rest > 0)) {
+      phase.value = 0;
+      restLift();
+      return;
+    }
     phase.value = 2;
     settling.value = target;
     targetCenter.value = dest;
-    follow.value = target;
-    nav.value = target;
     lift.value = withSpring(DROP_LIFT, DROP_LIFT_SPRING);
     const done = (finished?: boolean) => {
       "worklet";
@@ -354,12 +345,11 @@ export function TabDrop({
       phase.value = 0;
       bias.value = 0;
       biasV.value = 0;
-      arrive(target);
+      restLift();
     };
     // Same spring on both edges, so the stretch contracts as the pill settles.
     edgeMin.value = withSpring(dest - rest / 2, DROP_SETTLE, done);
     edgeMax.value = withSpring(dest + rest / 2, DROP_SETTLE);
-    runOnJS(armFallback)(target);
   };
 
   const pan = Gesture.Pan()

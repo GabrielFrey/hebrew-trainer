@@ -123,23 +123,22 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
   /**
-   * The drop glides to the tab on the UI thread, then the route changes. If the spring never reports
-   * that it rested, the tab still opens after a short wait.
+   * The route changes in this turn. The pill glides on the UI thread and survives the remount
+   * on the shared edges. A drag owns the press, so the tab under the finger's start does not also fire.
    */
   const pressTab = (i: number) => {
-    // A horizontal drag commits on release. The press under the finger's start must not override that.
     if (tabPressSuppressed()) return;
     const tab = TABS[i];
     if (tab && routeRef.current !== i) {
       markTabTap(tab.href);
-      // The pill glides on this screen. The route changes when the spring rests.
       selectRef.current(i);
     }
   };
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
-  // The bar floats over the scroller. Clear its touch height, the home indicator, and a gap
-  // so the last rows (Profile's daily goal included) can sit fully above it.
-  const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 72;
+  // The phone bar floats over the scroller, including a wide Duo or Fold in portrait, book,
+  // or tabletop. The landscape rail and the wide compact side nav do not.
+  const floatingBar = !focused && !rail && !(wide && posture === "compact");
+  const bottomPad = floatingBar ? Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 96 : 32 + bottomInset;
 
   const setTabHidden = (next: boolean) => {
     if (tabHidden.current === next) return;
