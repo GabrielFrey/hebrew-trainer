@@ -4,11 +4,12 @@
  * Bundled assets are verified against the index by the audio-pack test; other files by sha256Bytes.
  */
 import { Platform } from "react-native";
-import { AUDIO_ASSETS } from "./audio-assets";
 import { BUNDLED_AUDIO } from "./audio-bundle";
 import { sha256Bytes } from "./audio-core";
 import { setAudioPlayer, setAudioStore } from "./audio";
 
+// 2800 asset requires are evaluated only after the first screens are up, not at app start.
+let AUDIO_ASSETS: Record<string, number> = {};
 let current: { pause?: () => void; release?: () => void } | null = null;
 let readBytes: (file: string) => Promise<Uint8Array | null> = async () => null;
 
@@ -24,7 +25,9 @@ function fileName(path: string): string {
 export function registerRecordedAudio(): void {
   if (Platform.OS === "web") return;
   void import("expo-audio")
-    .then(({ createAudioPlayer }) => {
+    .then(async ({ createAudioPlayer }) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      AUDIO_ASSETS = (await import("./audio-assets")).AUDIO_ASSETS;
       setAudioPlayer({
         async play(uri, rate) {
           current?.pause?.();
