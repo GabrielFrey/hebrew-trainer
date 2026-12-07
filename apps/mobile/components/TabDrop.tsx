@@ -24,7 +24,6 @@ import {
   DROP_SETTLE,
   DROP_STRETCH_MAX,
   LENS_SCALE,
-  LENS_SCALE_MOVING,
   dropDragBox,
   dropNearestCenter,
   dropStretchExtra,
@@ -484,32 +483,19 @@ export function TabDrop({
     const box = clampedSpan(edgeMin.value, edgeMax.value, slotW.value, lead.value, restH.value);
     const cross = vertical ? barW.value : barH.value;
     const shown = here.value === 1 && ready.value === 1 && box.w > 1 && box.h > 1 ? 1 : 0;
-    const scale = lift.value;
+    // The lift grows the box itself. A transform scale would stretch the already drawn text and blur it.
+    const grow = lift.value;
+    const w = box.w * grow;
+    const h = box.h * grow;
+    const a = box.a - (w - box.w) / 2;
     if (vertical) {
-      return {
-        top: box.a,
-        height: box.w,
-        width: box.h,
-        left: (cross - box.h) / 2,
-        opacity: shown,
-        borderRadius: 14,
-        transform: [{ scale }],
-      };
+      return { top: a, height: w, width: h, left: (cross - h) / 2, opacity: shown, borderRadius: 14 };
     }
-    return {
-      left: box.a,
-      width: box.w,
-      height: box.h,
-      top: (cross - box.h) / 2,
-      opacity: shown,
-      borderRadius: 14,
-      transform: [{ scale }],
-    };
+    return { left: a, width: w, height: h, top: (cross - h) / 2, opacity: shown, borderRadius: 14 };
   });
 
   const lensFrame = (
-    scale: number,
-    inset: number,
+    grow: number,
     a0: number,
     b0: number,
     slot: number,
@@ -519,28 +505,23 @@ export function TabDrop({
     thick: number,
   ) => {
     "worklet";
+    const S = LENS_SCALE;
     const box = clampedSpan(a0, b0, slot, leadDir, thick);
     const center = (box.a + box.b) / 2;
-    const barAlong = vertical ? barHeight : barWidth;
     const barCross = vertical ? barWidth : barHeight;
-    const innerAlong = Math.max(1, box.w - inset * 2);
-    const innerCross = Math.max(1, box.h - inset * 2);
-    // Scale around the center of the full-bar copy, which is RN's default origin.
-    // The cross-axis center of that copy stays on the pill's cross-axis center.
-    const alongOffset = innerAlong / 2 - scale * center + (scale - 1) * (barAlong / 2);
-    const crossOffset = innerCross / 2 - barCross / 2;
-    const frame = {
-      width: Math.max(1, barWidth),
-      height: Math.max(1, barHeight),
-      transformOrigin: "center" as const,
-      transform: [{ scale }],
-    };
+    const innerAlong = Math.max(1, box.w * grow);
+    const innerCross = Math.max(1, box.h * grow);
+    // The copy is laid out at S times the bar size with its faces drawn at S times their size.
+    // Only translation animates, so the text is vector-sharp instead of a stretched bitmap.
+    const alongOffset = innerAlong / 2 - S * center;
+    const crossOffset = innerCross / 2 - (barCross * S) / 2;
+    const frame = { width: Math.max(1, barWidth * S), height: Math.max(1, barHeight * S) };
     if (vertical) return { ...frame, left: crossOffset, top: alongOffset };
     return { ...frame, left: alongOffset, top: crossOffset };
   };
 
   const coreLensStyle = useAnimatedStyle(() =>
-    lensFrame(1 + (LENS_SCALE_MOVING - 1) * Math.min(1, Math.max(0, (lift.value - 1) / (DROP_LIFT - 1))), 0, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
+    lensFrame(lift.value, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
   );
   const glyphs = faces && faces.length > 0 ? faces : [];
   const lens = glyphs.map((glyph, slot) => (

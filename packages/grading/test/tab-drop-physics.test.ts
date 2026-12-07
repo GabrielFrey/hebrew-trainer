@@ -50,8 +50,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => readFileSync(join(here, "../../../apps/mobile", p), "utf8");
 
 test("the switch spring is underdamped and settles on the chosen tab", () => {
-  assert.equal(DROP_STIFFNESS, 480);
-  assert.equal(DROP_DAMPING, 26);
+  assert.equal(DROP_STIFFNESS, 760);
+  assert.equal(DROP_DAMPING, 32);
   const zeta = DROP_DAMPING / (2 * Math.sqrt(DROP_STIFFNESS));
   assert.ok(zeta > 0.55 && zeta < 0.65, `damping ratio ${zeta}`);
   let pos = 0;

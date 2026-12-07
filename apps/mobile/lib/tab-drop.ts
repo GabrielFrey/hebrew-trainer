@@ -17,10 +17,8 @@ export const DROP_HEIGHT_RATIO = 0.9;
  * The only knob for how big the icon and label look inside the glass.
  * Tune this after a device test. 1.15–1.2.
  */
-export const LENS_SCALE = 1.18;
+export const LENS_SCALE = 1.2;
 
-/** Magnification while the drop is lifted (moving). At rest the row is shown at 1, like the iOS 26 tab bar. */
-export const LENS_SCALE_MOVING = 1.22;
 
 /** Extra scale in the rim ring only, so the edge reads as bent. The center stays at LENS_SCALE. */
 export const LENS_EDGE_EXTRA = 0.08;
@@ -44,8 +42,8 @@ export const TAB_TOUCH_MIN = 56;
  * Release spring. ζ = damping / (2 √stiffness) ≈ 0.59, so the pill overshoots
  * once and settles in about 300ms. Stiffness is in the 400–500 band.
  */
-export const DROP_STIFFNESS = 480;
-export const DROP_DAMPING = 26;
+export const DROP_STIFFNESS = 760;
+export const DROP_DAMPING = 32;
 
 /** Both edges use this when a drag is released onto the nearest tab. */
 export const DROP_SETTLE = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
@@ -78,7 +76,7 @@ export const DROP_HOLD_SCALE = 1.15;
 export const DROP_LIFT = 1.12;
 
 /** Scale spring. ζ ≈ 0.62, so the lift eases in and settles without stepping. */
-export const DROP_LIFT_SPRING = { damping: 20, stiffness: 260, mass: 1 };
+export const DROP_LIFT_SPRING = { damping: 28, stiffness: 700, mass: 1 };
 export const DROP_LENS_SCALE = LENS_SCALE;
 
 /** Magnification of the tab row sampled under the lens. */

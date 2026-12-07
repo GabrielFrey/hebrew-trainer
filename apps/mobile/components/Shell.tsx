@@ -13,7 +13,7 @@ import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { TAB_BAR_INSET, TAB_TOUCH_MIN, dropLabelSlotFraction, tabPressSuppressed } from "@/lib/tab-drop";
+import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, dropLabelSlotFraction, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
 import { markTabTap, markTabVisible } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
@@ -216,13 +216,14 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
 
   const tabGlyph = (vertical: boolean, i: number, active: boolean) => {
     const tab = TABS[i];
-    // Same size in both rows. The pill's LENS_SCALE is the only magnification,
-    // so a glyph inside the mask lines up with the gray one under it.
+    // The loupe copy is drawn at LENS_SCALE times the size instead of being transform-scaled,
+    // so its text and icon are re-rasterised sharp at the larger size.
+    const k = active ? LENS_SCALE : 1;
     const color = active ? palette.indigo : palette.inkSoft;
     return (
       <>
         <View>
-          <NavIcon name={tab.key} color={color} size={24} />
+          <NavIcon name={tab.key} color={color} size={24 * k} />
         </View>
         {vertical ? null : (
           <Text
@@ -232,8 +233,8 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
             adjustsFontSizeToFit
             minimumFontScale={active ? 0.6 : 0.8}
             style={{
-              fontSize: active ? 9 : 11,
-              lineHeight: active ? 12 : 14,
+              fontSize: 11 * k,
+              lineHeight: 14 * k,
               color,
               fontWeight: active ? "700" : "500",
               textAlign: "center",
@@ -255,7 +256,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
       reduceMotion={reduceMotion}
       selectRef={selectRef}
       faces={TABS.map((tab, i) => (
-        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 2 }}>
+        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 2 * LENS_SCALE }}>
           {tabGlyph(vertical, i, true)}
         </View>
       ))}
