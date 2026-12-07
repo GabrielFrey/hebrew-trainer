@@ -12,7 +12,7 @@ type AuthCtx = {
   ready: boolean;
   lang: UiLang;
   refresh: () => Promise<void>;
-  enter: (body: { ui_language: string; display_name: string; motivation: string; course_id?: string; daily_goal_lessons?: number }) => Promise<User>;
+  enter: (body: { ui_language: string; display_name: string; motivation: string; course_id?: string; daily_goal_lessons?: number; level?: string }) => Promise<User>;
   setLanguage: (lang: string) => Promise<User>;
   signOut: () => void;
 };

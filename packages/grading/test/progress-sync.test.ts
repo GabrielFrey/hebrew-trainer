@@ -222,6 +222,7 @@ test("a later cloud profile cannot erase a finished lesson or an open attempt", 
   assert.equal(saved.done["aleph-1"], 1);
   assert.equal(saved.user.xp_total, 24);
   assert.equal(saved.user.ui_language, "fr");
+  assert.equal(saved.user.level, "beginner");
   assert.equal(saved.srs?.shalom?.id, "shalom");
   assert.deepEqual(box.prefWrites[0], { answerMode: "latin", translit: true, niqqud: true });
   assert.equal("reminderHour" in (box.prefWrites[0] as object), false);

@@ -110,16 +110,20 @@ export async function runSync(deps: SyncDeps): Promise<SyncStatus> {
   if (!local?.user) return "idle";
   const now = new Date(nowOf(deps)).toISOString();
   const prefs = await deps.loadPrefs();
-  const stamped = stampSnapshot(await deps.loadBaseline(), snapshotFromSession(local, prefs), now);
   let remote: ProgressSnapshot | null;
   try {
     remote = await pull(config, cloud, deps);
   } catch {
     return "offline";
   }
+  // Read again after the pull. A level chosen while the request was in flight must not be
+  // overwritten by the default Pre-Alef snapshot taken at the start.
+  const latest = (await deps.loadSession()) ?? local;
+  if (!latest.user) return "idle";
+  const stamped = stampSnapshot(await deps.loadBaseline(), snapshotFromSession(latest, prefs), now);
   const plan = planSync(stamped, remote);
   if (plan.writeLocal) {
-    await deps.saveSession(applySnapshot(local, plan.merged));
+    await deps.saveSession(applySnapshot(latest, plan.merged));
     await deps.savePrefs(prefsPatch(plan.merged));
   }
   if (plan.push) {

@@ -5,6 +5,7 @@ import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
+import { START_FROM_ALEF } from "@/lib/level-choice";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
@@ -81,6 +82,8 @@ export default function Onboarding() {
         motivation: motivation || "aliyah",
         course_id: course,
         daily_goal_lessons: goal || 1,
+        // "Start from Alef" is the Alef stage. The level list and placement set the others.
+        level: to === "/learn" ? START_FROM_ALEF : undefined,
       });
       if (remoteEnabled() && connectionState() === "offline") setOfflineNote(t(lang, "onboarding.workingOffline"));
       router.replace(to);
