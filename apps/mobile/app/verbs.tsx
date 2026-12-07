@@ -24,7 +24,7 @@ type Paradigm = {
 
 const BINYANIM = ["all", "paal", "nifal", "piel", "pual", "hifil", "hufal", "hitpael"];
 
-const PAGE = 12;
+const PAGE = 6;
 
 let verbCache: Paradigm[] | null = null;
 
@@ -121,7 +121,7 @@ function VerbsInner() {
   // The whole list still appears, but in small batches after the first paint, so the tab switch is not blocked.
   useEffect(() => {
     if (limit >= filtered.length) return;
-    const id = setTimeout(() => setLimit((n) => n + PAGE), 50);
+    const id = setTimeout(() => setLimit((n) => n + PAGE), 40);
     return () => clearTimeout(id);
   }, [limit, filtered.length]);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;

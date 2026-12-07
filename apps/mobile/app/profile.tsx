@@ -1,5 +1,5 @@
 import { Card, Chip } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import Constants from "expo-constants";
@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import { useA11y } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
+import { toggleFpsMeter } from "@/lib/fps-store";
 import { GlassSurface } from "@/lib/glass";
 import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
@@ -53,6 +54,18 @@ function ProfileInner() {
   const prefs = usePrefs();
   const [stats, setStats] = useState<Stats | null>(statsCache);
   const [goal, setGoal] = useState<number | null>(null);
+  // Three quick taps on the version line switch the hidden FPS meter on or off (for build testing).
+  const versionTaps = useRef({ n: 0, at: 0 });
+  const onVersionTap = () => {
+    const now = Date.now();
+    const v = versionTaps.current;
+    v.n = now - v.at < 1200 ? v.n + 1 : 1;
+    v.at = now;
+    if (v.n >= 3) {
+      v.n = 0;
+      toggleFpsMeter();
+    }
+  };
   // Same screen, mounted in three steps: the top paints first, the lower cards follow a frame or two later.
   const [stage, setStage] = useState(0);
   useEffect(() => {
@@ -251,7 +264,9 @@ function ProfileInner() {
           </Pressable>
         </Link>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.offline")}</Text>
-        <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
+        <Pressable testID="version-line" accessible={false} onPress={onVersionTap}>
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
+        </Pressable>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.signOutNote")}</Text>
         <Pressable
           testID="sign-out"

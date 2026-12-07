@@ -23,7 +23,7 @@ type Letter = {
 type Variant = { id: string; pair: string[]; sound: Record<string, string>; translit: string[] };
 type Alpha = { print: Letter[]; finals?: Array<{ glyph: string; base: string }>; variants?: Variant[]; lookalikes: string[][]; cursive_note: string };
 
-const PAGE = 8;
+const PAGE = 4;
 
 let alphaCache: Alpha | null = null;
 

@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/lib/auth";
 import { registerRecordedAudio } from "@/lib/audio-native";
+import { FpsMeter } from "@/components/FpsMeter";
 import { registerLocalReminders } from "@/lib/notifications";
 import { usePalette, useScheme } from "@/lib/theme";
 
@@ -83,6 +84,7 @@ export default function Layout() {
         <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
           <StackNav />
+          <FpsMeter />
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
