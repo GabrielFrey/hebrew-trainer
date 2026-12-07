@@ -22,7 +22,7 @@ test("lesson words are reported for highlighting", () => {
   assert.deepEqual(r.usedLessonWords, ["שוחים"]);
 });
 
-test("themed lessons end with a picture step and stay within 10–14", async () => {
+test("lessons no longer get a picture step and stay within the script size", async () => {
   const { readFileSync } = await import("node:fs");
   const { dirname, join } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
@@ -42,12 +42,10 @@ test("themed lessons end with a picture step and stay within 10–14", async () 
       if (!script) continue;
       withScene++;
       assert.ok(script.length >= ENGINE_MIN && script.length <= ENGINE_MAX, `${l.slug} ${script.length}`);
-      const last = script[script.length - 1];
-      assert.equal(last.kind, "describe_picture", l.slug);
-      assert.equal(last.graded, false);
+      assert.ok(script.every((c) => c.kind !== "describe_picture"), l.slug);
     }
   }
-  assert.ok(withScene > 0, "no themed lesson got a picture step");
+  assert.ok(withScene > 0, "no themed lesson was checked");
 });
 
 test("the glass shader blends with a smooth minimum and keeps the centre flat", async () => {

@@ -98,6 +98,12 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
   const wave = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.18 * pulse.value }], opacity: 0.6 + 0.4 * pulse.value }));
 
   function check() {
+    // Checking while the mic is still on would leave "recording…" next to the result.
+    if (recording) {
+      setRecording(false);
+      setSpoke(true);
+      void recorder.stop().catch(() => undefined);
+    }
     const res = gradeDescription(answer, step.targetKeywordsHe, lessonWords, step.sampleAnswerPlain);
     setGrade(res);
     if (Platform.OS !== "web") void Haptics.notificationAsync(res.result === "correct" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
