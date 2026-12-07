@@ -524,8 +524,9 @@ export function TabDrop({
     const alongOffset = innerAlong / 2 - S * center;
     const crossOffset = innerCross / 2 - (barCross * S) / 2;
     const frame = { width: Math.max(1, barWidth * S), height: Math.max(1, barHeight * S) };
-    if (vertical) return { ...frame, left: 0, top: 0, transform: [{ translateX: crossOffset }, { translateY: alongOffset }] };
-    return { ...frame, left: 0, top: 0, transform: [{ translateX: alongOffset }, { translateY: crossOffset }] };
+    // Moved by left/top, the same layout pass as the pill. A transform lands a frame apart and the copy slips.
+    if (vertical) return { ...frame, left: crossOffset, top: alongOffset };
+    return { ...frame, left: alongOffset, top: crossOffset };
   };
 
   const coreLensStyle = useAnimatedStyle(() =>
@@ -636,7 +637,7 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift }: {
     const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), slotW.value * DROP_STRETCH_MAX) * lift.value;
     const shift = (span - full) / 2;
     const pos = vertical ? { width: cross, height: full } : { width: full, height: cross };
-    return { ...pos, transform: [vertical ? { translateY: shift } : { translateX: shift }] };
+    return vertical ? { ...pos, top: shift, left: 0 } : { ...pos, left: shift, top: 0 };
   });
   const tint = (
     <View
@@ -648,7 +649,7 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift }: {
     return (
       <>
         {tint}
-        <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, zIndex: 0 }, glassStyle]}>
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", zIndex: 0 }, glassStyle]}>
           <GlassView pointerEvents="none" style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />
         </Animated.View>
       </>
