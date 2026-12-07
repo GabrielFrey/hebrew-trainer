@@ -1,5 +1,5 @@
 import { NotoSansHebrew_400Regular, NotoSansHebrew_700Bold, useFonts } from "@expo-google-fonts/noto-sans-hebrew";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Appearance, I18nManager, Pressable, Text, View } from "react-native";
@@ -42,16 +42,25 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 }
 
 const TAB_ROUTES = new Set(["learn", "practice", "review", "alphabet", "verbs", "profile"]);
+const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile"] as const;
 
 function StackNav() {
   const palette = usePalette();
+  // Mount the other tab screens once the first one has painted, so a later tap
+  // attaches a screen that is already built instead of constructing it on the press.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const href of PRELOAD_TABS) router.prefetch(href);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <Stack
       screenOptions={({ route }) => ({
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
-        // Tab screens swap in place, so the tab bar stays put and its drop flows to the new tab.
-        ...(TAB_ROUTES.has(route.name) ? { animation: "none" as const } : {}),
+        // Tab screens swap in place. Duration 0 skips the native transition.
+        ...(TAB_ROUTES.has(route.name) ? { animation: "none" as const, animationDuration: 0 } : {}),
       })}
     />
   );

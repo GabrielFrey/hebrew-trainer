@@ -7,6 +7,7 @@ import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t } from "@/lib/i18n";
+import { afterDrop } from "@/lib/tab-switch";
 import { usePalette } from "@/lib/theme";
 
 type Letter = {
@@ -22,6 +23,8 @@ type Letter = {
 type Variant = { id: string; pair: string[]; sound: Record<string, string>; translit: string[] };
 type Alpha = { print: Letter[]; finals?: Array<{ glyph: string; base: string }>; variants?: Variant[]; lookalikes: string[][]; cursive_note: string };
 
+let alphaCache: Alpha | null = null;
+
 export default function Alphabet() {
   return (
     <Shell>
@@ -33,12 +36,18 @@ export default function Alphabet() {
 function AlphaInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [data, setData] = useState<Alpha | null>(null);
+  const [data, setData] = useState<Alpha | null>(alphaCache);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api<Alpha>("/alphabet")
-      .then(setData)
-      .catch(() => setError("unavailable"));
+    const job = afterDrop(() => {
+      api<Alpha>("/alphabet")
+        .then((next) => {
+          alphaCache = next;
+          setData(next);
+        })
+        .catch(() => setError("unavailable"));
+    });
+    return () => job.cancel();
   }, []);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return null;

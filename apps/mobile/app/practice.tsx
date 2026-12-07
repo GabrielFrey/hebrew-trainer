@@ -2,6 +2,7 @@ import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import { afterDrop } from "@/lib/tab-switch";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathStage } from "@/lib/api";
@@ -18,6 +19,9 @@ type PracticeData = {
   next_heart_ms?: number | null;
   weak_patterns?: Array<{ pattern: string; count: number }>;
 };
+
+let practiceCache: PracticeData | null = null;
+let titleCache: Record<string, Record<string, string>> = {};
 
 export default function Practice() {
   return (
@@ -37,24 +41,31 @@ export function formatWait(ms: number, lang: UiLang): string {
 function PracticeInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [data, setData] = useState<PracticeData | null>(null);
-  const [titles, setTitles] = useState<Record<string, Record<string, string>>>({});
+  const [data, setData] = useState<PracticeData | null>(practiceCache);
+  const [titles, setTitles] = useState<Record<string, Record<string, string>>>(titleCache);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api<PracticeData>("/practice")
-      .then(setData)
-      .catch(() => setError("unavailable"));
-    api<{ stages: PathStage[] }>("/curriculum/path")
-      .then((path) => {
-        const map: Record<string, Record<string, string>> = {};
-        for (const stage of path.stages) {
-          for (const node of [...stage.nodes, stage.checkpoint]) {
-            if (node) map[node.slug] = node.title;
+    const job = afterDrop(() => {
+      api<PracticeData>("/practice")
+        .then((next) => {
+          practiceCache = next;
+          setData(next);
+        })
+        .catch(() => setError("unavailable"));
+      api<{ stages: PathStage[] }>("/curriculum/path")
+        .then((path) => {
+          const map: Record<string, Record<string, string>> = {};
+          for (const stage of path.stages) {
+            for (const node of [...stage.nodes, stage.checkpoint]) {
+              if (node) map[node.slug] = node.title;
+            }
           }
-        }
-        setTitles(map);
-      })
-      .catch(() => undefined);
+          titleCache = map;
+          setTitles(map);
+        })
+        .catch(() => undefined);
+    });
+    return () => job.cancel();
   }, []);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;

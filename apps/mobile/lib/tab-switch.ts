@@ -1,0 +1,32 @@
+let tapAt = 0;
+
+/** Call from the tab press, before navigation. One log per tap, never per frame. */
+export function markTabTap(href: string): void {
+  tapAt = globalThis.performance?.now?.() ?? Date.now();
+  if (__DEV__) console.log(`[tab-switch] tap ${href}`);
+}
+
+/** Call when the destination screen is focused. Logs the tap-to-visible gap once. */
+export function markTabVisible(name: string): void {
+  if (!tapAt) return;
+  const dt = (globalThis.performance?.now?.() ?? Date.now()) - tapAt;
+  tapAt = 0;
+  if (__DEV__) console.log(`[tab-switch] ${name} visible ${dt.toFixed(1)}ms`);
+}
+
+/**
+ * Run after the drop spring (about 300ms) so a tab tap paints before this work.
+ * InteractionManager left React Native, so this is a timer the caller can cancel.
+ */
+export function afterDrop(work: () => void): { cancel: () => void } {
+  let dead = false;
+  const id = setTimeout(() => {
+    if (!dead) work();
+  }, 320);
+  return {
+    cancel: () => {
+      dead = true;
+      clearTimeout(id);
+    },
+  };
+}

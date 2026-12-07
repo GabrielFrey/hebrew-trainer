@@ -20,6 +20,7 @@ import { t } from "@/lib/i18n";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { applyReminder, remindersAvailable } from "@/lib/reminders";
+import { afterDrop } from "@/lib/tab-switch";
 import { usePalette } from "@/lib/theme";
 
 const COURSE_KEY: Record<string, string> = {
@@ -31,6 +32,8 @@ const COURSE_KEY: Record<string, string> = {
 };
 
 type Stats = { lessons_done: number; words: number; xp: number; streak: number; badges: number };
+
+let statsCache: Stats | null = null;
 
 export default function Profile() {
   return (
@@ -47,11 +50,19 @@ function ProfileInner() {
   const { user, signOut, refresh, lang, setLanguage } = useAuth();
   const { reduceMotion } = useA11y();
   const prefs = usePrefs();
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats | null>(statsCache);
   const [goal, setGoal] = useState<number | null>(null);
   useEffect(() => {
-    refresh().catch(() => undefined);
-    api<Stats>("/me/stats").then(setStats).catch(() => undefined);
+    const job = afterDrop(() => {
+      refresh().catch(() => undefined);
+      api<Stats>("/me/stats")
+        .then((next) => {
+          statsCache = next;
+          setStats(next);
+        })
+        .catch(() => undefined);
+    });
+    return () => job.cancel();
   }, [refresh]);
   if (!user) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const build = Constants.expoConfig?.ios?.buildNumber;

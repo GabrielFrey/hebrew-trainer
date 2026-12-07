@@ -7,7 +7,7 @@
  * Share of one measured tab the pill covers at rest.
  * 85–90% of the slot, centered, so the neighbors stay visible.
  */
-export const DROP_REST_RATIO = 0.88;
+export const DROP_REST_RATIO = 0.9;
 
 /** Pill thickness as a share of the bar. 75–80%. Stretch does not change this. */
 export const DROP_HEIGHT_RATIO = 0.8;
@@ -127,6 +127,44 @@ export function dropClampTrailing(lead: number, trail: number, maxWidth: number)
   if (!(maxWidth > 0)) return trail;
   if (trail <= lead) return Math.max(trail, lead - maxWidth);
   return Math.min(trail, lead + maxWidth);
+}
+
+/**
+ * Extra pill width from finger speed, in px. Zero until the finger is actually
+ * moving, then one extra slot by about 940 px/s. Never more than one slot,
+ * so the pill stays within DROP_STRETCH_MAX.
+ */
+export function dropStretchExtra(speed: number, slot: number): number {
+  "worklet";
+  if (!(slot > 0)) return 0;
+  const v = Math.abs(speed);
+  if (v <= 40) return 0;
+  return Math.min(slot, ((v - 40) / 900) * slot);
+}
+
+/**
+ * Drag edges. The leading edge is the finger plus or minus half the rest width,
+ * written directly so it tracks 1:1. `extra` is added behind the finger.
+ */
+export function dropDragEdges(finger: number, rest: number, extra: number, dir: number): { min: number; max: number } {
+  "worklet";
+  const half = rest / 2;
+  const width = rest + Math.max(0, extra);
+  if (dir >= 0) {
+    const max = finger + half;
+    return { max, min: max - width };
+  }
+  const min = finger - half;
+  return { min, max: min + width };
+}
+
+/**
+ * Unscaled label width, as a fraction of the slot, so a LENS_SCALE loupe
+ * still lands inside the rest pill (clear of the corner radius).
+ */
+export function dropLabelSlotFraction(): number {
+  // Wide enough that "Alphabet" at 9px fits before the loupe, and still lands inside the pill after it.
+  return Math.min(0.8, (DROP_REST_RATIO / LENS_SCALE) * 0.96);
 }
 
 /** The capsule shortens a little while it is stretched, then returns to 1 at rest. */

@@ -8,6 +8,7 @@ import { Shell } from "@/components/Shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, t } from "@/lib/i18n";
+import { afterDrop } from "@/lib/tab-switch";
 import { usePalette } from "@/lib/theme";
 
 type Paradigm = {
@@ -23,6 +24,8 @@ type Paradigm = {
 
 const BINYANIM = ["all", "paal", "nifal", "piel", "pual", "hifil", "hufal", "hitpael"];
 
+let verbCache: Paradigm[] | null = null;
+
 export default function Verbs() {
   return (
     <Shell>
@@ -34,14 +37,20 @@ export default function Verbs() {
 function VerbsInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [items, setItems] = useState<Paradigm[]>([]);
+  const [items, setItems] = useState<Paradigm[]>(verbCache || []);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [binyan, setBinyan] = useState("all");
   useEffect(() => {
-    api<{ paradigms: Paradigm[] }>("/verbs")
-      .then((d) => setItems(d.paradigms))
-      .catch(() => setError("unavailable"));
+    const job = afterDrop(() => {
+      api<{ paradigms: Paradigm[] }>("/verbs")
+        .then((d) => {
+          verbCache = d.paradigms;
+          setItems(d.paradigms);
+        })
+        .catch(() => setError("unavailable"));
+    });
+    return () => job.cancel();
   }, []);
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   return (

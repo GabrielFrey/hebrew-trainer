@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from "expo-router";
+import { useIsFocused, usePathname, useRouter } from "expo-router";
 import { createContext, type ComponentRef, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,8 +13,9 @@ import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { TAB_BAR_INSET, TAB_TOUCH_MIN, tabPressSuppressed } from "@/lib/tab-drop";
+import { TAB_BAR_INSET, TAB_TOUCH_MIN, dropLabelSlotFraction, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
+import { markTabTap, markTabVisible } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
@@ -72,6 +73,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const path = usePathname();
+  const screenFocused = useIsFocused();
   const routeKey = activeTab(path);
   const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
   const selectRef = useRef<(index: number) => void>(() => {});
@@ -93,13 +95,18 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const setFooter = useCallback<FooterSetter>((node) => setFooterState((prev) => (prev === node ? prev : node)), []);
 
   useEffect(() => {
-    // The connection badge only matters when a server is configured; the offline 1.0 build never shows it.
+    // Hidden preloaded tabs don't poll. The badge only matters when a server is configured.
     if (!remoteEnabled()) return;
+    if (!screenFocused) return;
     const tick = () => setOffline(connectionState() === "offline");
     tick();
     const id = setInterval(tick, 1500);
     return () => clearInterval(id);
-  }, [path]);
+  }, [path, screenFocused]);
+
+  useEffect(() => {
+    if (screenFocused && routeKey) markTabVisible(routeKey);
+  }, [screenFocused, routeKey]);
 
   useEffect(() => {
     if (ready && !user) router.replace("/");
@@ -124,7 +131,10 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     if (tabPressSuppressed()) return;
     const tab = TABS[i];
     // Open the screen at once; the next screen's drop starts where this one sat and flows to the new tab.
-    if (tab && routeRef.current !== i) go(tab.href);
+    if (tab && routeRef.current !== i) {
+      markTabTap(tab.href);
+      go(tab.href);
+    }
   };
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
   const bottomPad = focused || rail || (wide && posture === "compact") ? 32 + bottomInset : bottomInset + 96;
@@ -218,7 +228,16 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
             allowFontScaling
             maxFontSizeMultiplier={1.3}
             numberOfLines={1}
-            style={{ fontSize: 11, lineHeight: 14, color, fontWeight: active ? "700" : "500", textAlign: "center", width: "100%" }}
+            adjustsFontSizeToFit
+            minimumFontScale={active ? 0.6 : 0.8}
+            style={{
+              fontSize: active ? 9 : 11,
+              lineHeight: active ? 12 : 14,
+              color,
+              fontWeight: active ? "700" : "500",
+              textAlign: "center",
+              width: active ? `${Math.round(dropLabelSlotFraction() * 100)}%` : "100%",
+            }}
           >
             {t(lang, tab.label)}
           </Text>

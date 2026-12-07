@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { afterDrop } from "@/lib/tab-switch";
 import { DailyGoal } from "@/components/DailyGoal";
 import { PrimaryButton } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
@@ -24,6 +25,8 @@ type PathResponse = {
   hint?: { kind: "test_out" | "slow_down"; avg: number } | null;
 };
 
+let pathCache: PathResponse | null = null;
+
 export default function Learn() {
   return (
     <Shell>
@@ -36,43 +39,55 @@ function LearnInner() {
   const { lang } = useAuth();
   const palette = usePalette();
   const posture = useFoldPosture();
-  const [stages, setStages] = useState<PathStage[]>([]);
-  const [nodes, setNodes] = useState<PathNode[]>([]);
-  const [currentSlug, setCurrentSlug] = useState<string | null>(null);
+  const [stages, setStages] = useState<PathStage[]>(pathCache?.stages || []);
+  const [nodes, setNodes] = useState<PathNode[]>(pathCache?.nodes || []);
+  const [currentSlug, setCurrentSlug] = useState<string | null>(pathCache?.current_slug || null);
   const [error, setError] = useState<string | null>(null);
-  const [daily, setDaily] = useState<PathResponse["daily"] | null>(null);
-  const [streak, setStreak] = useState(0);
-  const [hint, setHint] = useState<PathResponse["hint"]>(null);
+  const [daily, setDaily] = useState<PathResponse["daily"] | null>(pathCache?.daily || null);
+  const [streak, setStreak] = useState(pathCache?.streak || 0);
+  const [hint, setHint] = useState<PathResponse["hint"]>(pathCache?.hint || null);
 
   // Refetch every time the screen regains focus: finishing a lesson pops back here without a remount.
+  // A later visit already has the last path on screen, and the refresh waits until the drop has settled.
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      api<PathResponse>("/curriculum/path")
-        .then((d) => {
-          if (!live) return;
-          setDaily(d.daily || null);
-          setStreak(d.streak || 0);
-          setHint(d.hint || null);
-          setStages(d.stages || []);
-          setNodes(d.nodes);
-          setCurrentSlug(d.current_slug || null);
-          const now = new Date();
-          const prefs = getPrefs();
-          const dailyMinute =
-            prefs.reminderHour == null
-              ? null
-              : prefs.reminderHour * 60 + prefs.reminderMinute;
-          void considerStreakNudge({
-            studiedToday: (d.daily?.lessons ?? 0) > 0,
-            minutesNow: now.getHours() * 60 + now.getMinutes(),
-            nudgeAtMinutes: 19 * 60,
-            dailyMinute,
-            title: t(lang, "reminders.title"),
-            body: t(lang, "reminders.body"),
-          });
-        })
-        .catch((e) => live && setError(String(e.message)));
+      const load = () => {
+        api<PathResponse>("/curriculum/path")
+          .then((d) => {
+            if (!live) return;
+            pathCache = d;
+            setDaily(d.daily || null);
+            setStreak(d.streak || 0);
+            setHint(d.hint || null);
+            setStages(d.stages || []);
+            setNodes(d.nodes);
+            setCurrentSlug(d.current_slug || null);
+            const now = new Date();
+            const prefs = getPrefs();
+            const dailyMinute =
+              prefs.reminderHour == null
+                ? null
+                : prefs.reminderHour * 60 + prefs.reminderMinute;
+            void considerStreakNudge({
+              studiedToday: (d.daily?.lessons ?? 0) > 0,
+              minutesNow: now.getHours() * 60 + now.getMinutes(),
+              nudgeAtMinutes: 19 * 60,
+              dailyMinute,
+              title: t(lang, "reminders.title"),
+              body: t(lang, "reminders.body"),
+            });
+          })
+          .catch((e) => live && setError(String(e.message)));
+      };
+      if (pathCache) {
+        const job = afterDrop(load);
+        return () => {
+          live = false;
+          job.cancel();
+        };
+      }
+      load();
       return () => {
         live = false;
       };

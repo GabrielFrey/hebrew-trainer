@@ -9,6 +9,7 @@ import Animated, {
   runOnJS,
   runOnUI,
   useAnimatedStyle,
+  useFrameCallback,
   useSharedValue,
   withSpring,
   withTiming,
@@ -22,12 +23,13 @@ import {
   DROP_REST_RATIO,
   DROP_SETTLE,
   DROP_STRETCH_MAX,
-  DROP_TRACK,
   DROP_TRAIL,
   LENS_SCALE,
-  dropClampTrailing,
+  dropDragEdges,
   dropNearestCenter,
+  dropStretchExtra,
   releaseTabPress,
+  springStep,
   suppressTabPress,
 } from "@/lib/tab-drop";
 import { usePalette, useScheme } from "@/lib/theme";
@@ -54,6 +56,10 @@ function createEdges() {
     press: makeMutable(0),
     lead: makeMutable(1),
     finger: makeMutable(0),
+    span: makeMutable(0),
+    spanV: makeMutable(0),
+    worst: makeMutable(0),
+    work: makeMutable(0),
   };
 }
 
@@ -68,12 +74,11 @@ type Axis = "horizontal" | "vertical";
 
 /**
  * Selection pill for the phone tab bar and the Duo landscape rail.
- * The bar does not move. The pill is two edges: the leading edge tracks the
- * finger (or the destination, on a tap) and the trailing edge follows on a
- * softer spring, so the pill stretches sideways and its height stays put.
- * Releasing springs both edges onto the nearest measured tab (stiffness 480,
- * damping ratio ≈ 0.59) with a visible wobble. A tap changes the page at once
- * and the same two edges glide across in about 300ms.
+ * The bar does not move. While the finger is down the leading edge is written
+ * on the UI thread, 1:1 with the finger, and the width eases with finger speed.
+ * No spring is allocated per frame. Releasing springs both edges onto the
+ * nearest measured tab (stiffness 480, damping ratio ≈ 0.59) with one wobble.
+ * A tap changes the page at once and the two edges glide across in about 300ms.
  * Under the pill, the gray row stays put. A sharp copy in the active tint is
  * clipped to the pill and scaled by LENS_SCALE around the pill center, so the
  * part inside the glass reads as active and the part outside stays gray.
@@ -119,6 +124,10 @@ export function TabDrop({
   const press = store.press;
   const lead = store.lead;
   const finger = store.finger;
+  const span = store.span;
+  const spanV = store.spanV;
+  const worst = store.worst;
+  const work = store.work;
 
   const locals = useRef<number[]>([]);
   const sizes = useRef<number[]>([]);
@@ -137,6 +146,19 @@ export function TabDrop({
   const moved = useSharedValue(0);
   const origin = useSharedValue(0);
   const peakTravel = useSharedValue(0);
+  const stamp = useSharedValue(0);
+  const here = useSharedValue(focused ? 1 : 0);
+
+  useEffect(() => {
+    here.value = focused ? 1 : 0;
+  }, [focused, here]);
+
+  useFrameCallback((frame) => {
+    if (here.value !== 1 || phase.value === 0) return;
+    const ms = frame.timeSincePreviousFrame;
+    if (ms == null || ms <= 0 || ms > 80) return;
+    if (ms > worst.value) worst.value = ms;
+  });
 
   const commit = (target: number) => {
     commitRef.current(target);
@@ -144,9 +166,11 @@ export function TabDrop({
   const holdPress = () => {
     suppressTabPress();
   };
-  const logRelease = (mid: number, fingerAt: number, nearest: number) => {
+  const logRelease = (mid: number, fingerAt: number, nearest: number, frameMs: number, workMs: number) => {
     releaseTabPress();
-    console.log(`[tab-drop] release mid=${mid.toFixed(1)} finger=${fingerAt.toFixed(1)} nearest=${nearest}`);
+    if (__DEV__) {
+      console.log(`[tab-drop] release mid=${mid.toFixed(1)} finger=${fingerAt.toFixed(1)} nearest=${nearest} worstFrame=${frameMs.toFixed(2)}ms work=${workMs.toFixed(3)}ms`);
+    }
   };
 
   commitRef.current = (target: number) => {
@@ -322,11 +346,17 @@ export function TabDrop({
       origin.value = (edgeMin.value + edgeMax.value) / 2;
       moved.value = 0;
       peakTravel.value = 0;
+      span.value = Math.max(restW.value, edgeMax.value - edgeMin.value);
+      spanV.value = 0;
+      stamp.value = 0;
+      worst.value = 0;
+      work.value = 0;
     })
     .onUpdate((event) => {
       if (reduceMotion) return;
       const travel = vertical ? event.translationY : event.translationX;
       const speed = vertical ? event.velocityY : event.velocityX;
+      const started = performance.now();
       if (Math.abs(travel) <= 8 && moved.value !== 1) return;
       // A cancelled pointer on web can report translation 0 at the end and yank the pill home.
       if (moved.value === 1 && Math.abs(travel) + 24 < Math.abs(peakTravel.value)) return;
@@ -346,22 +376,29 @@ export function TabDrop({
       let at = origin.value + travel;
       if (lo !== Infinity) at = Math.max(lo, Math.min(hi, at));
       finger.value = at;
-      const half = restW.value / 2;
-      if (!(half > 0)) return;
+      const rest = restW.value;
+      if (!(rest > 0)) return;
       let dir = lead.value >= 0 ? 1 : -1;
-      if (speed > 80) dir = 1;
-      else if (speed < -80) dir = -1;
+      if (speed > 40) dir = 1;
+      else if (speed < -40) dir = -1;
       lead.value = dir;
-      const cap = slotW.value > 0 ? slotW.value * DROP_STRETCH_MAX : 0;
-      const leadEdge = at + dir * half;
-      const trailEdge = dropClampTrailing(leadEdge, at - dir * half, cap);
-      if (dir > 0) {
-        edgeMax.value = withSpring(leadEdge, DROP_TRACK);
-        edgeMin.value = withSpring(trailEdge, DROP_TRAIL);
-      } else {
-        edgeMin.value = withSpring(leadEdge, DROP_TRACK);
-        edgeMax.value = withSpring(trailEdge, DROP_TRAIL);
-      }
+      const slot = slotW.value;
+      const cap = slot > 0 ? slot * DROP_STRETCH_MAX : rest * DROP_STRETCH_MAX;
+      const extra = dropStretchExtra(speed, slot);
+      const now = performance.now();
+      const prev = stamp.value;
+      const dt = prev > 0 && now > prev ? (now - prev) / 1000 : 1 / 120;
+      stamp.value = now;
+      const targetSpan = Math.min(cap, rest + extra);
+      const stepped = springStep(span.value > 0 ? span.value : rest, spanV.value, targetSpan, dt, 240, 20);
+      const nextSpan = Math.max(rest, Math.min(cap, stepped.pos));
+      span.value = nextSpan;
+      spanV.value = stepped.vel;
+      const edges = dropDragEdges(at, rest, nextSpan - rest, dir);
+      edgeMin.value = edges.min;
+      edgeMax.value = edges.max;
+      const spent = performance.now() - started;
+      if (spent > work.value) work.value = spent;
     })
     .onFinalize(() => {
       press.value = withTiming(0, { duration: 180 });
@@ -375,7 +412,7 @@ export function TabDrop({
       const mid = (edgeMin.value + edgeMax.value) / 2;
       const at = Math.abs(finger.value - origin.value) >= Math.abs(mid - origin.value) ? finger.value : mid;
       const nearest = dropNearestCenter(at, list);
-      runOnJS(logRelease)(mid, finger.value, nearest);
+      runOnJS(logRelease)(mid, finger.value, nearest, worst.value, work.value);
       releaseTo(nearest);
     });
 
@@ -403,7 +440,7 @@ export function TabDrop({
     const cross = vertical ? barW.value : barH.value;
     const held = phase.value === 0 ? press.value : 0;
     const scale = 1 + (DROP_HOLD_SCALE - 1) * held;
-    const shown = ready.value === 1 && box.w > 1 && box.h > 1 ? 1 : 0;
+    const shown = here.value === 1 && ready.value === 1 && box.w > 1 && box.h > 1 ? 1 : 0;
     if (vertical) {
       return {
         top: box.a,
@@ -411,7 +448,7 @@ export function TabDrop({
         width: box.h,
         left: (cross - box.h) / 2,
         opacity: shown,
-        borderRadius: 16,
+        borderRadius: 14,
         transform: [{ scale }],
       };
     }
@@ -421,7 +458,7 @@ export function TabDrop({
       height: box.h,
       top: (cross - box.h) / 2,
       opacity: shown,
-      borderRadius: 16,
+      borderRadius: 14,
       transform: [{ scale }],
     };
   });
@@ -467,12 +504,11 @@ export function TabDrop({
   }));
 
   const glyphs = faces && faces.length > 0 ? faces : [];
-  const lens = (prefix: string) =>
-    glyphs.map((glyph, slot) => (
-      <View key={`${prefix}-${slot}`} style={styles.lensCell}>
-        {isValidElement(glyph) ? cloneElement(glyph) : glyph}
-      </View>
-    ));
+  const lens = glyphs.map((glyph, slot) => (
+    <LensCell key={slot} slot={slot} axis={axis}>
+      {isValidElement(glyph) ? cloneElement(glyph) : glyph}
+    </LensCell>
+  ));
 
   return (
     <View style={{ paddingHorizontal: 2, paddingVertical: 2, minHeight: vertical ? 280 : undefined }}>
@@ -519,7 +555,7 @@ export function TabDrop({
               <DropGlass />
               <Animated.View pointerEvents="none" style={[styles.wash, washStyle]} />
               <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
-                {lens("core")}
+                {lens}
               </Animated.View>
               <View pointerEvents="none" style={styles.chroma} />
               <View pointerEvents="none" style={styles.rim} />
@@ -531,20 +567,38 @@ export function TabDrop({
   );
 }
 
+function LensCell({ slot, axis, children }: { slot: number; axis: Axis; children: ReactNode }) {
+  const store = EDGES[axis];
+  const style = useAnimatedStyle(() => {
+    const c = store.centers.value[slot];
+    const a = store.min.value;
+    const b = store.max.value;
+    const slotW = store.slotW.value;
+    if (typeof c !== "number" || !(b > a)) return { opacity: 0 };
+    const mid = (a + b) / 2;
+    const reach = Math.max(slotW * 0.55, (b - a) / 2);
+    const band = slotW > 0 ? slotW * 0.28 : 12;
+    const dist = Math.abs(c - mid);
+    const t = 1 - Math.min(1, Math.max(0, (dist - (reach - band)) / Math.max(1, band)));
+    return { opacity: t };
+  });
+  return <Animated.View style={[styles.lensCell, style]}>{children}</Animated.View>;
+}
+
 function DropGlass({ bare = false }: { bare?: boolean }) {
   const palette = usePalette();
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";
   if (liquid) {
-    return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive colorScheme={scheme} />;
+    return <GlassView pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />;
   }
   return (
     <View
       pointerEvents="none"
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: bare ? 0 : 1.5, borderRadius: 16, zIndex: 0 },
+        { backgroundColor: palette.sandDeep, borderColor: palette.indigo, borderWidth: bare ? 0 : 1.5, borderRadius: 14, zIndex: 0 },
       ]}
     />
   );
@@ -557,12 +611,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     backgroundColor: "rgba(255,255,255,0.01)",
     shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
-  clip: { flex: 1, borderRadius: 16, overflow: "hidden" },
+  clip: { flex: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.02)" },
   wash: { ...fill, backgroundColor: "#fff", zIndex: 1 },
   lensRow: { position: "absolute", flexDirection: "row" },
   lensCol: { position: "absolute", flexDirection: "column" },
@@ -571,7 +625,7 @@ const styles = StyleSheet.create({
   // 1px chromatic fringe. A hint of bend at the sides; the icon itself stays sharp.
   chroma: {
     ...fill,
-    borderRadius: 16,
+    borderRadius: 14,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderLeftColor: "rgba(255,70,60,0.35)",
@@ -581,7 +635,7 @@ const styles = StyleSheet.create({
   // Thin white inner rim, strongest along the top edge. Soft shadow lives on the pill.
   rim: {
     ...fill,
-    borderRadius: 16,
+    borderRadius: 14,
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.75)",
     zIndex: 5,

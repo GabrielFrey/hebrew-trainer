@@ -21,6 +21,9 @@ import {
   TAB_BAR_INSET,
   TAB_TOUCH_MIN,
   dropClampTrailing,
+  dropDragEdges,
+  dropLabelSlotFraction,
+  dropStretchExtra,
   dropCoversSlot,
   dropDeform,
   dropElements,
@@ -160,6 +163,17 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.equal(dropClampTrailing(100, 40, 50), 50);
   assert.equal(dropClampTrailing(100, 60, 50), 60);
   assert.equal(dropClampTrailing(40, 110, 50), 90);
+  assert.equal(dropStretchExtra(0, 60), 0);
+  assert.equal(dropStretchExtra(40, 60), 0);
+  assert.equal(dropStretchExtra(940, 60), 60);
+  assert.ok(Math.abs(dropStretchExtra(490, 60) - 30) < 1e-6);
+  const dragRight = dropDragEdges(100, 50, 20, 1);
+  assert.equal(dragRight.max, 125);
+  assert.equal(dragRight.min, 55);
+  const dragLeft = dropDragEdges(100, 50, 20, -1);
+  assert.equal(dragLeft.min, 75);
+  assert.equal(dragLeft.max, 145);
+  assert.ok(dropLabelSlotFraction() * LENS_SCALE < DROP_REST_RATIO);
   assert.equal(dropCoversSlot(100, 100, 60), true);
   assert.equal(dropCoversSlot(140, 100, 60), false);
   assert.equal(dropCoversSlot(100, 100, 0), false);
@@ -184,6 +198,8 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(drop, /makeMutable/);
   assert.match(drop, /LENS_SCALE/);
   assert.match(drop, /translationX/);
+  assert.match(drop, /dropDragEdges/);
+  assert.equal(drop.includes("DROP_TRACK"), false);
   assert.match(drop, /withSpring/);
   assert.match(drop, /rgba\(255,255,255,0\.75\)/);
   assert.equal(drop.includes("pos.value = dest"), false);
