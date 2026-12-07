@@ -2,6 +2,7 @@
  * Motion wrapper for the Biti mascot. The drawing in BitiMascot is never changed:
  * only its container moves. Reduce Motion holds a still pose (sparks stay visible, static).
  */
+import { useIsFocused } from "expo-router";
 import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
@@ -30,6 +31,8 @@ export function AnimatedBiti({
   grounded?: boolean;
 }) {
   const { reduceMotion } = useA11y();
+  // A tab screen that is not on top holds its pose: six mascots breathing at once cost frames on the visible one.
+  const onScreen = useIsFocused();
   const y = useSharedValue(0);
   const x = useSharedValue(0);
   const sx = useSharedValue(1);
@@ -49,7 +52,7 @@ export function AnimatedBiti({
 
   useEffect(() => {
     reset();
-    if (reduceMotion) {
+    if (reduceMotion || !onScreen) {
       y.value = 0;
       x.value = 0;
       sx.value = 1;
@@ -101,7 +104,7 @@ export function AnimatedBiti({
     }
     return reset;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, reduceMotion, size]);
+  }, [state, reduceMotion, size, onScreen]);
 
   // One-off nod: down, up, settle, with a small squash.
   useEffect(() => {
@@ -116,7 +119,7 @@ export function AnimatedBiti({
   // Idle life: every few seconds Biti looks around, hops or wiggles. Rotation, x and `hop` only,
   // so the breathing loop on y and the scale keeps running underneath.
   useEffect(() => {
-    if (state !== "idle" || reduceMotion) return;
+    if (state !== "idle" || reduceMotion || !onScreen) return;
     let timer: ReturnType<typeof setTimeout>;
     let n = 0;
     const play = () => {
@@ -134,7 +137,7 @@ export function AnimatedBiti({
     timer = setTimeout(play, 2200 + Math.random() * 2000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, reduceMotion, size]);
+  }, [state, reduceMotion, size, onScreen]);
 
   const animated = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value + hop.value }, { rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],

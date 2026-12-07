@@ -1,5 +1,5 @@
 import { useIsFocused, usePathname, useRouter } from "expo-router";
-import { createContext, type ComponentRef, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ComponentRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientBackground } from "@/components/AmbientBackground";
@@ -91,6 +91,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
   const tabHidden = useRef(false);
+  const frozen = useRef<ReactElement | null>(null);
   const [footer, setFooterState] = useState<ReactNode | null>(null);
   const setFooter = useCallback<FooterSetter>((node) => setFooterState((prev) => (prev === node ? prev : node)), []);
 
@@ -120,6 +121,13 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
     );
   }
 
+  // A tab screen that is not on top keeps the element it last rendered. React skips an identical element,
+  // so the five hidden shells do not rebuild their header, mascot and tab bar on every tab change.
+  if (!focused && !screenFocused && frozen.current) return frozen.current;
+  const keep = (tree: ReactElement) => {
+    if (!focused) frozen.current = tree;
+    return tree;
+  };
   const current = activeTab(path);
   const go = (href: string) => router.navigate(href as never);
   /**
@@ -282,7 +290,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
   );
 
   if (rail) {
-    return (
+    return keep(
       <View testID="duo-landscape" style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
         <AmbientBackground />
         <View style={{ flex: 1 }}>
@@ -302,12 +310,12 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
             {tabs(true)}
           </GlassSurface>
         </View>
-      </View>
+      </View>,
     );
   }
 
   if (wide && posture === "compact") {
-    return (
+    return keep(
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
         <AmbientBackground />
         <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
@@ -336,11 +344,11 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           <StorageBanner lang={lang} />
           {content}
         </View>
-      </View>
+      </View>,
     );
   }
 
-  return (
+  return keep(
     <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
       <AmbientBackground />
       <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
@@ -358,7 +366,7 @@ export function Shell({ children, focused = false, wideContent = false }: { chil
           {tabs(false)}
         </GlassSurface>
       </Animated.View>
-    </View>
+    </View>,
   );
 }
 
