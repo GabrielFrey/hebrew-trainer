@@ -60,9 +60,9 @@ function StackNav() {
       screenOptions={({ route }) => ({
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
-        // Tab screens swap in place. Duration 0 skips the native transition, and
-        // freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
-        ...(TAB_ROUTES.has(route.name) ? { animation: "none" as const, animationDuration: 0, freezeOnBlur: false } : {}),
+        // Tab screens cross-fade in place (short native fade, no slide) so a switch reads as one smooth
+        // motion instead of a hard cut. freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
+        ...(TAB_ROUTES.has(route.name) ? { animation: "fade" as const, animationDuration: 200, freezeOnBlur: false } : {}),
       })}
     />
   );

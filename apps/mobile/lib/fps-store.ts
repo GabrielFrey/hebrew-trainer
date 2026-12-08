@@ -60,18 +60,12 @@ export function setSwitchMs(ms: number): void {
 
 /**
  * A/B switch for the tab drop. 0 = full drop, 1 = no native glass layer, 2 = also no magnifier copy or rim.
- * Starts from the debugSimpleDrop flag; long-press the version line in Profile to cycle it.
+ * Fixed at 3: the raised solid bar and drop, no native glass. Not user-switchable.
  */
-let simpleLevel = 0;
+let simpleLevel = 3;
 const simpleListeners = new Set<() => void>();
 export function initSimpleDrop(on: boolean): void {
-  if (on && simpleLevel === 0) simpleLevel = 1;
-}
-export function cycleSimpleDrop(): number {
-  simpleLevel = (simpleLevel + 1) % 4;
-  simpleListeners.forEach((l) => l());
-  emit();
-  return simpleLevel;
+  void on;
 }
 export function useSimpleDrop(): number {
   return useSyncExternalStore(
@@ -80,6 +74,6 @@ export function useSimpleDrop(): number {
       return () => simpleListeners.delete(l);
     },
     () => simpleLevel,
-    () => 0,
+    () => 3,
   );
 }
