@@ -52,6 +52,8 @@ export function GlassSurface({
   const flatStyle = StyleSheet.flatten(style) ?? {};
   const radius = typeof flatStyle.borderRadius === "number" ? flatStyle.borderRadius : 22;
   const liquid = glassBackend() === "liquid" && !reduceTransparency && !increaseContrast;
+  const raisedTop = scheme === "dark" ? palette.paper : "#FFFCF4";
+  const raisedBottom = scheme === "dark" ? palette.sand : "#F1E7D2";
 
   // Content cards are cheap static layers (no native glass view per card, which cost frames while scrolling):
   // a rim that is bright on the top-left, a lit upper half, a shaded lower edge and a shadow, so each tile floats.
@@ -99,31 +101,33 @@ export function GlassSurface({
     );
   }
 
-  if (raised) {
-    const dark = scheme === "dark";
+  const raisedLayer = (
+    // Only this backdrop is rasterised; the moving drop stays outside it.
+    <View
+      pointerEvents="none"
+      shouldRasterizeIOS
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          borderRadius: radius,
+          backgroundColor: raisedTop,
+          shadowColor: scheme === "dark" ? "#000" : "#6B5A3A",
+          shadowOpacity: scheme === "dark" ? 0.55 : 0.2,
+          shadowRadius: scheme === "dark" ? 14 : 12,
+          shadowOffset: { width: 0, height: scheme === "dark" ? 8 : 6 },
+        },
+      ]}
+    >
+      <LinearGradient
+        colors={[raisedTop, raisedBottom]}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: scheme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(90,70,40,0.10)", borderTopColor: scheme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
+      />
+    </View>
+  );
+  if (raised && !liquid) {
     return (
       <View testID={testID} style={[{ borderRadius: radius }, style]}>
-        {/* Only this backdrop is rasterised; the moving drop stays outside it. */}
-        <View
-          pointerEvents="none"
-          shouldRasterizeIOS
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: radius,
-              backgroundColor: dark ? "#1F222C" : "#F4F5F9",
-              shadowColor: dark ? "#000" : "#1E2846",
-              shadowOpacity: dark ? 0.55 : 0.16,
-              shadowRadius: dark ? 14 : 12,
-              shadowOffset: { width: 0, height: dark ? 8 : 6 },
-            },
-          ]}
-        >
-          <LinearGradient
-            colors={dark ? ["#2A2E3A", "#1A1D26"] : ["#FFFFFF", "#EDEFF4"]}
-            style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: dark ? "rgba(255,255,255,0.07)" : "rgba(30,40,70,0.08)", borderTopColor: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
-          />
-        </View>
+        {raisedLayer}
         {children}
       </View>
     );
@@ -141,9 +145,11 @@ export function GlassSurface({
   return (
     <View testID={testID} style={[{ borderRadius: radius }, style]}>
       <View style={[{ borderRadius: radius }, clip ? styles.clip : styles.open]}>
+        {raised ? raisedLayer : null}
+        {/* Stays mounted when raised (hidden, not unmounted): creating and destroying native glass views on every level change crashed the app. */}
         <GlassView
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }, raised ? { display: "none" } : null]}
           glassEffectStyle={variant === "chrome" ? "clear" : "regular"}
           colorScheme={scheme}
         />

@@ -590,8 +590,8 @@ export function TabDrop({
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
               <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} raised={simple >= 3} />
-              {simple === 2 ? null : (
-                <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
+              {(
+                <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle, simple === 2 ? { display: "none" } : null]}>
                   {lens}
                 </Animated.View>
               )}
@@ -657,33 +657,38 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
       style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.10)", zIndex: 0 }]}
     />
   );
-  if (raised) {
-    const dark = scheme === "dark";
-    return (
-      <>
-        <LinearGradient
-          pointerEvents="none"
-          colors={dark ? ["#4A5372", "#343B55"] : ["#F6F8FF", "#DDE3F2"]}
-          style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
-        />
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(40,60,120,0.14)" }]}
-        />
-      </>
-    );
-  }
-  if (liquid && !simple) {
+  const dark = scheme === "dark";
+  const raisedFill = (
+    <>
+      <LinearGradient
+        pointerEvents="none"
+        colors={dark ? ["#4A5372", "#343B55"] : ["#FFF9EA", "#EBDDBF"]}
+        style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(110,85,40,0.16)" }]}
+      />
+    </>
+  );
+  if (liquid) {
     return (
       <>
         {tint}
-        <Animated.View pointerEvents="none" style={[{ position: "absolute", zIndex: 0 }, glassStyle]}>
+        {raised ? raisedFill : null}
+        {/* Hidden, never unmounted, when a debug level turns it off: mounting native glass on every level change crashed the app. */}
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", zIndex: 0 }, glassStyle, simple ? { display: "none" } : null]}>
           <GlassView pointerEvents="none" style={StyleSheet.absoluteFill} glassEffectStyle="clear" isInteractive={false} colorScheme={scheme} />
         </Animated.View>
       </>
     );
   }
-  return tint;
+  return (
+    <>
+      {tint}
+      {raised ? raisedFill : null}
+    </>
+  );
 }
 
 const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
