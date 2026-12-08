@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 /** Hidden performance meter: switched on by tapping the version line in Profile three times. */
-export type FpsReading = { ui: number; js: number; worstMs: number; jsWorstMs: number; hitches: number };
+export type FpsReading = { ui: number; js: number; worstMs: number; jsWorstMs: number; hitches: number; switchMs: number };
 
 let visible = false;
-let reading: FpsReading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0 };
+let reading: FpsReading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0, switchMs: 0 };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
@@ -14,7 +14,7 @@ const subscribe = (l: () => void) => {
 
 export function toggleFpsMeter(): boolean {
   visible = !visible;
-  reading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0 };
+  reading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0, switchMs: 0 };
   emit();
   return visible;
 }
@@ -51,4 +51,35 @@ export function frameStats(durations: number[]): { fps: number; worstMs: number;
     worstMs: Math.round(Math.max(...durations)),
     hitches: durations.filter((d) => d > 25).length,
   };
+}
+
+/** Tap-to-visible time of the last tab switch, shown on the meter. */
+export function setSwitchMs(ms: number): void {
+  if (visible) setFpsReading({ switchMs: Math.round(ms) });
+}
+
+/**
+ * A/B switch for the tab drop. 0 = full drop, 1 = no native glass layer, 2 = also no magnifier copy or rim.
+ * Starts from the debugSimpleDrop flag; long-press the version line in Profile to cycle it.
+ */
+let simpleLevel = 0;
+const simpleListeners = new Set<() => void>();
+export function initSimpleDrop(on: boolean): void {
+  if (on && simpleLevel === 0) simpleLevel = 1;
+}
+export function cycleSimpleDrop(): number {
+  simpleLevel = (simpleLevel + 1) % 3;
+  simpleListeners.forEach((l) => l());
+  emit();
+  return simpleLevel;
+}
+export function useSimpleDrop(): number {
+  return useSyncExternalStore(
+    (l) => {
+      simpleListeners.add(l);
+      return () => simpleListeners.delete(l);
+    },
+    () => simpleLevel,
+    () => 0,
+  );
 }

@@ -15,6 +15,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
+import { flag } from "@/lib/flags";
+import { initSimpleDrop, useSimpleDrop } from "@/lib/fps-store";
 import { glassBackend } from "@/lib/glass";
 import {
   DROP_HEIGHT_RATIO,
@@ -66,6 +68,8 @@ function createEdges() {
   };
 }
 
+initSimpleDrop(flag("debugSimpleDrop"));
+
 const EDGES = {
   horizontal: createEdges(),
   vertical: createEdges(),
@@ -112,6 +116,7 @@ export function TabDrop({
   children: ReactNode;
 }) {
   const vertical = axis === "vertical";
+  const simple = useSimpleDrop();
   const focused = useIsFocused();
   const store = EDGES[axis];
   const edgeMin = store.min;
@@ -583,11 +588,13 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} />
-              <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
-                {lens}
-              </Animated.View>
-              <View pointerEvents="none" style={styles.chroma} />
+              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} />
+              {simple >= 2 ? null : (
+                <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
+                  {lens}
+                </Animated.View>
+              )}
+              {simple >= 2 ? null : <View pointerEvents="none" style={styles.chroma} />}
               <View pointerEvents="none" style={styles.rim} />
             </View>
           </Animated.View>
@@ -617,7 +624,9 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift }: {
+function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple }: {
+  /** Debug A/B: drop the native glass layer and keep only the tint. */
+  simple: boolean;
   vertical: boolean;
   edgeMin: SharedValue<number>;
   edgeMax: SharedValue<number>;
@@ -645,7 +654,7 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift }: {
       style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.10)", zIndex: 0 }]}
     />
   );
-  if (liquid) {
+  if (liquid && !simple) {
     return (
       <>
         {tint}

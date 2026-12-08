@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Text, View } from "react-native";
 import { runOnJS, useFrameCallback, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { addHitches, bumpWorst, frameStats, setFpsReading, useFpsReading, useFpsVisible } from "@/lib/fps-store";
+import { addHitches, bumpWorst, frameStats, setFpsReading, useFpsReading, useFpsVisible, useSimpleDrop } from "@/lib/fps-store";
 
 /** Counts UI-thread frames (a Reanimated frame callback) and publishes them twice a second. */
 function UiCounter() {
@@ -65,6 +65,7 @@ export function FpsMeter() {
   const visible = useFpsVisible();
   const reading = useFpsReading();
   const insets = useSafeAreaInsets();
+  const simple = useSimpleDrop();
   if (!visible) return null;
   const bad = reading.worstMs > 25 || reading.jsWorstMs > 50 || reading.hitches > 0;
   return (
@@ -72,7 +73,7 @@ export function FpsMeter() {
       <UiCounter />
       <JsCounter />
       <Text style={{ color: bad ? "#FFB4A8" : "#B8F5C8", fontSize: 12, fontVariant: ["tabular-nums"] }}>
-        {`UI ${reading.ui}  JS ${reading.js}  worst UI ${reading.worstMs} JS ${reading.jsWorstMs}ms  slow ${reading.hitches}`}
+        {`UI ${reading.ui}  JS ${reading.js}  worst UI ${reading.worstMs} JS ${reading.jsWorstMs}ms  slow ${reading.hitches}  sw ${reading.switchMs}ms${simple ? `  drop S${simple}` : ""}`}
       </Text>
     </View>
   );

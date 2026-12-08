@@ -1,3 +1,5 @@
+import { setSwitchMs } from "./fps-store";
+
 let tapAt = 0;
 
 /** Call from the tab press, before navigation. One log per tap, never per frame. */
@@ -11,6 +13,7 @@ export function markTabVisible(name: string): void {
   if (!tapAt) return;
   const dt = (globalThis.performance?.now?.() ?? Date.now()) - tapAt;
   tapAt = 0;
+  setSwitchMs(dt);
   if (__DEV__) console.log(`[tab-switch] ${name} visible ${dt.toFixed(1)}ms`);
 }
 

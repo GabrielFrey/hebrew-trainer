@@ -15,7 +15,7 @@ import { api } from "@/lib/api";
 import { useA11y } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
-import { toggleFpsMeter } from "@/lib/fps-store";
+import { cycleSimpleDrop, toggleFpsMeter } from "@/lib/fps-store";
 import { GlassSurface } from "@/lib/glass";
 import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
@@ -263,7 +263,7 @@ function ProfileInner() {
           </Pressable>
         </Link>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.offline")}</Text>
-        <Pressable testID="version-line" accessible={false} onPress={onVersionTap}>
+        <Pressable testID="version-line" accessible={false} onPress={onVersionTap} onLongPress={() => cycleSimpleDrop()}>
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
         </Pressable>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.signOutNote")}</Text>

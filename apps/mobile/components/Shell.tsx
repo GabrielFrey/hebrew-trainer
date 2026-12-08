@@ -76,6 +76,8 @@ export type ShellList = {
   /** Anything the rows depend on besides `data`, so an opened row re-renders. */
   extra?: unknown;
   gap?: number;
+  /** Rendered after the last row. */
+  footer?: ReactNode;
 };
 
 export function Shell({ children, focused = false, wideContent = false, list }: { children?: ReactNode; focused?: boolean; wideContent?: boolean; list?: ShellList }) {
@@ -190,6 +192,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
           keyExtractor={list.keyExtractor as (item: unknown) => string}
           renderItem={({ item }) => (list.renderItem as (item: unknown) => ReactElement)(item)}
           ListHeaderComponent={<View style={{ gap: 10, marginBottom: list.gap ?? 10 }}>{list.header}</View>}
+          ListFooterComponent={list.footer ? <View style={{ marginTop: 16, gap: 12 }}>{list.footer}</View> : undefined}
           ItemSeparatorComponent={() => <View style={{ height: list.gap ?? 10 }} />}
           style={{ flex: 1 }}
           contentContainerStyle={{ ...contentStyle, gap: 0 }}

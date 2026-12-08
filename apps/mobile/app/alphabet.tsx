@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui";
-import { memo, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
 import { ScreenTitle } from "@/components/ScreenTitle";
@@ -23,17 +23,7 @@ type Letter = {
 type Variant = { id: string; pair: string[]; sound: Record<string, string>; translit: string[] };
 type Alpha = { print: Letter[]; finals?: Array<{ glyph: string; base: string }>; variants?: Variant[]; lookalikes: string[][]; cursive_note: string };
 
-const PAGE = 4;
-
 let alphaCache: Alpha | null = null;
-
-export default function Alphabet() {
-  return (
-    <Shell>
-      <AlphaInner />
-    </Shell>
-  );
-}
 
 /** One letter card, memoised so mounting the next batch does not re-render the earlier ones. */
 const LetterCard = memo(function LetterCard({ l, lang }: { l: Letter; lang: UiLang }) {
@@ -65,12 +55,11 @@ const LetterCard = memo(function LetterCard({ l, lang }: { l: Letter; lang: UiLa
   );
 });
 
-function AlphaInner() {
+export default function Alphabet() {
   const { lang } = useAuth();
   const palette = usePalette();
   const [data, setData] = useState<Alpha | null>(alphaCache);
   const [error, setError] = useState<string | null>(null);
-  const [limit, setLimit] = useState(PAGE);
   useEffect(() => {
     const job = afterDrop(() => {
       api<Alpha>("/alphabet")
@@ -82,26 +71,22 @@ function AlphaInner() {
     });
     return () => job.cancel();
   }, []);
-  // The same letters, mounted a few at a time after the first paint so the tab switch is not blocked.
-  const total = data?.print.length ?? 0;
-  useEffect(() => {
-    if (limit >= total) return;
-    const id = setTimeout(() => setLimit((n) => n + PAGE), 40);
-    return () => clearTimeout(id);
-  }, [limit, total]);
-  const rest = limit >= total;
-  if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  if (!data) return null;
-  return (
-    <View testID="alphabet" style={{ gap: 12 }}>
-      <ScreenTitle>{t(lang, "nav.alphabet")}</ScreenTitle>
-      <Text style={{ color: palette.inkSoft }}>{t(lang, "alphabet.cursiveNote")}</Text>
-      {data.print.slice(0, limit).map((l) => (
-        <LetterCard key={l.glyph} l={l} lang={lang} />
-      ))}
-      {rest && data.finals?.length ? (
+  const renderItem = useCallback((l: Letter) => <LetterCard l={l} lang={lang} />, [lang]);
+  if (error) {
+    return (
+      <Shell>
+        <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>
+      </Shell>
+    );
+  }
+  if (!data) return <Shell>{null}</Shell>;
+  const heading = (text: string) => <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{text}</Text>;
+  // The letters are a virtualised list; finals, dagesh pairs and lookalikes follow as the footer.
+  const footer = (
+    <>
+      {data.finals?.length ? (
         <>
-          <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.finals")}</Text>
+          {heading(t(lang, "alphabet.finals"))}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {data.finals.map((f) => (
               <Card key={f.glyph} testID={`final-${f.glyph}`} radius={20} padding={14} gap={4} style={{ width: "30%" }} inner={{ alignItems: "center" }}>
@@ -111,9 +96,9 @@ function AlphaInner() {
           </View>
         </>
       ) : null}
-      {rest && data.variants?.length ? (
+      {data.variants?.length ? (
         <>
-          <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.dagesh")}</Text>
+          {heading(t(lang, "alphabet.dagesh"))}
           {data.variants.map((v) => (
             <Card key={v.id} testID={`variant-${v.id}`} radius={20} padding={14} gap={4} inner={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ color: palette.inkSoft }}>
@@ -124,12 +109,30 @@ function AlphaInner() {
           ))}
         </>
       ) : null}
-      {rest ? <Text style={{ fontSize: 20, fontWeight: "600", color: palette.ink }}>{t(lang, "alphabet.lookalikes")}</Text> : null}
-      {(rest ? data.lookalikes : []).map((g) => (
+      {heading(t(lang, "alphabet.lookalikes"))}
+      {data.lookalikes.map((g) => (
         <Text key={g.join()} accessibilityLanguage="he" style={{ backgroundColor: palette.paper, borderRadius: 16, padding: 12, fontSize: 24, color: palette.ink }} {...({ lang: "he", dir: "rtl" } as object)}>
           {g.join(" · ")}
         </Text>
       ))}
-    </View>
+    </>
+  );
+  return (
+    <Shell
+      list={{
+        data: data.print,
+        keyExtractor: (l: Letter) => l.glyph,
+        renderItem,
+        extra: lang,
+        gap: 12,
+        footer,
+        header: (
+          <View testID="alphabet" style={{ gap: 12 }}>
+            <ScreenTitle>{t(lang, "nav.alphabet")}</ScreenTitle>
+            <Text style={{ color: palette.inkSoft }}>{t(lang, "alphabet.cursiveNote")}</Text>
+          </View>
+        ),
+      }}
+    />
   );
 }
