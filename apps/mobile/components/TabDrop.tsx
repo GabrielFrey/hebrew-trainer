@@ -662,12 +662,12 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
     <>
       <LinearGradient
         pointerEvents="none"
-        colors={dark ? ["#4A5372", "#343B55"] : ["#FFF9EA", "#EBDDBF"]}
+        colors={dark ? ["#4A5372", "#343B55"] : ["#F6F8FF", "#DDE3F2"]}
         style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
       />
       <View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(110,85,40,0.16)" }]}
+        style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(40,60,120,0.14)" }]}
       />
     </>
   );

@@ -52,8 +52,8 @@ export function GlassSurface({
   const flatStyle = StyleSheet.flatten(style) ?? {};
   const radius = typeof flatStyle.borderRadius === "number" ? flatStyle.borderRadius : 22;
   const liquid = glassBackend() === "liquid" && !reduceTransparency && !increaseContrast;
-  const raisedTop = scheme === "dark" ? palette.paper : "#FFFCF4";
-  const raisedBottom = scheme === "dark" ? palette.sand : "#F1E7D2";
+  const raisedTop = scheme === "dark" ? "#2A2E3A" : "#FFFFFF";
+  const raisedBottom = scheme === "dark" ? "#1A1D26" : "#EDEFF4";
 
   // Content cards are cheap static layers (no native glass view per card, which cost frames while scrolling):
   // a rim that is bright on the top-left, a lit upper half, a shaded lower edge and a shadow, so each tile floats.
@@ -111,8 +111,8 @@ export function GlassSurface({
         {
           borderRadius: radius,
           backgroundColor: raisedTop,
-          shadowColor: scheme === "dark" ? "#000" : "#6B5A3A",
-          shadowOpacity: scheme === "dark" ? 0.55 : 0.2,
+          shadowColor: scheme === "dark" ? "#000" : "#1E2846",
+          shadowOpacity: scheme === "dark" ? 0.55 : 0.16,
           shadowRadius: scheme === "dark" ? 14 : 12,
           shadowOffset: { width: 0, height: scheme === "dark" ? 8 : 6 },
         },
@@ -120,7 +120,7 @@ export function GlassSurface({
     >
       <LinearGradient
         colors={[raisedTop, raisedBottom]}
-        style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: scheme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(90,70,40,0.10)", borderTopColor: scheme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: scheme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(30,40,70,0.08)", borderTopColor: scheme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
       />
     </View>
   );
