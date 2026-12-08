@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "@/components/svg";
 import { useA11y } from "@/lib/a11y";
 import { useScheme } from "@/lib/theme";
@@ -16,7 +16,10 @@ export function AmbientBackground({ boost = false }: { boost?: boolean }) {
   const mint = dark ? 0.13 * k : 0.07 * k;
   const blue = dark ? 0.12 * k : 0.07 * k;
   const mint2 = dark ? 0.1 * k : 0.05 * k;
+  // The glows never change, so the SVG is drawn once and then composited as a bitmap (react-native-svg otherwise
+  // repaints on the main thread whenever the screen is re-attached during a tab switch).
   return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} shouldRasterizeIOS>
     <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill} testID="ambient-background">
       <Defs>
         <RadialGradient id="amb-a" cx="50%" cy="50%" rx="50%" ry="50%">
@@ -36,5 +39,6 @@ export function AmbientBackground({ boost = false }: { boost?: boolean }) {
       <Ellipse cx="0%" cy="44%" rx="60%" ry="30%" fill="url(#amb-b)" />
       <Ellipse cx="100%" cy="82%" rx="70%" ry="30%" fill="url(#amb-c)" />
     </Svg>
+    </View>
   );
 }
