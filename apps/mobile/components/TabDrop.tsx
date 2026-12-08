@@ -658,13 +658,18 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
     />
   );
   const dark = scheme === "dark";
+  // expo-linear-gradient redraws a full bitmap every time its bounds change. On the pill, whose size changes every frame,
+  // that exhausted memory (4.9 GB of raster data) and crashed the app. So the gradient is built once at the largest size
+  // and only slid, like the glass; the clipping pill around it gives the stretching shape.
   const raisedFill = (
     <>
-      <LinearGradient
-        pointerEvents="none"
-        colors={dark ? ["#4A5372", "#343B55"] : ["#F6F8FF", "#DDE3F2"]}
-        style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
-      />
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", zIndex: 0 }, glassStyle]}>
+        <LinearGradient
+          pointerEvents="none"
+          colors={dark ? ["#4A5372", "#343B55"] : ["#F6F8FF", "#DDE3F2"]}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(40,60,120,0.14)" }]}
