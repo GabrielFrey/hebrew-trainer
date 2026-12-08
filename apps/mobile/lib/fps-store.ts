@@ -68,7 +68,7 @@ export function initSimpleDrop(on: boolean): void {
   if (on && simpleLevel === 0) simpleLevel = 1;
 }
 export function cycleSimpleDrop(): number {
-  simpleLevel = (simpleLevel + 1) % 3;
+  simpleLevel = (simpleLevel + 1) % 4;
   simpleListeners.forEach((l) => l());
   emit();
   return simpleLevel;

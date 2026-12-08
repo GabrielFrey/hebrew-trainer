@@ -6,6 +6,7 @@ import { AmbientBackground } from "@/components/AmbientBackground";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { NavIcon, type NavKey } from "@/components/NavIcon";
 import { TabDrop } from "@/components/TabDrop";
+import { useSimpleDrop } from "@/lib/fps-store";
 import { StorageBanner } from "@/components/StorageBanner";
 import { Pill } from "@/components/ui";
 import { useA11y } from "@/lib/a11y";
@@ -87,6 +88,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const path = usePathname();
   const screenFocused = useIsFocused();
+  const raisedBar = useSimpleDrop() >= 3;
   const routeKey = activeTab(path);
   const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
   const selectRef = useRef<(index: number) => void>(() => {});
@@ -343,7 +345,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
           {content}
         </View>
         <View style={{ width: 88, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), paddingEnd: 12, justifyContent: "center" }}>
-          <GlassSurface testID="tab-rail" clip={false} style={{ borderRadius: 32 }}>
+          <GlassSurface testID="tab-rail" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
             {tabs(true)}
           </GlassSurface>
         </View>
@@ -399,7 +401,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
       <StorageBanner lang={lang} />
       {content}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET, right: TAB_BAR_INSET, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
-        <GlassSurface testID="tab-bar" clip={false} style={{ borderRadius: 32 }}>
+        <GlassSurface testID="tab-bar" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
           {tabs(false)}
         </GlassSurface>
       </Animated.View>

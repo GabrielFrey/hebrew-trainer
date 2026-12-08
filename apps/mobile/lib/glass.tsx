@@ -34,6 +34,7 @@ export function GlassSurface({
   testID,
   clip = true,
   variant = "chrome",
+  raised = false,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -41,6 +42,8 @@ export function GlassSurface({
   /** False lets a child, such as the tab lens, paint outside the surface. */
   clip?: boolean;
   variant?: GlassVariant;
+  /** Debug A/B: a static raised bar (gradient, rim, shadow, rasterised) instead of the native glass. */
+  raised?: boolean;
 }) {
   const palette = usePalette();
   const g = useGlassTokens();
@@ -92,6 +95,36 @@ export function GlassSurface({
           />
           {children}
         </View>
+      </View>
+    );
+  }
+
+  if (raised) {
+    const dark = scheme === "dark";
+    return (
+      <View testID={testID} style={[{ borderRadius: radius }, style]}>
+        {/* Only this backdrop is rasterised; the moving drop stays outside it. */}
+        <View
+          pointerEvents="none"
+          shouldRasterizeIOS
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: radius,
+              backgroundColor: dark ? "#1F222C" : "#F4F5F9",
+              shadowColor: dark ? "#000" : "#1E2846",
+              shadowOpacity: dark ? 0.55 : 0.16,
+              shadowRadius: dark ? 14 : 12,
+              shadowOffset: { width: 0, height: dark ? 8 : 6 },
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={dark ? ["#2A2E3A", "#1A1D26"] : ["#FFFFFF", "#EDEFF4"]}
+            style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: dark ? "rgba(255,255,255,0.07)" : "rgba(30,40,70,0.08)", borderTopColor: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
+          />
+        </View>
+        {children}
       </View>
     );
   }

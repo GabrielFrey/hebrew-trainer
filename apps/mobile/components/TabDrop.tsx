@@ -16,6 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
 import { flag } from "@/lib/flags";
+import { LinearGradient } from "expo-linear-gradient";
 import { initSimpleDrop, useSimpleDrop } from "@/lib/fps-store";
 import { glassBackend } from "@/lib/glass";
 import {
@@ -588,8 +589,8 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} />
-              {simple >= 2 ? null : (
+              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} raised={simple >= 3} />
+              {simple === 2 ? null : (
                 <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle]}>
                   {lens}
                 </Animated.View>
@@ -624,7 +625,9 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple }: {
+function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, raised }: {
+  /** Debug A/B level 3: static raised fill instead of the native glass. */
+  raised: boolean;
   /** Debug A/B: drop the native glass layer and keep only the tint. */
   simple: boolean;
   vertical: boolean;
@@ -654,6 +657,22 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple }: {
       style={[StyleSheet.absoluteFill, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.10)", zIndex: 0 }]}
     />
   );
+  if (raised) {
+    const dark = scheme === "dark";
+    return (
+      <>
+        <LinearGradient
+          pointerEvents="none"
+          colors={dark ? ["#4A5372", "#343B55"] : ["#F6F8FF", "#DDE3F2"]}
+          style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
+        />
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { zIndex: 1, borderRadius: 14, borderBottomWidth: 2, borderBottomColor: dark ? "rgba(0,0,0,0.30)" : "rgba(40,60,120,0.14)" }]}
+        />
+      </>
+    );
+  }
   if (liquid && !simple) {
     return (
       <>
