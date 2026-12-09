@@ -53,7 +53,7 @@ test("applyUiLanguage keeps the course, XP and finished lessons", () => {
 });
 
 test("profile offers every interface language and does not start a new session", () => {
-  const profile = readFileSync(join(root, "apps/mobile/app/profile.tsx"), "utf8");
+  const profile = readFileSync(join(root, "apps/mobile/app/(tabs)/profile.tsx"), "utf8");
   const auth = readFileSync(join(root, "apps/mobile/lib/auth.tsx"), "utf8");
   const local = readFileSync(join(root, "apps/mobile/lib/local-api.ts"), "utf8");
   const api = readFileSync(join(root, "apps/mobile/lib/api.ts"), "utf8");

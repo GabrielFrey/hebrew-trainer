@@ -1,7 +1,8 @@
 import { Card, Chip, PrimaryButton } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { sameData } from "@/lib/same";
 import { afterDrop } from "@/lib/tab-switch";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
@@ -44,29 +45,34 @@ function PracticeInner() {
   const [data, setData] = useState<PracticeData | null>(practiceCache);
   const [titles, setTitles] = useState<Record<string, Record<string, string>>>(titleCache);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const job = afterDrop(() => {
-      api<PracticeData>("/practice")
-        .then((next) => {
-          practiceCache = next;
-          setData(next);
-        })
-        .catch(() => setError("unavailable"));
-      api<{ stages: PathStage[] }>("/curriculum/path")
-        .then((path) => {
-          const map: Record<string, Record<string, string>> = {};
-          for (const stage of path.stages) {
-            for (const node of [...stage.nodes, stage.checkpoint]) {
-              if (node) map[node.slug] = node.title;
+  // The screen stays mounted: refresh on every visit, after the drop has settled, and only re-render on new data.
+  useFocusEffect(
+    useCallback(() => {
+      const job = afterDrop(() => {
+        api<PracticeData>("/practice")
+          .then((next) => {
+            if (sameData(practiceCache, next)) return;
+            practiceCache = next;
+            setData(next);
+          })
+          .catch(() => setError("unavailable"));
+        api<{ stages: PathStage[] }>("/curriculum/path")
+          .then((path) => {
+            const map: Record<string, Record<string, string>> = {};
+            for (const stage of path.stages) {
+              for (const node of [...stage.nodes, stage.checkpoint]) {
+                if (node) map[node.slug] = node.title;
+              }
             }
-          }
-          titleCache = map;
-          setTitles(map);
-        })
-        .catch(() => undefined);
-    });
-    return () => job.cancel();
-  }, []);
+            if (sameData(titleCache, map)) return;
+            titleCache = map;
+            setTitles(map);
+          })
+          .catch(() => undefined);
+      });
+      return () => job.cancel();
+    }, []),
+  );
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const max = data.max_hearts ?? 5;

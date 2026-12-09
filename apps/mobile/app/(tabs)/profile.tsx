@@ -1,7 +1,8 @@
 import { Card, Chip } from "@/components/ui";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { sameData } from "@/lib/same";
 import { Pressable, Text, View } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
@@ -73,18 +74,22 @@ function ProfileInner() {
     const id = setTimeout(() => setStage(stage + 1), stage === 0 ? 30 : 90);
     return () => clearTimeout(id);
   }, [stage]);
-  useEffect(() => {
-    const job = afterDrop(() => {
-      refresh().catch(() => undefined);
-      api<Stats>("/me/stats")
-        .then((next) => {
-          statsCache = next;
-          setStats(next);
-        })
-        .catch(() => undefined);
-    });
-    return () => job.cancel();
-  }, [refresh]);
+  // The screen stays mounted: refresh on every visit, after the drop has settled, and only re-render on new data.
+  useFocusEffect(
+    useCallback(() => {
+      const job = afterDrop(() => {
+        refresh().catch(() => undefined);
+        api<Stats>("/me/stats")
+          .then((next) => {
+            if (sameData(statsCache, next)) return;
+            statsCache = next;
+            setStats(next);
+          })
+          .catch(() => undefined);
+      });
+      return () => job.cancel();
+    }, [refresh]),
+  );
   // The reminder follows the hour the learner usually finishes lessons.
   const usualHour = stats?.usual_hour;
   useEffect(() => {

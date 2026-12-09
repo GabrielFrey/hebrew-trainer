@@ -23,7 +23,7 @@ test("review dates are shown as local short dates", () => {
 });
 
 test("service and debug labels are gone from the screens", () => {
-  const screens = ["app/index.tsx", "app/review.tsx", "app/learn/[slug].tsx", "app/profile.tsx", "components/Shell.tsx"].map(src).join("\n");
+  const screens = ["app/index.tsx", "app/review.tsx", "app/learn/[slug].tsx", "app/(tabs)/profile.tsx", "components/Shell.tsx"].map(src).join("\n");
   for (const key of ["review.srsHint", "onboarding.reviewFlag", "onboarding.demoNote", "lesson.speechUnavailable", "lesson.needsReview"]) {
     assert.ok(!screens.includes(`"${key}"`), key);
   }

@@ -1,3 +1,4 @@
+import { goTab } from "@/lib/tab-switch";
 import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -25,7 +26,7 @@ export default function Plus() {
   if (!paywallOn()) return <Redirect href="/learn" />;
 
   const active = isActive(state);
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+  const close = () => (router.canGoBack() ? router.back() : goTab("/learn"));
   const benefits = ["plus.benefitStages", "plus.benefitSections", "plus.benefitOffline", "plus.benefitFree"] as const;
 
   async function buy(id: string) {

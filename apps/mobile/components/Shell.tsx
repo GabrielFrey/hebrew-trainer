@@ -16,7 +16,7 @@ import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
 import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, dropLabelSlotFraction, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
-import { markTabTap, markTabVisible } from "@/lib/tab-switch";
+import { goTab, markTabTap, markTabVisible, TAB_SCREENS } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
 
 /** Five destinations; Review lives inside Practice (and is reached from the path). */
@@ -109,6 +109,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
   const tabHidden = useRef(false);
+  const fingerScrolling = useRef(false);
   const frozen = useRef<ReactElement | null>(null);
   const [footer, setFooterState] = useState<ReactNode | null>(null);
   const setFooter = useCallback<FooterSetter>((node) => setFooterState((prev) => (prev === node ? prev : node)), []);
@@ -124,7 +125,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
   }, [path, screenFocused]);
 
   useEffect(() => {
-    if (screenFocused && routeKey && (ownRoute === routeKey || (routeKey === "learn" && ownRoute === "index"))) markTabVisible(routeKey);
+    if (screenFocused && routeKey && ownRoute === routeKey) markTabVisible(routeKey);
   }, [screenFocused, routeKey, ownRoute]);
 
   useEffect(() => {
@@ -147,9 +148,9 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
     return tree;
   };
   const current = activeTab(path);
-  // Tab to tab replaces the screen, so the stack holds one tab screen and never piles up copies.
-  // (dangerouslySingular kept one copy too, but reordering native screens left touches dead.)
-  const go = (href: string) => (routeKey ? router.replace(href as never) : router.navigate(href as never));
+  // Inside the tabs navigator a switch jumps to the kept screen. From a stack screen over the tabs
+  // (review, privacy, Biti) it pops back to the one tabs navigator instead of stacking a second.
+  const go = (href: string) => (TAB_SCREENS.has(ownRoute) ? router.navigate(href as never) : goTab(href));
   /**
    * The route changes in this turn. The pill glides on the UI thread and survives the remount
    * on the shared edges. A drag owns the press, so the tab under the finger's start does not also fire.
@@ -158,7 +159,6 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
     if (tabPressSuppressed()) return;
     const tab = TABS[i];
     if (tab && routeRef.current !== i) {
-      markTabTap(tab.href);
       selectRef.current(i);
     }
   };
@@ -179,12 +179,23 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
     Animated.spring(tabShift, { toValue, useNativeDriver: true, speed: 18, bounciness: 4 }).start();
   };
 
+  const fingerScroll = {
+    onScrollBeginDrag: () => {
+      fingerScrolling.current = true;
+    },
+    // Only while the finger is down: iOS reports an animated scrollTo as momentum too.
+    onScrollEndDrag: () => {
+      fingerScrolling.current = false;
+    },
+  };
   const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
     if (focused || wide || rail) return;
     const y = event.nativeEvent.contentOffset.y;
     const dy = y - scrollY.current;
     scrollY.current = y;
     if (y < 12) setTabHidden(false);
+    // Only the finger hides the bar. A programmatic scroll (Learn centring the current lesson) leaves it up.
+    else if (!fingerScrolling.current) return;
     else if (dy > 12) setTabHidden(true);
     else if (dy < -12) setTabHidden(false);
   };
@@ -206,6 +217,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
           onScroll={onScroll}
+          {...fingerScroll}
           initialNumToRender={6}
           maxToRenderPerBatch={4}
           updateCellsBatchingPeriod={30}
@@ -219,6 +231,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
           onScroll={onScroll}
+          {...fingerScroll}
         >
           {children}
         </ScrollView>
@@ -314,7 +327,10 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
       ))}
       onCommit={(next) => {
         const tab = TABS[next];
-        if (tab) go(tab.href);
+        if (!tab) return;
+        // Taps and drag releases both land here, so the meter counts every switch.
+        if (routeRef.current !== next) markTabTap(tab.href);
+        go(tab.href);
       }}
     >
       {TABS.map((tab, i) => (

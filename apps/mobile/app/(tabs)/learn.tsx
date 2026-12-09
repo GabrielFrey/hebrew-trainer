@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { afterDrop } from "@/lib/tab-switch";
+import { sameData } from "@/lib/same";
 import { DailyGoal } from "@/components/DailyGoal";
 import { PrimaryButton } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
@@ -56,13 +57,17 @@ function LearnInner() {
         api<PathResponse>("/curriculum/path")
           .then((d) => {
             if (!live) return;
+            // Unchanged path: keep the screen as it is (a re-render of the path costs ~200 ms on a long course).
+            const unchanged = sameData(pathCache, d);
             pathCache = d;
-            setDaily(d.daily || null);
-            setStreak(d.streak || 0);
-            setHint(d.hint || null);
-            setStages(d.stages || []);
-            setNodes(d.nodes);
-            setCurrentSlug(d.current_slug || null);
+            if (!unchanged) {
+              setDaily(d.daily || null);
+              setStreak(d.streak || 0);
+              setHint(d.hint || null);
+              setStages(d.stages || []);
+              setNodes(d.nodes);
+              setCurrentSlug(d.current_slug || null);
+            }
             const now = new Date();
             const prefs = getPrefs();
             const dailyMinute =

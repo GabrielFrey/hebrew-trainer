@@ -1,4 +1,16 @@
+import { router } from "expo-router";
 import { openSwitchWindow, setSwitchMs } from "./fps-store";
+
+/** Route names of the five screens in the (tabs) navigator. */
+export const TAB_SCREENS = new Set(["learn", "practice", "alphabet", "verbs", "profile"]);
+
+/**
+ * From a stack screen (lesson, review, level, Plus) back to a tab: pops to the tabs navigator under it
+ * and shows that tab. A plain replace would put a second tabs navigator, with five more screens, on the stack.
+ */
+export function goTab(href: string): void {
+  router.dismissTo(href as never);
+}
 
 let tapAt = 0;
 

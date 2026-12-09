@@ -1,3 +1,4 @@
+import { goTab } from "@/lib/tab-switch";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -32,8 +33,8 @@ function LevelInner() {
     api("/level", { method: "POST", body: JSON.stringify({ level }) })
       .then(async () => {
         await refresh().catch(() => undefined);
-        if (params.next === "profile") router.replace("/profile");
-        else router.replace("/learn");
+        if (params.next === "profile") goTab("/profile");
+        else goTab("/learn");
       })
       .catch((err) => setError(userFacingError(err, lang)))
       .finally(() => setBusy(null));

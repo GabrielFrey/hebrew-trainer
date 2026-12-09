@@ -42,7 +42,8 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   );
 }
 
-const TAB_ROUTES = new Set(["learn", "practice", "review", "alphabet", "verbs", "profile"]);
+// Stack screens a tab bar leads to directly. The five tabs themselves live in the (tabs) navigator.
+const TAB_ROUTES = new Set(["(tabs)", "review"]);
 const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile"] as const;
 
 function StackNav() {

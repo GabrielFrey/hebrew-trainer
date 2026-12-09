@@ -3,7 +3,7 @@ import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, cloneElement, isValidElement, type ComponentRef, type ReactNode, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, State } from "react-native-gesture-handler";
 import Animated, {
   makeMutable,
   type SharedValue,
@@ -373,7 +373,9 @@ export function TabDrop({
     .activeOffsetY(vertical ? [-10, 10] : [-400, 400])
     .failOffsetY(vertical ? [-400, 400] : [-24, 24])
     .failOffsetX(vertical ? [-24, 24] : [-400, 400])
-    .enabled(!reduceMotion && index >= 0 && focused)
+    // Not gated on focus: a kept-alive tab learns it is focused one render late, and a drag started in that gap was lost.
+    // Screens that are not on top are detached or underneath, so they never get the touch.
+    .enabled(!reduceMotion && index >= 0)
     .onTouchesDown(() => {
       if (reduceMotion) return;
       press.value = withTiming(1, { duration: 90 });
@@ -389,7 +391,8 @@ export function TabDrop({
       if (moved.value !== 1) lift.value = withSpring(1, DROP_LIFT_SPRING);
     })
     .onBegin(() => {
-      origin.value = (edgeMin.value + edgeMax.value) / 2;
+      // A drag that starts while the pill still glides counts from the tab it is gliding to, not from mid-flight.
+      origin.value = phase.value === 2 ? targetCenter.value : (edgeMin.value + edgeMax.value) / 2;
       moved.value = 0;
       lastTravel.value = 0;
       span.value = Math.max(restW.value, edgeMax.value - edgeMin.value);
@@ -458,13 +461,20 @@ export function TabDrop({
       const spent = performance.now() - started;
       if (spent > work.value) work.value = spent;
     })
-    .onFinalize(() => {
+    .onFinalize((e) => {
       press.value = withTiming(0, { duration: 180 });
       if (reduceMotion || moved.value !== 1) return;
       const list = centers.value;
       if (list.length < count) return;
       for (let i = 0; i < count; i++) {
         if (typeof list[i] !== "number") return;
+      }
+      // A cancelled drag (its screen left mid-gesture) must not switch the page from half a path: put the pill back.
+      if (e.state !== State.END) {
+        runOnJS(releaseTabPress)();
+        phase.value = 0;
+        glideTo(follow.value >= 0 ? follow.value : index, 0);
+        return;
       }
       // Snap to where the pill actually is. The page changes here, not during the drag.
       const mid = (edgeMin.value + edgeMax.value) / 2;
