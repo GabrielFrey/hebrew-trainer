@@ -163,8 +163,12 @@ export function AnimatedBiti({
           }}
         />
       ) : null}
-      <Animated.View style={[{ width: size, height: size }, shadowStyle, animated]}>
-        <BitiMascot mood={mood} size={size} lang={lang} />
+      {/* The shadow follows the mascot's outline, which iOS can only render from pixels. Rasterised once on a static
+          inner layer, the bob and squash animate a bitmap instead of re-rendering the shadow off-screen every frame. */}
+      <Animated.View style={[{ width: size, height: size }, animated]}>
+        <View shouldRasterizeIOS={Platform.OS === "ios"} style={[{ width: size, height: size }, shadowStyle]}>
+          <BitiMascot mood={mood} size={size} lang={lang} />
+        </View>
       </Animated.View>
       {sparks ? (
         <>

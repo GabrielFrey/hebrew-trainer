@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { makeMutable } from "react-native-reanimated";
 
 /** Hidden performance meter: switched on by tapping the version line in Profile three times. */
 export type FpsReading = { ui: number; js: number; worstMs: number; jsWorstMs: number; hitches: number; switchMs: number };
@@ -15,6 +16,7 @@ const subscribe = (l: () => void) => {
 export function toggleFpsMeter(): boolean {
   visible = !visible;
   reading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0, switchMs: 0 };
+  perTab = {};
   emit();
   return visible;
 }
@@ -76,4 +78,45 @@ export function useSimpleDrop(): number {
     () => simpleLevel,
     () => 3,
   );
+}
+
+/**
+ * Per-tab switch cost. A tap opens an 800 ms window; the UI-thread and JS-thread frames inside it are charged to
+ * the destination tab. The meter shows the worst frame and the slow frames per tab, so the heavy tab is named.
+ */
+export type TabCost = { n: number; ui: number; js: number; slow: number };
+export const SWITCH_WINDOW_MS = 800;
+/** 1 while a switch window is open; read by the UI-thread frame callback. */
+export const switchOpen = makeMutable(0);
+let perTab: Record<string, TabCost> = {};
+let switchTab = "";
+let switchStart = 0;
+let switchJsWorst = 0;
+
+export function openSwitchWindow(tab: string): void {
+  if (!visible) return;
+  switchTab = tab;
+  switchStart = globalThis.performance?.now?.() ?? Date.now();
+  switchJsWorst = 0;
+  switchOpen.value = 1;
+}
+
+/** JS-thread frame inside an open window. */
+export function noteJsFrame(now: number, dt: number): void {
+  if (switchStart && now - switchStart <= SWITCH_WINDOW_MS && dt > switchJsWorst) switchJsWorst = dt;
+}
+
+/** Called from the UI thread when the window closes. */
+export function closeSwitchWindow(uiWorst: number, slow: number): void {
+  if (!switchTab) return;
+  const prev = perTab[switchTab] ?? { n: 0, ui: 0, js: 0, slow: 0 };
+  perTab = { ...perTab, [switchTab]: { n: prev.n + 1, ui: Math.max(prev.ui, Math.round(uiWorst)), js: Math.max(prev.js, Math.round(switchJsWorst)), slow: prev.slow + slow } };
+  if (__DEV__) console.log(`[switch-cost] ${switchTab} ui=${Math.round(uiWorst)} js=${Math.round(switchJsWorst)} slow=${slow}`);
+  switchTab = "";
+  switchStart = 0;
+  emit();
+}
+
+export function useTabCosts(): Record<string, TabCost> {
+  return useSyncExternalStore(subscribe, () => perTab, () => perTab);
 }

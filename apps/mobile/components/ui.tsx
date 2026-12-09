@@ -3,7 +3,7 @@
  * Colours come from the Biti palette (mint = olive, periwinkle = indigo) plus the glass tokens.
  */
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
+import { Gradient as LinearGradient } from "@/lib/gradient";
 import { useEffect, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
@@ -194,6 +194,7 @@ export function Chip({
           overflow: "hidden",
         },
         flex != null ? { flex } : null,
+        on ? { backgroundColor: g.chipFace[1] } : null,
         on && Platform.OS !== "android" ? { shadowColor: g.chipGlow, shadowOpacity: 1, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } } : null,
       ]}
     >
@@ -251,7 +252,7 @@ export function GlassProgress({ pct, height = 8, testID, fill }: { pct: number; 
       {fill ?? (
         <View
           style={[
-            { width: `${clamped}%`, height: "100%", borderRadius: radius, overflow: "hidden" },
+            { width: `${clamped}%`, height: "100%", borderRadius: radius, overflow: "hidden", backgroundColor: g.barFace[1] },
             Platform.OS !== "android" ? { shadowColor: g.mintGlow, shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null,
           ]}
         >

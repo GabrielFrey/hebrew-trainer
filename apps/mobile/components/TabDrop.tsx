@@ -16,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
 import { flag } from "@/lib/flags";
-import { LinearGradient } from "expo-linear-gradient";
+import { Gradient as LinearGradient } from "@/lib/gradient";
 import { initSimpleDrop, useSimpleDrop } from "@/lib/fps-store";
 import { glassBackend } from "@/lib/glass";
 import {

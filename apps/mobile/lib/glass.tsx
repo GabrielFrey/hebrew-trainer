@@ -1,5 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
-import { LinearGradient } from "expo-linear-gradient";
+import { Gradient as LinearGradient } from "./gradient";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useA11y } from "./a11y";
@@ -63,12 +63,13 @@ export function GlassSurface({
     return (
       <View
         testID={testID}
-        // The soft shadow and three gradients are drawn once and then moved as a bitmap while scrolling.
-        // Without this, every visible card redrew its blurred shadow off-screen each frame (17-20 fps on a Pro Max).
-        shouldRasterizeIOS
+        // An opaque page-coloured base lets iOS build the shadow from the rounded rect (a shadow path) instead of
+        // rendering it off-screen from the pixels each frame. The gradients are GPU layers, so nothing is rasterised:
+        // rasterising every card made each tab mount paint a bitmap per card, which was the switch jank.
         style={[
           {
             borderRadius: radius,
+            backgroundColor: palette.sand,
             shadowColor: "#000",
             shadowOpacity: dark ? 0.5 : 0.16,
             shadowRadius: dark ? 18 : 16,

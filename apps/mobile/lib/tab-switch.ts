@@ -1,10 +1,11 @@
-import { setSwitchMs } from "./fps-store";
+import { openSwitchWindow, setSwitchMs } from "./fps-store";
 
 let tapAt = 0;
 
 /** Call from the tab press, before navigation. One log per tap, never per frame. */
 export function markTabTap(href: string): void {
   tapAt = globalThis.performance?.now?.() ?? Date.now();
+  openSwitchWindow(href.replace(/^\//, "") || "learn");
   if (__DEV__) console.log(`[tab-switch] tap ${href}`);
 }
 
