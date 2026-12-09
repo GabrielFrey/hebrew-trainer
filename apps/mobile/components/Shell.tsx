@@ -147,7 +147,9 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
     return tree;
   };
   const current = activeTab(path);
-  const go = (href: string) => router.navigate(href as never);
+  // Tab to tab replaces the screen, so the stack holds one tab screen and never piles up copies.
+  // (dangerouslySingular kept one copy too, but reordering native screens left touches dead.)
+  const go = (href: string) => (routeKey ? router.replace(href as never) : router.navigate(href as never));
   /**
    * The route changes in this turn. The pill glides on the UI thread and survives the remount
    * on the shared edges. A drag owns the press, so the tab under the finger's start does not also fire.
