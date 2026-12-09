@@ -64,7 +64,13 @@ function StackNav() {
         // motion instead of a hard cut. freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
         ...(TAB_ROUTES.has(route.name) ? { animation: "fade" as const, animationDuration: 200, freezeOnBlur: false } : {}),
       })}
-    />
+    >
+      {/* One screen per tab. Without this, router.navigate pushes a fresh copy on every tap: the stack grew by one
+          full tab screen per switch (5 -> 17 shells after 15 switches) and each switch got slower. */}
+      {[...TAB_ROUTES].map((name) => (
+        <Stack.Screen key={name} name={name} dangerouslySingular />
+      ))}
+    </Stack>
   );
 }
 

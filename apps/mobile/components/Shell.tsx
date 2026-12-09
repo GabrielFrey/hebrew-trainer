@@ -1,4 +1,4 @@
-import { useIsFocused, usePathname, useRouter } from "expo-router";
+import { useIsFocused, usePathname, useRoute, useRouter } from "expo-router";
 import { createContext, type ComponentRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, FlatList, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -88,6 +88,9 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const path = usePathname();
   const screenFocused = useIsFocused();
+  // The pathname is global: the screen being left still sees the new path for a moment while it is focused.
+  // Only the screen that owns the route reports the switch as done.
+  const ownRoute = useRoute().name;
   const raisedBar = useSimpleDrop() >= 3;
   const routeKey = activeTab(path);
   const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
@@ -121,8 +124,8 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
   }, [path, screenFocused]);
 
   useEffect(() => {
-    if (screenFocused && routeKey) markTabVisible(routeKey);
-  }, [screenFocused, routeKey]);
+    if (screenFocused && routeKey && (ownRoute === routeKey || (routeKey === "learn" && ownRoute === "index"))) markTabVisible(routeKey);
+  }, [screenFocused, routeKey, ownRoute]);
 
   useEffect(() => {
     if (ready && !user) router.replace("/");
