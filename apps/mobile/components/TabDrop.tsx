@@ -581,7 +581,7 @@ export function TabDrop({
                   publish();
                 }}
               >
-                <SlotFade slot={slot} centers={centers} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW}>
+                <SlotFade slot={slot} centers={centers} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} here={here} ready={ready}>
                   {child}
                 </SlotFade>
               </View>
@@ -605,9 +605,15 @@ export function TabDrop({
   );
 }
 
-/** Fades a tab out where the drop covers it, so only the loupe copy is drawn there and the label stays sharp. */
-function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
+/**
+ * Fades a tab out where the drop covers it, so only the loupe copy is drawn there and the label stays sharp.
+ * Only on the bar whose drop is drawn: every bar shares the edges, and a bar that hides its drop
+ * (a screen still fading in, or one not measured yet) would otherwise show an empty slot.
+ */
+function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, here, ready, children }: {
   slot: number;
+  here: SharedValue<number>;
+  ready: SharedValue<number>;
   centers: SharedValue<number[]>;
   edgeMin: SharedValue<number>;
   edgeMax: SharedValue<number>;
@@ -617,7 +623,7 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, children }: {
   const style = useAnimatedStyle(() => {
     const c = centers.value[slot];
     const half = slotW.value * 0.4;
-    if (c === undefined || half <= 0) return { opacity: 1 };
+    if (c === undefined || half <= 0 || here.value !== 1 || ready.value !== 1) return { opacity: 1 };
     const overlap = Math.min(edgeMax.value, c + half) - Math.max(edgeMin.value, c - half);
     const cover = Math.min(1, Math.max(0, overlap / (half * 2)));
     return { opacity: 1 - cover };
