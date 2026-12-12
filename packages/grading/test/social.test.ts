@@ -63,6 +63,8 @@ test("Apple links to the anonymous user, and signs in plainly otherwise", () => 
   assert.ok(!("link_identity" in (appleTokenRequest(config, "idtok", "raw", member).body as Record<string, unknown>)), "a registered user is not re-linked");
   assert.equal(appleAlreadyLinked(422, { error_code: "identity_already_exists" }), true);
   assert.equal(appleAlreadyLinked(400, { msg: "bad id token" }), false);
+  // The Apple ID's email already has a Biti account from an email code: sign in to it instead.
+  assert.equal(appleAlreadyLinked(400, { code: 400, error_code: "email_exists", msg: "A user with this email address has already been registered" }), true);
 });
 
 test("save errors map to the messages the form shows", () => {

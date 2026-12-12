@@ -121,11 +121,21 @@ export function appleTokenRequest(config: CloudConfig, idToken: string, rawNonce
   };
 }
 
-/** Apple is already the identity of another Biti user: sign in to that user instead of linking. */
+/**
+ * Linking Apple to this phone's guest user cannot work, but a plain Apple sign-in can: the Apple ID is
+ * already another Biti user's identity, or its email belongs to a Biti account made with an email code
+ * (Supabase then joins Apple to that account, since both emails are verified).
+ */
 export function appleAlreadyLinked(status: number, body: unknown): boolean {
   if (status < 400) return false;
   const text = JSON.stringify(body || "").toLowerCase();
-  return text.includes("identity_already_exists") || text.includes("already linked") || text.includes("identity is already");
+  return (
+    text.includes("identity_already_exists") ||
+    text.includes("already linked") ||
+    text.includes("identity is already") ||
+    text.includes("email_exists") ||
+    text.includes("already been registered")
+  );
 }
 
 export type SaveProblem = "taken" | "reserved" | "invalid" | "anonymous" | "failed";
