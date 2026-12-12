@@ -16,7 +16,8 @@
   "guest": {
     "title": "Create your Biti account",
     "body": "With an account you can add friends, compete in weekly leagues and keep your progress on a new phone. Everything you have learned stays.",
-    "emailHint": "Or use your email: we will send a 6-digit code."
+    "emailHint": "Or use your email: we will send a 6-digit code.",
+    "later": "Later"
   },
   "apple": {
     "failed": "Sign in with Apple did not work. Try again.",

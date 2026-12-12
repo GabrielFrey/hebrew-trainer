@@ -1,5 +1,3 @@
-import { social } from "./social.ts";
-
 export const fr = {
   brand: { name: "Biti", tagline: "Hébreu moderne — de la première lettre à la vie réelle." },
   nav: {
@@ -456,5 +454,74 @@ export const fr = {
     open: "Sources et licences",
     body: "Les entrées viennent du Wiktionnaire hébreu via Kaikki (CC BY-SA 3.0). Les phrases viennent de Tatoeba (CC BY 2.0 FR) et chacune garde son numéro et son auteur. L’ordre suit la liste Hermit Dave FrequencyWords (CC BY-SA 4.0). Le cours d’alphabet écrit à la main reste dans l’app. Noto Sans Hebrew est utilisé sous la licence SIL Open Font License. Un enregistrement n’est lu que si l’app contient un enregistrement humain dont la licence autorise un usage commercial.",
   },
-  social: social.fr,
+  social: {
+    entry: {
+      title: "Compte et amis",
+      guest: "Créez un compte pour ajouter des amis et participer aux ligues hebdomadaires. Vos progrès sont sauvegardés.",
+      noProfile: "Choisissez un pseudonyme pour terminer votre profil.",
+      member: "@{handle}",
+    },
+    account: {
+      title: "Compte",
+      back: "Retour",
+      off: "Les comptes ne sont pas disponibles dans cette version de l'application.",
+      offline: "Pas de connexion. Vérifiez votre internet et réessayez.",
+      retry: "Réessayer",
+      loading: "Chargement de votre compte…",
+    },
+    guest: {
+      title: "Créez votre compte Biti",
+      body: "Avec un compte, vous pouvez ajouter des amis, participer à des ligues hebdomadaires et conserver vos progrès sur un nouveau téléphone. Tout ce que vous avez appris reste enregistré.",
+      emailHint: "Ou utilisez votre email : nous vous enverrons un code à 6 chiffres.",
+      later: "Plus tard",
+    },
+    apple: {
+      failed: "La connexion avec Apple n'a pas fonctionné. Réessayez.",
+      linked: "Compte créé. Vos progrès sont sauvegardés.",
+      restored: "Connecté. Les progrès de ce téléphone ont été ajoutés à votre compte.",
+    },
+    signedIn: {
+      email: "Connecté avec {email}",
+      apple: "Connecté avec Apple",
+    },
+    profile: {
+      title: "Profil",
+      handle: "Pseudo",
+      handleHint: "3 à 20 caractères latins, chiffres ou _. Vos amis vous trouvent avec.",
+      handleShort: "Trop court : au moins 3 caractères.",
+      handleLong: "Trop long : au maximum 20 caractères.",
+      handleChars: "Seuls les caractères latins, chiffres et _ sont autorisés.",
+      handleTaken: "Ce pseudo est déjà pris.",
+      handleReserved: "Ce pseudo est réservé.",
+      handleFree: "Ce pseudo est disponible.",
+      name: "Nom",
+      namePlaceholder: "C'est comme vos amis vous verront",
+      avatar: "Image",
+      avatarOption: "Avatar {number} sur {total}",
+      course: "Langue des explications",
+      save: "Sauvegarder",
+      saved: "Sauvegardé.",
+      failed: "Impossible de sauvegarder. Vérifiez la connexion et réessayez.",
+      invalid: "Vérifiez les champs et réessayez.",
+      needAccount: "Terminez d'abord la création de votre compte.",
+    },
+    delete: {
+      button: "Supprimer le compte",
+      title: "Supprimer votre compte ?",
+      body: "Votre compte, votre surnom, vos amis et les progrès enregistrés en ligne seront définitivement supprimés. Les progrès sur ce téléphone seront effacés également. Cela ne peut pas être annulé.",
+      confirm: "Supprimer définitivement",
+      cancel: "Annuler",
+      failed: "Impossible de supprimer le compte. Vérifiez la connexion et réessayez.",
+      done: "Votre compte a été supprimé.",
+    },
+    email: {
+      subject: "Votre code Biti",
+      codeTitle: "Votre code de connexion",
+      codeBody: "Entrez ce code dans Biti pour vous connecter. Il est valide pendant une heure.",
+      linkTitle: "Confirmez votre email",
+      linkBody: "Entrez ce code dans Biti pour ajouter cet email à votre compte. Il est valide pendant une heure.",
+      ignore: "Si vous ne l'avez pas demandé, ignorez cet email.",
+      footer: "Biti · Hébreu moderne",
+    },
+  },
 } as const;

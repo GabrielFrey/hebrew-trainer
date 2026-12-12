@@ -1,5 +1,3 @@
-import { social } from "./social.ts";
-
 export const en = {
   brand: { name: "Biti", tagline: "Modern Hebrew, from the first letter to real life." },
   nav: {
@@ -456,5 +454,74 @@ export const en = {
     open: "Sources and licenses",
     body: "Word entries come from the Hebrew Wiktionary via Kaikki (CC BY-SA 3.0). Sentences come from Tatoeba (CC BY 2.0 FR), and each one keeps its sentence id and author. Word order follows the Hermit Dave FrequencyWords list (CC BY-SA 4.0). The hand-built alphabet course stays in the app. Noto Sans Hebrew is used under the SIL Open Font License. Recordings play only when a human recording with a commercial-use license is in the app.",
   },
-  social: social.en,
+  social: {
+    entry: {
+      title: "Account and friends",
+      guest: "Create an account to add friends and compete in weekly leagues. Your progress stays.",
+      noProfile: "Choose a nickname to finish your profile.",
+      member: "@{handle}",
+    },
+    account: {
+      title: "Account",
+      back: "Back",
+      off: "Accounts are not available in this version of the app.",
+      offline: "No connection. Check the internet and try again.",
+      retry: "Try again",
+      loading: "Loading your account…",
+    },
+    guest: {
+      title: "Create your Biti account",
+      body: "With an account you can add friends, compete in weekly leagues and keep your progress on a new phone. Everything you have learned stays.",
+      emailHint: "Or use your email: we will send a 6-digit code.",
+      later: "Later",
+    },
+    apple: {
+      failed: "Sign in with Apple did not work. Try again.",
+      linked: "Account created. Your progress is saved.",
+      restored: "Signed in. Progress from this phone was added to your account.",
+    },
+    signedIn: {
+      email: "Signed in with {email}",
+      apple: "Signed in with Apple",
+    },
+    profile: {
+      title: "Profile",
+      handle: "Nickname",
+      handleHint: "3 to 20 Latin letters, digits or _. Friends find you by it.",
+      handleShort: "Too short: at least 3 characters.",
+      handleLong: "Too long: at most 20 characters.",
+      handleChars: "Only Latin letters, digits and _.",
+      handleTaken: "This nickname is taken.",
+      handleReserved: "This nickname is reserved.",
+      handleFree: "This nickname is free.",
+      name: "Name",
+      namePlaceholder: "How friends will see you",
+      avatar: "Picture",
+      avatarOption: "Avatar {number} of {total}",
+      course: "Language of explanations",
+      save: "Save",
+      saved: "Saved.",
+      failed: "Could not save. Check the connection and try again.",
+      invalid: "Check the fields and try again.",
+      needAccount: "Finish creating your account first.",
+    },
+    delete: {
+      button: "Delete account",
+      title: "Delete your account?",
+      body: "Your account, nickname, friends and the progress saved online will be deleted for good. Progress on this phone will be erased too. This cannot be undone.",
+      confirm: "Delete for good",
+      cancel: "Cancel",
+      failed: "Could not delete the account. Check the connection and try again.",
+      done: "Your account has been deleted.",
+    },
+    email: {
+      subject: "Your Biti code",
+      codeTitle: "Your sign-in code",
+      codeBody: "Enter this code in Biti to sign in. It works for one hour.",
+      linkTitle: "Confirm your email",
+      linkBody: "Enter this code in Biti to add this email to your account. It works for one hour.",
+      ignore: "If you did not ask for this, ignore this email.",
+      footer: "Biti · Modern Hebrew",
+    },
+  },
 } as const;
