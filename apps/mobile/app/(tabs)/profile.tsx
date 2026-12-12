@@ -265,6 +265,14 @@ function ProfileInner() {
           </Card>
         </Pressable>
       ) : null}
+      {cloudSyncAvailable() && knownHandle() ? (
+        <Pressable testID="profile-league" accessibilityRole="button" onPress={() => router.push("/league")} style={{ minHeight: 56 }}>
+          <Card gap={8}>
+            <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>{t(lang, "social.leagueScreen.title")}</Text>
+            <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "social.leagueScreen.entry")}</Text>
+          </Card>
+        </Pressable>
+      ) : null}
       <BackupCard />
       <Card gap={12}>
         <Link href="/attribution" asChild>

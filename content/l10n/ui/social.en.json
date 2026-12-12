@@ -117,5 +117,63 @@
     "jade": "Jade",
     "topaz": "Topaz",
     "diamond": "Diamond"
+  },
+  "leagueScreen": {
+    "title": "League",
+    "entry": "A weekly group of up to 30 learners. Earn XP to move up.",
+    "name": "{league} league",
+    "endsIn": "The week ends in {days} {hours}",
+    "days": {
+      "one": "{count} day",
+      "few": "{count} days",
+      "many": "{count} days",
+      "other": "{count} days"
+    },
+    "hours": {
+      "one": "{count} hour",
+      "few": "{count} hours",
+      "many": "{count} hours",
+      "other": "{count} hours"
+    },
+    "xp": "This week: {week} XP · Today: {today} XP · All time: {total} XP",
+    "rule": "The top {up} move up, the last {down} move down. On equal XP, whoever got there first ranks higher.",
+    "join": "Earn XP this week to join a group of up to 30 learners. Everyone starts in Copper.",
+    "points": "{xp} XP",
+    "last": {
+      "up": "Last week you moved up to {league}!",
+      "down": "Last week you moved down to {league}.",
+      "stay": "Last week you stayed in {league}."
+    },
+    "lastRank": "Your place last week: {rank}",
+    "zone": {
+      "up": "moves up",
+      "down": "moves down"
+    }
+  },
+  "challenge": {
+    "title": "Challenges",
+    "send": "Challenge",
+    "pickTitle": "Challenge @{handle}",
+    "pickBody": "Whoever earns more XP wins. For how long?",
+    "days": {
+      "one": "{count} day",
+      "few": "{count} days",
+      "many": "{count} days",
+      "other": "{count} days"
+    },
+    "sent": "Challenge sent",
+    "waiting": "Waiting for @{handle} to accept · {days}",
+    "incoming": "@{handle} challenges you for {days}",
+    "score": "You: {mine} XP · @{handle}: {theirs} XP",
+    "endsIn": "Ends in {days} {hours}",
+    "won": "You beat @{handle}!",
+    "lost": "@{handle} won this time.",
+    "draw": "A draw with @{handle}.",
+    "declined": "@{handle} declined the challenge.",
+    "expired": "@{handle} did not answer in time.",
+    "notFriend": "You can only challenge friends.",
+    "exists": "You already have a challenge with this friend.",
+    "tooMany": "Too many open challenges. Finish some first.",
+    "empty": "No challenges yet. Challenge a friend from the list."
   }
 }

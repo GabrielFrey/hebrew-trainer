@@ -9,12 +9,16 @@ import { useAuth } from "@/lib/auth";
 import { answerFriend, askFriend, blockPerson, findFriend, listFriends, removeFriend, unblockPerson, type FriendResult } from "@/lib/friends";
 import { cleanHandle, friendInviteLink, looksLikeHandle, type FriendCard, type FriendList } from "@/lib/friends-api";
 import { t, tp, type UiLang } from "@/lib/i18n";
+import { answerChallenge, cancelChallenge, listChallenges, sendChallenge } from "@/lib/challenges";
+import { CHALLENGE_DAYS, type Challenge } from "@/lib/challenges-api";
+import { loadRating } from "@/lib/league";
+import { timeLeft } from "@/lib/league-api";
 import { leagueKey } from "@/lib/leagues";
 import { isOutfitId } from "@/lib/outfits";
 import { knownHandle, loadAccount } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
 
-type Load = { kind: "loading" } | { kind: "ready"; list: FriendList } | { kind: "problem"; key: string; toAccount?: boolean };
+type Load = { kind: "loading" } | { kind: "ready"; list: FriendList; rating: FriendCard[] } | { kind: "problem"; key: string; toAccount?: boolean };
 
 const PROBLEM_KEY: Record<string, string> = {
   need_account: "social.friends.needAccount",
@@ -43,14 +47,16 @@ export default function Friends() {
   const [found, setFound] = useState<FriendCard | null>(null);
   const [note, setNote] = useState<{ key: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [me, setMe] = useState<string | null>(knownHandle());
 
   const refresh = useCallback(async () => {
-    const result = await listFriends();
+    const [result, rating, duels] = await Promise.all([listFriends(), loadRating(), listChallenges()]);
+    if (duels.ok) setChallenges(duels.value);
     // Opened from an invite link the profile may not be loaded yet: fetch it for the own nickname.
     if (result.ok && !knownHandle()) await loadAccount();
     setMe(knownHandle());
-    if (result.ok) setLoad({ kind: "ready", list: result.value });
+    if (result.ok) setLoad({ kind: "ready", list: result.value, rating: rating.ok ? rating.value : [] });
     else setLoad({ kind: "problem", key: problemKey(result), toAccount: result.problem === "need_account" || result.problem === "need_profile" });
   }, []);
 
@@ -99,10 +105,27 @@ export default function Friends() {
 
   function openActions(card: FriendCard) {
     Alert.alert(t(lang, "social.friends.actions", { handle: card.handle }), undefined, [
+      { text: t(lang, "social.challenge.send"), onPress: () => pickDays(card.handle) },
       { text: t(lang, "social.friends.remove"), onPress: () => void plain(() => removeFriend(card.handle)) },
       { text: t(lang, "social.friends.block"), style: "destructive", onPress: () => confirmBlock(card.handle) },
       { text: t(lang, "social.friends.close"), style: "cancel" },
     ]);
+  }
+
+  function pickDays(handle: string) {
+    Alert.alert(t(lang, "social.challenge.pickTitle", { handle }), t(lang, "social.challenge.pickBody"), [
+      ...CHALLENGE_DAYS.map((days) => ({ text: tp(lang, "social.challenge.days", days), onPress: () => void duel(() => sendChallenge(handle, days), "social.challenge.sent") })),
+      { text: t(lang, "social.friends.close"), style: "cancel" as const },
+    ]);
+  }
+
+  async function duel(run: () => Promise<{ ok: true; value: unknown } | { ok: false; key: string }>, okKey?: string) {
+    if (busy) return;
+    setBusy(true);
+    const result = await run();
+    setBusy(false);
+    setNote(result.ok ? (okKey ? { key: okKey } : null) : { key: result.key, bad: true });
+    await refresh();
   }
 
   function confirmBlock(handle: string) {
@@ -121,10 +144,12 @@ export default function Friends() {
   const list = load.kind === "ready" ? load.list : null;
   const incoming = list?.people.filter((p) => p.state === "incoming") ?? [];
   const friends = list?.people.filter((p) => p.state === "friend") ?? [];
+  // This week's rating: me and friends by weekly XP; falls back to the plain list if the rating failed.
+  const rating = load.kind === "ready" && load.rating.length ? load.rating : friends;
   const outgoing = list?.people.filter((p) => p.state === "outgoing") ?? [];
 
   const actionsFor = (card: FriendCard) =>
-    card.state === "incoming" ? (
+    card.state === "me" ? null : card.state === "incoming" ? (
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Chip testID={`friend-accept-${card.handle}`} label={t(lang, "social.friends.accept")} on onPress={() => void act(() => answerFriend(card.handle, true))} />
         <Chip testID={`friend-decline-${card.handle}`} label={t(lang, "social.friends.decline")} onPress={() => void act(() => answerFriend(card.handle, false))} />
@@ -190,6 +215,20 @@ export default function Friends() {
             ) : null}
           </Card>
 
+          {challenges.length ? (
+            <Section title={t(lang, "social.challenge.title")}>
+              {challenges.map((c) => (
+                <ChallengeRow
+                  key={c.id}
+                  c={c}
+                  lang={lang}
+                  onAnswer={(accept) => void duel(() => answerChallenge(c.id, accept))}
+                  onCancel={() => void duel(() => cancelChallenge(c.id))}
+                />
+              ))}
+            </Section>
+          ) : null}
+
           {incoming.length ? (
             <Section title={t(lang, "social.friends.requests")}>
               {incoming.map((c) => <Person key={c.handle} card={c} lang={lang} action={actionsFor(c)} />)}
@@ -197,7 +236,11 @@ export default function Friends() {
           ) : null}
 
           <Section title={t(lang, "social.friends.list")}>
-            {friends.length ? friends.map((c) => <Person key={c.handle} card={c} lang={lang} action={actionsFor(c)} />) : <Text style={body}>{t(lang, "social.friends.empty")}</Text>}
+            {friends.length ? (
+              rating.map((c, i) => <Person key={c.handle} card={c} lang={lang} rank={i + 1} action={actionsFor(c)} />)
+            ) : (
+              <Text style={body}>{t(lang, "social.friends.empty")}</Text>
+            )}
           </Section>
 
           {outgoing.length ? (
@@ -239,23 +282,64 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** One learner: only the public card (nickname, name, avatar, league, streak). */
-function Person({ card, lang, action }: { card: FriendCard; lang: UiLang; action: React.ReactNode }) {
+function Person({ card, lang, action, rank }: { card: FriendCard; lang: UiLang; action: React.ReactNode; rank?: number }) {
   const palette = usePalette();
   return (
     <View testID={`friend-${card.handle}`} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      {rank ? <Text style={{ width: 24, textAlign: "center", color: palette.inkSoft, fontSize: 16, fontWeight: "800" }}>{rank}</Text> : null}
       <BitiMascot size={44} lang={lang} outfit={isOutfitId(card.avatar) ? card.avatar : null} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "700" }} numberOfLines={1}>
+        <Text style={{ color: palette.ink, fontSize: 16, fontWeight: card.state === "me" ? "800" : "700" }} numberOfLines={1}>
           {card.display_name || `@${card.handle}`}
         </Text>
         <Text style={{ color: palette.inkSoft, fontSize: 13 }} numberOfLines={1}>
           @{card.handle}
         </Text>
-        <Text style={{ color: palette.inkSoft, fontSize: 13 }} numberOfLines={1} accessibilityLabel={`${t(lang, leagueKey(card.league_tier))}, ${tp(lang, "social.friends.streak", card.streak)}`}>
+        <Text style={{ color: palette.inkSoft, fontSize: 13 }} numberOfLines={1} accessibilityLabel={`${t(lang, leagueKey(card.league_tier))}, ${tp(lang, "social.friends.streak", card.streak)}${card.weekly_xp !== null ? ", " + t(lang, "social.leagueScreen.points", { xp: card.weekly_xp }) : ""}`}>
           {t(lang, leagueKey(card.league_tier))} · 🔥 {card.streak}
+          {card.weekly_xp !== null ? ` · ${t(lang, "social.leagueScreen.points", { xp: card.weekly_xp })}` : ""}
         </Text>
       </View>
       {action}
+    </View>
+  );
+}
+
+/** One challenge: who, how long, live score or result, and the buttons that apply. */
+function ChallengeRow({ c, lang, onAnswer, onCancel }: { c: Challenge; lang: UiLang; onAnswer: (accept: boolean) => void; onCancel: () => void }) {
+  const palette = usePalette();
+  const days = tp(lang, "social.challenge.days", c.days);
+  const vars = { handle: c.handle, days, mine: c.my_xp ?? 0, theirs: c.their_xp ?? 0 };
+  const left = c.ends_at ? timeLeft(c.ends_at) : null;
+  const line =
+    c.status === "pending"
+      ? t(lang, c.sent ? "social.challenge.waiting" : "social.challenge.incoming", vars)
+      : c.status === "finished"
+        ? t(lang, `social.challenge.${c.result || "draw"}`, vars)
+        : c.status === "active"
+          ? t(lang, "social.challenge.score", vars)
+          : t(lang, `social.challenge.${c.status}`, vars);
+  const color = c.result === "won" ? palette.olive : c.result === "lost" ? palette.pomegranate : palette.ink;
+  return (
+    <View testID={`challenge-${c.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <BitiMascot size={36} lang={lang} outfit={isOutfitId(c.avatar) ? c.avatar : null} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color, fontSize: 15, fontWeight: "600" }}>{line}</Text>
+        {c.status === "active" && left ? (
+          <Text style={{ color: palette.inkSoft, fontSize: 13 }}>
+            {t(lang, "social.challenge.endsIn", { days: tp(lang, "social.leagueScreen.days", left.days), hours: tp(lang, "social.leagueScreen.hours", left.hours) })}
+          </Text>
+        ) : null}
+        {c.status === "finished" ? <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "social.challenge.score", vars)}</Text> : null}
+      </View>
+      {c.status === "pending" && !c.sent ? (
+        <View style={{ gap: 6 }}>
+          <Chip testID={`challenge-accept-${c.id}`} label={t(lang, "social.friends.accept")} on onPress={() => onAnswer(true)} />
+          <Chip testID={`challenge-decline-${c.id}`} label={t(lang, "social.friends.decline")} onPress={() => onAnswer(false)} />
+        </View>
+      ) : c.status === "pending" ? (
+        <Chip testID={`challenge-cancel-${c.id}`} label={t(lang, "social.friends.cancel")} onPress={onCancel} />
+      ) : null}
     </View>
   );
 }

@@ -117,5 +117,63 @@
     "jade": "Jade",
     "topaz": "Topacio",
     "diamond": "Diamante"
+  },
+  "leagueScreen": {
+    "title": "Liga",
+    "entry": "Un grupo semanal de hasta 30 estudiantes. Gana XP para subir.",
+    "name": "Liga {league}",
+    "endsIn": "La semana termina en {days} {hours}",
+    "days": {
+      "one": "{count} día",
+      "few": "{count} días",
+      "many": "{count} días",
+      "other": "{count} días"
+    },
+    "hours": {
+      "one": "{count} hora",
+      "few": "{count} horas",
+      "many": "{count} horas",
+      "other": "{count} horas"
+    },
+    "xp": "Esta semana: {week} XP · Hoy: {today} XP · En total: {total} XP",
+    "rule": "Los {up} primeros suben y los {down} últimos bajan. Con el mismo XP, queda por delante quien llegó antes.",
+    "join": "Gana XP esta semana para unirte a un grupo de hasta 30 estudiantes. Todos empiezan en Cobre.",
+    "points": "{xp} XP",
+    "last": {
+      "up": "¡La semana pasada subiste a la liga {league}!",
+      "down": "La semana pasada bajaste a la liga {league}.",
+      "stay": "La semana pasada te quedaste en la liga {league}."
+    },
+    "lastRank": "Tu puesto la semana pasada: {rank}",
+    "zone": {
+      "up": "sube",
+      "down": "baja"
+    }
+  },
+  "challenge": {
+    "title": "Desafíos",
+    "send": "Desafiar",
+    "pickTitle": "Desafiar a @{handle}",
+    "pickBody": "Gana quien consiga más XP. ¿Por cuánto tiempo?",
+    "days": {
+      "one": "{count} día",
+      "few": "{count} días",
+      "many": "{count} días",
+      "other": "{count} días"
+    },
+    "sent": "Desafío enviado",
+    "waiting": "Esperando a que @{handle} acepte · {days}",
+    "incoming": "@{handle} te desafía por {days}",
+    "score": "Tú: {mine} XP · @{handle}: {theirs} XP",
+    "endsIn": "Termina en {days} {hours}",
+    "won": "¡Le ganaste a @{handle}!",
+    "lost": "Esta vez ganó @{handle}.",
+    "draw": "Empate con @{handle}.",
+    "declined": "@{handle} rechazó el desafío.",
+    "expired": "@{handle} no respondió a tiempo.",
+    "notFriend": "Solo puedes desafiar a tus amigos.",
+    "exists": "Ya tienes un desafío con este amigo.",
+    "tooMany": "Demasiados desafíos abiertos. Termina algunos primero.",
+    "empty": "Aún no hay desafíos. Desafía a un amigo de la lista."
   }
 }

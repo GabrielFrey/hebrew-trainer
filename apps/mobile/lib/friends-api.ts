@@ -6,7 +6,7 @@
 import type { CloudConfig, CloudSession, HttpCall } from "./cloud-api.ts";
 import { HANDLE_RULE, isAvatarId, type AvatarId } from "./social-api.ts";
 
-export type FriendState = "friend" | "incoming" | "outgoing" | "none";
+export type FriendState = "me" | "friend" | "incoming" | "outgoing" | "none";
 
 export type FriendCard = {
   handle: string;
@@ -24,7 +24,7 @@ export type FriendList = { people: FriendCard[]; blocked: BlockedPerson[] };
 
 export type FriendProblem = "need_account" | "need_profile" | "not_found" | "too_many" | "too_many_requests" | "failed";
 
-function rpc(config: CloudConfig, cloud: CloudSession, name: string, body: Record<string, unknown> = {}): HttpCall {
+export function rpc(config: CloudConfig, cloud: CloudSession, name: string, body: Record<string, unknown> = {}): HttpCall {
   return {
     url: `${config.url}/rest/v1/rpc/${name}`,
     method: "POST",
@@ -57,6 +57,8 @@ export const friendRemoveRequest = (c: CloudConfig, s: CloudSession, handle: str
 export const friendBlockRequest = (c: CloudConfig, s: CloudSession, handle: string) => rpc(c, s, "friend_block", { p_handle: cleanHandle(handle) });
 export const friendUnblockRequest = (c: CloudConfig, s: CloudSession, handle: string) => rpc(c, s, "friend_unblock", { p_handle: cleanHandle(handle) });
 export const friendListRequest = (c: CloudConfig, s: CloudSession) => rpc(c, s, "friend_list");
+/** Friends and me, by XP this week. */
+export const friendRatingRequest = (c: CloudConfig, s: CloudSession) => rpc(c, s, "friend_rating");
 
 /** The link a learner shares; it opens the Friends screen with this nickname filled in. */
 export function friendInviteLink(handle: string): string {
@@ -67,7 +69,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
-const STATES: FriendState[] = ["friend", "incoming", "outgoing", "none"];
+const STATES: FriendState[] = ["me", "friend", "incoming", "outgoing", "none"];
 
 export function parseFriendCard(value: unknown): FriendCard | null {
   const row = asRecord(value);
@@ -106,4 +108,8 @@ export function friendProblem(status: number, body: unknown): FriendProblem {
   if (text.includes("friends_too_many")) return "too_many";
   if (status === 401 || status === 403) return "need_account";
   return "failed";
+}
+
+export function parseFriendRating(value: unknown): FriendCard[] {
+  return Array.isArray(value) ? value.map(parseFriendCard).filter((c): c is FriendCard => c !== null) : [];
 }
