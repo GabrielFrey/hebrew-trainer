@@ -5,8 +5,25 @@
 import { addDays, today } from "./offline-content.ts";
 
 // ---------- Streak ----------
-/** `last_day`: last calendar day with a finished lesson or review; `freeze_week`: ISO week a freeze was used. */
-export type StreakState = { count: number; last_day: string | null; freeze_week?: string | null };
+/**
+ * `last_day`: last calendar day with a finished lesson or review; `freeze_week`: ISO week the free weekly freeze was used;
+ * `freezes`: freezes earned and kept (one per 7-day streak, at most MAX_FREEZES);
+ * `saved`: a streak that just broke and can be restored by finishing COMEBACK_LESSONS lessons on `day`.
+ */
+export type StreakState = {
+  count: number;
+  last_day: string | null;
+  freeze_week?: string | null;
+  freezes?: number;
+  saved?: { count: number; day: string; need: number } | null;
+};
+
+export const MAX_FREEZES = 2;
+/** Lessons on the day a streak breaks that bring it back. */
+export const COMEBACK_LESSONS = 2;
+const COMEBACK_MIN_STREAK = 3;
+/** A streak can be restored when the gap since the last practice is at most this many days. */
+const COMEBACK_MAX_GAP = 4;
 
 export function isoWeek(day: string): string {
   const [y, m, d] = day.split("-").map(Number);
@@ -18,26 +35,62 @@ export function isoWeek(day: string): string {
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
+export type StreakTouch = StreakState & {
+  /** A missed day was covered by a freeze. */
+  froze: boolean;
+  /** A broken streak was just brought back. */
+  restored: boolean;
+  /** This lesson earned a stored freeze. */
+  earned_freeze: boolean;
+  /** Lessons still needed today to restore a broken streak (0 when nothing is pending). */
+  comeback_need: number;
+};
+
+/** The persisted part of a touch result. */
+export function storedStreak(s: StreakState): StreakState {
+  return { count: s.count, last_day: s.last_day, freeze_week: s.freeze_week ?? null, freezes: s.freezes ?? 0, saved: s.saved ?? null };
+}
+
 /**
- * Practice happened on `day`. Same day: unchanged. Yesterday: +1. Exactly one missed day and no
- * freeze used this week: the streak survives (one automatic freeze per week) and grows. Otherwise it restarts at 1.
+ * Practice happened on `day`.
+ * - Same day: unchanged, except that a pending comeback counts this lesson and restores the old streak when done.
+ * - Yesterday: +1, and every 7th day earns a stored freeze (max 2).
+ * - One missed day: a stored freeze is used first, then the free weekly freeze; the streak survives and grows.
+ * - Longer gap: it restarts at 1, but a streak of 3+ broken within 4 days can be restored by finishing one more lesson today.
  */
-export function touchStreak(state: StreakState | undefined, day = today()): StreakState & { froze: boolean } {
+export function touchStreak(state: StreakState | undefined, day = today()): StreakTouch {
   const s: StreakState = state || { count: 0, last_day: null, freeze_week: null };
-  if (s.last_day === day) return { ...s, froze: false };
-  if (s.last_day && addDays(s.last_day, 1) === day) return { ...s, count: s.count + 1, last_day: day, froze: false };
-  const week = isoWeek(day);
-  if (s.last_day && addDays(s.last_day, 2) === day && s.freeze_week !== week && s.count > 0) {
-    return { count: s.count + 1, last_day: day, freeze_week: week, froze: true };
+  const freezes = s.freezes ?? 0;
+  const none = { froze: false, restored: false, earned_freeze: false, comeback_need: 0 };
+  if (s.last_day === day) {
+    const sv = s.saved;
+    if (sv && sv.day === day) {
+      const need = sv.need - 1;
+      if (need <= 0) return { ...s, count: sv.count + 1, saved: null, ...none, restored: true };
+      return { ...s, saved: { ...sv, need }, ...none, comeback_need: need };
+    }
+    return { ...s, ...none, comeback_need: 0 };
   }
-  return { count: 1, last_day: day, freeze_week: s.freeze_week ?? null, froze: false };
+  if (s.last_day && addDays(s.last_day, 1) === day) {
+    const count = s.count + 1;
+    const earned = count % 7 === 0 && freezes < MAX_FREEZES;
+    return { ...s, count, last_day: day, freezes: freezes + (earned ? 1 : 0), saved: null, ...none, earned_freeze: earned };
+  }
+  const week = isoWeek(day);
+  if (s.last_day && addDays(s.last_day, 2) === day && s.count > 0) {
+    if (freezes > 0) return { ...s, count: s.count + 1, last_day: day, freezes: freezes - 1, saved: null, ...none, froze: true };
+    if (s.freeze_week !== week) return { ...s, count: s.count + 1, last_day: day, freeze_week: week, saved: null, ...none, froze: true };
+  }
+  const canRestore = !!s.last_day && s.count >= COMEBACK_MIN_STREAK && addDays(s.last_day, COMEBACK_MAX_GAP + 1) >= day;
+  const saved = canRestore ? { count: s.count, day, need: COMEBACK_LESSONS - 1 } : null;
+  return { count: 1, last_day: day, freeze_week: s.freeze_week ?? null, freezes, saved, ...none, comeback_need: saved ? saved.need : 0 };
 }
 
 /** Streak to display today: still alive if practice was today, yesterday, or the day before with a freeze left. */
 export function currentStreak(state: StreakState | undefined, day = today()): number {
   if (!state || !state.last_day) return 0;
   if (state.last_day === day || addDays(state.last_day, 1) === day) return state.count;
-  if (addDays(state.last_day, 2) === day && state.freeze_week !== isoWeek(day)) return state.count;
+  if (addDays(state.last_day, 2) === day && ((state.freezes ?? 0) > 0 || state.freeze_week !== isoWeek(day))) return state.count;
   return 0;
 }
 

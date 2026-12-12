@@ -30,14 +30,15 @@ test("audio: lookup ignores niqqud and maqaf, packs earlier in the list win", ()
   assert.equal(findAudio(index, null), null);
 });
 
-test("audio: only licensed human recordings are accepted (no TTS path)", () => {
+test("audio: only licensed recordings or pre-rendered clips are accepted (no runtime TTS)", () => {
   assert.equal(validRef({ file: "a.m4a", source: "tts", speaker: "x", license: "y" }), false);
   assert.equal(validRef({ file: "a.m4a", source: "recorded", speaker: "", license: "y" }), false);
   assert.equal(validRef({ file: "../a.m4a", source: "recorded", speaker: "x", license: "y" }), false);
   assert.deepEqual(validatePack(pack), []);
   assert.ok(validatePack({ ...pack, base: "http://insecure" }).length > 0);
-  const bad = { ...pack, items: { x: { file: "x.mp3", source: "synth", speaker: "a", license: "b" } } } as unknown as AudioPack;
-  assert.ok(validatePack(bad).some((p) => p.includes("not a licensed human recording")));
+  assert.equal(validRef({ file: "a.m4a", source: "synth", speaker: "Carmit", license: "synthetic" }), true);
+  const bad = { ...pack, items: { x: { file: "x.mp3", source: "tts", speaker: "a", license: "b" } } } as unknown as AudioPack;
+  assert.ok(validatePack(bad).some((p) => p.includes("not a licensed recording")));
 });
 
 test("audio: offline download plan skips cached files and sums bytes", () => {
@@ -49,9 +50,15 @@ test("audio: offline download plan skips cached files and sums bytes", () => {
   assert.equal(downloadPlan({ ...pack, base: "bundled" }, new Set()).files.length, 0);
 });
 
-test("audio: 1.0 ships no recordings", () => {
+test("audio: the bundled word pack matches the files on disk and the bundle map", () => {
   const index = JSON.parse(readFileSync(join(root, "apps/mobile/content/audio/index.json"), "utf8")) as AudioIndex;
-  assert.deepEqual(index.packs, []);
+  assert.ok(index.packs.every((p) => p.base === "bundled" && validatePack(p).length === 0));
+  const refs = index.packs.flatMap((p) => Object.values(p.items));
+  assert.equal(refs.length, bundledRecordingCount());
+  for (const ref of refs.slice(0, 40)) {
+    const bytes = readFileSync(join(root, "apps/mobile/assets/audio/words", ref.file.replace(/^w\//, "")));
+    assert.equal(sha256Bytes(new Uint8Array(bytes)), ref.sha256);
+  }
 });
 
 test("entitlements: paywall off means nothing is gated", () => {
@@ -83,14 +90,13 @@ test("audio: a cached clip plays only when its sha256 matches", () => {
   assert.match(playback, /sha256Matches/);
 });
 
-test("audio: only a bundled clip with a sha256 may play, and none are bundled today", () => {
+test("audio: only a bundled clip with a sha256 may play", () => {
   const hash = "a".repeat(64);
   const bundled = { ...pack, base: "bundled" };
   assert.equal(isBundledRecording(bundled, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0", sha256: hash }), true);
   assert.equal(isBundledRecording(pack, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0", sha256: hash }), false);
   assert.equal(isBundledRecording(bundled, { file: "w/shalom.m4a", source: "recorded", speaker: "A", license: "CC BY 4.0" }), false);
   assert.equal(sha256Bytes(new TextEncoder().encode("abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-  assert.equal(bundledRecordingCount(), 0);
   const playback = readFileSync(join(root, "apps/mobile/lib/audio.ts"), "utf8");
   assert.equal(playback.includes("remoteUrl"), false);
   const pkg = JSON.parse(readFileSync(join(root, "apps/mobile/package.json"), "utf8")) as { dependencies?: Record<string, string> };

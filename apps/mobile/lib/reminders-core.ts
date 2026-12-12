@@ -38,3 +38,34 @@ export function streakAtRisk(opts: {
   const at = Math.min(1439, Math.max(0, Math.trunc(opts.nudgeAtMinutes)));
   return now >= at;
 }
+
+/** Lessons needed before the reminder follows the learner's own habit. */
+export const USUAL_HOUR_MIN_SAMPLES = 5;
+export const DEFAULT_REMINDER_HOUR = 19;
+
+/** Count one finished lesson in the hour-of-day histogram (24 slots). */
+export function recordStudyHour(hist: number[] | undefined, hour: number): number[] {
+  const out = Array.from({ length: 24 }, (_, i) => (hist && Number.isFinite(hist[i]) ? Math.max(0, Math.trunc(hist[i])) : 0));
+  if (Number.isInteger(hour) && hour >= 0 && hour <= 23) out[hour] += 1;
+  return out;
+}
+
+/**
+ * The hour the learner most often finishes lessons, or `fallback` until there are enough samples.
+ * Ties go to the later hour, so an evening habit wins over a one-off morning lesson.
+ */
+export function usualStudyHour(hist: number[] | undefined, fallback = DEFAULT_REMINDER_HOUR): number {
+  if (!hist) return fallback;
+  const total = hist.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+  if (total < USUAL_HOUR_MIN_SAMPLES) return fallback;
+  let best = fallback;
+  let top = -1;
+  for (let h = 0; h < 24; h++) {
+    const n = hist[h] || 0;
+    if (n >= top && n > 0) {
+      top = n;
+      best = h;
+    }
+  }
+  return best;
+}

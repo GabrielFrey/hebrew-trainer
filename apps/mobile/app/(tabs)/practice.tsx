@@ -1,7 +1,9 @@
 import { Card, Chip, PrimaryButton } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { sameData } from "@/lib/same";
+import { afterDrop } from "@/lib/tab-switch";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathStage } from "@/lib/api";
@@ -18,6 +20,9 @@ type PracticeData = {
   next_heart_ms?: number | null;
   weak_patterns?: Array<{ pattern: string; count: number }>;
 };
+
+let practiceCache: PracticeData | null = null;
+let titleCache: Record<string, Record<string, string>> = {};
 
 export default function Practice() {
   return (
@@ -37,27 +42,50 @@ export function formatWait(ms: number, lang: UiLang): string {
 function PracticeInner() {
   const { lang } = useAuth();
   const palette = usePalette();
-  const [data, setData] = useState<PracticeData | null>(null);
-  const [titles, setTitles] = useState<Record<string, Record<string, string>>>({});
+  const [data, setData] = useState<PracticeData | null>(practiceCache);
+  const [titles, setTitles] = useState<Record<string, Record<string, string>>>(titleCache);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
+  const [slow, setSlow] = useState(false);
+  const loadPractice = useCallback(() => {
     api<PracticeData>("/practice")
-      .then(setData)
-      .catch(() => setError("unavailable"));
-    api<{ stages: PathStage[] }>("/curriculum/path")
-      .then((path) => {
-        const map: Record<string, Record<string, string>> = {};
-        for (const stage of path.stages) {
-          for (const node of [...stage.nodes, stage.checkpoint]) {
-            if (node) map[node.slug] = node.title;
-          }
-        }
-        setTitles(map);
+      .then((next) => {
+        if (sameData(practiceCache, next)) return;
+        practiceCache = next;
+        setData(next);
       })
-      .catch(() => undefined);
+      .catch(() => setError("unavailable"));
   }, []);
+  // First visit: load at once instead of after the drop, and only say "loading" if it is really slow.
+  useEffect(() => {
+    if (practiceCache) return;
+    loadPractice();
+    const id = setTimeout(() => setSlow(true), 600);
+    return () => clearTimeout(id);
+  }, [loadPractice]);
+  // The screen stays mounted: refresh on every visit, after the drop has settled, and only re-render on new data.
+  useFocusEffect(
+    useCallback(() => {
+      const job = afterDrop(() => {
+        loadPractice();
+        api<{ stages: PathStage[] }>("/curriculum/path")
+          .then((path) => {
+            const map: Record<string, Record<string, string>> = {};
+            for (const stage of path.stages) {
+              for (const node of [...stage.nodes, stage.checkpoint]) {
+                if (node) map[node.slug] = node.title;
+              }
+            }
+            if (sameData(titleCache, map)) return;
+            titleCache = map;
+            setTitles(map);
+          })
+          .catch(() => undefined);
+      });
+      return () => job.cancel();
+    }, [loadPractice]),
+  );
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
+  if (!data) return slow ? <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text> : <View style={{ minHeight: 200 }} />;
   const max = data.max_hearts ?? 5;
   return (
     <View testID="practice" style={{ gap: 16 }}>

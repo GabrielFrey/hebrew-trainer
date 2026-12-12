@@ -1,11 +1,13 @@
 import { Card, Chip } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { sameData } from "@/lib/same";
 import { Pressable, Text, View } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
 import { CloudSyncCard } from "@/components/CloudSyncCard";
+import { BitiLinkCard, MemoryCard } from "@/components/MotivationCards";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { TabDrop } from "@/components/TabDrop";
@@ -14,12 +16,14 @@ import { api } from "@/lib/api";
 import { useA11y } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { flag } from "@/lib/flags";
+import { toggleFpsMeter } from "@/lib/fps-store";
 import { GlassSurface } from "@/lib/glass";
 import { paywallOn, useEntitlement } from "@/lib/entitlements";
 import { t } from "@/lib/i18n";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { applyReminder, remindersAvailable } from "@/lib/reminders";
+import { afterDrop } from "@/lib/tab-switch";
 import { usePalette } from "@/lib/theme";
 
 const COURSE_KEY: Record<string, string> = {
@@ -30,7 +34,9 @@ const COURSE_KEY: Record<string, string> = {
   "he-fr": "onboarding.courseHeFr",
 };
 
-type Stats = { lessons_done: number; words: number; xp: number; streak: number; badges: number };
+type Stats = { lessons_done: number; words: number; xp: number; streak: number; badges: number; freezes?: number; usual_hour?: number };
+
+let statsCache: Stats | null = null;
 
 export default function Profile() {
   return (
@@ -47,12 +53,50 @@ function ProfileInner() {
   const { user, signOut, refresh, lang, setLanguage } = useAuth();
   const { reduceMotion } = useA11y();
   const prefs = usePrefs();
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats | null>(statsCache);
   const [goal, setGoal] = useState<number | null>(null);
+  // Three quick taps on the version line switch the hidden FPS meter on or off (for build testing).
+  const versionTaps = useRef({ n: 0, at: 0 });
+  const onVersionTap = () => {
+    const now = Date.now();
+    const v = versionTaps.current;
+    v.n = now - v.at < 1200 ? v.n + 1 : 1;
+    v.at = now;
+    if (v.n >= 3) {
+      v.n = 0;
+      toggleFpsMeter();
+    }
+  };
+  // Same screen, mounted in three steps: the top paints first, the lower cards follow a frame or two later.
+  const [stage, setStage] = useState(0);
   useEffect(() => {
-    refresh().catch(() => undefined);
-    api<Stats>("/me/stats").then(setStats).catch(() => undefined);
-  }, [refresh]);
+    if (stage >= 2) return;
+    const id = setTimeout(() => setStage(stage + 1), stage === 0 ? 30 : 90);
+    return () => clearTimeout(id);
+  }, [stage]);
+  // The screen stays mounted: refresh on every visit, after the drop has settled, and only re-render on new data.
+  useFocusEffect(
+    useCallback(() => {
+      const job = afterDrop(() => {
+        refresh().catch(() => undefined);
+        api<Stats>("/me/stats")
+          .then((next) => {
+            if (sameData(statsCache, next)) return;
+            statsCache = next;
+            setStats(next);
+          })
+          .catch(() => undefined);
+      });
+      return () => job.cancel();
+    }, [refresh]),
+  );
+  // The reminder follows the hour the learner usually finishes lessons.
+  const usualHour = stats?.usual_hour;
+  useEffect(() => {
+    if (usualHour == null || prefs.reminderHour == null || usualHour === prefs.reminderHour || !remindersAvailable()) return;
+    void setPrefs({ reminderHour: usualHour, reminderMinute: 0 });
+    void applyReminder(usualHour, lang, 0);
+  }, [usualHour, prefs.reminderHour, lang]);
   if (!user) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
   const build = Constants.expoConfig?.ios?.buildNumber;
   const version = `${Constants.expoConfig?.version || "1.0.0"}${build ? ` (${build})` : ""}`;
@@ -96,6 +140,13 @@ function ProfileInner() {
           <Text style={{ fontSize: 14, color: palette.inkSoft }}>{label}</Text>
         </Card>
       ))}
+    </View>
+  );
+
+  const memory = (
+    <View style={{ gap: 16 }}>
+      <MemoryCard lang={lang} words={stats?.words ?? 0} freezes={stats?.freezes ?? 0} />
+      <BitiLinkCard lang={lang} />
     </View>
   );
 
@@ -179,8 +230,9 @@ function ProfileInner() {
             accessibilityState={{ checked: prefs.reminderHour != null }}
             onPress={() => {
               if (prefs.reminderHour == null) {
-                void setPrefs({ reminderAsked: true, reminderHour: 19, reminderMinute: 0 });
-                void applyReminder(19, lang, 0);
+                const hour = stats?.usual_hour ?? 19;
+                void setPrefs({ reminderAsked: true, reminderHour: hour, reminderMinute: 0 });
+                void applyReminder(hour, lang, 0);
               } else {
                 void setPrefs({ reminderAsked: true, reminderHour: null });
                 void applyReminder(null, lang);
@@ -189,9 +241,10 @@ function ProfileInner() {
             style={{ minHeight: 48, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
           >
             <Text style={{ color: palette.ink, fontSize: 16 }}>{t(lang, "reminders.setting")}</Text>
-            <Text style={{ color: palette.indigo, fontSize: 16 }}>{prefs.reminderHour == null ? t(lang, "reminders.off") : "19:00"}</Text>
+            <Text style={{ color: palette.indigo, fontSize: 16 }}>{prefs.reminderHour == null ? t(lang, "reminders.off") : `${String(prefs.reminderHour).padStart(2, "0")}:${String(prefs.reminderMinute).padStart(2, "0")}`}</Text>
           </Pressable>
         ) : null}
+        {flag("reminders") && remindersAvailable() && prefs.reminderHour != null ? <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "reminders.adaptiveNote")}</Text> : null}
       </Card>
       {paywallOn() ? (
         <Pressable testID="profile-plus" accessibilityRole="button" onPress={() => router.push("/plus")} style={{ minHeight: 56 }}>
@@ -215,7 +268,9 @@ function ProfileInner() {
           </Pressable>
         </Link>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.offline")}</Text>
-        <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
+        <Pressable testID="version-line" accessible={false} onPress={onVersionTap}>
+          <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
+        </Pressable>
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.signOutNote")}</Text>
         <Pressable
           testID="sign-out"
@@ -247,13 +302,17 @@ function ProfileInner() {
       </View>
       {wide ? (
         <View style={{ flexDirection: "row", gap: 20, alignItems: "flex-start" }}>
-          <View style={{ flex: 1 }}>{progress}</View>
-          <View style={{ flex: 1 }}>{settings}</View>
+          <View style={{ flex: 1, gap: 16 }}>
+            {progress}
+            {stage >= 1 ? memory : null}
+          </View>
+          <View style={{ flex: 1 }}>{stage >= 2 ? settings : null}</View>
         </View>
       ) : (
         <>
           {progress}
-          {settings}
+          {stage >= 1 ? memory : null}
+          {stage >= 2 ? settings : null}
         </>
       )}
     </View>

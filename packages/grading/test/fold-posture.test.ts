@@ -36,5 +36,5 @@ test("the shell keeps the phone tab bar and adds a rail for the open landscape s
   assert.match(shell, /axis=\{vertical \? "vertical" : "horizontal"\}/);
   assert.match(engine, /hinge-gap/);
   assert.match(readFileSync(join(root, "apps/mobile/components/LearningPath.tsx"), "utf8"), /path-hero/);
-  assert.match(readFileSync(join(root, "apps/mobile/app/learn/index.tsx"), "utf8"), /book-split/);
+  assert.match(readFileSync(join(root, "apps/mobile/app/(tabs)/learn.tsx"), "utf8"), /book-split/);
 });
