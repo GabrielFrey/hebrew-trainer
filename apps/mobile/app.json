@@ -33,7 +33,7 @@
         {
           "color": "#184A82",
           "defaultChannel": "biti-daily",
-          "enableRemoteNotifications": false,
+          "enableRemoteNotifications": true,
           "enableBackgroundRemoteNotifications": false
         }
       ],

@@ -183,5 +183,62 @@
     "ended": "האירוע הסתיים: {progress} מתוך {goal} XP",
     "progress": "{progress} מתוך {goal} XP · נשארו {days} {hours}",
     "badges": "התגים שלכם"
+  },
+  "push": {
+    "friend_request": {
+      "title": "בקשת חברות חדשה",
+      "body": "@{handle} רוצה להיות חבר שלכם ב-Biti."
+    },
+    "friend_accepted": {
+      "title": "חבר חדש",
+      "body": "@{handle} אישר את הבקשה שלכם."
+    },
+    "challenge_new": {
+      "title": "קיבלתם אתגר",
+      "body": "@{handle} מאתגר אתכם ל-{days}. מקבלים?"
+    },
+    "challenge_accepted": {
+      "title": "האתגר התחיל",
+      "body": "@{handle} קיבל את האתגר. מי יצבור יותר XP ב-{days}?"
+    },
+    "challenge_won": {
+      "title": "ניצחתם באתגר!",
+      "body": "עקפתם את @{handle}."
+    },
+    "challenge_lost": {
+      "title": "האתגר הסתיים",
+      "body": "הפעם @{handle} ניצח. עוד סיבוב?"
+    },
+    "challenge_draw": {
+      "title": "האתגר הסתיים",
+      "body": "תיקו עם @{handle}."
+    },
+    "league_up": {
+      "title": "עליתם ליגה!",
+      "body": "ברוכים הבאים לליגת {league}. המקום שלכם בשבוע שעבר: {rank}."
+    },
+    "league_down": {
+      "title": "שבוע חדש, הזדמנות חדשה",
+      "body": "השבוע אתם בליגת {league}."
+    },
+    "league_stay": {
+      "title": "שבוע ליגה חדש",
+      "body": "אתם נשארים בליגת {league}. המקום שלכם בשבוע שעבר: {rank}."
+    },
+    "badge": {
+      "title": "קיבלתם תג {badge}",
+      "body": "{event}: הגעתם ליעד!"
+    }
+  },
+  "notify": {
+    "title": "התראות",
+    "body": "Biti יכולה לעדכן אתכם על בקשות חברות, אתגרים, תוצאות הליגה ותגים.",
+    "enable": "הפעלת התראות",
+    "on": "ההתראות פועלות באייפון הזה.",
+    "denied": "ההתראות של Biti כבויות בהגדרות האייפון. הפעילו אותן ב: הגדרות ← Biti ← עדכונים.",
+    "friends": "בקשות חברות",
+    "challenges": "אתגרים",
+    "leagues": "תוצאות הליגה",
+    "events": "תגים ואירועים"
   }
 }

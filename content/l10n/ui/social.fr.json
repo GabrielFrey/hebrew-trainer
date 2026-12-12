@@ -183,5 +183,62 @@
     "ended": "Événement terminé : {progress} sur {goal} XP",
     "progress": "{progress} sur {goal} XP · encore {days} {hours}",
     "badges": "Vos badges"
+  },
+  "push": {
+    "friend_request": {
+      "title": "Nouvelle demande d’ami",
+      "body": "@{handle} veut être votre ami sur Biti."
+    },
+    "friend_accepted": {
+      "title": "Nouvel ami",
+      "body": "@{handle} a accepté votre demande."
+    },
+    "challenge_new": {
+      "title": "On vous lance un défi",
+      "body": "@{handle} vous défie pendant {days}. Vous acceptez ?"
+    },
+    "challenge_accepted": {
+      "title": "Le défi est lancé",
+      "body": "@{handle} a accepté. Qui gagnera le plus d’XP en {days} ?"
+    },
+    "challenge_won": {
+      "title": "Défi gagné !",
+      "body": "Vous avez battu @{handle}."
+    },
+    "challenge_lost": {
+      "title": "Défi terminé",
+      "body": "Cette fois, @{handle} a gagné. Une revanche ?"
+    },
+    "challenge_draw": {
+      "title": "Défi terminé",
+      "body": "Égalité avec @{handle}."
+    },
+    "league_up": {
+      "title": "Vous montez !",
+      "body": "Bienvenue en ligue {league}. Votre place la semaine dernière : {rank}."
+    },
+    "league_down": {
+      "title": "Nouvelle semaine, nouvelle chance",
+      "body": "Cette semaine, vous êtes en ligue {league}."
+    },
+    "league_stay": {
+      "title": "Nouvelle semaine de ligue",
+      "body": "Vous restez en ligue {league}. Votre place la semaine dernière : {rank}."
+    },
+    "badge": {
+      "title": "Badge obtenu {badge}",
+      "body": "{event} : objectif atteint !"
+    }
+  },
+  "notify": {
+    "title": "Notifications",
+    "body": "Biti peut vous prévenir des demandes d’amis, des défis, des résultats de la ligue et des badges.",
+    "enable": "Activer les notifications",
+    "on": "Les notifications sont activées sur cet iPhone.",
+    "denied": "Les notifications de Biti sont désactivées dans les réglages de l’iPhone. Activez-les dans Réglages → Biti → Notifications.",
+    "friends": "Demandes d’amis",
+    "challenges": "Défis",
+    "leagues": "Résultats de la ligue",
+    "events": "Badges et événements"
   }
 }

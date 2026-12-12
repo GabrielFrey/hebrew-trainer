@@ -1,0 +1,386 @@
+{
+  "en": {
+    "push": {
+      "friend_request": {
+        "title": "New friend request",
+        "body": "@{handle} wants to be friends in Biti."
+      },
+      "friend_accepted": {
+        "title": "New friend",
+        "body": "@{handle} accepted your request."
+      },
+      "challenge_new": {
+        "title": "You have been challenged",
+        "body": "@{handle} challenges you for {days}. Accept?"
+      },
+      "challenge_accepted": {
+        "title": "The challenge is on",
+        "body": "@{handle} accepted. Who earns more XP in {days}?"
+      },
+      "challenge_won": {
+        "title": "Challenge won!",
+        "body": "You beat @{handle}."
+      },
+      "challenge_lost": {
+        "title": "Challenge over",
+        "body": "@{handle} won this time. Ready for a rematch?"
+      },
+      "challenge_draw": {
+        "title": "Challenge over",
+        "body": "A draw with @{handle}."
+      },
+      "league_up": {
+        "title": "You moved up!",
+        "body": "Welcome to the {league} league. Your place last week: {rank}."
+      },
+      "league_down": {
+        "title": "A new week, a new chance",
+        "body": "This week you are in the {league} league."
+      },
+      "league_stay": {
+        "title": "A new league week",
+        "body": "You stay in the {league} league. Your place last week: {rank}."
+      },
+      "badge": {
+        "title": "Badge earned {badge}",
+        "body": "{event}: goal reached!"
+      }
+    },
+    "league": {
+      "copper": "Copper",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "jade": "Jade",
+      "topaz": "Topaz",
+      "diamond": "Diamond"
+    },
+    "days": {
+      "one": "{count} day",
+      "few": "{count} days",
+      "many": "{count} days",
+      "other": "{count} days"
+    }
+  },
+  "ru": {
+    "push": {
+      "friend_request": {
+        "title": "Новая заявка в друзья",
+        "body": "@{handle} хочет дружить с вами в Biti."
+      },
+      "friend_accepted": {
+        "title": "Новый друг",
+        "body": "@{handle} принял(а) вашу заявку."
+      },
+      "challenge_new": {
+        "title": "Вам бросили вызов",
+        "body": "@{handle} бросает вам вызов на {days}. Принимаете?"
+      },
+      "challenge_accepted": {
+        "title": "Вызов принят",
+        "body": "@{handle} принял(а) вызов. Кто наберёт больше XP за {days}?"
+      },
+      "challenge_won": {
+        "title": "Победа в вызове!",
+        "body": "Вы обошли @{handle}."
+      },
+      "challenge_lost": {
+        "title": "Вызов окончен",
+        "body": "В этот раз победил(а) @{handle}. Реванш?"
+      },
+      "challenge_draw": {
+        "title": "Вызов окончен",
+        "body": "Ничья с @{handle}."
+      },
+      "league_up": {
+        "title": "Вы поднялись!",
+        "body": "Добро пожаловать в лигу «{league}». Ваше место на прошлой неделе: {rank}."
+      },
+      "league_down": {
+        "title": "Новая неделя — новый шанс",
+        "body": "На этой неделе вы в лиге «{league}»."
+      },
+      "league_stay": {
+        "title": "Новая неделя в лиге",
+        "body": "Вы остаётесь в лиге «{league}». Ваше место на прошлой неделе: {rank}."
+      },
+      "badge": {
+        "title": "Новый значок {badge}",
+        "body": "{event}: цель достигнута!"
+      }
+    },
+    "league": {
+      "copper": "Медь",
+      "bronze": "Бронза",
+      "silver": "Серебро",
+      "gold": "Золото",
+      "platinum": "Платина",
+      "jade": "Нефрит",
+      "topaz": "Топаз",
+      "diamond": "Алмаз"
+    },
+    "days": {
+      "one": "{count} день",
+      "few": "{count} дня",
+      "many": "{count} дней",
+      "other": "{count} дня"
+    }
+  },
+  "he": {
+    "push": {
+      "friend_request": {
+        "title": "בקשת חברות חדשה",
+        "body": "@{handle} רוצה להיות חבר שלכם ב-Biti."
+      },
+      "friend_accepted": {
+        "title": "חבר חדש",
+        "body": "@{handle} אישר את הבקשה שלכם."
+      },
+      "challenge_new": {
+        "title": "קיבלתם אתגר",
+        "body": "@{handle} מאתגר אתכם ל-{days}. מקבלים?"
+      },
+      "challenge_accepted": {
+        "title": "האתגר התחיל",
+        "body": "@{handle} קיבל את האתגר. מי יצבור יותר XP ב-{days}?"
+      },
+      "challenge_won": {
+        "title": "ניצחתם באתגר!",
+        "body": "עקפתם את @{handle}."
+      },
+      "challenge_lost": {
+        "title": "האתגר הסתיים",
+        "body": "הפעם @{handle} ניצח. עוד סיבוב?"
+      },
+      "challenge_draw": {
+        "title": "האתגר הסתיים",
+        "body": "תיקו עם @{handle}."
+      },
+      "league_up": {
+        "title": "עליתם ליגה!",
+        "body": "ברוכים הבאים לליגת {league}. המקום שלכם בשבוע שעבר: {rank}."
+      },
+      "league_down": {
+        "title": "שבוע חדש, הזדמנות חדשה",
+        "body": "השבוע אתם בליגת {league}."
+      },
+      "league_stay": {
+        "title": "שבוע ליגה חדש",
+        "body": "אתם נשארים בליגת {league}. המקום שלכם בשבוע שעבר: {rank}."
+      },
+      "badge": {
+        "title": "קיבלתם תג {badge}",
+        "body": "{event}: הגעתם ליעד!"
+      }
+    },
+    "league": {
+      "copper": "נחושת",
+      "bronze": "ארד",
+      "silver": "כסף",
+      "gold": "זהב",
+      "platinum": "פלטינה",
+      "jade": "ירקן",
+      "topaz": "טופז",
+      "diamond": "יהלום"
+    },
+    "days": {
+      "one": "{count} יום",
+      "few": "{count} ימים",
+      "many": "{count} ימים",
+      "other": "{count} ימים"
+    }
+  },
+  "uk": {
+    "push": {
+      "friend_request": {
+        "title": "Новий запит у друзі",
+        "body": "@{handle} хоче дружити з вами в Biti."
+      },
+      "friend_accepted": {
+        "title": "Новий друг",
+        "body": "@{handle} прийняв(ла) ваш запит."
+      },
+      "challenge_new": {
+        "title": "Вам кинули виклик",
+        "body": "@{handle} кидає вам виклик на {days}. Приймаєте?"
+      },
+      "challenge_accepted": {
+        "title": "Виклик прийнято",
+        "body": "@{handle} прийняв(ла) виклик. Хто набере більше XP за {days}?"
+      },
+      "challenge_won": {
+        "title": "Перемога у виклику!",
+        "body": "Ви обійшли @{handle}."
+      },
+      "challenge_lost": {
+        "title": "Виклик завершено",
+        "body": "Цього разу переміг(ла) @{handle}. Реванш?"
+      },
+      "challenge_draw": {
+        "title": "Виклик завершено",
+        "body": "Нічия з @{handle}."
+      },
+      "league_up": {
+        "title": "Ви піднялися!",
+        "body": "Ласкаво просимо до ліги «{league}». Ваше місце минулого тижня: {rank}."
+      },
+      "league_down": {
+        "title": "Новий тиждень — новий шанс",
+        "body": "Цього тижня ви в лізі «{league}»."
+      },
+      "league_stay": {
+        "title": "Новий тиждень у лізі",
+        "body": "Ви залишаєтеся в лізі «{league}». Ваше місце минулого тижня: {rank}."
+      },
+      "badge": {
+        "title": "Новий значок {badge}",
+        "body": "{event}: мету досягнуто!"
+      }
+    },
+    "league": {
+      "copper": "Мідь",
+      "bronze": "Бронза",
+      "silver": "Срібло",
+      "gold": "Золото",
+      "platinum": "Платина",
+      "jade": "Нефрит",
+      "topaz": "Топаз",
+      "diamond": "Діамант"
+    },
+    "days": {
+      "one": "{count} день",
+      "few": "{count} дні",
+      "many": "{count} днів",
+      "other": "{count} дня"
+    }
+  },
+  "es": {
+    "push": {
+      "friend_request": {
+        "title": "Nueva solicitud de amistad",
+        "body": "@{handle} quiere ser tu amigo en Biti."
+      },
+      "friend_accepted": {
+        "title": "Nuevo amigo",
+        "body": "@{handle} aceptó tu solicitud."
+      },
+      "challenge_new": {
+        "title": "Te han desafiado",
+        "body": "@{handle} te desafía por {days}. ¿Aceptas?"
+      },
+      "challenge_accepted": {
+        "title": "Desafío en marcha",
+        "body": "@{handle} aceptó. ¿Quién ganará más XP en {days}?"
+      },
+      "challenge_won": {
+        "title": "¡Desafío ganado!",
+        "body": "Superaste a @{handle}."
+      },
+      "challenge_lost": {
+        "title": "Desafío terminado",
+        "body": "Esta vez ganó @{handle}. ¿La revancha?"
+      },
+      "challenge_draw": {
+        "title": "Desafío terminado",
+        "body": "Empate con @{handle}."
+      },
+      "league_up": {
+        "title": "¡Subiste!",
+        "body": "Bienvenido a la liga {league}. Tu puesto la semana pasada: {rank}."
+      },
+      "league_down": {
+        "title": "Nueva semana, nueva oportunidad",
+        "body": "Esta semana estás en la liga {league}."
+      },
+      "league_stay": {
+        "title": "Nueva semana de liga",
+        "body": "Sigues en la liga {league}. Tu puesto la semana pasada: {rank}."
+      },
+      "badge": {
+        "title": "Insignia conseguida {badge}",
+        "body": "{event}: ¡meta alcanzada!"
+      }
+    },
+    "league": {
+      "copper": "Cobre",
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "platinum": "Platino",
+      "jade": "Jade",
+      "topaz": "Topacio",
+      "diamond": "Diamante"
+    },
+    "days": {
+      "one": "{count} día",
+      "few": "{count} días",
+      "many": "{count} días",
+      "other": "{count} días"
+    }
+  },
+  "fr": {
+    "push": {
+      "friend_request": {
+        "title": "Nouvelle demande d’ami",
+        "body": "@{handle} veut être votre ami sur Biti."
+      },
+      "friend_accepted": {
+        "title": "Nouvel ami",
+        "body": "@{handle} a accepté votre demande."
+      },
+      "challenge_new": {
+        "title": "On vous lance un défi",
+        "body": "@{handle} vous défie pendant {days}. Vous acceptez ?"
+      },
+      "challenge_accepted": {
+        "title": "Le défi est lancé",
+        "body": "@{handle} a accepté. Qui gagnera le plus d’XP en {days} ?"
+      },
+      "challenge_won": {
+        "title": "Défi gagné !",
+        "body": "Vous avez battu @{handle}."
+      },
+      "challenge_lost": {
+        "title": "Défi terminé",
+        "body": "Cette fois, @{handle} a gagné. Une revanche ?"
+      },
+      "challenge_draw": {
+        "title": "Défi terminé",
+        "body": "Égalité avec @{handle}."
+      },
+      "league_up": {
+        "title": "Vous montez !",
+        "body": "Bienvenue en ligue {league}. Votre place la semaine dernière : {rank}."
+      },
+      "league_down": {
+        "title": "Nouvelle semaine, nouvelle chance",
+        "body": "Cette semaine, vous êtes en ligue {league}."
+      },
+      "league_stay": {
+        "title": "Nouvelle semaine de ligue",
+        "body": "Vous restez en ligue {league}. Votre place la semaine dernière : {rank}."
+      },
+      "badge": {
+        "title": "Badge obtenu {badge}",
+        "body": "{event} : objectif atteint !"
+      }
+    },
+    "league": {
+      "copper": "Cuivre",
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "platinum": "Platine",
+      "jade": "Jade",
+      "topaz": "Topaze",
+      "diamond": "Diamant"
+    },
+    "days": {
+      "one": "{count} jour",
+      "few": "{count} jours",
+      "many": "{count} jours",
+      "other": "{count} jours"
+    }
+  }
+}

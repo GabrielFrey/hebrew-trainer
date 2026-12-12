@@ -19,7 +19,7 @@
 | 3–4 | XP-журнал на сервере, рейтинг друзей, лиги и итоги недели (pg_cron, Asia/Jerusalem) | сделано, миграция ждёт ок |
 | 5 | Вызовы другу | сделано, миграция ждёт ок |
 | 6 | Ивенты и значки | сделано, миграция ждёт ок |
-| 7 | Push (APNs из Edge Function) | |
+| 7 | Push (APNs из Edge Function) | сделано, миграция и настройка ждут ок |
 
 ## Регистрация в начале
 
@@ -90,6 +90,21 @@ insert into public.events (id, starts_at, ends_at, goal_xp, badge, title, body) 
   '{"en":"Earn 150 XP in three days","ru":"Наберите 150 XP за три дня","he":"צברו 150 XP בשלושה ימים","uk":"Наберіть 150 XP за три дні","es":"Gana 150 XP en tres días","fr":"Gagnez 150 XP en trois jours"}'
 );
 ```
+
+## Этап 7: push
+
+- Только социальные события: заявка в друзья и её принятие, вызов (новый, принят, итог), итог недели в лиге, полученный значок. Напоминания об учёбе остаются локальными на телефоне (`lib/notifications.ts`).
+- Разрешение iOS спрашивается только по кнопке «Включить уведомления» (Аккаунт → Уведомления). Там же переключатели по видам. Токен телефона обновляется тихо при запуске, если разрешение уже дано.
+- Триггеры кладут запись в `push_outbox` (только если у человека есть телефон и вид включён). `push_kick()` раз в минуту (pg_cron `biti-push-kick`) будит Edge Function `push-send` через pg_net. Функция пишет текст на языке телефона (`supabase/functions/push-send/strings.json`, собирается `python3 scripts/build_push_strings.py` из `content/l10n/ui/social.*.json`) и отправляет прямо в APNs. Мёртвые токены удаляются; запись пробуется до 5 раз и не старше суток.
+- Нажатие на уведомление открывает «Друзья» или «Лигу».
+
+### Что включить в рабочем проекте для push (после ок на миграции)
+
+1. Apple Developer → Keys → «+» → Apple Push Notifications service (APNs) → скачать `.p8` (скачивается один раз). Запомнить Key ID и Team ID. У App ID `app.biti.hebrew` должна быть включена возможность Push Notifications (Xcode с автоматической подписью включает её при сборке).
+2. Секреты функции: `npx supabase secrets set --project-ref qkblncdftevuqvdkxkdx APNS_KEY="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_TEAM_ID=YYYY APNS_TOPIC=app.biti.hebrew PUSH_CRON_SECRET=<длинная случайная строка>`.
+3. Развернуть функцию: `npx supabase functions deploy push-send --project-ref qkblncdftevuqvdkxkdx --no-verify-jwt`.
+4. SQL Editor: `select vault.create_secret('https://qkblncdftevuqvdkxkdx.supabase.co/functions/v1/push-send', 'push_send_url'); select vault.create_secret('<та же строка, что PUSH_CRON_SECRET>', 'push_cron_secret');`
+5. Сборки из Xcode (Debug) ходят в песочницу APNs, TestFlight и App Store — в боевой APNs; приложение сообщает серверу, какой из них нужен.
 
 ## Проверка
 

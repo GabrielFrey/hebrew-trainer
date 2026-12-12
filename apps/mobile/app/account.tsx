@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
+import { PushCard } from "@/components/PushCard";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { SignUpPanel } from "@/components/SignUpPanel";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
@@ -106,6 +107,7 @@ export default function Account() {
             <>
               <PrimaryButton testID="account-league" label={t(lang, "social.leagueScreen.title")} onPress={() => router.push("/league")} />
               <PrimaryButton testID="account-friends" label={t(lang, "social.friends.open")} onPress={() => router.push("/friends")} />
+              <PushCard lang={lang} />
             </>
           ) : null}
         </>

@@ -1,7 +1,7 @@
 /**
  * Local reminders only. This module never asks for permission.
  * `requestPermission` runs only after the learner turns a reminder on.
- * Remote push is not configured (`enableRemoteNotifications: false`).
+ * Remote push for social events lives in lib/push.ts (asked only from Account → Notifications).
  */
 import { Platform } from "react-native";
 import { flag } from "./flags";

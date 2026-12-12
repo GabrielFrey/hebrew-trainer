@@ -640,5 +640,62 @@ export const en = {
       progress: "{progress} of {goal} XP · {days} {hours} left",
       badges: "Your badges",
     },
+    push: {
+      friend_request: {
+        title: "New friend request",
+        body: "@{handle} wants to be friends in Biti.",
+      },
+      friend_accepted: {
+        title: "New friend",
+        body: "@{handle} accepted your request.",
+      },
+      challenge_new: {
+        title: "You have been challenged",
+        body: "@{handle} challenges you for {days}. Accept?",
+      },
+      challenge_accepted: {
+        title: "The challenge is on",
+        body: "@{handle} accepted. Who earns more XP in {days}?",
+      },
+      challenge_won: {
+        title: "Challenge won!",
+        body: "You beat @{handle}.",
+      },
+      challenge_lost: {
+        title: "Challenge over",
+        body: "@{handle} won this time. Ready for a rematch?",
+      },
+      challenge_draw: {
+        title: "Challenge over",
+        body: "A draw with @{handle}.",
+      },
+      league_up: {
+        title: "You moved up!",
+        body: "Welcome to the {league} league. Your place last week: {rank}.",
+      },
+      league_down: {
+        title: "A new week, a new chance",
+        body: "This week you are in the {league} league.",
+      },
+      league_stay: {
+        title: "A new league week",
+        body: "You stay in the {league} league. Your place last week: {rank}.",
+      },
+      badge: {
+        title: "Badge earned {badge}",
+        body: "{event}: goal reached!",
+      },
+    },
+    notify: {
+      title: "Notifications",
+      body: "Biti can tell you about friend requests, challenges, league results and badges.",
+      enable: "Turn on notifications",
+      on: "Notifications are on for this iPhone.",
+      denied: "Notifications for Biti are off in iPhone Settings. Turn them on in Settings → Biti → Notifications.",
+      friends: "Friend requests",
+      challenges: "Challenges",
+      leagues: "League results",
+      events: "Badges and events",
+    },
   },
 } as const;

@@ -640,5 +640,62 @@ export const es = {
       progress: "{progress} de {goal} XP · quedan {days} {hours}",
       badges: "Tus insignias",
     },
+    push: {
+      friend_request: {
+        title: "Nueva solicitud de amistad",
+        body: "@{handle} quiere ser tu amigo en Biti.",
+      },
+      friend_accepted: {
+        title: "Nuevo amigo",
+        body: "@{handle} aceptó tu solicitud.",
+      },
+      challenge_new: {
+        title: "Te han desafiado",
+        body: "@{handle} te desafía por {days}. ¿Aceptas?",
+      },
+      challenge_accepted: {
+        title: "Desafío en marcha",
+        body: "@{handle} aceptó. ¿Quién ganará más XP en {days}?",
+      },
+      challenge_won: {
+        title: "¡Desafío ganado!",
+        body: "Superaste a @{handle}.",
+      },
+      challenge_lost: {
+        title: "Desafío terminado",
+        body: "Esta vez ganó @{handle}. ¿La revancha?",
+      },
+      challenge_draw: {
+        title: "Desafío terminado",
+        body: "Empate con @{handle}.",
+      },
+      league_up: {
+        title: "¡Subiste!",
+        body: "Bienvenido a la liga {league}. Tu puesto la semana pasada: {rank}.",
+      },
+      league_down: {
+        title: "Nueva semana, nueva oportunidad",
+        body: "Esta semana estás en la liga {league}.",
+      },
+      league_stay: {
+        title: "Nueva semana de liga",
+        body: "Sigues en la liga {league}. Tu puesto la semana pasada: {rank}.",
+      },
+      badge: {
+        title: "Insignia conseguida {badge}",
+        body: "{event}: ¡meta alcanzada!",
+      },
+    },
+    notify: {
+      title: "Notificaciones",
+      body: "Biti puede avisarte de solicitudes de amistad, desafíos, resultados de la liga e insignias.",
+      enable: "Activar notificaciones",
+      on: "Las notificaciones están activadas en este iPhone.",
+      denied: "Las notificaciones de Biti están desactivadas en los ajustes del iPhone. Actívalas en Ajustes → Biti → Notificaciones.",
+      friends: "Solicitudes de amistad",
+      challenges: "Desafíos",
+      leagues: "Resultados de la liga",
+      events: "Insignias y eventos",
+    },
   },
 } as const;

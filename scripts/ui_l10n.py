@@ -43,7 +43,7 @@ SCRIPT = {
     "uk": re.compile(r"[А-Яа-яЄєІіЇїҐґ'’]"),
     "he": re.compile(r"[\u05D0-\u05EA\u05F0-\u05F4]"),
 }
-KEEP = {"Biti", "XP", "Apple", "@"}
+KEEP = {"Biti", "XP", "Apple", "iPhone", "@"}
 
 
 def is_plural(node) -> bool:

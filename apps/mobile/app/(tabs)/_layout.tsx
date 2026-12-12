@@ -1,5 +1,6 @@
 import { router, Tabs } from "expo-router";
 import { useEffect } from "react";
+import { startPush } from "@/lib/push";
 import { markSignUpOffered, shouldOfferSignUp } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
 
@@ -12,6 +13,7 @@ export default function TabsLayout() {
   const palette = usePalette();
   // Learners who started before accounts existed see the sign-up screen once; no state, so no re-render here.
   useEffect(() => {
+    startPush();
     let live = true;
     void shouldOfferSignUp().then(async (offer) => {
       if (!offer || !live) return;
