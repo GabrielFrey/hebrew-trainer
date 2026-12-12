@@ -13,7 +13,7 @@ let cached: { token: string; at: number } | null = null;
 async function providerToken(): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   if (cached && now - cached.at < 50 * 60) return cached.token;
-  const pem = env("APNS_KEY").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const pem = env("APNS_KEY").replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const unsigned = apnsJwtParts(env("APNS_KEY_ID"), env("APNS_TEAM_ID"), now);
