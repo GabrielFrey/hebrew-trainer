@@ -44,7 +44,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 
 // Stack screens a tab bar leads to directly. The five tabs themselves live in the (tabs) navigator.
 const TAB_ROUTES = new Set(["(tabs)", "review"]);
-const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile"] as const;
+const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile", "/leagues"] as const;
 
 function StackNav() {
   const palette = usePalette();
@@ -64,6 +64,8 @@ function StackNav() {
         // Tab screens cross-fade in place (short native fade, no slide) so a switch reads as one smooth
         // motion instead of a hard cut. freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
         ...(TAB_ROUTES.has(route.name) ? { animation: "fade" as const, animationDuration: 200, freezeOnBlur: false } : {}),
+        // The profile from the header's Biti is a sheet over every tab: close with the cross or a swipe down.
+        ...(route.name === "me" ? { presentation: "modal" as const } : {}),
       })}
     />
   );

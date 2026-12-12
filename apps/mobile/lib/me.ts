@@ -2,53 +2,14 @@
  * Profile modal and League tab on the device: thin glue over lib/me-api.ts.
  * The league tier is kept on the phone so the tab icon draws without a network call.
  */
-import { useSyncExternalStore } from "react";
 import { api } from "./api";
 import { callFriends, type FriendResult } from "./friends";
 import { leagueBoardRequest, parseBoard, parseProfileMore, profileMoreRequest, stageSaveRequest, type Board } from "./me-api";
 import { cloudCall, socialCloud } from "./progress-cloud";
 import { kvGet, kvSet } from "./storage";
+import { setLeagueTier } from "./league-tier";
 
-const TIER_KEY = "biti_league_tier_v1";
-let tier = 1;
-let tierLoaded = false;
-const tierListeners = new Set<() => void>();
-
-function emitTier() {
-  tierListeners.forEach((l) => l());
-}
-
-/** Read once from storage; the icon starts at 1 until then. */
-export function loadLeagueTier(): void {
-  if (tierLoaded) return;
-  tierLoaded = true;
-  void kvGet(TIER_KEY).then((value) => {
-    const n = Number(value);
-    if (n >= 1 && n <= 8 && n !== tier) {
-      tier = n;
-      emitTier();
-    }
-  });
-}
-
-export function setLeagueTier(next: number): void {
-  const n = Math.min(8, Math.max(1, Math.round(next)));
-  if (n === tier) return;
-  tier = n;
-  emitTier();
-  void kvSet(TIER_KEY, String(n));
-}
-
-export function useLeagueTier(): number {
-  return useSyncExternalStore(
-    (l) => {
-      tierListeners.add(l);
-      return () => tierListeners.delete(l);
-    },
-    () => tier,
-    () => tier,
-  );
-}
+export { loadLeagueTier, setLeagueTier, useLeagueTier } from "./league-tier";
 
 let boardCache: Board | null = null;
 

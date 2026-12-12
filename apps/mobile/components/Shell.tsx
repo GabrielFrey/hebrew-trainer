@@ -19,13 +19,14 @@ import { usePalette } from "@/lib/theme";
 import { goTab, markTabTap, markTabVisible, TAB_SCREENS } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
 
-/** Five destinations; Review lives inside Practice (and is reached from the path). */
+/** Six destinations; Review lives inside Practice (and is reached from the path). League is the last, on the right. */
 const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }> = [
   { key: "learn", href: "/learn", label: "nav.learn", match: ["/learn"] },
   { key: "practice", href: "/practice", label: "nav.practice", match: ["/practice", "/review"] },
   { key: "alphabet", href: "/alphabet", label: "nav.alphabet", match: ["/alphabet"] },
   { key: "verbs", href: "/verbs", label: "nav.verbs", match: ["/verbs"] },
   { key: "profile", href: "/profile", label: "nav.profile", match: ["/profile", "/privacy", "/biti"] },
+  { key: "leagues", href: "/leagues", label: "nav.league", match: ["/leagues"] },
 ];
 
 /** Width from which the app uses a side navigation and two-pane layouts (iPad, wide web). */
@@ -81,7 +82,23 @@ export type ShellList = {
   footer?: ReactNode;
 };
 
-export function Shell({ children, focused = false, wideContent = false, list }: { children?: ReactNode; focused?: boolean; wideContent?: boolean; list?: ShellList }) {
+export function Shell({
+  children,
+  focused = false,
+  wideContent = false,
+  list,
+  onScrollY,
+  overlay,
+}: {
+  children?: ReactNode;
+  focused?: boolean;
+  wideContent?: boolean;
+  list?: ShellList;
+  /** Scroll offset and visible height of the content, for a screen that pins a row (League). */
+  onScrollY?: (y: number, height: number) => void;
+  /** Floats over the content, just above the tab bar (League: your own row when it is off screen). */
+  overlay?: ReactNode;
+}) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
@@ -188,7 +205,8 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
       fingerScrolling.current = false;
     },
   };
-  const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+  const onScroll = (event: { nativeEvent: { contentOffset: { y: number }; layoutMeasurement?: { height: number } } }) => {
+    onScrollY?.(event.nativeEvent.contentOffset.y, event.nativeEvent.layoutMeasurement?.height ?? 0);
     if (focused || wide || rail) return;
     const y = event.nativeEvent.contentOffset.y;
     const dy = y - scrollY.current;
@@ -367,6 +385,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
           </View>
           <StorageBanner lang={lang} />
           {content}
+          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
         <View style={{ width: 88, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), paddingEnd: 12, justifyContent: "center" }}>
           <GlassSurface testID="tab-rail" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
@@ -406,6 +425,7 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
         <View style={{ flex: 1 }}>
           <StorageBanner lang={lang} />
           {content}
+          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
       </View>,
     );
@@ -424,6 +444,11 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
       </View>
       <StorageBanner lang={lang} />
       {content}
+      {overlay ? (
+        <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 18 }}>
+          {overlay}
+        </View>
+      ) : null}
       <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET, right: TAB_BAR_INSET, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
         <GlassSurface testID="tab-bar" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
           {tabs(false)}

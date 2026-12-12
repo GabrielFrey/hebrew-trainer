@@ -86,7 +86,7 @@ export function FpsMeter() {
   const costs = useTabCosts();
   if (!visible) return null;
   // Per destination tab: worst UI/JS frame in the 800 ms after the tap, and slow frames per switch.
-  const short: Record<string, string> = { learn: "Lrn", practice: "Prc", alphabet: "Abc", verbs: "Vrb", profile: "Prf", review: "Rev" };
+  const short: Record<string, string> = { learn: "Lrn", practice: "Prc", alphabet: "Abc", verbs: "Vrb", profile: "Prf", leagues: "Lea", review: "Rev" };
   const perTab = Object.entries(costs)
     .map(([k, c]) => `${short[k] ?? k} ${c.ui}/${c.js} s${(c.slow / Math.max(1, c.n)).toFixed(1)}`)
     .join("  ");

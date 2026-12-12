@@ -43,6 +43,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="alphabet" />
       <Tabs.Screen name="verbs" />
       <Tabs.Screen name="profile" />
+      <Tabs.Screen name="leagues" />
     </Tabs>
   );
 }

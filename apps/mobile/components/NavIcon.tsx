@@ -2,8 +2,15 @@ import { Platform } from "react-native";
 import { SymbolView } from "expo-symbols";
 import type { SFSymbol } from "expo-symbols";
 import Svg, { Circle, Path, Rect, SvgText } from "./svg";
+import { LeagueBot } from "./LeagueBot";
+import { useLeagueTier } from "@/lib/league-tier";
 
-export type NavKey = "learn" | "practice" | "alphabet" | "verbs" | "profile";
+function LeagueTabIcon({ size }: { size: number }) {
+  const tier = useLeagueTier();
+  return <LeagueBot tier={tier} size={size} mini />;
+}
+
+export type NavKey = "learn" | "practice" | "alphabet" | "verbs" | "profile" | "leagues";
 
 const SF: Record<NavKey, SFSymbol> = {
   learn: "book.fill",
@@ -11,10 +18,13 @@ const SF: Record<NavKey, SFSymbol> = {
   alphabet: "textformat",
   verbs: "list.bullet.rectangle",
   profile: "person.crop.circle",
+  leagues: "trophy.fill",
 };
 
 /** SF Symbol on iOS. Android and web keep the line icon (no SF Symbol font). */
 export function NavIcon({ name, color, size = 24 }: { name: NavKey; color: string; size?: number }) {
+  // The League tab shows the robot of the learner's league, read from the phone (no network).
+  if (name === "leagues") return <LeagueTabIcon size={size} />;
   if (Platform.OS === "ios") {
     return (
       <SymbolView

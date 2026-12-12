@@ -1,4 +1,4 @@
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -116,8 +116,7 @@ export default function MeScreen() {
 
   return (
     <View testID="me" style={{ flex: 1, backgroundColor: palette.sand }}>
-      <Stack.Screen options={{ presentation: "modal", gestureEnabled: true, animation: "slide_from_bottom" }} />
-      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: Math.max(insets.top, 12), paddingBottom: 6 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: 12, paddingBottom: 6 }}>
         <Pressable testID="me-close" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.close")} onPress={() => router.back()} hitSlop={8} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
           <Sym name="xmark" fallback="✕" color={palette.ink} />
         </Pressable>
@@ -200,7 +199,7 @@ export default function MeScreen() {
         </Text>
         <View testID="me-overview" style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           <Stat icon={<Text style={{ fontSize: 22 }}>🔥</Text>} value={String(user.streak)} label={t(lang, "social.me.streak")} />
-          <Stat icon={<LeagueBot tier={tier} size={30} mini />} value={leagueName} label={t(lang, "social.me.league")} onPress={() => router.push("/league")} />
+          <Stat icon={<LeagueBot tier={tier} size={30} mini />} value={leagueName} label={t(lang, "social.me.league")} onPress={() => goTab("/leagues")} />
           <Stat icon={<Text style={{ fontSize: 22 }}>⚡</Text>} value={String(social?.xp ?? user.xp_total)} label={t(lang, "social.me.xp")} />
           <Stat icon={<Text style={{ fontSize: 22 }}>🧠</Text>} value={words == null ? "–" : String(words)} label={t(lang, "social.me.words")} />
         </View>
