@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
-import { CloudSyncCard } from "@/components/CloudSyncCard";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { SignUpPanel } from "@/components/SignUpPanel";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
 import { isOutfitId } from "@/lib/outfits";
-import { appleAvailable, deleteAccount, isHandleFree, loadAccount, saveProfile, signInWithApple, type AccountState } from "@/lib/social";
+import { deleteAccount, isHandleFree, loadAccount, saveProfile, type AccountState } from "@/lib/social";
 import { AVATARS, handleProblem, NAME_MAX, type AvatarId, type SocialProfile } from "@/lib/social-api";
 import { usePalette } from "@/lib/theme";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
@@ -27,7 +27,6 @@ export default function Account() {
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { lang, user, refresh, signOut } = useAuth();
   const [state, setState] = useState<AccountState | null>(null);
-  const [apple, setApple] = useState(false);
   const [note, setNote] = useState<Note>(null);
 
   const load = useCallback(async () => {
@@ -37,21 +36,7 @@ export default function Account() {
 
   useEffect(() => {
     void load();
-    void appleAvailable().then(setApple);
   }, [load]);
-
-  async function onApple() {
-    setNote(null);
-    const result = await signInWithApple();
-    if (result === "cancelled") return;
-    if (result === "failed") {
-      setNote({ key: "social.apple.failed", bad: true });
-      return;
-    }
-    await refresh();
-    setNote({ key: result === "linked" ? "social.apple.linked" : "social.apple.restored" });
-    await load();
-  }
 
   function askDelete() {
     Alert.alert(t(lang, "social.delete.title"), t(lang, "social.delete.body"), [
@@ -104,15 +89,13 @@ export default function Account() {
           <PrimaryButton testID="account-retry" label={t(lang, "social.account.retry")} onPress={() => void load()} />
         </Card>
       ) : state.kind === "guest" ? (
-        <>
-          <Card gap={12}>
-            <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "700" }}>{t(lang, "social.guest.title")}</Text>
-            <Text style={body}>{t(lang, "social.guest.body")}</Text>
-            {apple ? <AppleButton onPress={() => void onApple()} /> : null}
-            <Text style={body}>{t(lang, "social.guest.emailHint")}</Text>
-          </Card>
-          <CloudSyncCard onDone={() => void load()} />
-        </>
+        <SignUpPanel
+          lang={lang}
+          onDone={() => {
+            setNote({ key: "social.apple.linked" });
+            void load();
+          }}
+        />
       ) : (
         <>
           <Text testID="account-signed-in" style={body}>
@@ -130,25 +113,6 @@ export default function Account() {
         <Text style={{ color: palette.indigo, fontSize: 16, fontWeight: "600" }}>{t(lang, "social.account.back")}</Text>
       </Pressable>
     </ScrollView>
-  );
-}
-
-function AppleButton({ onPress }: { onPress: () => void }) {
-  const palette = usePalette();
-  const [Apple, setApple] = useState<typeof import("expo-apple-authentication") | null>(null);
-  useEffect(() => {
-    void import("expo-apple-authentication").then(setApple).catch(() => setApple(null));
-  }, []);
-  if (!Apple) return null;
-  const dark = palette.sand.toLowerCase() === "#101820" || palette.sand === "#000000";
-  return (
-    <Apple.AppleAuthenticationButton
-      buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
-      buttonStyle={dark ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK}
-      cornerRadius={999}
-      style={{ height: 52, width: "100%" }}
-      onPress={onPress}
-    />
   );
 }
 

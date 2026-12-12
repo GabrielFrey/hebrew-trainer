@@ -4,7 +4,9 @@
  */
 import { Platform } from "react-native";
 import { parseCloudSession } from "./cloud-api";
-import { adoptCloudSession, cloudCall, forgetCloud, socialCloud } from "./progress-cloud";
+import { adoptCloudSession, cloudCall, cloudRegistered, cloudSyncAvailable, forgetCloud, socialCloud } from "./progress-cloud";
+import { loadSession } from "./session";
+import { kvGet, kvSet } from "./storage";
 import {
   appleAlreadyLinked,
   appleTokenRequest,
@@ -142,4 +144,22 @@ export async function signInWithApple(): Promise<AppleResult> {
   const session = ok(signed.status) ? parseCloudSession(signed.body, now) : null;
   if (!session) return "failed";
   return (await adoptCloudSession({ ...session, anonymous: false })) ? "restored" : "failed";
+}
+
+const OFFERED_KEY = "biti_signup_offered_v1";
+
+/**
+ * Sign-up is offered once: first in onboarding, or at the first launch after the update for learners
+ * who started before accounts existed. "Later" is final; the Profile tab keeps the way in.
+ */
+export async function shouldOfferSignUp(): Promise<boolean> {
+  if (!cloudSyncAvailable()) return false;
+  if (await kvGet(OFFERED_KEY)) return false;
+  // Only for a learner already on this phone: a fresh install meets sign-up inside onboarding.
+  if (!(await loadSession())?.user) return false;
+  return !(await cloudRegistered());
+}
+
+export async function markSignUpOffered(): Promise<void> {
+  await kvSet(OFFERED_KEY, "1");
 }

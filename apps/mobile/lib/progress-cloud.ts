@@ -146,6 +146,12 @@ export async function confirmProgressCode(email: string, code: string): Promise<
 }
 
 /** The cloud session for social calls. Null when sync is off or the server is unreachable. */
+/** True when this device holds a registered (email or Apple) session; no network. */
+export async function cloudRegistered(): Promise<boolean> {
+  const session = await parseJson<CloudSession>(await readSecret(CLOUD_KEY));
+  return Boolean(session && !session.anonymous);
+}
+
 export async function socialCloud(): Promise<{ config: CloudConfig; cloud: CloudSession } | null> {
   if (!cloudSyncAvailable()) return null;
   try {

@@ -4,10 +4,13 @@ import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, 
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { SignUpPanel } from "@/components/SignUpPanel";
 import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
+import { cloudSyncAvailable } from "@/lib/progress-cloud";
+import { markSignUpOffered } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
 
 const LANGS: { code: UiLang; label: string }[] = [
@@ -34,8 +37,10 @@ const MOTIVATIONS = [
 ] as const;
 
 const BETA_COURSES = new Set<string>(["he-uk", "he-es", "he-fr"]);
-const STEPS = ["welcome", "course", "motivation", "goal", "name", "start"] as const;
-type Step = (typeof STEPS)[number];
+const ALL_STEPS = ["welcome", "account", "course", "motivation", "goal", "name", "start"] as const;
+type Step = (typeof ALL_STEPS)[number];
+/** Sign-up comes right after the welcome screen; builds without Supabase skip it. */
+const STEPS: readonly Step[] = cloudSyncAvailable() ? ALL_STEPS : ALL_STEPS.filter((s) => s !== "account");
 
 /** One question per screen. The interface starts in the phone's language; it can be changed on the first screen. */
 export default function Onboarding() {
@@ -222,6 +227,17 @@ export default function Onboarding() {
       </View>
     );
     footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next", !goal);
+  } else if (step === "account") {
+    const leave = () => {
+      void markSignUpOffered();
+      next();
+    };
+    body = <SignUpPanel lang={lang} onDone={leave} />;
+    footer = (
+      <Pressable testID="onboarding-later" accessibilityRole="button" accessibilityLabel={t(lang, "social.guest.later")} onPress={leave} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Text style={{ color: palette.inkSoft, textAlign: "center", fontSize: 15 }}>{t(lang, "social.guest.later")}</Text>
+      </Pressable>
+    );
   } else if (step === "name") {
     body = (
       <View style={{ gap: 12 }}>
