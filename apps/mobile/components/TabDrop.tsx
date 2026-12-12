@@ -2,7 +2,7 @@ import { useIsFocused } from "expo-router";
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, cloneElement, isValidElement, type ComponentRef, type ReactNode, useEffect, useRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { I18nManager, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector, State } from "react-native-gesture-handler";
 import Animated, {
   makeMutable,
@@ -41,6 +41,13 @@ import { useScheme } from "@/lib/theme";
  * useSharedValue would be thrown away on navigation and the pill would jump.
  * These mutables keep the in-flight spring running across that remount.
  */
+/**
+ * The drop is placed by coordinates measured from the left edge. In a right-to-left app iOS swaps a
+ * `left` style to `right`, which drew the drop mirrored over the wrong tab; asking for `right` there
+ * lands on the physical left again.
+ */
+const fromLeft: "left" | "right" = I18nManager.isRTL && I18nManager.getConstants().doLeftAndRightSwapInRTL !== false ? "right" : "left";
+
 function createEdges() {
   return {
     min: makeMutable(0),
@@ -507,9 +514,9 @@ export function TabDrop({
     const h = box.h * grow;
     const a = box.a - (w - box.w) / 2;
     if (vertical) {
-      return { top: a, height: w, width: h, left: (cross - h) / 2, opacity: shown, borderRadius: 14 };
+      return { top: a, height: w, width: h, [fromLeft]: (cross - h) / 2, opacity: shown, borderRadius: 14 };
     }
-    return { left: a, width: w, height: h, top: (cross - h) / 2, opacity: shown, borderRadius: 14 };
+    return { [fromLeft]: a, width: w, height: h, top: (cross - h) / 2, opacity: shown, borderRadius: 14 };
   });
 
   const lensFrame = (
@@ -535,8 +542,8 @@ export function TabDrop({
     const crossOffset = innerCross / 2 - (barCross * S) / 2;
     const frame = { width: Math.max(1, barWidth * S), height: Math.max(1, barHeight * S) };
     // Moved by left/top, the same layout pass as the pill. A transform lands a frame apart and the copy slips.
-    if (vertical) return { ...frame, left: crossOffset, top: alongOffset };
-    return { ...frame, left: alongOffset, top: crossOffset };
+    if (vertical) return { ...frame, [fromLeft]: crossOffset, top: alongOffset };
+    return { ...frame, [fromLeft]: alongOffset, top: crossOffset };
   };
 
   const coreLensStyle = useAnimatedStyle(() =>
@@ -660,7 +667,7 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
     const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), widest) * lift.value;
     const shift = (span - full) / 2;
     const pos = vertical ? { width: cross, height: full } : { width: full, height: cross };
-    return vertical ? { ...pos, top: shift, left: 0 } : { ...pos, left: shift, top: 0 };
+    return vertical ? { ...pos, top: shift, [fromLeft]: 0 } : { ...pos, [fromLeft]: shift, top: 0 };
   });
   const tint = (
     <View
