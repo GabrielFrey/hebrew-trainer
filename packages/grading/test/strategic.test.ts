@@ -105,9 +105,13 @@ test("audio: only a bundled clip with a sha256 may play", () => {
   assert.equal(pkg.dependencies?.["expo-av"], undefined);
   const appJson = readFileSync(join(root, "apps/mobile/app.json"), "utf8");
   assert.match(appJson, /"recordAudioAndroid": false/);
-  assert.match(appJson, /"enableRemoteNotifications": false/);
-  const layout = readFileSync(join(root, "apps/mobile/app/_layout.tsx"), "utf8");
-  assert.equal(layout.includes("requestPermissionsAsync"), false);
+  // Remote push (stage 7) is on, but permission is asked only from the Account → Notifications button.
+  assert.match(appJson, /"enableRemoteNotifications": true/);
+  for (const file of ["app/_layout.tsx", "app/(tabs)/_layout.tsx"]) {
+    assert.equal(readFileSync(join(root, "apps/mobile", file), "utf8").includes("requestPermissionsAsync"), false, file);
+  }
+  const push = readFileSync(join(root, "apps/mobile/lib/push.ts"), "utf8");
+  assert.equal(push.slice(push.indexOf("export function startPush")).includes("requestPermissionsAsync"), false);
 });
 
 test("reminders: permission waits until the third lesson, and the streak nudge is evening-only", () => {

@@ -7,6 +7,7 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Card, PrimaryButton } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, tp } from "@/lib/i18n";
+import { leftText } from "@/lib/left-text";
 import { loadBadges, loadEvents } from "@/lib/events";
 import { eventShare, type Badge, type BitiEvent } from "@/lib/events-api";
 import { loadLeague, loadXp } from "@/lib/league";
@@ -111,11 +112,19 @@ function Standings({ league, xp }: { league: League; xp: XpSummary }) {
           {t(lang, "social.leagueScreen.name", { league: name })}
         </Text>
         <Text style={body}>
-          {t(lang, "social.leagueScreen.endsIn", { days: tp(lang, "social.leagueScreen.days", left.days), hours: tp(lang, "social.leagueScreen.hours", left.hours) })}
+          {leftText(lang, "social.leagueScreen.endsIn", left)}
         </Text>
         <Text style={body}>{t(lang, "social.leagueScreen.xp", { week: xp.week, today: xp.today, total: xp.total })}</Text>
         {league.joined ? (
-          <Text style={body}>{t(lang, "social.leagueScreen.rule", { up: league.up, down: league.down })}</Text>
+          <Text style={body}>
+            {[
+              league.up > 0 ? tp(lang, "social.leagueScreen.ruleUp", league.up) : "",
+              league.down > 0 ? tp(lang, "social.leagueScreen.ruleDown", league.down) : "",
+              t(lang, "social.leagueScreen.ruleTie"),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </Text>
         ) : (
           <Text testID="league-not-joined" style={body}>{t(lang, "social.leagueScreen.join")}</Text>
         )}
@@ -161,7 +170,6 @@ function Events({ events, badges }: { events: BitiEvent[]; badges: Badge[] }) {
       {events.map((e) => {
         const share = eventShare(e);
         const left = timeLeft(e.state === "upcoming" ? e.starts_at : e.ends_at);
-        const when = { days: tp(lang, "social.leagueScreen.days", left.days), hours: tp(lang, "social.leagueScreen.hours", left.hours) };
         return (
           <View key={e.id} testID={`event-${e.id}`} style={{ gap: 6 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -174,7 +182,7 @@ function Events({ events, badges }: { events: BitiEvent[]; badges: Badge[] }) {
               </View>
             </View>
             {e.state === "upcoming" ? (
-              <Text style={body}>{t(lang, "social.events.startsIn", when)}</Text>
+              <Text style={body}>{leftText(lang, "social.events.startsIn", left)}</Text>
             ) : (
               <>
                 <View
@@ -190,7 +198,7 @@ function Events({ events, badges }: { events: BitiEvent[]; badges: Badge[] }) {
                     ? t(lang, "social.events.earned")
                     : e.state === "ended"
                       ? t(lang, "social.events.ended", { progress: e.progress, goal: e.goal_xp })
-                      : t(lang, "social.events.progress", { progress: e.progress, goal: e.goal_xp, ...when })}
+                      : leftText(lang, "social.events.progress", left, { progress: e.progress, goal: e.goal_xp })}
                 </Text>
               </>
             )}

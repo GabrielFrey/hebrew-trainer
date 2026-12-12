@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { answerFriend, askFriend, blockPerson, findFriend, listFriends, removeFriend, unblockPerson, type FriendResult } from "@/lib/friends";
 import { cleanHandle, friendInviteLink, looksLikeHandle, type FriendCard, type FriendList } from "@/lib/friends-api";
 import { t, tp, type UiLang } from "@/lib/i18n";
+import { leftText } from "@/lib/left-text";
 import { answerChallenge, cancelChallenge, listChallenges, sendChallenge } from "@/lib/challenges";
 import { CHALLENGE_DAYS, type Challenge } from "@/lib/challenges-api";
 import { loadRating } from "@/lib/league";
@@ -166,6 +167,7 @@ export default function Friends() {
     <ScrollView
       testID="friends"
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       style={{ backgroundColor: palette.sand }}
       contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingHorizontal: 16, gap: 16 }}
     >
@@ -327,7 +329,7 @@ function ChallengeRow({ c, lang, onAnswer, onCancel }: { c: Challenge; lang: UiL
         <Text style={{ color, fontSize: 15, fontWeight: "600" }}>{line}</Text>
         {c.status === "active" && left ? (
           <Text style={{ color: palette.inkSoft, fontSize: 13 }}>
-            {t(lang, "social.challenge.endsIn", { days: tp(lang, "social.leagueScreen.days", left.days), hours: tp(lang, "social.leagueScreen.hours", left.hours) })}
+            {leftText(lang, "social.challenge.endsIn", left)}
           </Text>
         ) : null}
         {c.status === "finished" ? <Text style={{ color: palette.inkSoft, fontSize: 13 }}>{t(lang, "social.challenge.score", vars)}</Text> : null}

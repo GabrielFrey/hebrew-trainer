@@ -308,7 +308,7 @@ export default function Onboarding() {
             </View>
           </View>
         ) : null}
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 16, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {body}
         </ScrollView>
         <View style={{ gap: 10 }}>{footer}</View>

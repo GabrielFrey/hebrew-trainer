@@ -136,7 +136,19 @@
       "other": "{count} heures"
     },
     "xp": "Cette semaine : {week} XP · Aujourd’hui : {today} XP · Au total : {total} XP",
-    "rule": "Les {up} premiers montent, les {down} derniers descendent. À XP égal, celui qui y est arrivé en premier passe devant.",
+    "ruleUp": {
+      "one": "{count} en tête monte de ligue.",
+      "few": "Les {count} premiers montent de ligue.",
+      "many": "Les {count} premiers montent de ligue.",
+      "other": "Les {count} premiers montent de ligue."
+    },
+    "ruleDown": {
+      "one": "{count} en bas descend de ligue.",
+      "few": "Les {count} derniers descendent de ligue.",
+      "many": "Les {count} derniers descendent de ligue.",
+      "other": "Les {count} derniers descendent de ligue."
+    },
+    "ruleTie": "À XP égal, celui qui y est arrivé en premier passe devant.",
     "join": "Gagnez des XP cette semaine pour rejoindre un groupe de 30 apprenants maximum. Tout le monde commence en Cuivre.",
     "points": "{xp} XP",
     "last": {

@@ -592,7 +592,19 @@ export const es = {
         other: "{count} horas",
       },
       xp: "Esta semana: {week} XP · Hoy: {today} XP · En total: {total} XP",
-      rule: "Los {up} primeros suben y los {down} últimos bajan. Con el mismo XP, queda por delante quien llegó antes.",
+      ruleUp: {
+        one: "{count} de arriba sube de liga.",
+        few: "Los {count} de arriba suben de liga.",
+        many: "Los {count} de arriba suben de liga.",
+        other: "Los {count} de arriba suben de liga.",
+      },
+      ruleDown: {
+        one: "{count} de abajo baja de liga.",
+        few: "Los {count} de abajo bajan de liga.",
+        many: "Los {count} de abajo bajan de liga.",
+        other: "Los {count} de abajo bajan de liga.",
+      },
+      ruleTie: "Con el mismo XP, queda por delante quien llegó antes.",
       join: "Gana XP esta semana para unirte a un grupo de hasta 30 estudiantes. Todos empiezan en Cobre.",
       points: "{xp} XP",
       last: {

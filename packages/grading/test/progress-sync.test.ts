@@ -373,3 +373,10 @@ test("the migration is idempotent, locked to the signed-in user, and the project
   const offline = read("apps/mobile/package.json");
   assert.match(offline, /progress-sync\.test\.ts/);
 });
+
+test("a session whose user was deleted elsewhere is recognised", async () => {
+  const { cloudUserGone } = await import("../../../apps/mobile/lib/cloud-api.ts");
+  assert.equal(cloudUserGone(403, { code: 403, error_code: "user_not_found", msg: "User from sub claim in JWT does not exist" }), true);
+  assert.equal(cloudUserGone(403, { error_code: "email_exists" }), false);
+  assert.equal(cloudUserGone(500, { error_code: "user_not_found" }), false);
+});

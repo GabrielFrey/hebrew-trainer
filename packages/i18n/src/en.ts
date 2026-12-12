@@ -592,7 +592,19 @@ export const en = {
         other: "{count} hours",
       },
       xp: "This week: {week} XP · Today: {today} XP · All time: {total} XP",
-      rule: "The top {up} move up, the last {down} move down. On equal XP, whoever got there first ranks higher.",
+      ruleUp: {
+        one: "The top {count} learner moves up.",
+        few: "The top {count} learners move up.",
+        many: "The top {count} learners move up.",
+        other: "The top {count} learners move up.",
+      },
+      ruleDown: {
+        one: "The last {count} learner moves down.",
+        few: "The last {count} learners move down.",
+        many: "The last {count} learners move down.",
+        other: "The last {count} learners move down.",
+      },
+      ruleTie: "On equal XP, whoever got there first ranks higher.",
       join: "Earn XP this week to join a group of up to 30 learners. Everyone starts in Copper.",
       points: "{xp} XP",
       last: {

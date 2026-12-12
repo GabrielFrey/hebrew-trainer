@@ -66,6 +66,7 @@ export default function Account() {
     <ScrollView
       testID="account"
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       style={{ backgroundColor: palette.sand }}
       contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingHorizontal: 16, gap: 16 }}
     >

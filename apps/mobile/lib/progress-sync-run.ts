@@ -12,6 +12,7 @@ import {
   pushRequests,
   readCloudConfig,
   refreshRequest,
+  cloudUserGone,
   sendCall,
   validEmail,
   verifyEmailRequest,
@@ -156,7 +157,14 @@ export async function requestProgressEmail(deps: SyncDeps, email: string, uiLang
     return "failed";
   }
   if (!cloud) return "failed";
-  const linked = await sendCall(linkEmailRequest(config, cloud.access_token, email, uiLang), deps.fetch);
+  let linked = await sendCall(linkEmailRequest(config, cloud.access_token, email, uiLang), deps.fetch);
+  if (cloudUserGone(linked.status, linked.body)) {
+    // The account behind this phone's session was deleted (on another phone or by support): start a fresh guest session.
+    await deps.saveCloud(null);
+    cloud = await ensureCloud(config, deps, null);
+    if (!cloud) return "failed";
+    linked = await sendCall(linkEmailRequest(config, cloud.access_token, email, uiLang), deps.fetch);
+  }
   const step = emailStepAfterUpdate(linked.status, linked.body, email);
   if (step === "linked") return "linked";
   if (step === "pending") return "sent";

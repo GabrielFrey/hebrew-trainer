@@ -193,3 +193,10 @@ export async function sendCall(call: HttpCall, fetchImpl: (url: string, init: Re
     body: call.body === undefined ? undefined : JSON.stringify(call.body),
   });
 }
+
+/** The server no longer knows the user in this session's token (account deleted elsewhere). */
+export function cloudUserGone(status: number, body: unknown): boolean {
+  if (status !== 401 && status !== 403) return false;
+  const text = JSON.stringify(body || "").toLowerCase();
+  return text.includes("user_not_found") || text.includes("does not exist");
+}
