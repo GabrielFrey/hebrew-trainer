@@ -15,6 +15,7 @@ import { AVATARS, handleProblem, NAME_MAX, type AvatarId, type SocialProfile } f
 import { usePalette } from "@/lib/theme";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
 import { COURSE_FOR_LANG } from "@/lib/device-lang";
+import { goTab } from "@/lib/tab-switch";
 
 /** Explanation languages a course exists for. Hebrew speakers are not the audience. */
 const COURSES = UI_LANGUAGE_OPTIONS.filter((o) => o.code !== "he").map((o) => ({ id: COURSE_FOR_LANG[o.code], label: o.label }));
@@ -106,7 +107,7 @@ export default function Account() {
           <ProfileForm lang={lang} initial={state.profile} fallbackCourse={user?.course_id || COURSE_FOR_LANG[lang]} onSaved={(profile) => setState({ ...state, profile })} />
           {state.profile ? (
             <>
-              <PrimaryButton testID="account-league" label={t(lang, "social.leagueScreen.title")} onPress={() => router.push("/league")} />
+              <PrimaryButton testID="account-league" label={t(lang, "social.leagueScreen.title")} onPress={() => goTab("/leagues")} />
               <PrimaryButton testID="account-friends" label={t(lang, "social.friends.open")} onPress={() => router.push("/friends")} />
               <PushCard lang={lang} />
             </>
