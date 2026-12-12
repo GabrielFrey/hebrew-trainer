@@ -1,13 +1,16 @@
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { SignUpPanel } from "@/components/SignUpPanel";
 import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
+import { cloudSyncAvailable } from "@/lib/progress-cloud";
+import { markSignUpOffered } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
 
 const LANGS: { code: UiLang; label: string }[] = [
@@ -34,8 +37,10 @@ const MOTIVATIONS = [
 ] as const;
 
 const BETA_COURSES = new Set<string>(["he-uk", "he-es", "he-fr"]);
-const STEPS = ["welcome", "course", "motivation", "goal", "name", "start"] as const;
-type Step = (typeof STEPS)[number];
+const ALL_STEPS = ["welcome", "account", "course", "motivation", "goal", "name", "start"] as const;
+type Step = (typeof ALL_STEPS)[number];
+/** Sign-up comes right after the welcome screen; builds without Supabase skip it. */
+const STEPS: readonly Step[] = cloudSyncAvailable() ? ALL_STEPS : ALL_STEPS.filter((s) => s !== "account");
 
 /** One question per screen. The interface starts in the phone's language; it can be changed on the first screen. */
 export default function Onboarding() {
@@ -58,8 +63,11 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const index = STEPS.indexOf(step);
 
+  // A returning learner goes straight to the lessons. Not while `go` is taking a new learner to the
+  // level picker or the placement test: `enter` sets the user first, and this would override that route.
+  const leaving = useRef(false);
   useEffect(() => {
-    if (ready && user) router.replace("/learn");
+    if (ready && user && !leaving.current) router.replace("/learn");
   }, [ready, user]);
 
   if (!ready || user) {
@@ -74,6 +82,7 @@ export default function Onboarding() {
     setBusy(true);
     setError(null);
     setOfflineNote(null);
+    leaving.current = true;
     try {
       await enter({
         ui_language: lang,
@@ -85,6 +94,7 @@ export default function Onboarding() {
       if (remoteEnabled() && connectionState() === "offline") setOfflineNote(t(lang, "onboarding.workingOffline"));
       router.replace(to);
     } catch (err) {
+      leaving.current = false;
       setError(userFacingError(err, lang));
     } finally {
       setBusy(false);
@@ -222,6 +232,17 @@ export default function Onboarding() {
       </View>
     );
     footer = primary(t(lang, "onboarding.continue"), next, "onboarding-next", !goal);
+  } else if (step === "account") {
+    const leave = () => {
+      void markSignUpOffered();
+      next();
+    };
+    body = <SignUpPanel lang={lang} onDone={leave} />;
+    footer = (
+      <Pressable testID="onboarding-later" accessibilityRole="button" accessibilityLabel={t(lang, "social.guest.later")} onPress={leave} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Text style={{ color: palette.inkSoft, textAlign: "center", fontSize: 15 }}>{t(lang, "social.guest.later")}</Text>
+      </Pressable>
+    );
   } else if (step === "name") {
     body = (
       <View style={{ gap: 12 }}>
@@ -292,7 +313,7 @@ export default function Onboarding() {
             </View>
           </View>
         ) : null}
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 16, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {body}
         </ScrollView>
         <View style={{ gap: 10 }}>{footer}</View>

@@ -1,5 +1,5 @@
 import { NotoSansHebrew_400Regular, NotoSansHebrew_700Bold, useFonts } from "@expo-google-fonts/noto-sans-hebrew";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Appearance, I18nManager, Pressable, Text, View } from "react-native";
@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/lib/auth";
 import { registerRecordedAudio } from "@/lib/audio-native";
+import { FpsMeter } from "@/components/FpsMeter";
 import { registerLocalReminders } from "@/lib/notifications";
 import { usePalette, useScheme } from "@/lib/theme";
 
@@ -41,17 +42,28 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   );
 }
 
-const TAB_ROUTES = new Set(["learn", "practice", "review", "alphabet", "verbs", "profile"]);
+// Stack screens a tab bar leads to directly. The five tabs themselves live in the (tabs) navigator.
+const TAB_ROUTES = new Set(["(tabs)", "review"]);
+const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile"] as const;
 
 function StackNav() {
   const palette = usePalette();
+  // Mount the other tab screens once the first one has painted, so a later tap
+  // attaches a screen that is already built instead of constructing it on the press.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const href of PRELOAD_TABS) router.prefetch(href);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <Stack
       screenOptions={({ route }) => ({
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
-        // Tab screens swap in place, so the tab bar stays put and its drop flows to the new tab.
-        ...(TAB_ROUTES.has(route.name) ? { animation: "none" as const } : {}),
+        // Tab screens cross-fade in place (short native fade, no slide) so a switch reads as one smooth
+        // motion instead of a hard cut. freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
+        ...(TAB_ROUTES.has(route.name) ? { animation: "fade" as const, animationDuration: 200, freezeOnBlur: false } : {}),
       })}
     />
   );
@@ -73,6 +85,7 @@ export default function Layout() {
         <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
           <StackNav />
+          <FpsMeter />
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

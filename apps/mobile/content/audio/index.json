@@ -1,6 +1,6 @@
 {
-  "format": "biti-audio-index",
-  "version": 1,
-  "note": "Recorded native-speaker audio packs. Empty in 1.0: no audio is bundled and nothing is synthesised. See docs/audio.md.",
-  "packs": []
+ "format": "biti-audio-index",
+ "version": 1,
+ "note": "Empty: the synthetic macOS-voice pack was removed (licence). Native-speaker or commercially licensed packs go here.",
+ "packs": []
 }

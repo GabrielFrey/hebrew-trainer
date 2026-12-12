@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, Text, useWindowDimensions, Vibration, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { LessonRewards, type LessonRewardsData } from "@/components/LessonRewards";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { BitiReaction } from "@/components/BitiReaction";
 import { useShellFooter } from "@/components/Shell";
@@ -39,7 +40,7 @@ import { adaptTranslit } from "@/lib/translit-lang";
 import { useFoldPosture } from "@/lib/use-fold";
 
 type Grade = { result: string; rule_ids?: string[] };
-type Done = { accuracy: number; xp_awarded: number; passed?: boolean; streak?: number };
+type Done = LessonRewardsData & { accuracy: number; xp_awarded: number; words_total?: number };
 
 const ICONS: Record<string, string> = { noun: "◆", verb: "▸", adjective: "●", adverb: "✦", other: "○" };
 
@@ -309,9 +310,10 @@ export function LessonEngine({
       <GlassSurface testID="engine-done" variant="content" style={{ borderRadius: 28 }}>
         <AmbientBackground boost />
         <View style={{ gap: 16, padding: 24, alignItems: "center" }}>
-          <AnimatedBiti size={96} mood="happy" lang={lang} state="cheer" />
+          <AnimatedBiti size={done.word_milestone ? 128 : 96} mood="happy" lang={lang} state={done.word_milestone ? "milestone" : "cheer"} />
           <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, done.passed === false ? "engine.notPassed" : "engine.done")}</Text>
           <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
+          <LessonRewards lang={lang} done={done} />
           {done.passed === false ? <Text testID="engine-need-pass" style={{ color: palette.inkSoft, fontSize: 16, textAlign: "center" }}>{t(lang, "engine.needPass", { need: 80 })}</Text> : null}
           {done.xp_awarded > 0 ? (
             <Pill icon="⭐" value={t(lang, "engine.bonus", { xp: done.xp_awarded })} color={palette.gold} />

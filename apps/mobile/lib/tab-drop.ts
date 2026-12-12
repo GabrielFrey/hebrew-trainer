@@ -3,10 +3,33 @@
  * The Skia shader repeats this math; these functions are the source of the uniforms.
  */
 
-/** Share of each tab the drop covers at rest. Wide enough to read as the tab, with a gap on either side. */
+/**
+ * Share of one measured tab the pill covers at rest.
+ * 85–90% of the slot, centered, so the neighbors stay visible.
+ */
 export const DROP_REST_RATIO = 0.9;
 
-/** The drop stands taller than the bar so the two glass shapes weld along a meniscus. */
+/** Pill thickness as a share of the bar. 75–80%. Stretch does not change this. */
+export const DROP_HEIGHT_RATIO = 0.9;
+
+/**
+ * Loupe magnification of the sharp active-color row, around the pill center.
+ * The only knob for how big the icon and label look inside the glass.
+ * Tune this after a device test. 1.15–1.2.
+ */
+export const LENS_SCALE = 1.2;
+
+
+/** Extra scale in the rim ring only, so the edge reads as bent. The center stays at LENS_SCALE. */
+export const LENS_EDGE_EXTRA = 0.08;
+
+/** Same number as LENS_SCALE. The row transform is the only magnification; do not also grow the icon. */
+export const DROP_FACE_SCALE = LENS_SCALE;
+
+/**
+ * Shader-only meniscus. The on-screen pill uses `DROP_HEIGHT_RATIO` so it does not
+ * stand proud of the bar; the SDF path still welds a taller blob for the old lens.
+ */
 export const DROP_BULGE = 1.22;
 
 /** Phone bar inset from each screen edge. The pill is shorter than a full-bleed bar. */
@@ -15,17 +38,46 @@ export const TAB_BAR_INSET = 36;
 /** Minimum tab control size. Apple HIG asks for 44pt; the bar is a little taller than that. */
 export const TAB_TOUCH_MIN = 56;
 
-/** Switch spring from the glass spec: underdamped (ζ ≈ 0.72) so the drop wobbles as it lands. */
-export const DROP_STIFFNESS = 280;
-export const DROP_DAMPING = 24;
+/**
+ * Release spring. ζ = damping / (2 √stiffness) ≈ 0.59, so the pill overshoots
+ * once and settles in about 300ms. Stiffness is in the 400–500 band.
+ */
+export const DROP_STIFFNESS = 760;
+export const DROP_DAMPING = 32;
 
-/** Leading edge uses the switch spring. Trailing edge is softer so a stretch can catch up. */
-export const DROP_LEAD = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
-export const DROP_TRAIL = { damping: 16, stiffness: 170, mass: 1 };
+/** Both edges use this when a drag is released onto the nearest tab. */
+export const DROP_SETTLE = { damping: DROP_DAMPING, stiffness: DROP_STIFFNESS, mass: 1 };
 
-/** Pressed size of the drop itself. The bar behind it does not scale. */
+/**
+ * Leading edge of a tap glide. Fast enough to pull ahead of the trail,
+ * so the pill stretches while it crosses.
+ */
+export const DROP_LEAD = { damping: 56, stiffness: 1600, mass: 1 };
+
+/** Trailing edge. Softer, so it lags. A tap or a drag finishes in about 300ms. */
+export const DROP_TRAIL = { damping: 28, stiffness: 560, mass: 1 };
+
+/**
+ * Leading edge while the finger is down. Stiff enough that the edge stays
+ * on the finger; the trail uses DROP_TRAIL and is what creates the stretch.
+ */
+export const DROP_TRACK = { damping: 180, stiffness: 9000, mass: 1 };
+
+/** Longest drag or glide, in tab slots. Past this the trailing edge is pulled in. About one tab, so the drop never covers its neighbours' icons. */
+export const DROP_STRETCH_MAX = 1.1;
+
+/** Pressed size of the drop itself. The bar behind it does not scale. Height stays put while a drag stretches. */
 export const DROP_HOLD_SCALE = 1.15;
-export const DROP_LENS_SCALE = DROP_HOLD_SCALE;
+
+/**
+ * Uniform scale while the pill is dragged or gliding. It springs back to 1
+ * once the pill is resting on a tab. 1.1–1.15, like the glass lifting.
+ */
+export const DROP_LIFT = 1.12;
+
+/** Scale spring. ζ ≈ 0.62, so the lift eases in and settles without stepping. */
+export const DROP_LIFT_SPRING = { damping: 28, stiffness: 700, mass: 1 };
+export const DROP_LENS_SCALE = LENS_SCALE;
 
 /** Magnification of the tab row sampled under the lens. */
 export const DROP_MAGNIFY = 1.25;
@@ -36,6 +88,27 @@ export const IOR_B = 0.68;
 
 export const DROP_MAX_ELEMENTS = 4;
 export const DROP_ELEM_STRIDE = 6;
+
+/**
+ * A drag owns the touch until a moment after it ends.
+ * The click on the tab where the finger went down must not pull the pill back,
+ * including when the drag itself lasts longer than a short timer.
+ */
+let dragOwnsPress = false;
+
+export function suppressTabPress(): void {
+  dragOwnsPress = true;
+}
+
+export function releaseTabPress(): void {
+  setTimeout(() => {
+    dragOwnsPress = false;
+  }, 350);
+}
+
+export function tabPressSuppressed(): boolean {
+  return dragOwnsPress;
+}
 
 export function dropRestWidth(tabWidth: number): number {
   return tabWidth * DROP_REST_RATIO;
@@ -48,12 +121,71 @@ export function dropEdges(index: number, tabWidth: number, inset = 0): { left: n
 }
 
 /**
- * Pressed or dragged size of the drop. Reduce Motion keeps the drop at rest.
- * 1.15 sits in the 1.1–1.15 hold range and in the existing lens bound.
+ * Magnification of the sharp row inside the pill. Reduce Motion keeps it at 1.
  */
 export function dropLensScale(active: boolean, reduceMotion: boolean): number {
   if (reduceMotion || !active) return 1;
-  return DROP_HOLD_SCALE;
+  return LENS_SCALE;
+}
+
+/**
+ * Keep the leading edge where it is and pull the trailing edge in
+ * so the span stays within maxWidth.
+ */
+export function dropClampTrailing(lead: number, trail: number, maxWidth: number): number {
+  "worklet";
+  if (!(maxWidth > 0)) return trail;
+  if (trail <= lead) return Math.max(trail, lead - maxWidth);
+  return Math.min(trail, lead + maxWidth);
+}
+
+/**
+ * Extra pill width from finger speed, in px. Zero until the finger is actually
+ * moving, then one extra slot by about 940 px/s. Never more than one slot,
+ * so the pill stays within DROP_STRETCH_MAX.
+ */
+export function dropStretchExtra(speed: number, slot: number): number {
+  "worklet";
+  if (!(slot > 0)) return 0;
+  const v = Math.abs(speed);
+  if (v <= 40) return 0;
+  return Math.min(slot, ((v - 40) / 900) * slot);
+}
+
+/**
+ * Drag edges. The leading edge is the finger plus or minus half the rest width,
+ * written directly so it tracks 1:1. `extra` is added behind the finger.
+ */
+export function dropDragEdges(finger: number, rest: number, extra: number, dir: number): { min: number; max: number } {
+  "worklet";
+  const half = rest / 2;
+  const width = rest + Math.max(0, extra);
+  if (dir >= 0) {
+    const max = finger + half;
+    return { max, min: max - width };
+  }
+  const min = finger - half;
+  return { min, max: min + width };
+}
+
+/**
+ * Pill edges while dragging. `center` is the finger. `bias` shifts the stretch
+ * behind the motion and is itself eased, so reversing direction does not swap
+ * the edges in one frame. Positive bias stretches toward the left.
+ */
+export function dropDragBox(center: number, width: number, bias: number): { min: number; max: number } {
+  "worklet";
+  const min = center - width / 2 - bias;
+  return { min, max: min + width };
+}
+
+/**
+ * Unscaled label width, as a fraction of the slot, so a LENS_SCALE loupe
+ * still lands inside the rest pill (clear of the corner radius).
+ */
+export function dropLabelSlotFraction(): number {
+  // Wide enough that "Alphabet" at 9px fits before the loupe, and still lands inside the pill after it.
+  return Math.min(0.8, (DROP_REST_RATIO / LENS_SCALE) * 0.96);
 }
 
 /** The capsule shortens a little while it is stretched, then returns to 1 at rest. */
@@ -121,13 +253,40 @@ export function springStep(
   return { pos: pos + nextVel * step, vel: nextVel };
 }
 
-/** Stretch along the motion and squash across it. Velocity is in px/s. */
+/**
+ * Stretch along the motion and squash across it. Velocity is in px/s.
+ * 1× at rest, about 1.3× near 840 px/s, capped at 1.5×.
+ */
 export function dropDeform(restAlong: number, restCross: number, velocity: number): { along: number; cross: number } {
   "worklet";
-  const stretch = Math.min(0.42, Math.abs(velocity) / 1400);
+  const stretch = Math.min(0.5, Math.abs(velocity) / 2800);
   const along = restAlong * (1 + stretch);
-  const cross = restCross * Math.max(0.82, 1 - stretch * 0.45);
+  const cross = restCross * Math.max(0.88, 1 - stretch * 0.24);
   return { along, cross };
+}
+
+/** Extra length grows in the direction of travel. Zero at rest, so the pill center stays put. */
+export function dropLead(extra: number, velocity: number): number {
+  "worklet";
+  if (!(extra > 0) || Math.abs(velocity) < 30) return 0;
+  return (velocity > 0 ? 1 : -1) * extra * 0.45;
+}
+
+/** True when the pill covers this tab, so the in-place icon must hide (no double image). */
+export function dropCoversSlot(pos: number, center: number, slotWidth: number): boolean {
+  "worklet";
+  if (!(slotWidth > 0) || typeof center !== "number") return false;
+  return Math.abs(pos - center) <= slotWidth * 0.5 + 0.5;
+}
+
+/** Glyph drawn in the pill, or -1 until every tab center has been measured. */
+export function dropFaceSlot(pos: number, centers: number[], count: number): number {
+  "worklet";
+  if (count <= 0) return -1;
+  for (let i = 0; i < count; i++) {
+    if (typeof centers[i] !== "number") return -1;
+  }
+  return dropNearestCenter(pos, centers);
 }
 
 export function sdRoundedBox(px: number, py: number, hx: number, hy: number, radius: number): number {

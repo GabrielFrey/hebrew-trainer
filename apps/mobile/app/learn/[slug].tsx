@@ -1,7 +1,10 @@
+import { goTab } from "@/lib/tab-switch";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { BitiMascot } from "@/components/BitiMascot";
+import { LessonRewards } from "@/components/LessonRewards";
 import { ReminderOffer } from "@/components/ReminderOffer";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
@@ -45,6 +48,11 @@ type CompleteResult = {
   streak?: number;
   streak_extended?: boolean;
   streak_froze?: boolean;
+  streak_restored?: boolean;
+  streak_earned_freeze?: boolean;
+  streak_comeback_need?: number;
+  streak_comeback_to?: number;
+  word_milestone?: number | null;
   daily?: { lessons: number; goal_lessons: number };
   new_cards?: number;
 };
@@ -200,7 +208,7 @@ function Player() {
     setExplain(reply ? [reply.summary, reply.next_step].filter(Boolean).join("\n") : t(lang, "states.unavailable"));
   }
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/learn"));
+  const close = () => (router.canGoBack() ? router.back() : goTab("/learn"));
 
   if (lesson?.kind === "exam" && gateOpen) {
     return (
@@ -225,7 +233,7 @@ function Player() {
       <View testID="exam-cooldown" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 12 }}>
         <Text style={{ fontSize: 22, fontWeight: "700", color: palette.ink }}>{t(lang, "exam.failed")}</Text>
         <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 23 }}>{t(lang, "exam.cooldown")}</Text>
-        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => goTab("/learn")} />
       </View>
     );
   }
@@ -259,7 +267,7 @@ function Player() {
         <BitiMascot lang={lang} mood="happy" />
         <Text style={{ fontSize: 20, lineHeight: 28, color: palette.ink, textAlign: "center" }}>{t(lang, "plus.lockedLesson")}</Text>
         <PrimaryButton testID="plus-see" label={t(lang, "plus.see")} onPress={() => router.push("/plus")} />
-        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => goTab("/learn")} />
       </View>
     );
   }
@@ -269,8 +277,8 @@ function Player() {
       <View testID="no-hearts" style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
         <BitiMascot lang={lang} mood="sad" />
         <Text style={{ fontSize: 20, lineHeight: 28, color: palette.ink, textAlign: "center" }}>{t(lang, "states.noHearts", { time: "4 h" })}</Text>
-        <PrimaryButton testID="no-hearts-practice" label={t(lang, "practice.startReview")} onPress={() => router.replace("/practice")} />
-        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => router.replace("/learn")} />
+        <PrimaryButton testID="no-hearts-practice" label={t(lang, "practice.startReview")} onPress={() => goTab("/practice")} />
+        <SecondaryButton label={t(lang, "review.backToPath")} onPress={() => goTab("/learn")} />
       </View>
     );
   }
@@ -669,7 +677,11 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
   const goal = done.daily;
   return (
     <View testID={gate ? "checkpoint-pass" : "lesson-complete"} style={{ backgroundColor: palette.paper, borderRadius: 28, padding: 24, gap: 14, alignItems: "center" }}>
-      <BitiMascot lang={lang} mood={done.passed === false ? "think" : done.streak_extended ? "streak" : "happy"} size={120} />
+      {done.word_milestone ? (
+        <AnimatedBiti lang={lang} mood="happy" state="milestone" size={140} />
+      ) : (
+        <BitiMascot lang={lang} mood={done.passed === false ? "think" : done.streak_extended ? "streak" : "happy"} size={120} />
+      )}
       <Text testID="feedback-result" style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>
         {gate ? t(lang, "checkpoint.passed") : done.passed === false ? t(lang, "lesson.keepPractising") : t(lang, "lesson.complete")}
       </Text>
@@ -682,7 +694,7 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
         {done.streak ? <Stat label={t(lang, "progress.streak")} value={`🔥 ${done.streak}`} /> : null}
       </View>
       {done.streak_extended && done.streak ? <Text testID="streak-up" style={{ color: palette.gold, fontSize: 18, fontWeight: "700" }}>{t(lang, "lesson.streakUp", { n: done.streak })}</Text> : null}
-      {done.streak_froze ? <Text style={{ color: palette.inkSoft, textAlign: "center" }}>{t(lang, "lesson.streakFroze")}</Text> : null}
+      <LessonRewards lang={lang} done={done} />
       {goal ? (
         <Text style={{ color: goal.lessons >= goal.goal_lessons ? palette.olive : palette.inkSoft, fontSize: 16, fontWeight: "600" }}>
           {goal.lessons >= goal.goal_lessons ? t(lang, "lesson.goalMet") : t(lang, "path.dailyGoal", { done: goal.lessons, goal: goal.goal_lessons })}
@@ -691,7 +703,7 @@ function Complete({ done, lesson, lang, translit, onClose }: { done: CompleteRes
       {done.new_cards ? <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "lesson.newCards", { n: done.new_cards })}</Text> : null}
       <ReminderOffer lang={lang} />
       <View style={{ alignSelf: "stretch" }}>
-        <PrimaryButton testID="lesson-continue" label={t(lang, "lesson.continue")} onPress={() => router.replace("/learn")} />
+        <PrimaryButton testID="lesson-continue" label={t(lang, "lesson.continue")} onPress={() => goTab("/learn")} />
       </View>
       {!gate && done.passed === false ? (
         <View style={{ alignSelf: "stretch" }}>

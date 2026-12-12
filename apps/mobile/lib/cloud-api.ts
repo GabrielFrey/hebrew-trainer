@@ -16,7 +16,7 @@ export type CloudSession = {
 
 export type HttpCall = {
   url: string;
-  method: "GET" | "POST" | "PUT";
+  method: "GET" | "POST" | "PUT" | "PATCH";
   headers: Record<string, string>;
   body?: unknown;
 };
@@ -25,11 +25,19 @@ export type HttpResult = { status: number; body: unknown };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Plain http only for a Supabase stack on this machine (npx supabase start), e.g. a simulator build.
+const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+
+/** https, or http to this machine only. */
+export function secureCloudUrl(url: string): boolean {
+  return url.startsWith("https://") || LOOPBACK.test(url);
+}
+
 export function readCloudConfig(env: Record<string, string | undefined>): CloudConfig | null {
   const url = (env.EXPO_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
   const key = (env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
   if (!url || !key) return null;
-  if (!url.startsWith("https://")) return null;
+  if (!secureCloudUrl(url)) return null;
   return { url, key };
 }
 
@@ -61,12 +69,13 @@ export function refreshRequest(config: CloudConfig, refreshToken: string): HttpC
 }
 
 /** Attach an email to the anonymous user so the same id can be restored later. */
-export function linkEmailRequest(config: CloudConfig, access: string, email: string): HttpCall {
+export function linkEmailRequest(config: CloudConfig, access: string, email: string, uiLang?: string): HttpCall {
   return {
     url: `${config.url}/auth/v1/user`,
     method: "PUT",
     headers: authHeaders(config, access),
-    body: { email: email.trim() },
+    // The interface language picks the language of the confirmation email (see supabase/templates).
+    body: uiLang ? { email: email.trim(), data: { ui_language: uiLang } } : { email: email.trim() },
   };
 }
 
@@ -89,8 +98,19 @@ export function verifyEmailRequest(config: CloudConfig, email: string, token: st
   };
 }
 
-export function emailStepAfterUpdate(status: number, body?: unknown): "linked" | "otp" | "failed" {
-  if (status >= 200 && status < 300) return "linked";
+/**
+ * What a PUT /auth/v1/user with a new email led to:
+ * linked  - the email is already the account's (projects without email confirmation);
+ * pending - Supabase sent a code to the new address; it becomes the account's after /verify (type email_change);
+ * otp     - the email belongs to another account: ask for a sign-in code instead.
+ */
+export function emailStepAfterUpdate(status: number, body?: unknown, email?: string): "linked" | "pending" | "otp" | "failed" {
+  if (status >= 200 && status < 300) {
+    const user = asRecord(body);
+    const current = typeof user?.email === "string" ? user.email.trim().toLowerCase() : "";
+    const wanted = (email || "").trim().toLowerCase();
+    return !wanted || current === wanted ? "linked" : "pending";
+  }
   const text = typeof body === "string" ? body : JSON.stringify(body ?? "");
   if (status === 422 || status === 409 || text.includes("email_exists") || text.includes("already")) return "otp";
   return "failed";
@@ -172,4 +192,11 @@ export async function sendCall(call: HttpCall, fetchImpl: (url: string, init: Re
     headers: call.headers,
     body: call.body === undefined ? undefined : JSON.stringify(call.body),
   });
+}
+
+/** The server no longer knows the user in this session's token (account deleted elsewhere). */
+export function cloudUserGone(status: number, body: unknown): boolean {
+  if (status !== 401 && status !== 403) return false;
+  const text = JSON.stringify(body || "").toLowerCase();
+  return text.includes("user_not_found") || text.includes("does not exist");
 }

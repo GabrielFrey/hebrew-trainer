@@ -37,7 +37,7 @@ test("every interface language is registered and has the same keys, no empty str
   }
 });
 
-const words = (t: string) => t.replace(/\{[^}]+\}/g, "").replace(/\bXP\b/g, "").replace(/[\d\s.,:;!?×+%/·–—()«»"'’-]/g, "");
+const words = (t: string) => t.replace(/\{[^}]+\}/g, "").replace(/\bXP\b/g, "").replace(/[\d\s.,:;!?×+%/·–—()«»"'’@-]/g, "");
 const CYR = new RegExp("[\\u0400-\\u04FF]");
 const HEB = new RegExp("[\\u0590-\\u05FF]");
 
@@ -60,4 +60,9 @@ test("no interface string is left in the wrong script", () => {
 test("every content text has en, ru, uk, es and fr (scripts/l10n_fill.py --check)", () => {
   const out = execFileSync("python3", [join(root, "scripts/l10n_fill.py"), "--check"], { encoding: "utf8" });
   assert.match(out, /missing slots: 0/);
+});
+
+test("social strings are complete in every language (scripts/ui_l10n.py social --check)", () => {
+  const out = execFileSync("python3", [join(root, "scripts/ui_l10n.py"), "social", "--check"], { encoding: "utf8" });
+  assert.match(out, /complete in 6 languages/);
 });

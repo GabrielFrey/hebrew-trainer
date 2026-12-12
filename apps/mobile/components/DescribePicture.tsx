@@ -99,6 +99,12 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
   const wave = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.18 * pulse.value }], opacity: 0.6 + 0.4 * pulse.value }));
 
   function check() {
+    // Checking while the mic is still on would leave "recording…" next to the result.
+    if (recording) {
+      setRecording(false);
+      setSpoke(true);
+      void recorder.stop().catch(() => undefined);
+    }
     // Keywords and the reference come from this step, the same id as the photo above.
     const res = gradeDescription(answer, grounded.keywords, lessonWords, grounded.reference);
     setGrade(res);

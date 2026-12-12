@@ -2,15 +2,18 @@ import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useAuth } from "@/lib/auth";
 import { cloudSyncAvailable, confirmProgressCode, sendProgressEmail } from "@/lib/progress-cloud";
-import { t } from "@/lib/i18n";
+import { t, type UiLang } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
 
 /**
  * Optional email link. Hidden when Supabase is not configured, so a normal install stays offline.
  */
-export function CloudSyncCard() {
+export function CloudSyncCard({ onDone, lang: langProp }: { onDone?: () => void; lang?: UiLang } = {}) {
   const palette = usePalette();
-  const { lang, refresh } = useAuth();
+  const auth = useAuth();
+  const { refresh } = auth;
+  // Onboarding passes the language picked on its first screen: there is no user yet.
+  const lang = langProp ?? auth.lang;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,8 +22,9 @@ export function CloudSyncCard() {
 
   async function send() {
     setBusy(true);
-    const result = await sendProgressEmail(email);
+    const result = await sendProgressEmail(email, lang);
     setStatus(result === "sent" || result === "linked" || result === "invalid" ? result : "failed");
+    if (result === "linked") onDone?.();
     setBusy(false);
   }
 
@@ -28,7 +32,10 @@ export function CloudSyncCard() {
     setBusy(true);
     const result = await confirmProgressCode(email, code);
     setStatus(result === "restored" ? "restored" : "failed");
-    if (result === "restored") await refresh();
+    if (result === "restored") {
+      await refresh();
+      onDone?.();
+    }
     setBusy(false);
   }
 

@@ -1,3 +1,4 @@
+import { goTab } from "@/lib/tab-switch";
 import { useLocalSearchParams, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
@@ -66,7 +67,7 @@ function ReviewInner() {
         <Text style={{ color: palette.inkSoft, fontSize: 16, lineHeight: 24 }}>
           {seen ? t(lang, "review.sessionDone", { right, total: seen }) : t(lang, "review.allCaughtUp")}
         </Text>
-        <Pressable testID="review-to-path" accessibilityRole="button" onPress={() => router.replace("/learn")} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 20, borderRadius: 999, backgroundColor: palette.olive }}>
+        <Pressable testID="review-to-path" accessibilityRole="button" onPress={() => goTab("/learn")} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 20, borderRadius: 999, backgroundColor: palette.olive }}>
           <Text style={{ color: palette.paper, fontWeight: "700" }}>{t(lang, "review.backToPath")}</Text>
         </Pressable>
       </View>

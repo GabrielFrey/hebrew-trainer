@@ -153,6 +153,11 @@ test("sync stays off without both https env vars and does not touch the network"
   assert.equal(readCloudConfig({}), null);
   assert.equal(readCloudConfig({ EXPO_PUBLIC_SUPABASE_URL: "https://example.supabase.co" }), null);
   assert.equal(readCloudConfig({ EXPO_PUBLIC_SUPABASE_URL: "http://example.supabase.co", EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "k" }), null);
+  // Plain http is allowed only for a local stack on this machine.
+  assert.deepEqual(readCloudConfig({ EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321/", EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "k" }), { url: "http://127.0.0.1:54321", key: "k" });
+  for (const url of ["http://127.0.0.1.evil.com", "http://localhost.example.com:54321", "http://192.168.1.5:54321", "http://127.0.0.1:54321/x"]) {
+    assert.equal(readCloudConfig({ EXPO_PUBLIC_SUPABASE_URL: url, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "k" }), null, url);
+  }
   const box = harness({
     env: {},
     reply() {
@@ -286,6 +291,9 @@ test("anonymous sign-in, email link and a code never use the demo route", async 
   assert.equal(link.url, "https://example.supabase.co/auth/v1/user");
   assert.deepEqual(link.body, { email: "learner@example.com" });
   assert.equal(emailStepAfterUpdate(422, { error_code: "email_exists" }), "otp");
+  // With email confirmation on, Supabase keeps the address in new_email and mails a code: not linked yet.
+  assert.equal(emailStepAfterUpdate(200, { email: "", new_email: "learner@example.com" }, "learner@example.com"), "pending");
+  assert.equal(emailStepAfterUpdate(200, { email: "Learner@Example.com" }, "learner@example.com"), "linked");
   const otp = emailOtpRequest(config, "learner@example.com");
   assert.equal(otp.url, "https://example.supabase.co/auth/v1/otp");
   assert.equal((otp.body as { create_user: boolean }).create_user, false);
@@ -364,4 +372,11 @@ test("the migration is idempotent, locked to the signed-in user, and the project
   }
   const offline = read("apps/mobile/package.json");
   assert.match(offline, /progress-sync\.test\.ts/);
+});
+
+test("a session whose user was deleted elsewhere is recognised", async () => {
+  const { cloudUserGone } = await import("../../../apps/mobile/lib/cloud-api.ts");
+  assert.equal(cloudUserGone(403, { code: 403, error_code: "user_not_found", msg: "User from sub claim in JWT does not exist" }), true);
+  assert.equal(cloudUserGone(403, { error_code: "email_exists" }), false);
+  assert.equal(cloudUserGone(500, { error_code: "user_not_found" }), false);
 });

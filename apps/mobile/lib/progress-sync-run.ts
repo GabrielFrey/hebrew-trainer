@@ -12,6 +12,7 @@ import {
   pushRequests,
   readCloudConfig,
   refreshRequest,
+  cloudUserGone,
   sendCall,
   validEmail,
   verifyEmailRequest,
@@ -71,6 +72,14 @@ async function ensureCloud(config: CloudConfig, deps: SyncDeps, current: CloudSe
   if (!session) return null;
   await deps.saveCloud(session);
   return session;
+}
+
+/** The signed-in cloud session, refreshed if needed, for the social calls. Creates an anonymous one only when there is none. */
+export async function currentCloud(deps: SyncDeps): Promise<{ config: CloudConfig; cloud: CloudSession } | null> {
+  const config = readCloudConfig(deps.env);
+  if (!config) return null;
+  const cloud = await ensureCloud(config, deps, await deps.loadCloud());
+  return cloud ? { config, cloud } : null;
 }
 
 async function pull(config: CloudConfig, cloud: CloudSession, deps: SyncDeps): Promise<ProgressSnapshot | null> {
@@ -137,7 +146,7 @@ export type EmailResult = "linked" | "sent" | "invalid" | "failed";
 export type ConfirmResult = "restored" | "failed";
 
 /** Link this device's anonymous user, or send a sign-in code when the email is already used. */
-export async function requestProgressEmail(deps: SyncDeps, email: string): Promise<EmailResult> {
+export async function requestProgressEmail(deps: SyncDeps, email: string, uiLang?: string): Promise<EmailResult> {
   if (!validEmail(email)) return "invalid";
   const config = readCloudConfig(deps.env);
   if (!config) return "failed";
@@ -148,9 +157,17 @@ export async function requestProgressEmail(deps: SyncDeps, email: string): Promi
     return "failed";
   }
   if (!cloud) return "failed";
-  const linked = await sendCall(linkEmailRequest(config, cloud.access_token, email), deps.fetch);
-  const step = emailStepAfterUpdate(linked.status, linked.body);
+  let linked = await sendCall(linkEmailRequest(config, cloud.access_token, email, uiLang), deps.fetch);
+  if (cloudUserGone(linked.status, linked.body)) {
+    // The account behind this phone's session was deleted (on another phone or by support): start a fresh guest session.
+    await deps.saveCloud(null);
+    cloud = await ensureCloud(config, deps, null);
+    if (!cloud) return "failed";
+    linked = await sendCall(linkEmailRequest(config, cloud.access_token, email, uiLang), deps.fetch);
+  }
+  const step = emailStepAfterUpdate(linked.status, linked.body, email);
   if (step === "linked") return "linked";
+  if (step === "pending") return "sent";
   if (step !== "otp") return "failed";
   const otp = await sendCall(emailOtpRequest(config, email), deps.fetch);
   return otp.status >= 200 && otp.status < 300 ? "sent" : "failed";

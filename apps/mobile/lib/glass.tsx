@@ -1,5 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
-import { LinearGradient } from "expo-linear-gradient";
+import { Gradient as LinearGradient } from "./gradient";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useA11y } from "./a11y";
@@ -34,6 +34,7 @@ export function GlassSurface({
   testID,
   clip = true,
   variant = "chrome",
+  raised = false,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -41,6 +42,8 @@ export function GlassSurface({
   /** False lets a child, such as the tab lens, paint outside the surface. */
   clip?: boolean;
   variant?: GlassVariant;
+  /** Debug A/B: a static raised bar (gradient, rim, shadow, rasterised) instead of the native glass. */
+  raised?: boolean;
 }) {
   const palette = usePalette();
   const g = useGlassTokens();
@@ -49,6 +52,8 @@ export function GlassSurface({
   const flatStyle = StyleSheet.flatten(style) ?? {};
   const radius = typeof flatStyle.borderRadius === "number" ? flatStyle.borderRadius : 22;
   const liquid = glassBackend() === "liquid" && !reduceTransparency && !increaseContrast;
+  const raisedTop = scheme === "dark" ? "#2A2E3A" : "#FFFFFF";
+  const raisedBottom = scheme === "dark" ? "#1A1D26" : "#EDEFF4";
 
   // Content cards are cheap static layers (no native glass view per card, which cost frames while scrolling):
   // a rim that is bright on the top-left, a lit upper half, a shaded lower edge and a shadow, so each tile floats.
@@ -58,9 +63,13 @@ export function GlassSurface({
     return (
       <View
         testID={testID}
+        // An opaque page-coloured base lets iOS build the shadow from the rounded rect (a shadow path) instead of
+        // rendering it off-screen from the pixels each frame. The gradients are GPU layers, so nothing is rasterised:
+        // rasterising every card made each tab mount paint a bitmap per card, which was the switch jank.
         style={[
           {
             borderRadius: radius,
+            backgroundColor: palette.sand,
             shadowColor: "#000",
             shadowOpacity: dark ? 0.5 : 0.16,
             shadowRadius: dark ? 18 : 16,
@@ -93,6 +102,38 @@ export function GlassSurface({
     );
   }
 
+  const raisedLayer = (
+    // Only this backdrop is rasterised; the moving drop stays outside it.
+    <View
+      pointerEvents="none"
+      shouldRasterizeIOS
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          borderRadius: radius,
+          backgroundColor: raisedTop,
+          shadowColor: scheme === "dark" ? "#000" : "#1E2846",
+          shadowOpacity: scheme === "dark" ? 0.55 : 0.16,
+          shadowRadius: scheme === "dark" ? 14 : 12,
+          shadowOffset: { width: 0, height: scheme === "dark" ? 8 : 6 },
+        },
+      ]}
+    >
+      <LinearGradient
+        colors={[raisedTop, raisedBottom]}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: scheme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(30,40,70,0.08)", borderTopColor: scheme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)" }]}
+      />
+    </View>
+  );
+  if (raised && !liquid) {
+    return (
+      <View testID={testID} style={[{ borderRadius: radius }, style]}>
+        {raisedLayer}
+        {children}
+      </View>
+    );
+  }
+
   if (!liquid) {
     const fill = reduceTransparency || increaseContrast ? palette.paper : variant === "chrome" ? g.chromeFill : g.cardFill;
     return (
@@ -105,9 +146,11 @@ export function GlassSurface({
   return (
     <View testID={testID} style={[{ borderRadius: radius }, style]}>
       <View style={[{ borderRadius: radius }, clip ? styles.clip : styles.open]}>
+        {raised ? raisedLayer : null}
+        {/* Stays mounted when raised (hidden, not unmounted): creating and destroying native glass views on every level change crashed the app. */}
         <GlassView
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }, raised ? { display: "none" } : null]}
           glassEffectStyle={variant === "chrome" ? "clear" : "regular"}
           colorScheme={scheme}
         />

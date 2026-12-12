@@ -42,6 +42,8 @@ export type LocalSession = {
   srs?: Record<string, import("./offline-content").SrsCard>;
   daily?: import("./offline-content").DailyXp;
   daily_lessons?: import("./progress-core").DailyLessons;
+  /** Finished lessons per hour of the day (24 slots), used to time the reminder to the learner's habit. */
+  study_hours?: number[];
   streak?: import("./progress-core").StreakState;
   /** Heart regeneration clock (ms epoch of the last heart change). */
   heart_clock?: number;

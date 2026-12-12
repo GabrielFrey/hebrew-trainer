@@ -1,3 +1,4 @@
+import { sameData } from "./same";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { AppState, I18nManager, View } from "react-native";
 import { clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
@@ -29,7 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await hydrateToken();
     const session = peekSession();
     if (session?.user) {
-      setUser(session.user);
+      const next = session.user;
+      // Same account data: keep the object, so the kept tab screens do not all re-render.
+      setUser((prev) => (sameData(prev, next) ? prev : next));
       void replayOffline();
       return;
     }

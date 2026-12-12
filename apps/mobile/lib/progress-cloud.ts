@@ -5,9 +5,9 @@
 import { Platform } from "react-native";
 import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
-import { validEmail, type CloudSession } from "./cloud-api.ts";
+import { secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
-import { confirmProgressEmail, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
+import { confirmProgressEmail, currentCloud, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
 import type { ProgressSnapshot } from "./progress-sync.ts";
 import { loadSession, saveSession } from "./session";
 import { bindSync, flushSync, withoutSync } from "./sync-schedule";
@@ -60,7 +60,7 @@ function env(): Record<string, string | undefined> {
 export function cloudSyncAvailable(): boolean {
   const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || "").trim();
   const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
-  return Boolean(flag("progressSync") && url.startsWith("https://") && key);
+  return Boolean(flag("progressSync") && secureCloudUrl(url.replace(/\/$/, "")) && key);
 }
 
 async function parseJson<T>(raw: string | null): Promise<T | null> {
@@ -126,11 +126,11 @@ export function syncProgressNow(): Promise<void> {
   return flushSync();
 }
 
-export async function sendProgressEmail(email: string): Promise<EmailResult> {
+export async function sendProgressEmail(email: string, uiLang?: string): Promise<EmailResult> {
   if (!cloudSyncAvailable()) return "failed";
   if (!validEmail(email)) return "invalid";
   try {
-    return await requestProgressEmail(deps(), email);
+    return await requestProgressEmail(deps(), email, uiLang);
   } catch {
     return "failed";
   }
@@ -143,4 +143,47 @@ export async function confirmProgressCode(email: string, code: string): Promise<
   } catch {
     return "failed";
   }
+}
+
+/** The cloud session for social calls. Null when sync is off or the server is unreachable. */
+/** True when this device holds a registered (email or Apple) session; no network. */
+export async function cloudRegistered(): Promise<boolean> {
+  const session = await parseJson<CloudSession>(await readSecret(CLOUD_KEY));
+  return Boolean(session && !session.anonymous);
+}
+
+export async function socialCloud(): Promise<{ config: CloudConfig; cloud: CloudSession } | null> {
+  if (!cloudSyncAvailable()) return null;
+  try {
+    return await currentCloud(deps());
+  } catch {
+    return null;
+  }
+}
+
+export async function cloudCall(call: HttpCall): Promise<HttpResult> {
+  try {
+    return await sendCall(call, deps().fetch);
+  } catch {
+    return { status: 0, body: null };
+  }
+}
+
+/** A new account session (Apple). Stores it and merges its progress into this phone, like a confirmed email code. */
+export async function adoptCloudSession(session: CloudSession): Promise<boolean> {
+  const d = deps();
+  await d.saveCloud(session);
+  try {
+    const status = await runSync(d);
+    return status !== "offline";
+  } catch {
+    return false;
+  }
+}
+
+/** After the account is deleted: forget the cloud session and the sync baseline on this phone. */
+export async function forgetCloud(): Promise<void> {
+  const d = deps();
+  await d.saveCloud(null);
+  await kvSet(CLOCK_KEY, null);
 }

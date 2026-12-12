@@ -1,11 +1,12 @@
 /**
- * Recorded native-speaker audio: data model, lookup, offline-pack planning. Pure (runs under node:test).
- * Only human recordings are accepted (source "recorded" with a named speaker and a licence); there is no TTS path.
+ * Pronunciation audio: data model, lookup, offline-pack planning. Pure (runs under node:test).
+ * Accepted sources: "recorded" (native speaker, named, licensed) and "synth" (pre-rendered offline by
+ * scripts/build_word_audio.py and bundled with a sha256). There is no on-device or remote TTS at runtime.
  */
 export type AudioRef = {
   /** Path inside the pack, e.g. "w/shalom.m4a". */
   file: string;
-  source: "recorded";
+  source: "recorded" | "synth";
   speaker: string;
   license: string;
   bytes?: number;
@@ -31,17 +32,17 @@ export function audioKey(he: string): string {
   return he.normalize("NFC").replace(/[\u05BE]/g, " ").replace(POINTS, "").replace(/\s+/g, " ").trim();
 }
 
-/** Rejects anything that is not a human recording with a speaker and a licence. */
+/** Rejects anything that is not a recording or a pre-rendered clip with a speaker/voice and a licence. */
 export function validRef(ref: unknown): ref is AudioRef {
   const r = ref as AudioRef;
-  return Boolean(r && typeof r.file === "string" && r.file && r.source === "recorded" && r.speaker && r.license && !r.file.includes(".."));
+  return Boolean(r && typeof r.file === "string" && r.file && (r.source === "recorded" || r.source === "synth") && r.speaker && r.license && !r.file.includes(".."));
 }
 
 export function validatePack(pack: AudioPack): string[] {
   const problems: string[] = [];
   if (!pack.id || !/^[a-z0-9-]+$/.test(pack.id)) problems.push("bad pack id");
   if (!(pack.base === "bundled" || pack.base.startsWith("https://"))) problems.push("pack base must be bundled or https");
-  for (const [key, ref] of Object.entries(pack.items || {})) if (!validRef(ref)) problems.push(`item ${key} is not a licensed human recording`);
+  for (const [key, ref] of Object.entries(pack.items || {})) if (!validRef(ref)) problems.push(`item ${key} is not a licensed recording or pre-rendered clip`);
   return problems;
 }
 
