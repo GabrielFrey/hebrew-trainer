@@ -47,14 +47,14 @@
       }
     },
     "league": {
-      "copper": "Copper",
-      "bronze": "Bronze",
-      "silver": "Silver",
-      "gold": "Gold",
-      "platinum": "Platinum",
-      "jade": "Jade",
-      "topaz": "Topaz",
-      "diamond": "Diamond"
+      "copper": "Bolt",
+      "bronze": "Gear",
+      "silver": "Circuit",
+      "gold": "Chip",
+      "platinum": "Processor",
+      "jade": "Neuron",
+      "topaz": "Quantum",
+      "diamond": "Supernova"
     },
     "days": {
       "one": "{count} day",
@@ -111,14 +111,14 @@
       }
     },
     "league": {
-      "copper": "Медь",
-      "bronze": "Бронза",
-      "silver": "Серебро",
-      "gold": "Золото",
-      "platinum": "Платина",
-      "jade": "Нефрит",
-      "topaz": "Топаз",
-      "diamond": "Алмаз"
+      "copper": "Болтик",
+      "bronze": "Шестерёнка",
+      "silver": "Схема",
+      "gold": "Чип",
+      "platinum": "Процессор",
+      "jade": "Нейрон",
+      "topaz": "Квант",
+      "diamond": "Сверхновая"
     },
     "days": {
       "one": "{count} день",
@@ -175,14 +175,14 @@
       }
     },
     "league": {
-      "copper": "נחושת",
-      "bronze": "ארד",
-      "silver": "כסף",
-      "gold": "זהב",
-      "platinum": "פלטינה",
-      "jade": "ירקן",
-      "topaz": "טופז",
-      "diamond": "יהלום"
+      "copper": "בורג",
+      "bronze": "גלגל שיניים",
+      "silver": "מעגל",
+      "gold": "שבב",
+      "platinum": "מעבד",
+      "jade": "נוירון",
+      "topaz": "קוונט",
+      "diamond": "סופרנובה"
     },
     "days": {
       "one": "{count} יום",
@@ -239,14 +239,14 @@
       }
     },
     "league": {
-      "copper": "Мідь",
-      "bronze": "Бронза",
-      "silver": "Срібло",
-      "gold": "Золото",
-      "platinum": "Платина",
-      "jade": "Нефрит",
-      "topaz": "Топаз",
-      "diamond": "Діамант"
+      "copper": "Гвинтик",
+      "bronze": "Шестірня",
+      "silver": "Схема",
+      "gold": "Чип",
+      "platinum": "Процесор",
+      "jade": "Нейрон",
+      "topaz": "Квант",
+      "diamond": "Наднова"
     },
     "days": {
       "one": "{count} день",
@@ -303,14 +303,14 @@
       }
     },
     "league": {
-      "copper": "Cobre",
-      "bronze": "Bronce",
-      "silver": "Plata",
-      "gold": "Oro",
-      "platinum": "Platino",
-      "jade": "Jade",
-      "topaz": "Topacio",
-      "diamond": "Diamante"
+      "copper": "Tornillo",
+      "bronze": "Engranaje",
+      "silver": "Circuito",
+      "gold": "Chip",
+      "platinum": "Procesador",
+      "jade": "Neurona",
+      "topaz": "Cuanto",
+      "diamond": "Supernova"
     },
     "days": {
       "one": "{count} día",
@@ -367,14 +367,14 @@
       }
     },
     "league": {
-      "copper": "Cuivre",
-      "bronze": "Bronze",
-      "silver": "Argent",
-      "gold": "Or",
-      "platinum": "Platine",
-      "jade": "Jade",
-      "topaz": "Topaze",
-      "diamond": "Diamant"
+      "copper": "Boulon",
+      "bronze": "Engrenage",
+      "silver": "Circuit",
+      "gold": "Puce",
+      "platinum": "Processeur",
+      "jade": "Neurone",
+      "topaz": "Quantum",
+      "diamond": "Supernova"
     },
     "days": {
       "one": "{count} jour",

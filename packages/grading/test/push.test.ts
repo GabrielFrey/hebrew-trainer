@@ -33,7 +33,7 @@ test("every push has a full text in every language", () => {
 test("push texts name the person, league and plural days", () => {
   assert.equal(pushText("challenge_new", { handle: "bob", days: 3 }, "ru", strings)?.body.includes("@bob"), true);
   assert.match(pushText("challenge_new", { handle: "bob", days: 3 }, "ru", strings)!.body, /3 дня/);
-  assert.match(pushText("league_result", { result: "up", tier: 2, rank: 1 }, "en", strings)!.body, /Bronze/);
+  assert.match(pushText("league_result", { result: "up", tier: 2, rank: 1 }, "en", strings)!.body, /Gear/);
   assert.equal(pushText("league_result", { result: "up", tier: 2 }, "en", strings)?.url, "biti://league");
   assert.match(pushText("badge", { badge: "🌳", title: { en: "Tu BiShvat" } }, "fr", strings)!.body, /Tu BiShvat/);
   assert.equal(pushText("friend_request", { handle: "x" }, "xx", strings)?.title, strings.en.push.friend_request.title);
