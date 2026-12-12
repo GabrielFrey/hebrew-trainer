@@ -632,5 +632,13 @@ export const es = {
       tooMany: "Demasiados desafíos abiertos. Termina algunos primero.",
       empty: "Aún no hay desafíos. Desafía a un amigo de la lista.",
     },
+    events: {
+      title: "Eventos",
+      startsIn: "Empieza en {days} {hours}",
+      earned: "¡Insignia conseguida!",
+      ended: "Evento terminado: {progress} de {goal} XP",
+      progress: "{progress} de {goal} XP · quedan {days} {hours}",
+      badges: "Tus insignias",
+    },
   },
 } as const;

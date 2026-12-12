@@ -632,5 +632,13 @@ export const ru = {
       tooMany: "Слишком много открытых вызовов. Сначала завершите какие-нибудь.",
       empty: "Вызовов пока нет. Бросьте вызов другу из списка.",
     },
+    events: {
+      title: "Ивенты",
+      startsIn: "Начнётся через {days} {hours}",
+      earned: "Значок получен!",
+      ended: "Ивент окончен: {progress} из {goal} XP",
+      progress: "{progress} из {goal} XP · осталось {days} {hours}",
+      badges: "Ваши значки",
+    },
   },
 } as const;

@@ -632,5 +632,13 @@ export const fr = {
       tooMany: "Trop de défis en cours. Terminez-en d’abord quelques-uns.",
       empty: "Pas encore de défis. Défiez un ami de la liste.",
     },
+    events: {
+      title: "Événements",
+      startsIn: "Commence dans {days} {hours}",
+      earned: "Badge obtenu !",
+      ended: "Événement terminé : {progress} sur {goal} XP",
+      progress: "{progress} sur {goal} XP · encore {days} {hours}",
+      badges: "Vos badges",
+    },
   },
 } as const;

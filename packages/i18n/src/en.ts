@@ -632,5 +632,13 @@ export const en = {
       tooMany: "Too many open challenges. Finish some first.",
       empty: "No challenges yet. Challenge a friend from the list.",
     },
+    events: {
+      title: "Events",
+      startsIn: "Starts in {days} {hours}",
+      earned: "Badge earned!",
+      ended: "Event over: {progress} of {goal} XP",
+      progress: "{progress} of {goal} XP · {days} {hours} left",
+      badges: "Your badges",
+    },
   },
 } as const;

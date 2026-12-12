@@ -632,5 +632,13 @@ export const he = {
       tooMany: "יותר מדי אתגרים פתוחים. סיימו קודם כמה מהם.",
       empty: "עדיין אין אתגרים. אתגרו חבר מהרשימה.",
     },
+    events: {
+      title: "אירועים",
+      startsIn: "מתחיל בעוד {days} {hours}",
+      earned: "קיבלתם את התג!",
+      ended: "האירוע הסתיים: {progress} מתוך {goal} XP",
+      progress: "{progress} מתוך {goal} XP · נשארו {days} {hours}",
+      badges: "התגים שלכם",
+    },
   },
 } as const;

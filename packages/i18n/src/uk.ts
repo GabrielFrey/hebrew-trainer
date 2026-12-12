@@ -632,5 +632,13 @@ export const uk = {
       tooMany: "Забагато відкритих викликів. Спершу завершіть якісь.",
       empty: "Викликів поки немає. Киньте виклик другові зі списку.",
     },
+    events: {
+      title: "Івенти",
+      startsIn: "Почнеться через {days} {hours}",
+      earned: "Значок отримано!",
+      ended: "Івент завершено: {progress} з {goal} XP",
+      progress: "{progress} з {goal} XP · залишилося {days} {hours}",
+      badges: "Ваші значки",
+    },
   },
 } as const;
