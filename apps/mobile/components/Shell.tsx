@@ -270,7 +270,10 @@ export function Shell({ children, focused = false, wideContent = false, list }: 
 
   const brand = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-      <AnimatedBiti size={wide ? 48 : 36} lang={lang} state="idle" grounded={false} />
+      {/* The Biti picture opens the profile (a modal over every tab). */}
+      <Pressable testID="header-biti" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.openProfile")} hitSlop={6} onPress={() => router.push("/me" as never)}>
+        <AnimatedBiti size={wide ? 48 : 36} lang={lang} state="idle" grounded={false} />
+      </Pressable>
       <View>
         <Text testID="brand-name" style={{ fontSize: wide ? 20 : 18, fontWeight: "700", color: palette.ink }}>
           {t(lang, "brand.name")}
