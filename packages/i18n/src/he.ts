@@ -1,3 +1,5 @@
+import { social } from "./social.ts";
+
 export const he = {
   brand: { name: "Biti", tagline: "עברית ישראלית — מהאות הראשונה ועד החיים עצמם." },
   nav: {
@@ -454,4 +456,5 @@ export const he = {
     open: "מקורות ורישיונות",
     body: "ערכי המילים לקוחים מוויקימילון בעברית דרך Kaikki (CC BY-SA 3.0). המשפטים לקוחים מ־Tatoeba (CC BY 2.0 FR), וכל משפט שומר את המספר ואת שם המחבר. סדר המילים עוקב אחרי רשימת Hermit Dave FrequencyWords (CC BY-SA 4.0). קורס האלף־בית שנכתב ידנית נשאר באפליקציה. הגופן Noto Sans Hebrew בשימוש לפי SIL Open Font License. הקלטה מושמעת רק כשיש באפליקציה הקלטה אנושית ברישיון לשימוש מסחרי.",
   },
+  social: social.he,
 } as const;

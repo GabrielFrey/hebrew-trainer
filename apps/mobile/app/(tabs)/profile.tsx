@@ -6,7 +6,8 @@ import { Link, router, useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
-import { CloudSyncCard } from "@/components/CloudSyncCard";
+import { cloudSyncAvailable } from "@/lib/progress-cloud";
+import { knownHandle } from "@/lib/social";
 import { BitiLinkCard, MemoryCard } from "@/components/MotivationCards";
 import { BitiMascot } from "@/components/BitiMascot";
 import { ScreenTitle } from "@/components/ScreenTitle";
@@ -254,7 +255,16 @@ function ProfileInner() {
           </Card>
         </Pressable>
       ) : null}
-      <CloudSyncCard />
+      {cloudSyncAvailable() ? (
+        <Pressable testID="profile-account" accessibilityRole="button" onPress={() => router.push("/account")} style={{ minHeight: 56 }}>
+          <Card gap={8}>
+            <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "700" }}>{t(lang, "social.entry.title")}</Text>
+            <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>
+              {knownHandle() ? t(lang, "social.entry.member", { handle: knownHandle() as string }) : t(lang, "social.entry.guest")}
+            </Text>
+          </Card>
+        </Pressable>
+      ) : null}
       <BackupCard />
       <Card gap={12}>
         <Link href="/attribution" asChild>

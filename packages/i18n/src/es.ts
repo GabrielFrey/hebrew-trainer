@@ -1,3 +1,5 @@
+import { social } from "./social.ts";
+
 export const es = {
   brand: { name: "Biti", tagline: "Hebreo moderno: de la primera letra a la vida diaria." },
   nav: {
@@ -454,4 +456,5 @@ export const es = {
     open: "Fuentes y licencias",
     body: "Las entradas vienen del Wikcionario hebreo a través de Kaikki (CC BY-SA 3.0). Las frases vienen de Tatoeba (CC BY 2.0 FR) y cada una conserva su número y su autor. El orden sigue la lista Hermit Dave FrequencyWords (CC BY-SA 4.0). El curso del alefato escrito a mano sigue en la app. Noto Sans Hebrew se usa bajo la licencia SIL Open Font License. Una grabación suena solo si la app contiene una grabación humana con licencia de uso comercial.",
   },
+  social: social.es,
 } as const;

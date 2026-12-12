@@ -8,7 +8,7 @@ import { usePalette } from "@/lib/theme";
 /**
  * Optional email link. Hidden when Supabase is not configured, so a normal install stays offline.
  */
-export function CloudSyncCard() {
+export function CloudSyncCard({ onDone }: { onDone?: () => void } = {}) {
   const palette = usePalette();
   const { lang, refresh } = useAuth();
   const [email, setEmail] = useState("");
@@ -19,8 +19,9 @@ export function CloudSyncCard() {
 
   async function send() {
     setBusy(true);
-    const result = await sendProgressEmail(email);
+    const result = await sendProgressEmail(email, lang);
     setStatus(result === "sent" || result === "linked" || result === "invalid" ? result : "failed");
+    if (result === "linked") onDone?.();
     setBusy(false);
   }
 
@@ -28,7 +29,10 @@ export function CloudSyncCard() {
     setBusy(true);
     const result = await confirmProgressCode(email, code);
     setStatus(result === "restored" ? "restored" : "failed");
-    if (result === "restored") await refresh();
+    if (result === "restored") {
+      await refresh();
+      onDone?.();
+    }
     setBusy(false);
   }
 

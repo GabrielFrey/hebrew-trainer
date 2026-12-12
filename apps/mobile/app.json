@@ -50,7 +50,8 @@
           }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-apple-authentication"
     ],
     "ios": {
       "bundleIdentifier": "app.biti.hebrew",
@@ -97,7 +98,8 @@
         "CADisableMinimumFrameDurationOnPhone": true,
         "CFBundleDisplayName": "Biti",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "app.biti.hebrew",

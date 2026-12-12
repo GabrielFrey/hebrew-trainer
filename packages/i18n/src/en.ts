@@ -1,3 +1,5 @@
+import { social } from "./social.ts";
+
 export const en = {
   brand: { name: "Biti", tagline: "Modern Hebrew, from the first letter to real life." },
   nav: {
@@ -454,4 +456,5 @@ export const en = {
     open: "Sources and licenses",
     body: "Word entries come from the Hebrew Wiktionary via Kaikki (CC BY-SA 3.0). Sentences come from Tatoeba (CC BY 2.0 FR), and each one keeps its sentence id and author. Word order follows the Hermit Dave FrequencyWords list (CC BY-SA 4.0). The hand-built alphabet course stays in the app. Noto Sans Hebrew is used under the SIL Open Font License. Recordings play only when a human recording with a commercial-use license is in the app.",
   },
+  social: social.en,
 } as const;

@@ -1,3 +1,5 @@
+import { social } from "./social.ts";
+
 export const ru = {
   brand: { name: "Biti", tagline: "Современный иврит — от первой буквы до живой речи." },
   nav: {
@@ -454,4 +456,5 @@ export const ru = {
     open: "Источники и лицензии",
     body: "Словарные статьи взяты из Викисловаря на иврите через Kaikki (CC BY-SA 3.0). Предложения взяты из Tatoeba (CC BY 2.0 FR), у каждого сохранены номер и автор. Порядок слов следует списку Hermit Dave FrequencyWords (CC BY-SA 4.0). Курс алфавита, собранный вручную, остаётся в приложении. Noto Sans Hebrew используется по лицензии SIL Open Font License. Запись звучит только если в приложении есть человеческая запись с лицензией на коммерческое использование.",
   },
+  social: social.ru,
 } as const;

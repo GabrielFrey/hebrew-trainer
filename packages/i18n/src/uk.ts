@@ -1,3 +1,5 @@
+import { social } from "./social.ts";
+
 export const uk = {
   brand: { name: "Biti", tagline: "Сучасний іврит — від першої літери до живого мовлення." },
   nav: {
@@ -454,4 +456,5 @@ export const uk = {
     open: "Джерела та ліцензії",
     body: "Словникові статті взято з івриту Вікісловника через Kaikki (CC BY-SA 3.0). Речення взято з Tatoeba (CC BY 2.0 FR), і кожне зберігає номер та автора. Порядок слів іде за списком Hermit Dave FrequencyWords (CC BY-SA 4.0). Курс абетки, зібраний вручну, лишається в застосунку. Noto Sans Hebrew використовується за SIL Open Font License. Запис звучить лише якщо в застосунку є людський запис із ліцензією на комерційне використання.",
   },
+  social: social.uk,
 } as const;
