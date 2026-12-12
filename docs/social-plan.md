@@ -116,7 +116,7 @@ npm --prefix apps/mobile run test:offline   # в т.ч. полнота пере�
 python3 scripts/ui_l10n.py social --check   # серверные и почтовые тексты
 ```
 
-Сборка для симулятора против локального стека: `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<ключ из npx supabase status> EXPO_PUBLIC_FLAGS=progressSync` перед `xcodebuild` (http разрешён только для 127.0.0.1/localhost).
+Сборка для симулятора против локального стека: `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<ключ из npx supabase status>` перед `xcodebuild` (флаг `progressSync` включён по умолчанию со сборки 36; `EXPO_PUBLIC_FLAGS=-progressSync` выключает облако) (http разрешён только для 127.0.0.1/localhost).
 - Подписывать ad-hoc (`CODE_SIGN_IDENTITY=-`), не `CODE_SIGNING_ALLOWED=NO`: без подписи нет Keychain, сессия не сохраняется и каждый запрос создаёт нового анонима.
 - Metro кэширует трансформы вместе со встроенными `EXPO_PUBLIC_*`. До и после такой сборки: `rm -rf "$TMPDIR/metro-cache"`, иначе локальный адрес или флаг попадёт в сборку для TestFlight.
 
