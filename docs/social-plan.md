@@ -78,7 +78,7 @@ python3 scripts/ui_l10n.py social --check   # серверные и почтов
 
 ## Что включить в рабочем проекте (после ок)
 
-1. Миграция `20261212120000_social_profiles.sql` — применена 2026-12-12. Миграцию `20261213120000_social_friends.sql` применить после ок.
+1. Миграция `20261212120000_social_profiles.sql` — применена 2026-12-12. Миграция `20261213120000_social_friends.sql` — применена 2026-12-12.
 2. Authentication → Providers → Apple: включить, Client IDs = bundle id приложения (для входа в приложении нужен только он). Authentication → Settings: включить Manual linking.
 3. Apple Developer: у App ID включить Sign in with Apple (Xcode с автоматической подписью делает это при сборке).
 4. Authentication → Email Templates: вставить `supabase/templates/magic_link.html`, `confirmation.html`, `email_change.html`; тема — из `supabase/templates/subject.txt`.
