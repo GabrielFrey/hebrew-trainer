@@ -23,12 +23,12 @@ import {
   DROP_HEIGHT_RATIO,
   DROP_LIFT,
   DROP_LIFT_SPRING,
-  DROP_REST_RATIO,
   DROP_SETTLE,
   DROP_STRETCH_MAX,
   LENS_SCALE,
   dropDragBox,
   dropNearestCenter,
+  dropPillWidth,
   dropStretchExtra,
   releaseTabPress,
   springStep,
@@ -288,10 +288,10 @@ export function TabDrop({
     if (complete) {
       const slot = sum / known;
       slotW.value = slot;
-      restW.value = slot * DROP_REST_RATIO;
+      restW.value = dropPillWidth(slot);
       centers.value = nextC;
       if (__DEV__) {
-        const line = `${axis} index=${indexRef.current} slot=${slot.toFixed(1)} rest=${(slot * DROP_REST_RATIO).toFixed(1)}x${restH.value.toFixed(1)} origin=${originAlong.current.toFixed(1)} centers=${nextC.slice(0, count).map((n) => n.toFixed(1)).join(",")}`;
+        const line = `${axis} index=${indexRef.current} slot=${slot.toFixed(1)} rest=${dropPillWidth(slot).toFixed(1)}x${restH.value.toFixed(1)} origin=${originAlong.current.toFixed(1)} centers=${nextC.slice(0, count).map((n) => n.toFixed(1)).join(",")}`;
         if (lastMeasureLog[axis] !== line) {
           lastMeasureLog[axis] = line;
           console.log(`[tab-drop] measured ${line}`);
@@ -432,7 +432,7 @@ export function TabDrop({
       else if (speed < -80) dir = -1;
       lead.value = dir;
       const slot = slotW.value;
-      const cap = slot > 0 ? slot * DROP_STRETCH_MAX : rest * DROP_STRETCH_MAX;
+      const cap = slot > 0 ? Math.max(slot * DROP_STRETCH_MAX, rest) : rest * DROP_STRETCH_MAX;
       const extra = dropStretchExtra(speed, slot);
       const now = performance.now();
       const prev = stamp.value;
@@ -489,7 +489,7 @@ export function TabDrop({
       a = b;
       b = swap;
     }
-    const cap = slot > 0 ? slot * DROP_STRETCH_MAX : 0;
+    const cap = slot > 0 ? Math.max(slot * DROP_STRETCH_MAX, dropPillWidth(slot)) : 0;
     if (cap > 0 && b - a > cap) {
       if (leadDir >= 0) a = b - cap;
       else b = a + cap;
@@ -654,9 +654,10 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
   // the largest size the drop can stretch to and only slides; the pill around it (layout only) clips it to the
   // stretching shape, so the glass seems to stretch like the real one without ever being resized.
   const glassStyle = useAnimatedStyle(() => {
-    const full = Math.max(1, slotW.value * DROP_STRETCH_MAX * DROP_LIFT);
+    const widest = Math.max(slotW.value * DROP_STRETCH_MAX, dropPillWidth(slotW.value));
+    const full = Math.max(1, widest * DROP_LIFT);
     const cross = Math.max(1, restH.value * DROP_LIFT);
-    const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), slotW.value * DROP_STRETCH_MAX) * lift.value;
+    const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), widest) * lift.value;
     const shift = (span - full) / 2;
     const pos = vertical ? { width: cross, height: full } : { width: full, height: cross };
     return vertical ? { ...pos, top: shift, left: 0 } : { ...pos, left: shift, top: 0 };

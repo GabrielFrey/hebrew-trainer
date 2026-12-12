@@ -44,3 +44,40 @@ export function useLeagueTier(): number {
   );
 }
 
+
+/** Where the learner stands this week, for the arrow on the League tab icon. */
+export type Zone = "up" | "down" | null;
+const ZONE_KEY = "biti_league_zone_v1";
+let zone: Zone = null;
+let zoneLoaded = false;
+
+function loadZone(): void {
+  if (zoneLoaded) return;
+  zoneLoaded = true;
+  void kvGet(ZONE_KEY).then((value) => {
+    if ((value === "up" || value === "down") && value !== zone) {
+      zone = value;
+      emitTier();
+    }
+  });
+}
+
+export function setLeagueZone(next: Zone): void {
+  zoneLoaded = true;
+  if (next === zone) return;
+  zone = next;
+  emitTier();
+  void kvSet(ZONE_KEY, next ?? "");
+}
+
+export function useZone(): Zone {
+  loadZone();
+  return useSyncExternalStore(
+    (l) => {
+      tierListeners.add(l);
+      return () => tierListeners.delete(l);
+    },
+    () => zone,
+    () => zone,
+  );
+}

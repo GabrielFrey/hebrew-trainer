@@ -751,6 +751,9 @@ export const es = {
         m11: "noviembre",
         m12: "diciembre",
       },
+      wardrobe: "Vestuario",
+      outfitsTitle: "¡Haz lecciones y consigue nuevos atuendos!",
+      outfitsButton: "Ver atuendos",
     },
     board: {
       caption: "Liga",

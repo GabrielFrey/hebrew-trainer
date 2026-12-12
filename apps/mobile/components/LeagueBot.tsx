@@ -1,5 +1,7 @@
-import { memo } from "react";
+import { Fragment, memo, useEffect } from "react";
 import { View } from "react-native";
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { useA11y } from "@/lib/a11y";
 import { leagueBot, type BotAntenna, type BotEyes, type BotGear, type BotLook } from "@/lib/leagues";
 import Svg, { Circle, Ellipse, Line, Path, Rect } from "./svg";
 
@@ -13,6 +15,7 @@ export const LeagueBot = memo(function LeagueBot({
   size = 88,
   locked = false,
   mini = false,
+  alive = false,
   silhouette = "#C3C8D0",
   label,
 }: {
@@ -20,15 +23,19 @@ export const LeagueBot = memo(function LeagueBot({
   size?: number;
   locked?: boolean;
   mini?: boolean;
+  /** Blinks now and then. For the large robots, not the lists or the tab bar. */
+  alive?: boolean;
   silhouette?: string;
   label?: string;
 }) {
   const look = leagueBot(tier);
+  const { reduceMotion } = useA11y();
   return (
     <View accessible={!!label} accessibilityRole={label ? "image" : undefined} accessibilityLabel={label} style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         {locked ? <Silhouette look={look} color={silhouette} mini={mini} /> : <Bot look={look} mini={mini} />}
       </Svg>
+      {alive && !locked && !reduceMotion ? <Blink size={size} look={look} delay={2400 + tier * 170} /> : null}
     </View>
   );
 });
@@ -70,7 +77,7 @@ function Bot({ look, mini }: { look: BotLook; mini: boolean }) {
       <Circle cx="60" cy="58" r="31.2" fill={outline} />
       <Circle cx="60" cy="58" r="28.6" fill={body} />
       <Rect x="36" y="42" width="48" height="34" rx="15" fill={plate} />
-      <Eyes kind={look.eyes} ink={outline} accent={accent} />
+      <Eyes look={look} mini={mini} />
       {mini ? null : <Path d="M51 70 Q60 75.5 69 70" fill="none" stroke={outline} strokeWidth="3" strokeLinecap="round" />}
       {mini ? null : <Gear kind={look.gear} look={look} />}
     </>
@@ -136,83 +143,64 @@ function Antenna({ kind, fill, stroke, accent }: { kind: BotAntenna; fill: strin
   }
 }
 
-function Eyes({ kind, ink, accent }: { kind: BotEyes; ink: string; accent: string }) {
-  const at = [47, 73];
-  switch (kind) {
-    case "round":
-      return (
-        <>
-          {at.map((x) => (
-            <Circle key={x} cx={x} cy="56" r="6.5" fill={ink} />
-          ))}
-        </>
-      );
-    case "shine":
-      return (
-        <>
-          {at.map((x) => (
-            <Circle key={x} cx={x} cy="56" r="7" fill={ink} />
-          ))}
-          {at.map((x) => (
-            <Circle key={`s${x}`} cx={x + 2.4} cy="53.6" r="2.4" fill="#FFFFFF" />
-          ))}
-        </>
-      );
-    case "square":
-      return (
-        <>
-          {at.map((x) => (
-            <Rect key={x} x={x - 6} y="50" width="12" height="12" rx="2" fill={ink} />
-          ))}
-        </>
-      );
-    case "pixel":
-      return (
-        <>
-          {at.map((x) => (
-            <Path key={x} d={`M${x - 6} ${50}h4v4h-4z M${x + 2} ${50}h4v4h-4z M${x - 2} ${54}h4v4h-4z M${x - 6} ${58}h4v4h-4z M${x + 2} ${58}h4v4h-4z`} fill={accent} />
-          ))}
-        </>
-      );
-    case "bars":
-      return (
-        <>
-          {at.map((x) => (
-            <Rect key={x} x={x - 8} y="53" width="16" height="6" rx="3" fill={accent} />
-          ))}
-        </>
-      );
-    case "glow":
-      return (
-        <>
-          {at.map((x) => (
-            <Circle key={`g${x}`} cx={x} cy="56" r="9" fill={accent} opacity={0.35} />
-          ))}
-          {at.map((x) => (
-            <Circle key={x} cx={x} cy="56" r="5.5" fill={accent} />
-          ))}
-        </>
-      );
-    case "rings":
-      return (
-        <>
-          {at.map((x) => (
-            <Circle key={x} cx={x} cy="56" r="6.5" fill="none" stroke={accent} strokeWidth="3" />
-          ))}
-          {at.map((x) => (
-            <Circle key={`c${x}`} cx={x} cy="56" r="2.2" fill={ink} />
-          ))}
-        </>
-      );
-    case "stars":
-      return (
-        <>
-          {at.map((x) => (
-            <Path key={x} d={`M${x} 48.5 L${x + 2.4} 53.6 L${x + 7.5} 54 L${x + 3.6} 57.4 L${x + 4.8} 62.6 L${x} 59.8 L${x - 4.8} 62.6 L${x - 3.6} 57.4 L${x - 7.5} 54 L${x - 2.4} 53.6 Z`} fill={accent} stroke={ink} strokeWidth="1.2" strokeLinejoin="round" />
-          ))}
-        </>
-      );
-  }
+const EYE_X = [48, 72];
+const EYE_Y = 56;
+
+/** White eyes with a coloured iris and catchlights. The league's eye kind changes the iris and the glint. */
+function Eyes({ look, mini }: { look: BotLook; mini: boolean }) {
+  const { eyes: kind, outline: ink, iris, accent } = look;
+  const r = mini ? 11 : 10;
+  return (
+    <>
+      {EYE_X.map((x, i) => {
+        // Both eyes look a touch towards the middle, which reads as looking at you.
+        const px = x + (i === 0 ? 0.8 : -0.8);
+        return (
+          <Fragment key={x}>
+            {kind === "glow" ? <Circle cx={x} cy={EYE_Y} r={r + 2.6} fill={accent} opacity={0.45} /> : null}
+            <Circle cx={x} cy={EYE_Y} r={r} fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+            {kind === "square" || kind === "pixel" ? (
+              <Rect x={px - 6} y={EYE_Y - 5} width="12" height="12" rx={kind === "pixel" ? 1 : 4} fill={iris} />
+            ) : (
+              <Circle cx={px} cy={EYE_Y + 1} r="6.6" fill={iris} />
+            )}
+            <Circle cx={px} cy={EYE_Y + 1} r="3.6" fill="#10131A" />
+            {kind === "rings" ? <Circle cx={px} cy={EYE_Y + 1} r="5.2" fill="none" stroke="#FFFFFF" strokeWidth="0.9" opacity={0.8} /> : null}
+            {kind === "stars" ? (
+              <Path d={`M${px + 2.4} ${EYE_Y - 5.6} l1.1 2.7 2.7 1.1 -2.7 1.1 -1.1 2.7 -1.1 -2.7 -2.7 -1.1 2.7 -1.1 Z`} fill="#FFFFFF" />
+            ) : (
+              <Circle cx={px + 2.4} cy={EYE_Y - 1.8} r={kind === "shine" ? 3 : 2.3} fill="#FFFFFF" />
+            )}
+            <Circle cx={px - 2.2} cy={EYE_Y + 3.6} r="1.2" fill="#FFFFFF" />
+            {/* "bars" robots keep a relaxed upper lid. */}
+            {kind === "bars" ? <Path d={`M${x - r} ${EYE_Y - 3} Q${x} ${EYE_Y - r - 4} ${x + r} ${EYE_Y - 3} Z`} fill={ink} /> : null}
+            {mini ? null : <Path d={`M${x - 6} ${EYE_Y - r - 3.4} Q${x} ${EYE_Y - r - 7} ${x + 6} ${EYE_Y - r - 3.4}`} fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+/** Eyelids that close for a moment every few seconds. Opacity only, on the UI thread. */
+function Blink({ size, look, delay }: { size: number; look: BotLook; delay: number }) {
+  const shut = useSharedValue(0);
+  useEffect(() => {
+    shut.value = withRepeat(withSequence(withDelay(delay, withTiming(1, { duration: 50 })), withDelay(100, withTiming(0, { duration: 60 }))), -1);
+    return () => cancelAnimation(shut);
+  }, [shut, delay]);
+  const style = useAnimatedStyle(() => ({ opacity: shut.value }));
+  const k = size / 120;
+  const d = 23 * k;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, width: size, height: size }, style]}>
+      {EYE_X.map((x) => (
+        <View key={x} style={{ position: "absolute", left: x * k - d / 2, top: EYE_Y * k - d / 2, width: d, height: d, borderRadius: d / 2, backgroundColor: look.plate, justifyContent: "center", alignItems: "center" }}>
+          <View style={{ width: 17 * k, height: Math.max(1.5, 2.6 * k), borderRadius: 2 * k, backgroundColor: look.outline }} />
+        </View>
+      ))}
+    </Animated.View>
+  );
 }
 
 function Gear({ kind, look }: { kind: BotGear; look: BotLook }) {
@@ -223,7 +211,7 @@ function Gear({ kind, look }: { kind: BotGear; look: BotLook }) {
     case "monocle":
       return (
         <>
-          <Circle cx="73" cy="56" r="10" fill="none" stroke={accent} strokeWidth="2.6" />
+          <Circle cx="72" cy="56" r="12.4" fill="none" stroke={accent} strokeWidth="2.6" />
           <Path d="M82 61 Q86 72 80 80" fill="none" stroke={accent} strokeWidth="1.6" />
         </>
       );

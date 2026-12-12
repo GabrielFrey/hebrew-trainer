@@ -751,6 +751,9 @@ export const ru = {
         m11: "ноября",
         m12: "декабря",
       },
+      wardrobe: "Гардероб",
+      outfitsTitle: "Проходите уроки и получайте новые наряды!",
+      outfitsButton: "Посмотреть наряды",
     },
     board: {
       caption: "Лига",

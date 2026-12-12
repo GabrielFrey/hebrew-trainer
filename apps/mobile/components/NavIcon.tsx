@@ -1,13 +1,26 @@
-import { Platform } from "react-native";
+import { usePalette } from "@/lib/theme";
+import { Platform, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import type { SFSymbol } from "expo-symbols";
 import Svg, { Circle, Path, Rect, SvgText } from "./svg";
 import { LeagueBot } from "./LeagueBot";
-import { useLeagueTier } from "@/lib/league-tier";
+import { useLeagueTier, useZone } from "@/lib/league-tier";
 
 function LeagueTabIcon({ size }: { size: number }) {
   const tier = useLeagueTier();
-  return <LeagueBot tier={tier} size={size} mini />;
+  const zone = useZone();
+  const palette = usePalette();
+  const k = size / 24;
+  return (
+    <View>
+      <LeagueBot tier={tier} size={size} mini />
+      {zone ? (
+        <View testID={`tab-zone-${zone}`} style={{ position: "absolute", end: -5 * k, bottom: -2 * k, width: 12 * k, height: 12 * k, borderRadius: 6 * k, backgroundColor: zone === "up" ? palette.olive : palette.pomegranate, alignItems: "center", justifyContent: "center" }}>
+          <Text allowFontScaling={false} style={{ color: palette.paper, fontSize: 7 * k, lineHeight: 9 * k }}>{zone === "up" ? "▲" : "▼"}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 export type NavKey = "learn" | "practice" | "alphabet" | "verbs" | "profile" | "leagues";

@@ -14,7 +14,7 @@ import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
 import { t } from "@/lib/i18n";
-import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, dropLabelSlotFraction, tabPressSuppressed } from "@/lib/tab-drop";
+import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, DROP_LENS_LABEL, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
 import { goTab, markTabTap, markTabVisible, TAB_SCREENS } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
@@ -89,7 +89,8 @@ export function Shell({
   list,
   onScrollY,
   overlay,
-}: {
+header,
+  }: {
   children?: ReactNode;
   focused?: boolean;
   wideContent?: boolean;
@@ -98,6 +99,8 @@ export function Shell({
   onScrollY?: (y: number, height: number) => void;
   /** Floats over the content, just above the tab bar (League: your own row when it is off screen). */
   overlay?: ReactNode;
+  /** Stays above the scrolling content (the league title and ribbon). */
+  header?: ReactNode;
 }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
@@ -324,7 +327,7 @@ export function Shell({
               color,
               fontWeight: active ? "700" : "500",
               textAlign: "center",
-              width: active ? `${Math.round(dropLabelSlotFraction() * 100)}%` : "100%",
+              width: active ? `${Math.round(DROP_LENS_LABEL * 100)}%` : "100%",
             }}
           >
             {t(lang, tab.label)}
@@ -384,6 +387,7 @@ export function Shell({
             </GlassSurface>
           </View>
           <StorageBanner lang={lang} />
+          {header}
           {content}
           {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
@@ -424,6 +428,7 @@ export function Shell({
         </View>
         <View style={{ flex: 1 }}>
           <StorageBanner lang={lang} />
+          {header}
           {content}
           {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
@@ -443,6 +448,7 @@ export function Shell({
         </GlassSurface>
       </View>
       <StorageBanner lang={lang} />
+      {header}
       {content}
       {overlay ? (
         <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 18 }}>

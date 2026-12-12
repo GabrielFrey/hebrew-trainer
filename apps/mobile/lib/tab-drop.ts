@@ -32,8 +32,8 @@ export const DROP_FACE_SCALE = LENS_SCALE;
  */
 export const DROP_BULGE = 1.22;
 
-/** Phone bar inset from each screen edge. The pill is shorter than a full-bleed bar. */
-export const TAB_BAR_INSET = 36;
+/** Phone bar inset from each screen edge. Narrow, so six tabs still leave the drop room for its label. */
+export const TAB_BAR_INSET = 28;
 
 /** Minimum tab control size. Apple HIG asks for 44pt; the bar is a little taller than that. */
 export const TAB_TOUCH_MIN = 56;
@@ -108,6 +108,19 @@ export function releaseTabPress(): void {
 
 export function tabPressSuppressed(): boolean {
   return dragOwnsPress;
+}
+
+/** The drop is never narrower than this, so a label such as "League" sits inside it on a six-tab bar. */
+export const DROP_MIN_PILL = 68;
+/** ...but it never covers more than this share of one tab, so the neighbours stay readable. */
+export const DROP_MAX_SLOT_SHARE = 1.1;
+/** Label width inside the lens, as a share of the tab: scaled by the loupe it still lands inside the pill. */
+export const DROP_LENS_LABEL = 0.82;
+
+/** The pill the finger sees at rest. */
+export function dropPillWidth(slot: number): number {
+  "worklet";
+  return Math.max(slot * DROP_REST_RATIO, Math.min(DROP_MIN_PILL, slot * DROP_MAX_SLOT_SHARE));
 }
 
 export function dropRestWidth(tabWidth: number): number {

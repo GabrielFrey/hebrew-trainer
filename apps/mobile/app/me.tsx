@@ -116,24 +116,29 @@ export default function MeScreen() {
 
   return (
     <View testID="me" style={{ flex: 1, backgroundColor: palette.sand }}>
-      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: 12, paddingBottom: 6 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: 12, paddingBottom: 6, backgroundColor: backdrop }}>
         <Pressable testID="me-close" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.close")} onPress={() => router.back()} hitSlop={8} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
           <Sym name="xmark" fallback="✕" color={palette.ink} />
         </Pressable>
+        <View style={{ width: 48 }} />
         <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, textAlign: "center", color: palette.ink, fontSize: 17, fontWeight: "700" }}>
           {name}
         </Text>
+        <Pressable testID="me-wardrobe" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.wardrobe")} onPress={() => router.replace("/biti")} hitSlop={8} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
+          <Sym name="tshirt.fill" fallback="👕" color={palette.ink} />
+        </Pressable>
         <Pressable testID="me-settings" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.settings")} onPress={() => goTab("/profile")} hitSlop={8} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
           <Sym name="gearshape.fill" fallback="⚙" color={palette.ink} />
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}>
-        <View testID="me-hero" style={{ height: 210, borderRadius: 28, backgroundColor: backdrop, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, gap: 16 }}>
+        <View testID="me-hero" style={{ height: 210, backgroundColor: backdrop, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
           <BitiMascot size={170} lang={lang} mood="happy" outfit={social && isOutfitId(social.profile.avatar) ? social.profile.avatar : undefined} />
           <View style={{ position: "absolute", end: 14, bottom: 12 }}>
-            <LeagueBot tier={tier} size={56} label={t(lang, "social.board.ribbonCurrent", { league: leagueName })} />
+            <LeagueBot tier={tier} size={72} alive label={t(lang, "social.board.ribbonCurrent", { league: leagueName })} />
           </View>
         </View>
+        <View style={{ paddingHorizontal: 16, gap: 16 }}>
 
         {social ? (
           <Text testID="me-handle" style={soft}>
@@ -194,6 +199,11 @@ export default function MeScreen() {
           </>
         ) : null}
 
+        <Card testID="me-outfits" gap={10}>
+          <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "800", lineHeight: 23 }}>{t(lang, "social.me.outfitsTitle")}</Text>
+          <PrimaryButton testID="me-outfits-open" label={t(lang, "social.me.outfitsButton")} onPress={() => router.replace("/biti")} />
+        </Card>
+
         <Text accessibilityRole="header" style={title}>
           {t(lang, "social.me.overview")}
         </Text>
@@ -245,6 +255,7 @@ export default function MeScreen() {
             )}
           </>
         ) : null}
+        </View>
       </ScrollView>
 
       <Sheet visible={!!open} onClose={() => setOpen(null)} closeLabel={t(lang, "social.friends.close")} testID="me-challenge-sheet">

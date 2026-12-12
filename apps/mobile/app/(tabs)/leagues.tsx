@@ -55,7 +55,7 @@ export default function LeaguesTab() {
   const [result, setResult] = useState<Board["last"]>(null);
   const [member, setMember] = useState<BoardMember | null>(null);
   const [pinned, setPinned] = useState(false);
-  const geo = useRef({ table: 0, row: -1, rowH: 56, y: 0, h: 0 });
+  const geo = useRef({ table: 0, row: -1, rowH: 56, y: 0, h: 0, head: 0 });
 
   const refresh = useCallback(async () => {
     const res = await loadBoard();
@@ -106,7 +106,7 @@ export default function LeaguesTab() {
   const checkPinned = useCallback(() => {
     const g = geo.current;
     if (g.row < 0) return setPinned(false);
-    const height = g.h || window.height - topInset - 90;
+    const height = g.h || window.height - topInset - 90 - g.head;
     const top = g.table + g.row;
     const visibleBottom = g.y + height - (TAB_TOUCH_MIN + bottomInset + 40);
     const off = top + g.rowH > visibleBottom || top < g.y;
@@ -128,14 +128,24 @@ export default function LeaguesTab() {
   return (
     <Shell
       overlay={overlay}
+      header={
+        <View
+          testID="leagues-top"
+          onLayout={(e: LayoutChangeEvent) => {
+            geo.current.head = e.nativeEvent.layout.height;
+          }}
+          style={{ paddingHorizontal: 16, paddingTop: 4, gap: 8, borderBottomWidth: 1, borderBottomColor: palette.sandDeep, width: "100%", maxWidth: 760, alignSelf: "center" }}
+        >
+          <Header tier={tier} endsAt={board?.ends_at ?? null} lang={lang} />
+          <Ribbon tier={tier} lang={lang} />
+        </View>
+      }
       onScrollY={(y, h) => {
         geo.current.y = y;
         if (h) geo.current.h = h;
         checkPinned();
       }}
     >
-      <Header tier={tier} endsAt={board?.ends_at ?? null} lang={lang} />
-      <Ribbon tier={tier} lang={lang} />
       {load.kind === "loading" ? <ActivityIndicator color={palette.indigo} /> : null}
       {load.kind === "problem" ? (
         <Card gap={12} testID="leagues-problem">
@@ -206,13 +216,14 @@ function Header({ tier, endsAt, lang }: { tier: number; endsAt: string | null; l
   const urgent = !!left && left.days === 0;
   return (
     <View testID="leagues-header" style={{ gap: 2 }}>
-      <Text style={{ color: palette.inkSoft, fontSize: 14, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6 }}>{t(lang, "social.board.caption")}</Text>
-      <Text accessibilityRole="header" testID="leagues" style={{ color: palette.ink, fontSize: 34, fontWeight: "800" }}>
-        {t(lang, leagueKey(tier))}
-      </Text>
-      <Text style={{ color: palette.inkSoft, fontSize: 15, writingDirection: "rtl", alignSelf: "flex-start" }}>{LEAGUE_HEBREW[leagueId(tier)]}</Text>
+      <View style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
+        <Text accessibilityRole="header" testID="leagues" accessibilityLabel={`${t(lang, "social.board.caption")}: ${t(lang, leagueKey(tier))}`} style={{ color: palette.ink, fontSize: 26, fontWeight: "800" }}>
+          {t(lang, leagueKey(tier))}
+        </Text>
+        {lang === "he" ? null : <Text style={{ color: palette.inkSoft, fontSize: 16, writingDirection: "rtl" }}>{LEAGUE_HEBREW[leagueId(tier)]}</Text>}
+      </View>
       {left ? (
-        <Text testID="leagues-timer" style={{ color: urgent ? palette.pomegranate : palette.inkSoft, fontSize: 15, fontWeight: urgent ? "800" : "600", marginTop: 4 }}>
+        <Text testID="leagues-timer" style={{ color: urgent ? palette.pomegranate : palette.inkSoft, fontSize: 14, fontWeight: urgent ? "800" : "600" }}>
           ⏱ {leftText(lang, "social.leagueScreen.endsIn", left)}
         </Text>
       ) : null}
@@ -220,8 +231,8 @@ function Header({ tier, endsAt, lang }: { tier: number; endsAt: string | null; l
   );
 }
 
-const ITEM = 84;
-const ITEM_CURRENT = 120;
+const ITEM = 72;
+const ITEM_CURRENT = 100;
 
 /** All leagues as robots: passed ones in colour, the current one large, the rest grey. Centres itself on the current one. */
 const Ribbon = memo(function Ribbon({ tier, lang }: { tier: number; lang: UiLang }) {
@@ -258,6 +269,7 @@ const Ribbon = memo(function Ribbon({ tier, lang }: { tier: number; lang: UiLang
               tier={n}
               size={size}
               locked={state === "locked"}
+              alive={state === "current"}
               silhouette={scheme === "dark" ? "#3A4757" : "#C4CCD8"}
               label={t(lang, state === "done" ? "social.board.ribbonDone" : state === "current" ? "social.board.ribbonCurrent" : "social.board.ribbonLocked", { league: name })}
             />
@@ -464,7 +476,7 @@ function WeekResult({ result, lang, onClose }: { result: Board["last"]; lang: Ui
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: "rgba(8,14,24,0.5)", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <View testID="league-result" style={{ width: "100%", maxWidth: 420, borderRadius: 28, backgroundColor: palette.paper, padding: 24, alignItems: "center", gap: 12 }}>
-          <LeagueBot tier={now} size={150} label={t(lang, leagueKey(now))} />
+          <LeagueBot tier={now} size={150} alive label={t(lang, leagueKey(now))} />
           <Text accessibilityRole="header" style={{ color, fontSize: 24, fontWeight: "800", textAlign: "center" }}>
             {t(lang, title)}
           </Text>

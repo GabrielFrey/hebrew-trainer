@@ -7,7 +7,8 @@ import { callFriends, type FriendResult } from "./friends";
 import { leagueBoardRequest, parseBoard, parseProfileMore, profileMoreRequest, stageSaveRequest, type Board } from "./me-api";
 import { cloudCall, socialCloud } from "./progress-cloud";
 import { kvGet, kvSet } from "./storage";
-import { setLeagueTier } from "./league-tier";
+import { leagueZone } from "./league-api";
+import { setLeagueTier, setLeagueZone } from "./league-tier";
 
 export { loadLeagueTier, setLeagueTier, useLeagueTier } from "./league-tier";
 
@@ -22,6 +23,10 @@ export async function loadBoard(): Promise<FriendResult<Board | null>> {
   if (res.ok && res.value) {
     boardCache = res.value;
     setLeagueTier(res.value.tier);
+    const { members, up, down, joined } = res.value;
+    const rank = members.findIndex((m) => m.me) + 1;
+    const zone = joined && rank ? leagueZone(rank, members.length, up, down, members[rank - 1].xp) : "stay";
+    setLeagueZone(zone === "stay" ? null : zone);
   }
   return res;
 }

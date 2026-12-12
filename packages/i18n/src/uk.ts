@@ -751,6 +751,9 @@ export const uk = {
         m11: "листопада",
         m12: "грудня",
       },
+      wardrobe: "Гардероб",
+      outfitsTitle: "Проходьте уроки й отримуйте нові вбрання!",
+      outfitsButton: "Переглянути вбрання",
     },
     board: {
       caption: "Ліга",

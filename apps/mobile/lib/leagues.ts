@@ -15,17 +15,17 @@ export type BotAntenna = "bolt" | "gear" | "led" | "pin" | "fins" | "branch" | "
 export type BotGear = "wrench" | "monocle" | "solder" | "chip" | "fan" | "net" | "sparks" | "flare";
 
 /** How each league's robot looks: body, face plate, outline, accent, and its parts. */
-export type BotLook = { body: string; plate: string; outline: string; accent: string; backdrop: string; eyes: BotEyes; antenna: BotAntenna; gear: BotGear };
+export type BotLook = { body: string; plate: string; outline: string; accent: string; iris: string; backdrop: string; eyes: BotEyes; antenna: BotAntenna; gear: BotGear };
 
 export const LEAGUE_BOTS: Record<LeagueId, BotLook> = {
-  copper: { body: "#B87333", plate: "#F0D2B4", outline: "#5A3417", accent: "#7A4A22", backdrop: "#F6E1CF", eyes: "round", antenna: "bolt", gear: "wrench" },
-  bronze: { body: "#A9713A", plate: "#EED8B5", outline: "#4E3215", accent: "#D9A441", backdrop: "#F3E4C8", eyes: "shine", antenna: "gear", gear: "monocle" },
-  silver: { body: "#2F8F5B", plate: "#D3EFDD", outline: "#164A2E", accent: "#F2C14E", backdrop: "#DDF2E5", eyes: "square", antenna: "led", gear: "solder" },
-  gold: { body: "#7F97B2", plate: "#E8EFF7", outline: "#2E4157", accent: "#3B82F6", backdrop: "#E1EAF5", eyes: "pixel", antenna: "pin", gear: "chip" },
-  platinum: { body: "#4A4F57", plate: "#D3D7DD", outline: "#17191C", accent: "#E0B341", backdrop: "#E2E4E8", eyes: "bars", antenna: "fins", gear: "fan" },
-  jade: { body: "#8B5CF6", plate: "#E9E0FF", outline: "#3B1F7A", accent: "#F472B6", backdrop: "#ECE4FF", eyes: "glow", antenna: "branch", gear: "net" },
-  topaz: { body: "#1E3A8A", plate: "#CFDCFE", outline: "#0B1640", accent: "#22D3EE", backdrop: "#DCE6FD", eyes: "rings", antenna: "atom", gear: "sparks" },
-  diamond: { body: "#E9C46A", plate: "#FFF8E1", outline: "#7A5A12", accent: "#FF8C42", backdrop: "#FFF1CC", eyes: "stars", antenna: "star", gear: "flare" },
+  copper: { body: "#E8762D", plate: "#FFE6D2", outline: "#7A3408", accent: "#B4531A", iris: "#2F62D9", backdrop: "#FDE6D5", eyes: "round", antenna: "bolt", gear: "wrench" },
+  bronze: { body: "#D64550", plate: "#FFE1E4", outline: "#6E151D", accent: "#FFC857", iris: "#7A3408", backdrop: "#FBE0E2", eyes: "shine", antenna: "gear", gear: "monocle" },
+  silver: { body: "#2F9E5F", plate: "#DDF5E7", outline: "#12502E", accent: "#F2C14E", iris: "#1F8A5B", backdrop: "#DDF2E5", eyes: "square", antenna: "led", gear: "solder" },
+  gold: { body: "#22A9C4", plate: "#DCF6FB", outline: "#0B4F5E", accent: "#0E7490", iris: "#0E7490", backdrop: "#DCF3F8", eyes: "pixel", antenna: "pin", gear: "chip" },
+  platinum: { body: "#2F62D9", plate: "#E0E9FF", outline: "#122B6B", accent: "#E0B341", iris: "#2F62D9", backdrop: "#DFE7FD", eyes: "bars", antenna: "fins", gear: "fan" },
+  jade: { body: "#8B5CF6", plate: "#EEE7FF", outline: "#3B1F7A", accent: "#F472B6", iris: "#8B5CF6", backdrop: "#ECE4FF", eyes: "glow", antenna: "branch", gear: "net" },
+  topaz: { body: "#D9468F", plate: "#FFE4F1", outline: "#6D123F", accent: "#22D3EE", iris: "#0891B2", backdrop: "#FCE2EF", eyes: "rings", antenna: "atom", gear: "sparks" },
+  diamond: { body: "#E9B93C", plate: "#FFF8E1", outline: "#7A5A12", accent: "#FF8C42", iris: "#B45309", backdrop: "#FFF1CC", eyes: "stars", antenna: "star", gear: "flare" },
 };
 
 /** The Hebrew word under each league name (the same in every interface language). */

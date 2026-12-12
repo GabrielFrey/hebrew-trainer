@@ -751,6 +751,9 @@ export const he = {
         m11: "נובמבר",
         m12: "דצמבר",
       },
+      wardrobe: "ארון הבגדים",
+      outfitsTitle: "עשו שיעורים וקבלו תלבושות חדשות!",
+      outfitsButton: "לצפייה בתלבושות",
     },
     board: {
       caption: "ליגה",
