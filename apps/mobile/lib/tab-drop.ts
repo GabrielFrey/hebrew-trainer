@@ -63,8 +63,8 @@ export const DROP_TRAIL = { damping: 28, stiffness: 560, mass: 1 };
  */
 export const DROP_TRACK = { damping: 180, stiffness: 9000, mass: 1 };
 
-/** Longest drag or glide, in tab slots. Past this the trailing edge is pulled in. */
-export const DROP_STRETCH_MAX = 2;
+/** Longest drag or glide, in tab slots. Past this the trailing edge is pulled in. About one tab, so the drop never covers its neighbours' icons. */
+export const DROP_STRETCH_MAX = 1.1;
 
 /** Pressed size of the drop itself. The bar behind it does not scale. Height stays put while a drag stretches. */
 export const DROP_HOLD_SCALE = 1.15;

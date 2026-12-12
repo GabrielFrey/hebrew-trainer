@@ -1,5 +1,5 @@
 import { Card, Chip, PrimaryButton } from "@/components/ui";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { sameData } from "@/lib/same";
@@ -45,17 +45,28 @@ function PracticeInner() {
   const [data, setData] = useState<PracticeData | null>(practiceCache);
   const [titles, setTitles] = useState<Record<string, Record<string, string>>>(titleCache);
   const [error, setError] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
+  const loadPractice = useCallback(() => {
+    api<PracticeData>("/practice")
+      .then((next) => {
+        if (sameData(practiceCache, next)) return;
+        practiceCache = next;
+        setData(next);
+      })
+      .catch(() => setError("unavailable"));
+  }, []);
+  // First visit: load at once instead of after the drop, and only say "loading" if it is really slow.
+  useEffect(() => {
+    if (practiceCache) return;
+    loadPractice();
+    const id = setTimeout(() => setSlow(true), 600);
+    return () => clearTimeout(id);
+  }, [loadPractice]);
   // The screen stays mounted: refresh on every visit, after the drop has settled, and only re-render on new data.
   useFocusEffect(
     useCallback(() => {
       const job = afterDrop(() => {
-        api<PracticeData>("/practice")
-          .then((next) => {
-            if (sameData(practiceCache, next)) return;
-            practiceCache = next;
-            setData(next);
-          })
-          .catch(() => setError("unavailable"));
+        loadPractice();
         api<{ stages: PathStage[] }>("/curriculum/path")
           .then((path) => {
             const map: Record<string, Record<string, string>> = {};
@@ -71,10 +82,10 @@ function PracticeInner() {
           .catch(() => undefined);
       });
       return () => job.cancel();
-    }, []),
+    }, [loadPractice]),
   );
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
-  if (!data) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
+  if (!data) return slow ? <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text> : <View style={{ minHeight: 200 }} />;
   const max = data.max_hearts ?? 5;
   return (
     <View testID="practice" style={{ gap: 16 }}>

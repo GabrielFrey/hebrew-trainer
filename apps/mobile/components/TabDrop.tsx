@@ -162,18 +162,12 @@ export function TabDrop({
   const origin = useSharedValue(0);
   const lastTravel = useSharedValue(0);
   const stamp = useSharedValue(0);
-  const here = useSharedValue(focused ? 1 : 0);
+  const here = useSharedValue(1);
 
-  // Show at once; hide a beat late. The next screen may still be busy mounting, and the old pill keeps the drop on screen until it paints.
+  // Show at once and keep it. Tabs switch without a fade, so a screen that is not on top is detached and its pill is never
+  // drawn; hiding it would only leave the returning screen one frame without a drop before its focus effect runs.
   useEffect(() => {
-    if (focused) {
-      here.value = 1;
-      return;
-    }
-    const id = setTimeout(() => {
-      here.value = 0;
-    }, 400);
-    return () => clearTimeout(id);
+    if (focused) here.value = 1;
   }, [focused, here]);
 
   const commit = (target: number) => {

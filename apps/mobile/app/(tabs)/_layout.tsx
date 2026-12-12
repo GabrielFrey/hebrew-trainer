@@ -16,8 +16,9 @@ export default function TabsLayout() {
         lazy: true,
         // Shell already returns its last tree while hidden; freezing would add a thaw on every return.
         freezeOnBlur: false,
-        animation: "fade",
-        transitionSpec: { animation: "timing", config: { duration: 200 } },
+        // No cross-fade: a fade draws the outgoing and incoming screens half transparent at once, so their texts mix.
+        // The kept screen is already built, so the switch is a single-frame swap: one screen on top, the rest detached.
+        animation: "none",
         sceneStyle: { backgroundColor: palette.sand },
       }}
     >
