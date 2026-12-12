@@ -115,7 +115,7 @@ test("launch restores the session and does not wipe it", () => {
   assert.match(auth, /signOut\(\) \{\s*clearToken\(\)/);
   assert.match(auth, /AppState/);
   assert.match(auth, /saveSession\(current\)/);
-  assert.match(index, /if \(ready && user\) router\.replace\("\/learn"\)/);
+  assert.match(index, /if \(ready && user && !leaving\.current\) router\.replace\("\/learn"\)/);
   assert.match(local, /keptSession\(existing, created\)/);
   assert.match(native, /openDatabaseAsync\("biti\.db"\)/);
   assert.match(native, /PRAGMA wal_checkpoint\(FULL\)/);

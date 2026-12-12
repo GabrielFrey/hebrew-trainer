@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
@@ -63,8 +63,11 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const index = STEPS.indexOf(step);
 
+  // A returning learner goes straight to the lessons. Not while `go` is taking a new learner to the
+  // level picker or the placement test: `enter` sets the user first, and this would override that route.
+  const leaving = useRef(false);
   useEffect(() => {
-    if (ready && user) router.replace("/learn");
+    if (ready && user && !leaving.current) router.replace("/learn");
   }, [ready, user]);
 
   if (!ready || user) {
@@ -79,6 +82,7 @@ export default function Onboarding() {
     setBusy(true);
     setError(null);
     setOfflineNote(null);
+    leaving.current = true;
     try {
       await enter({
         ui_language: lang,
@@ -90,6 +94,7 @@ export default function Onboarding() {
       if (remoteEnabled() && connectionState() === "offline") setOfflineNote(t(lang, "onboarding.workingOffline"));
       router.replace(to);
     } catch (err) {
+      leaving.current = false;
       setError(userFacingError(err, lang));
     } finally {
       setBusy(false);

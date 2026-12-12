@@ -37,7 +37,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   lessonReviews: true,
   lessonEngineV2: true,
   synthSample: true,
-  progressSync: false,
+  progressSync: true,
 };
 
 export function parseFlags(env: string | undefined, defaults: Record<Flag, boolean> = DEFAULTS): Record<Flag, boolean> {
