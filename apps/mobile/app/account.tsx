@@ -102,6 +102,7 @@ export default function Account() {
             {state.email ? t(lang, "social.signedIn.email", { email: state.email }) : t(lang, "social.signedIn.apple")}
           </Text>
           <ProfileForm lang={lang} initial={state.profile} fallbackCourse={user?.course_id || COURSE_FOR_LANG[lang]} onSaved={(profile) => setState({ ...state, profile })} />
+          {state.profile ? <PrimaryButton testID="account-friends" label={t(lang, "social.friends.open")} onPress={() => router.push("/friends")} /> : null}
         </>
       )}
       {state && state.kind === "member" ? (

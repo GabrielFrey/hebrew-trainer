@@ -51,6 +51,15 @@
 - Письма: `supabase/templates/*.html`, ветки по `user_metadata.ui_language` (приложение пишет его при привязке email); для he — `dir="rtl"`. Тема одна на все языки (en / ru / he), т.к. Supabase не умеет ветвить тему. `python3 scripts/build_email_templates.py` пересобирает шаблоны и блок `template` в `supabase/config.jsonc`.
 - Локальный стек повторяет рабочий: `enable_confirmations: true` (смена email подтверждается кодом из письма). Письма видны в Mailpit: http://127.0.0.1:54324.
 
+## Этап 2: друзья
+
+- Таблицы `friend_links` (заявка `pending` → `accepted`, одна строка на пару) и `friend_blocks`. Клиент их только читает (свои строки); всё меняется функциями `friend_*` с проверками.
+- Найти можно только по точному нику (без учёта регистра) или по ссылке `biti://friends?add=<ник>`. Частичного поиска нет — список пользователей не выгрузить.
+- Карточка друга: ник, имя, аватар, лига, серия; недельный XP появится на этапе 3 (сейчас `null`). Email, id и прогресс не отдаются.
+- Встречная заявка принимается автоматически. Лимиты: 200 друзей, 30 ждущих исходящих заявок.
+- Блокировка разрывает связь и скрывает обоих друг от друга в поиске и заявках; заблокированный об этом не узнаёт.
+- Друзья доступны только зарегистрированным с ником. Экран: Профиль → Аккаунт → «Друзья».
+
 ## Проверка
 
 ```bash
@@ -69,7 +78,7 @@ python3 scripts/ui_l10n.py social --check   # серверные и почтов
 
 ## Что включить в рабочем проекте (после ок)
 
-1. Применить миграцию `20261212120000_social_profiles.sql`.
+1. Миграция `20261212120000_social_profiles.sql` — применена 2026-12-12. Миграцию `20261213120000_social_friends.sql` применить после ок.
 2. Authentication → Providers → Apple: включить, Client IDs = bundle id приложения (для входа в приложении нужен только он). Authentication → Settings: включить Manual linking.
 3. Apple Developer: у App ID включить Sign in with Apple (Xcode с автоматической подписью делает это при сборке).
 4. Authentication → Email Templates: вставить `supabase/templates/magic_link.html`, `confirmation.html`, `email_change.html`; тема — из `supabase/templates/subject.txt`.
