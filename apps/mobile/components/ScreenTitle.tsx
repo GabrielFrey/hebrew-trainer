@@ -7,7 +7,7 @@ import { usePalette } from "@/lib/theme";
  * Hebrew lesson text stays on Noto Sans Hebrew. Dynamic Type is on, capped so a 34pt
  * title can grow without pushing the screen off in one step.
  */
-export function ScreenTitle({ children, testID, center = false }: { children: ReactNode; testID?: string; center?: boolean }) {
+export function ScreenTitle({ children, testID, center = false, size = 34 }: { children: ReactNode; testID?: string; center?: boolean; size?: number }) {
   const palette = usePalette();
   return (
     <Text
@@ -15,8 +15,8 @@ export function ScreenTitle({ children, testID, center = false }: { children: Re
       allowFontScaling
       maxFontSizeMultiplier={1.8}
       style={{
-        fontSize: 34,
-        lineHeight: 41,
+        fontSize: size,
+        lineHeight: Math.round(size * 1.2),
         fontWeight: "700",
         color: palette.ink,
         textAlign: center ? "center" : undefined,

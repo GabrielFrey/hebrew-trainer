@@ -26,7 +26,8 @@ export default function Privacy() {
         backgroundColor: palette.sand,
       }}
     >
-      <ScreenTitle>{t(lang, "privacy.title")}</ScreenTitle>
+      {/* Smaller than other titles: the long word in Russian broke in the middle at 34. */}
+      <ScreenTitle size={28}>{t(lang, "privacy.title")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "privacy.updated", { date: UPDATED })}</Text>
       <Text style={block}>{t(lang, "privacy.intro")}</Text>
       <Text style={block}>{t(lang, "privacy.device")}</Text>
