@@ -193,3 +193,26 @@ export async function confirmProgressEmail(deps: SyncDeps, email: string, token:
   }
   return "failed";
 }
+
+/**
+ * The last upload for the account being signed out. Works only on the copies passed in:
+ * nothing is written back to the phone, and no new guest account is created.
+ */
+export async function farewellSync(deps: SyncDeps, session: LocalSession, cloud: CloudSession, baseline: ProgressSnapshot | null): Promise<CloudSession | null> {
+  let current: CloudSession | null = cloud;
+  const status = await runSync({
+    ...deps,
+    // A dead refresh token clears the session: stop there instead of signing up a guest.
+    fetch: (url, init) => (current ? deps.fetch(url, init) : Promise.resolve({ status: 0, body: null })),
+    loadSession: async () => session,
+    saveSession: async () => {},
+    savePrefs: async () => {},
+    loadCloud: async () => cloud,
+    saveCloud: async (next) => {
+      current = next;
+    },
+    loadBaseline: async () => baseline,
+    saveBaseline: async () => {},
+  });
+  return status === "offline" || status === "disabled" ? null : current;
+}

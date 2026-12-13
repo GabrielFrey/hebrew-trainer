@@ -5,11 +5,11 @@
 import { Platform } from "react-native";
 import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
-import { secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
+import { readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
-import { confirmProgressEmail, currentCloud, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
+import { confirmProgressEmail, currentCloud, farewellSync, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
 import type { ProgressSnapshot } from "./progress-sync.ts";
-import { loadSession, saveSession } from "./session";
+import { loadSession, saveSession, type LocalSession } from "./session";
 import { bindSync, flushSync, withoutSync } from "./sync-schedule";
 import { kvGet, kvSet } from "./storage";
 
@@ -72,7 +72,14 @@ async function parseJson<T>(raw: string | null): Promise<T | null> {
   }
 }
 
+/** Grows at every sign-out: work started for the previous account may no longer write to the phone. */
+let generation = 0;
+/** Done once the previous account's session is off the phone. */
+let leaving: Promise<void> = Promise.resolve();
+
 function deps(): SyncDeps {
+  const born = generation;
+  const stale = () => born !== generation;
   return {
     env: env(),
     async fetch(url, init) {
@@ -85,8 +92,11 @@ function deps(): SyncDeps {
       }
       return { status: res.status, body };
     },
-    loadSession,
+    async loadSession() {
+      return stale() ? null : loadSession();
+    },
     async saveSession(next) {
+      if (stale()) return;
       await withoutSync(() => saveSession(next, { sync: false }));
     },
     async loadPrefs() {
@@ -94,18 +104,23 @@ function deps(): SyncDeps {
       return { answerMode: prefs.answerMode, translit: prefs.translit, niqqud: prefs.niqqud };
     },
     async savePrefs(patch) {
+      if (stale()) return;
       await withoutSync(() => setPrefs(patch));
     },
     async loadCloud() {
+      await leaving;
       return parseJson<CloudSession>(await readSecret(CLOUD_KEY));
     },
     async saveCloud(session) {
+      if (stale()) return;
       await writeSecret(CLOUD_KEY, session ? JSON.stringify(session) : null);
     },
     async loadBaseline() {
+      await leaving;
       return parseJson<ProgressSnapshot>(await kvGet(CLOCK_KEY));
     },
     async saveBaseline(snap) {
+      if (stale()) return;
       await kvSet(CLOCK_KEY, JSON.stringify(snap));
     },
   };
@@ -148,6 +163,7 @@ export async function confirmProgressCode(email: string, code: string): Promise<
 /** The cloud session for social calls. Null when sync is off or the server is unreachable. */
 /** True when this device holds a registered (email or Apple) session; no network. */
 export async function cloudRegistered(): Promise<boolean> {
+  await leaving;
   const session = await parseJson<CloudSession>(await readSecret(CLOUD_KEY));
   return Boolean(session && !session.anonymous);
 }
@@ -179,6 +195,27 @@ export async function adoptCloudSession(session: CloudSession): Promise<boolean>
   } catch {
     return false;
   }
+}
+
+/**
+ * Sign-out: this phone stops being signed in to the cloud account, so the next person starts clean.
+ * The last progress is still uploaded to the old account in the background; `after` then runs with
+ * that account's session (to take this phone's push token off it).
+ */
+export function leaveCloud(last: LocalSession | null, after?: (config: CloudConfig, cloud: CloudSession) => Promise<void>): void {
+  if (!cloudSyncAvailable()) return;
+  generation += 1;
+  leaving = (async () => {
+    const cloud = await parseJson<CloudSession>(await readSecret(CLOUD_KEY));
+    const baseline = await parseJson<ProgressSnapshot>(await kvGet(CLOCK_KEY));
+    await writeSecret(CLOUD_KEY, null);
+    await kvSet(CLOCK_KEY, null);
+    const config = readCloudConfig(env());
+    if (!config || !cloud || !last?.user) return;
+    void farewellSync(deps(), last, cloud, baseline)
+      .then((live) => (live && after ? after(config, live) : undefined))
+      .catch(() => undefined);
+  })().catch(() => undefined);
 }
 
 /** After the account is deleted: forget the cloud session and the sync baseline on this phone. */

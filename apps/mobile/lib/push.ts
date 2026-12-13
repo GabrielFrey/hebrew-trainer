@@ -4,8 +4,9 @@
  */
 import { router } from "expo-router";
 import { Platform } from "react-native";
+import type { CloudConfig, CloudSession } from "./cloud-api.ts";
 import { cloudCall, cloudRegistered, socialCloud } from "./progress-cloud";
-import { cleanApnsToken, parsePushSettings, pushRegisterRequest, pushRoute, pushSettingsRequest, pushSettingsSaveRequest, type PushKindSetting, type PushSettings } from "./push-api";
+import { cleanApnsToken, parsePushSettings, pushRegisterRequest, pushRoute, pushSettingsRequest, pushSettingsSaveRequest, pushUnregisterRequest, type PushKindSetting, type PushSettings } from "./push-api";
 import type { UiLang } from "./i18n";
 import { loadSession } from "./session";
 
@@ -37,6 +38,15 @@ async function register(N: NotificationsModule, lang: UiLang): Promise<boolean> 
   if (!token) return false;
   const res = await cloudCall(pushRegisterRequest(ctx.config, ctx.cloud, token, lang, __DEV__));
   return res.status >= 200 && res.status < 300;
+}
+
+/** Sign-out: notifications for the account being left stop coming to this phone. */
+export async function unregisterPush(config: CloudConfig, cloud: CloudSession): Promise<void> {
+  if (cloud.anonymous) return;
+  const N = await notifications();
+  if (!N || (await pushPermission()) !== "granted") return;
+  const token = cleanApnsToken((await N.getDevicePushTokenAsync()).data);
+  if (token) await cloudCall(pushUnregisterRequest(config, cloud, token));
 }
 
 /** Ask for permission (once, from a button) and save this phone's token. */

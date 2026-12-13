@@ -5,6 +5,8 @@ import { deviceFirst } from "./progress-route";
 import { applyUiLanguage } from "./ui-language";
 import { t } from "./i18n";
 import { loadSession, loadToken, peekSession, saveSession, saveToken, newId } from "./session";
+import { leaveCloud } from "./progress-cloud";
+import { unregisterPush } from "./push";
 
 const FETCH_MS = 2500;
 
@@ -231,6 +233,7 @@ export async function hydrateToken(): Promise<string | null> {
 }
 
 export function clearToken() {
+  leaveCloud(peekSession(), unregisterPush);
   access = "";
   void saveSession(null);
 }

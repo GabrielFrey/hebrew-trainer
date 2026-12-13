@@ -67,6 +67,16 @@ export async function syncStage(serverStage: string | null): Promise<void> {
 const SEEN_XP_KEY = "biti_league_seen_xp_v1";
 const SEEN_RESULT_KEY = "biti_league_seen_result_v1";
 
+/** Sign-out: nothing about the previous account's league stays on the phone. */
+export function forgetMe(): void {
+  boardCache = null;
+  stageSent = null;
+  setLeagueTier(1);
+  setLeagueZone(null);
+  void kvSet(SEEN_XP_KEY, null);
+  void kvSet(SEEN_RESULT_KEY, null);
+}
+
 export async function seenXp(): Promise<{ week: string; xp: number } | null> {
   try {
     const raw = await kvGet(SEEN_XP_KEY);

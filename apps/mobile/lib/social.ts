@@ -28,6 +28,10 @@ export function knownHandle(): string | null {
   return known?.handle ?? null;
 }
 
+export function forgetKnownHandle(): void {
+  known = null;
+}
+
 export type AccountState =
   | { kind: "off" }
   | { kind: "offline" }

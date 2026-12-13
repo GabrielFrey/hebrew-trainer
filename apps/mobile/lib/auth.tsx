@@ -4,7 +4,9 @@ import { AppState, I18nManager, View } from "react-native";
 import { clearToken, demoLogin, hydrateToken, peekSession, replayOffline, updateUiLanguage, type User } from "./api";
 import { deviceUiLang } from "./device-lang";
 import { type UiLang } from "./i18n";
+import { forgetMe } from "./me";
 import { syncProgressNow } from "./progress-cloud";
+import { forgetKnownHandle } from "./social";
 import { saveSession } from "./session";
 import { uiDirection } from "./ui-language";
 
@@ -79,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signOut() {
         clearToken();
+        forgetKnownHandle();
+        forgetMe();
         setUser(null);
       },
     }),

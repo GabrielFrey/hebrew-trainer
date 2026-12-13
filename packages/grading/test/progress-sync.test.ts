@@ -22,7 +22,7 @@ import {
   stampSnapshot,
   type ProgressSnapshot,
 } from "../../../apps/mobile/lib/progress-sync.ts";
-import { confirmProgressEmail, requestProgressEmail, runSync, type SyncDeps } from "../../../apps/mobile/lib/progress-sync-run.ts";
+import { confirmProgressEmail, farewellSync, requestProgressEmail, runSync, type SyncDeps } from "../../../apps/mobile/lib/progress-sync-run.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
 import type { SrsCard } from "../../../apps/mobile/lib/offline-content.ts";
 
@@ -379,4 +379,39 @@ test("a session whose user was deleted elsewhere is recognised", async () => {
   assert.equal(cloudUserGone(403, { code: 403, error_code: "user_not_found", msg: "User from sub claim in JWT does not exist" }), true);
   assert.equal(cloudUserGone(403, { error_code: "email_exists" }), false);
   assert.equal(cloudUserGone(500, { error_code: "user_not_found" }), false);
+});
+
+test("sign-out uploads the last progress to the old account and writes nothing back to the phone", async () => {
+  const box = harness({
+    local: null,
+    reply(call) {
+      return emptyTables(call) ?? { status: 201, body: {} };
+    },
+  });
+  const live = await farewellSync(box.deps, session(), cloudSession({ anonymous: false }), null);
+  assert.equal(live?.user_id, USER);
+  assert.ok(box.calls.some((call) => call.method === "POST" && call.url.includes("progress_lessons")));
+  assert.equal(box.saved(), null);
+  assert.equal(box.cloud(), null);
+  assert.equal(box.baseline(), null);
+});
+
+test("sign-out with a dead session does not create a guest account", async () => {
+  const box = harness({
+    local: null,
+    reply() {
+      return { status: 400, body: {} };
+    },
+  });
+  const live = await farewellSync(box.deps, session(), cloudSession({ expires_at: 0 }), null);
+  assert.equal(live, null);
+  assert.equal(box.calls.length, 1);
+  assert.equal(box.cloud(), null);
+});
+
+test("sign-out disconnects the cloud account on this phone", () => {
+  assert.match(read("apps/mobile/lib/api.ts"), /export function clearToken\(\) \{\s*leaveCloud\(peekSession\(\), unregisterPush\)/);
+  const cloud = read("apps/mobile/lib/progress-cloud.ts");
+  assert.match(cloud, /await writeSecret\(CLOUD_KEY, null\)/);
+  assert.match(cloud, /if \(stale\(\)\) return;/);
 });
