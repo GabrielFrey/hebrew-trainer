@@ -265,7 +265,8 @@ export function TabDrop({
   const glideRef = useRef(glideTo);
   glideRef.current = glideTo;
 
-  const publish = () => {
+  /** `toRoute`: the route just changed, so it wins over the tab followed from an earlier tap or drag. */
+  const publish = (toRoute = false) => {
     if (!focusedRef.current) return;
     const { width, height } = barSize.current;
     if (width > 0 && height > 0) {
@@ -307,14 +308,17 @@ export function TabDrop({
     if (centers.value.length < count && !complete) return;
     // The finger and the settle spring own the edges until they finish.
     if (phase.value === 1 || phase.value === 2) return;
-    const aim = follow.value >= 0 ? follow.value : indexRef.current;
+    const aim = !toRoute && follow.value >= 0 ? follow.value : indexRef.current;
     runOnUI(glideRef.current)(aim, reduceRef.current ? 1 : 0);
   };
 
   useEffect(() => {
     if (!focused) return;
     press.value = withTiming(0, { duration: 160 });
-    publish();
+    // Buttons and links change the route without a tap on the bar; a followed tab left over from
+    // before would keep the pill there.
+    if (index >= 0) follow.value = -1;
+    publish(index >= 0);
     // publish reads the latest refs. Re-running it on every render would retarget the spring.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, index, reduceMotion]);

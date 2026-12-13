@@ -188,7 +188,7 @@ function Player() {
     if (!slug) return;
     const started = await api<{ attempt_id: string }>(`/lessons/${slug}/start`, {
       method: "POST",
-      ...(lesson?.kind === "exam" && flag("lessonEngineV2") ? { body: JSON.stringify({ engine: "v2" }) } : {}),
+      ...(lesson?.engine === "v2" && flag("lessonEngineV2") ? { body: JSON.stringify({ engine: "v2" }) } : {}),
     });
     setAttempt(started.attempt_id);
     setGateOpen(false);
@@ -238,7 +238,8 @@ function Player() {
     );
   }
 
-  if (lesson?.engine === "v2" && lesson.challenges?.length) {
+  // A stage gate shows its intro first: the attempt the engine waits for is created by its Begin button.
+  if (lesson?.engine === "v2" && lesson.challenges?.length && !(gateOpen && GATE_KINDS.has(String(lesson.kind)))) {
     if (!attempt) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
     return (
       <LessonEngine
