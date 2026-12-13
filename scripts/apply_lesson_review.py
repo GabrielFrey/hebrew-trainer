@@ -115,6 +115,19 @@ for batch, key, sev, prob, fields in findings:
     else:
         merged[key] = [batch, sev, prob, dict(fields)]
 
+# decisions on the manual-check list (docs/lesson-review/63-manual-check-answers.csv) come on top
+dec = json.loads((D / "expert-decisions.json").read_text(encoding="utf-8"))
+for key, fields in dec["fields"].items():
+    if key in merged:
+        merged[key][3] = {**merged[key][3], **fields}
+    else:
+        merged[key] = ["эксперт", "K", "решение по ручной проверке", dict(fields)]
+for key in dec["delete"]:
+    merged.pop(key, None)
+for key in dec["reword"]:  # the rewording below owns these fields
+    if key in merged:
+        merged[key][3] = {k: v for k, v in merged[key][3].items() if k not in ("pointed", "p", "unpointed", "translit", "tr")}
+
 cur_items = docs["curriculum"]["items"]
 pub = docs["published"]
 pub_index = {}
@@ -131,6 +144,8 @@ alpha = {f"letter:{v['id']}": v for v in docs["alphabet"]["letters"]}
 
 # ---------- 1. individual findings ----------
 for batch, key, sev, prob, fields in findings:
+    if key in dec["resolved"] or key in dec["delete"]:
+        continue
     if not key.startswith("*") and ("?" in sev or not fields):
         skipped.append((batch, key, "проверить человеком" if "?" in sev else "нужно решение", prob))
 for key, (batch, sev, prob, fields) in merged.items():
@@ -169,6 +184,13 @@ for key, (batch, sev, prob, fields) in merged.items():
     elif key in cur_items:
         rec = cur_items[key]
         renamed = "he" in fields and fields["he"] != rec.get("he")
+        if renamed and key in dec["resolved"]:  # approved: new words on screen, the card keeps its old key
+            change("curriculum", key, rec, "lemma", rec.get("lemma") or rec["he"], "ключ карточки остаётся прежним")
+            renamed = False
+            for field in ("he", "p", "tr"):
+                if field in fields:
+                    change("curriculum", key, rec, field, fields[field], why)
+            fields = {k: v for k, v in fields.items() if k not in ("he", "p", "tr")}
         for field, value in fields.items():
             if field == "he" or (renamed and field in ("p", "tr")):
                 skipped.append((batch, key, f"меняет ключ карточки ({field}={value})", prob))
@@ -186,6 +208,42 @@ for key, (batch, sev, prob, fields) in merged.items():
             if value[:1] in "[{":
                 value = json.loads(value)
             change("published", key, rec, field, value, why)
+
+def swap(node, old, new, keep=True):
+    """Replace a phrase in every on-screen string of an exercise; typed answers keep the old form too."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "accepted" and isinstance(v, list) and old in v:
+                node[k] = [new] + [x for x in v if x != new and (keep or x != old)]
+            else:
+                node[k] = swap(v, old, new, keep)
+        return node
+    if isinstance(node, list):
+        return [swap(v, old, new, keep) for v in node]
+    if not isinstance(node, str) or (old in new and new in node):
+        return node
+    return node.replace(old, new)
+
+
+for key, word in dec["reword"].items():
+    slug = key.split("#")[0]
+    rec = pub_index[key]
+    if rec.get("pointed") == word["pointed"]:
+        continue
+    old, old_gloss = rec["unpointed"], {lang: rec.get(lang) for lang in LANGS}
+    why = "решение по ручной проверке: живая форма фразы"
+    for field in ("pointed", "unpointed", "translit"):
+        change("published", key, rec, field, word[field], why)
+    for lang, text in word.get("gloss", {}).items():
+        change("published", key, rec, lang, text, why)
+    for ex in pub_index[slug]["exercises"]:
+        before = json.dumps(ex, ensure_ascii=False)
+        swap(ex, old, word["unpointed"])
+        for lang, text in word.get("gloss", {}).items():
+            if old_gloss.get(lang):
+                swap(ex, old_gloss[lang], text, keep=False)
+        if json.dumps(ex, ensure_ascii=False) != before:
+            log.append(("published", f"{slug}/{ex['id']}", "*", before, json.dumps(ex, ensure_ascii=False), why))
 
 # ---------- 2. systemic fixes ----------
 for _, v in rows:
@@ -304,7 +362,7 @@ for key, item in cur_items.items():
 # ---------- 3. keep the locked everyday senses in step with the corrected rows ----------
 expected = docs["expected-senses"]["words"]
 for _, v in rows:
-    if int(v.get("freq_rank") or 10**9) > 200:
+    if v.get("rk") in dec["delete"] or int(v.get("freq_rank") or 10**9) > 200:
         continue
     now = {"en": v.get("en"), "ru": v.get("ru"), "sense_source": v.get("sense_source")}
     options = [e for e in expected if e["he"] == v.get("unpointed")]
@@ -317,6 +375,18 @@ for _, v in rows:
     expected.append(entry)
     log.append(("expected-senses", v["lemma"], "words[]", "null", json.dumps(entry, ensure_ascii=False),
                 "значение частого слова после исправления"))
+
+# cards the reviewer took out of the course
+gone = set(dec["delete"])
+for les in docs["sourced-lessons"]["lessons"]:
+    for v in [v for v in les["vocabulary"] if v.get("rk") in gone]:
+        les["vocabulary"].remove(v)
+        log.append(("sourced", v["rk"], "карточка", json.dumps(v["lemma"], ensure_ascii=False), "null", "удалена по ручной проверке"))
+for v in list(docs["verbs"]["paradigms"]):
+    name = f"verb:{v.get('id') or v['root'] + '-' + v['binyan']}"
+    if name in gone:
+        docs["verbs"]["paradigms"].remove(v)
+        log.append(("verbs", name, "карточка", json.dumps(name), "null", "удалена по ручной проверке"))
 
 for name, doc in docs.items():
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))

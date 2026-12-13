@@ -90,6 +90,12 @@ def resize(data: dict) -> None:
     alef = [l for l in lessons if l["level"] == "beginner"]
     for lesson in alef[ALEF_LESSONS:]:
         lesson["level"] = "elementary"
+    # removed cards leave fewer words: the last Dalet lessons go, a remainder rides along as a fifth word
+    words = sum(len(l["vocabulary"]) for l in lessons)
+    for lesson in reversed([l for l in lessons if l["level"] == LEVELS[-1]][words // 4 - sum(l["level"] != LEVELS[-1] for l in lessons):]):
+        lesson_words = lesson["vocabulary"]
+        lessons.remove(lesson)
+        lessons[0]["vocabulary"] = lessons[0]["vocabulary"] + lesson_words  # respread below
     for level, name in TITLES.items():
         for n, lesson in enumerate((l for l in lessons if l["level"] == level), 1):
             lesson["title"] = {lang: f"{label} · {n}" for lang, label in name.items()}
@@ -125,7 +131,7 @@ def spread(lessons: list[dict], rated: dict[str, int]) -> None:
     levels = []
     for lv in LEVELS:
         shells = [l for l in lessons if l["level"] == lv]
-        size = 4 * len(shells)
+        size = len(rest) if lv == LEVELS[-1] else 4 * len(shells)
         words: list[dict] = []
         seen: set[str] = set()
         for v in list(rest):
@@ -183,6 +189,9 @@ def spread(lessons: list[dict], rated: dict[str, int]) -> None:
                         break
                 else:
                     raise SystemExit(f"cannot place {v['unpointed']}")
+        for v in queue:  # the remainder of a total that does not divide by four
+            group = next(g for g in reversed(groups) if len(g) == 4 and not clash(v, g))
+            group.append(v)
         if shells[0]["level"] == "elementary":
             enrich(groups)
         for shell, group in zip(shells, groups):

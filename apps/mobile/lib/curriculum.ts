@@ -11,6 +11,8 @@ type Gloss = { en: string; ru: string; uk?: string; es?: string; fr?: string };
 export type WordItem = Gloss & {
   t: "w" | "s" | "i";
   he: string;
+  /** card key, when the wording changed after people had started learning it */
+  lemma?: string;
   p: string;
   tr?: string;
   pos?: string;
@@ -481,7 +483,7 @@ export function createCurriculum(data: Curriculum) {
     return [
       {
         kind: item.t === "s" ? "slang" : item.t === "i" ? "idiom" : "word",
-        lemma: item.he,
+        lemma: item.lemma || item.he,
         pointed: item.p,
         unpointed: item.he,
         translit: item.tr || null,

@@ -68,7 +68,6 @@ published	vocab-greetings/mc-1	prompt.en	"""What is hello / peace?"""	"""How do 
 published	vocab-shuk/mc-4	prompt.es	"""¿Cómo se dice ¿cuánto cuesta? en hebreo?"""	"""¿Cómo se dice «¿cuánto cuesta?» en hebreo?"""	партия 03: es и fr: двойные вопросительные знаки без кавычек
 published	vocab-shuk/mc-4	prompt.fr	"""Comment dit-on combien ça coûte ? en hébreu ?"""	"""Comment dit-on « combien ça coûte ? » en hébreu ?"""	партия 03: es и fr: двойные вопросительные знаки без кавычек
 published	vocab-shuk/mc-4	prompt.en	"""What is how much is it?"""	"""How do you say “how much is it?” in Hebrew?"""	партия 03: es и fr: двойные вопросительные знаки без кавычек
-published	convo-emergency#אבדתי	translit	"""avadeti"""	"""avadti"""	партия 03: אָבַדְתִּי читается авáдти (шва нах), а не avadeti. Кроме того, «я заблудился» живой иврит говорит הָלַכְתִּי לְאִבּוּד или אֲנִי אָבוּד / אֲבוּדָה; אבדתי звучи
 published	convo-transport/order	tokens	"[""שלום""]"	"[""איפה"", ""התחנה"", ""בבקשה""]"	партия 03: «Соберите приветствие» из одной плитки שלום в диалоге о транспорте — пустое задание (плеер пропускает). То же в cafe, phone, emergency, shuk, introductions
 published	convo-transport/order	accepted	"[""שלום""]"	"[""איפה"", ""התחנה"", ""בבקשה""]"	партия 03: «Соберите приветствие» из одной плитки שלום в диалоге о транспорте — пустое задание (плеер пропускает). То же в cafe, phone, emergency, shuk, introductions
 published	placement/p14	prompt.ru	"""Наберите на иврите: я писал"""	"""Наберите на иврите: я написал"""	партия 03: ru «я писал» → естественнее «я написал» (כתבתי); uk так же
@@ -6480,6 +6479,10 @@ curriculum	i:slang-laasot-sherir-203	ex.tr	null	"""hu ose shrir mul haovdim"""	�
 curriculum	s:slang-laasot-poza-387	ex.p	"""תַּפְסִיק לַעֲשׂוֹת פּוֹזָה מול כֻּלָּם."""	"""תַּפְסִיק לַעֲשׂוֹת פּוֹזָה מוּל כֻּלָּם."""	партия 52: Пример без огласовок и транслитерации; uk «пишатися» = гордиться
 curriculum	s:slang-laasot-poza-387	ex.tr	null	"""tafsik laasot poza mul kulam"""	партия 52: Пример без огласовок и транслитерации; uk «пишатися» = гордиться
 curriculum	s:slang-laasot-poza-387	ex.uk	"""Годі пишатися перед усіма."""	"""Годі понтуватися перед усіма."""	партия 52: Пример без огласовок и транслитерации; uk «пишатися» = гордиться
+curriculum	i:slang-al-hakis-222	lemma	null	"""על הכיס"""	ключ карточки остаётся прежним
+curriculum	i:slang-al-hakis-222	he	"""על הכיס"""	"""כבד על הכיס"""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
+curriculum	i:slang-al-hakis-222	p	"""עַל הַכִּיס"""	"""כָּבֵד עַל הַכִּיס"""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
+curriculum	i:slang-al-hakis-222	tr	"""al hakis"""	"""kaved al hakis"""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
 curriculum	i:slang-al-hakis-222	ex.p	"""הַדָּלֶק עַל הַכִּיס עַכְשָׁו."""	"""הַדֶּלֶק כָּבֵד עַל הַכִּיס עַכְשָׁו."""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
 curriculum	i:slang-al-hakis-222	lit.es	"""por cuenta propia"""	"""sobre el bolsillo"""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
 curriculum	i:slang-al-hakis-222	lit.fr	"""de sa poche"""	"""sur la poche"""	партия 52: «על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны
@@ -6534,6 +6537,8 @@ curriculum	s:slang-semukh-254	ex.tr	"""smukh ani metapel"""	"""smokh ani metapel
 curriculum	s:slang-pedikha-99	p	"""פְּדִיחָה"""	"""פָדִיחָה"""	партия 52: Сленг произносится fadikha
 curriculum	s:slang-pedikha-99	tr	"""pedikha"""	"""fadikha"""	партия 52: Сленг произносится fadikha
 curriculum	s:slang-pedikha-99	ex.tr	"""ezo pedikha bayshiva"""	"""ezo fadikha bayeshiva"""	партия 52: Сленг произносится fadikha
+curriculum	s:slang-perayer-113	lemma	null	"""פרייר"""	ключ карточки остаётся прежним
+curriculum	s:slang-perayer-113	he	"""פרייר"""	"""פראייר"""	партия 52: he и p написаны по-разному (пара с «לא פראייר»)
 curriculum	s:slang-titkasher-145	es	"""ponerte en contacto, llamar"""	"""llámame"""	партия 52: es/fr — «связаться» вместо «позвони мне»
 curriculum	s:slang-titkasher-145	fr	"""te contacter, appeler"""	"""appelle-moi"""	партия 52: es/fr — «связаться» вместо «позвони мне»
 curriculum	s:slang-magniv-beteruf-339	ex.p	"""הַהוֹפָעָה הָיְתָה מַגְנִיב בְּטֵרוּף."""	"""הַהוֹפָעָה הָיְתָה מַגְנִיבָה בְּטֵרוּף."""	партия 52: הַהוֹפָעָה женского рода — מַגְנִיבָה
@@ -6545,6 +6550,10 @@ curriculum	s:slang-shetuot-bemits-347	usage.en	"""Nonsense, extra watered."""	""
 curriculum	s:slang-yofi-tofi-352	ru	"""красота-малёк"""	"""всё чудненько"""	партия 52: ru «красота-малёк» непонятно
 curriculum	s:slang-da-kevar-354	ex.p	"""דַּי כְּבָר, שְׁמַעְנוּ."""	"""דַּי כְּבָר, שָׁמַעְנוּ."""	партия 52: В примере должно быть прошедшее שָׁמַעְנוּ
 curriculum	s:slang-da-kevar-354	ex.tr	"""da kevar shemanu"""	"""day kvar shamanu"""	партия 52: В примере должно быть прошедшее שָׁמַעְנוּ
+curriculum	s:slang-katan-hafukh-360	lemma	null	"""קטן הפוך"""	ключ карточки остаётся прежним
+curriculum	s:slang-katan-hafukh-360	he	"""קטן הפוך"""	"""הפוך קטן"""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
+curriculum	s:slang-katan-hafukh-360	p	"""קָטָן הָפוּךְ"""	"""הָפוּךְ קָטָן"""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
+curriculum	s:slang-katan-hafukh-360	tr	"""katan hafukh"""	"""hafukh katan"""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
 curriculum	s:slang-katan-hafukh-360	ex.p	"""קָטָן הָפוּךְ וְהַגָּלָה."""	"""הָפוּךְ קָטָן וּמַאֲפֶה."""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
 curriculum	s:slang-katan-hafukh-360	ex.tr	"""katan hafukh vehagala"""	"""hafukh katan umaafe"""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
 curriculum	s:slang-katan-hafukh-360	ex.ru	"""Маленький хафух и хала."""	"""Маленький хафух и выпечка."""	партия 52: Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)
@@ -6570,10 +6579,18 @@ curriculum	s:slang-kharig-177	uk	"""не звичайно"""	"""незвично
 curriculum	s:slang-khenuna-361	p	"""חְנֻנָה"""	"""חְנָנָה"""	партия 52: Произносится khnana/khnun
 curriculum	s:slang-khenuna-361	tr	"""khenuna"""	"""khnana"""	партия 52: Произносится khnana/khnun
 curriculum	s:slang-khenuna-361	ex.tr	"""al tihye khenuna bo lamsiba"""	"""al tihye khnana bo lamsiba"""	партия 52: Произносится khnana/khnun
+curriculum	s:slang-pizum-363	lemma	null	"""פזם"""	ключ карточки остаётся прежним
+curriculum	s:slang-pizum-363	he	"""פזם"""	"""פז״ם"""	партия 52: Армейское פז״ם — pazam (аббревиатура), «pizum» не существует
+curriculum	s:slang-pizum-363	p	"""פִּזּוּם"""	"""פָּזָ״ם"""	партия 52: Армейское פז״ם — pazam (аббревиатура), «pizum» не существует
+curriculum	s:slang-pizum-363	tr	"""pizum"""	"""pazam"""	партия 52: Армейское פז״ם — pazam (аббревиатура), «pizum» не существует
 curriculum	s:slang-pizum-363	ex.p	"""יֵשׁ לוֹ הַרְבֵּה פִּזּוּם בַּמַּקְצוֹעַ."""	"""יֵשׁ לוֹ הַרְבֵּה פָּזָ״ם בַּמִּקְצוֹעַ."""	партия 52: Армейское פז״ם — pazam (аббревиатура), «pizum» не существует
 curriculum	s:slang-pizum-363	ex.tr	"""yesh lo harbe pizum bamaktsoa"""	"""yesh lo harbe pazam bamiktsoa"""	партия 52: Армейское פז״ם — pazam (аббревиатура), «pizum» не существует
 curriculum	s:slang-poza-368	ex.p	"""תַּורִיד פּוֹזָה, דַּבֵּר רָגִיל."""	"""תּוֹרִיד פּוֹזָה, דַּבֵּר רָגִיל."""	партия 52: Огласовка תּוֹרִיד
 curriculum	s:slang-poza-368	ex.tr	"""tavrid poza daber ragil"""	"""torid poza daber ragil"""	партия 52: Огласовка תּוֹרִיד
+curriculum	s:slang-gugel-et-ze-372	lemma	null	"""גוגל את זה"""	ключ карточки остаётся прежним
+curriculum	s:slang-gugel-et-ze-372	he	"""גוגל את זה"""	"""תגגל את זה"""	партия 52: «גוגל» — название; повелительное от לגגל — תְּגַגֵּל
+curriculum	s:slang-gugel-et-ze-372	p	"""גּוּגֵל אֶת זֶה"""	"""תְּגַגֵּל אֶת זֶה"""	партия 52: «גוגל» — название; повелительное от לגגל — תְּגַגֵּל
+curriculum	s:slang-gugel-et-ze-372	tr	"""gugel et ze"""	"""tegagel et ze"""	партия 52: «גוגל» — название; повелительное от לגגל — תְּגַגֵּל
 curriculum	s:slang-gugel-et-ze-372	ex.p	"""אַל תִּשְׁאַל אוֹתִי, גּוּגֵל אֶת זֶה."""	"""אַל תִּשְׁאַל אוֹתִי, תְּגַגֵּל אֶת זֶה."""	партия 52: «גוגל» — название; повелительное от לגגל — תְּגַגֵּל
 curriculum	s:slang-gugel-et-ze-372	ex.tr	"""al tishal oti gugel et ze"""	"""al tishal oti tegagel et ze"""	партия 52: «גוגל» — название; повелительное от לגגל — תְּגַגֵּל
 curriculum	s:slang-lakakhat-et-ze-bekallut-202	ex.p	"""תִּלְקַח אֶת זֶה בְּקַלּוּת, זֶה רַק עֲבוֹדָה."""	"""קַח אֶת זֶה בְּקַלּוּת, זֶה רַק עֲבוֹדָה."""	партия 52: «תִּלְקַח» — неверная форма
@@ -6583,7 +6600,19 @@ curriculum	s:slang-litpos-teremp-210	ex.tr	"""efshar litpos teremp imakhem"""	""
 curriculum	s:slang-litpos-teremp-210	tr	"""litpos teremp"""	"""litpos tremp"""	партия 52: «לתפוס טרמפ עמכם» неестественно; ru-пример ломаный
 curriculum	s:slang-litpos-teremp-210	ex.ru	"""Можно с вами попутку?"""	"""Можно с вами доехать?"""	партия 52: «לתפוס טרמפ עמכם» неестественно; ru-пример ломаный
 curriculum	s:slang-lizrom-im-209	ru	"""плыть вместе с"""	"""подстроиться, быть не против"""	партия 52: ru калька
+curriculum	s:slang-laasot-kav-236	lemma	null	"""לעשות קו"""	ключ карточки остаётся прежним
+curriculum	s:slang-laasot-kav-236	he	"""לעשות קו"""	"""למתוח קו"""	партия 52: «לעשות קו» обычно значит «дорожка наркотика»; «провести черту» — למתוח קו
+curriculum	s:slang-laasot-kav-236	p	"""לַעֲשׂוֹת קַו"""	"""לִמְתֹּחַ קַו"""	партия 52: «לעשות קו» обычно значит «дорожка наркотика»; «провести черту» — למתוח קו
+curriculum	s:slang-laasot-kav-236	tr	"""laasot kav"""	"""limtoakh kav"""	партия 52: «לעשות קו» обычно значит «дорожка наркотика»; «провести черту» — למתוח קו
 curriculum	s:slang-tiragi-250	uk	"""остудь"""	"""заспокойся (жін.)"""	партия 52: uk «остудь» — не то слово
+curriculum	s:slang-sababa-hammatsav-269	lemma	null	"""סבבה המצב"""	ключ карточки остаётся прежним
+curriculum	s:slang-sababa-hammatsav-269	he	"""סבבה המצב"""	"""המצב סבבה"""	партия 52: Порядок слов: המצב סבבה
+curriculum	s:slang-sababa-hammatsav-269	p	"""סַבַּבָּה הַמַּצָּב"""	"""הַמַּצָּב סַבַּבָּה"""	партия 52: Порядок слов: המצב סבבה
+curriculum	s:slang-sababa-hammatsav-269	tr	"""sababa hamatsav"""	"""hamatsav sababa"""	партия 52: Порядок слов: המצב סבבה
+curriculum	s:slang-ten-li-lishbor-401	lemma	null	"""תן לי לשבור"""	ключ карточки остаётся прежним
+curriculum	s:slang-ten-li-lishbor-401	he	"""תן לי לשבור"""	"""תן לי לפצח"""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
+curriculum	s:slang-ten-li-lishbor-401	p	"""תֵּן לִי לִשְׁבֹּר"""	"""תֵּן לִי לְפַצֵּחַ"""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
+curriculum	s:slang-ten-li-lishbor-401	tr	"""ten li lishbor"""	"""ten li lefatseakh"""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
 curriculum	s:slang-ten-li-lishbor-401	ex.p	"""תֵּן לִי לִשְׁבֹּר אֶת זֶה לְבַד."""	"""תֵּן לִי לְפַצֵּחַ אֶת זֶה לְבַד."""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
 curriculum	s:slang-ten-li-lishbor-401	ex.tr	"""ten li lishbor et ze levad"""	"""ten li lefatseakh et ze levad"""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
 curriculum	s:slang-ten-li-lishbor-401	es	"""déjame romperlo"""	"""déjame resolverlo"""	партия 52: «תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные
@@ -7410,15 +7439,6 @@ verbs	verb:bushal	future.1pl.pointed	"""נְבֻּשַּׁל"""	"""נְבֻשַ�
 verbs	verb:bushal	future.2mp.pointed	"""תְּבֻּשְּׁלוּ"""	"""תְּבֻשְּׁלוּ"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
 verbs	verb:bushal	future.2fp.pointed	"""תְּבֻּשַּׁלְנָה"""	"""תְּבֻשַּׁלְנָה"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
 verbs	verb:bushal	future.3pl.pointed	"""יְבֻּשְּׁלוּ"""	"""יְבֻשְּׁלוּ"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.1sg.pointed	"""אֲכֻּתַּב"""	"""אֲכֻתַּב"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.2ms.pointed	"""תְּכֻּתַּב"""	"""תְּכֻתַּב"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.2fs.pointed	"""תְּכֻּתְּבִי"""	"""תְּכֻתְּבִי"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.3ms.pointed	"""יְכֻּתַּב"""	"""יְכֻתַּב"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.3fs.pointed	"""תְּכֻּתַּב"""	"""תְּכֻתַּב"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.1pl.pointed	"""נְכֻּתַּב"""	"""נְכֻתַּב"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.2mp.pointed	"""תְּכֻּתְּבוּ"""	"""תְּכֻתְּבוּ"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.2fp.pointed	"""תְּכֻּתַּבְנָה"""	"""תְּכֻתַּבְנָה"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
-verbs	verb:kutav	future.3pl.pointed	"""יְכֻּתְּבוּ"""	"""יְכֻתְּבוּ"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
 verbs	verb:tukan	future.1sg.pointed	"""אֲתֻּקַּן"""	"""אֲתֻקַּן"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
 verbs	verb:tukan	future.2ms.pointed	"""תְּתֻּקַּן"""	"""תְּתֻקַּן"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
 verbs	verb:tukan	future.2fs.pointed	"""תְּתֻּקְּנִי"""	"""תְּתֻקְּנִי"""	партия 59: Пуаль, будущее: лишний дагеш в первом коренном после шва
@@ -7520,6 +7540,220 @@ verbs	verb:dakaf	present.mp.pointed	"""דּוֹחְפִים"""	"""דּוֹחֲפ
 verbs	verb:dakaf	present.fp.pointed	"""דּוֹחְפוֹת"""	"""דּוֹחֲפוֹת"""	партия 59: Будущее — по модели «а» (יִלְחַץ, יִדְחַף), и под гортанным хатаф-патах, а не шва
 verbs	verb:dakaf	past.3fs.pointed	"""דָּחְפָה"""	"""דָּחֲפָה"""	партия 59: Будущее — по модели «а» (יִלְחַץ, יִדְחַף), и под гортанным хатаф-патах, а не шва
 verbs	verb:dakaf	past.3pl.pointed	"""דָּחְפוּ"""	"""דָּחֲפוּ"""	партия 59: Будущее — по модели «а» (יִלְחַץ, יִדְחַף), и под гортанным хатаф-патах, а не шва
+verbs	verb:khay	past.1sg.pointed	"""חַיִּיתִי"""	"""חָיִיתִי"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.2ms.pointed	"""חַיִּיתָ"""	"""חָיִיתָ"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.2fs.pointed	"""חַיִּית"""	"""חָיִית"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.3ms.pointed	"""חַי"""	"""חָיָה"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.1pl.pointed	"""חַיִּינוּ"""	"""חָיִינוּ"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.2mp.pointed	"""חִיִּיתֶם"""	"""חֲיִיתֶם"""	партия эксперт: решение по ручной проверке
+verbs	verb:khay	past.2fp.pointed	"""חִיִּיתֶן"""	"""חֲיִיתֶן"""	партия эксперт: решение по ручной проверке
+sourced	A292.1	pointed	"""תְּאֻנָּה"""	"""תְּאוּנָה"""	партия эксперт: решение по ручной проверке
+sourced	A292.1	translit	"""t'una"""	"""te'una"""	партия эксперт: решение по ручной проверке
+sourced	A292.1	uk	"""привід, нагода"""	"""аварія, нещасний випадок"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	pointed	"""חוֹרֵפּ"""	"""חוֹרֵף"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	en	"""to sleep deeply"""	"""to winter"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	ru	"""крепко спать"""	"""зимовать"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	uk	"""міцно спить"""	"""зимувати"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	es	"""dormir profundamente"""	"""invernar"""	партия эксперт: решение по ручной проверке
+sourced	D11.2	fr	"""dormir profondément"""	"""hiverner"""	партия эксперт: решение по ручной проверке
+sourced	B153.1	en	"""old woman"""	"""old age of"""	партия эксперт: решение по ручной проверке
+sourced	B153.1	ru	"""старуха"""	"""старость (сопр.)"""	партия эксперт: решение по ручной проверке
+sourced	B153.1	uk	"""стара жінка"""	"""старість"""	партия эксперт: решение по ручной проверке
+sourced	B153.1	es	"""anciana, vejez"""	"""vejez de"""	партия эксперт: решение по ручной проверке
+sourced	B153.1	fr	"""vieille femme, vieillesse"""	"""vieillesse de"""	партия эксперт: решение по ручной проверке
+sourced	A237.3	en	"""to guarantee, promise vow"""	"""to vouch, to guarantee"""	партия эксперт: решение по ручной проверке
+sourced	A237.3	ru	"""гарантировать, давать обет"""	"""ручаться, гарантировать"""	партия эксперт: решение по ручной проверке
+sourced	A237.3	uk	"""поручиться (майб.)"""	"""ручатися, гарантувати"""	партия эксперт: решение по ручной проверке
+sourced	A237.3	es	"""garantizar, prometer"""	"""avalar, garantizar"""	партия эксперт: решение по ручной проверке
+sourced	A237.3	fr	"""garantir, promettre"""	"""se porter garant, garantir"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	en	"""female prostitute"""	"""(vulgar) prostitute"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	ru	"""проститутка"""	"""(груб.) проститутка"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	uk	"""повія"""	"""(груб.) повія"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	es	"""prostituta"""	"""(vulg.) prostituta"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	fr	"""prostituée"""	"""(vulg.) prostituée"""	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_he	"""האישה הזאת היא זונה."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_en	"""This woman is a prostitute."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_ru	"""Эта женщина - проститутка."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_uk	"""Ця жінка — повія."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_es	"""Esta mujer es una prostituta."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_fr	"""Cette femme est une prostituée."""	null	партия эксперт: решение по ручной проверке
+sourced	A246.2	example_source	"""tatoeba:3216316"""	"""editorial:lesson-review"""	партия эксперт: решение по ручной проверке
+sourced	B29.2	en	"""to look, gaze at or about"""	"""to heed (advice)"""	партия эксперт: решение по ручной проверке
+sourced	B29.2	ru	"""смотреть, глядеть по сторонам"""	"""внять, прислушаться (к совету)"""	партия эксперт: решение по ручной проверке
+sourced	B29.2	uk	"""дивитиметься (майб.)"""	"""прислухатися (до поради)"""	партия эксперт: решение по ручной проверке
+sourced	B29.2	es	"""mirar, contemplar"""	"""atender (un consejo)"""	партия эксперт: решение по ручной проверке
+sourced	B29.2	fr	"""regarder, contempler"""	"""écouter (un conseil)"""	партия эксперт: решение по ручной проверке
+sourced	B31.1	pointed	"""אוֹשֵׂם"""	"""אָשֵׁם"""	партия эксперт: решение по ручной проверке
+sourced	B31.1	translit	null	"""ashem"""	партия эксперт: решение по ручной проверке
+sourced	B77.2	uk	"""презумпція, припущення"""	"""ступінь, показник"""	партия эксперт: решение по ручной проверке
+sourced	B195.1	pointed	"""אשמת"""	"""אַשְׁמַת"""	партия эксперт: решение по ручной проверке
+sourced	B195.1	translit	null	"""ashmat"""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_he	null	"""הוא לש בצק."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_en	null	"""He kneaded dough."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_ru	null	"""Он замесил тесто."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_uk	null	"""Він замісив тісто."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_es	null	"""Él amasó la masa."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_fr	null	"""Il a pétri la pâte."""	партия эксперт: решение по ручной проверке
+sourced	A57.3	example_source	null	"""editorial:lesson-review"""	партия эксперт: решение по ручной проверке
+sourced	A268.3	pointed	"""תּוֹכ"""	"""תּוֹךְ"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	en	"""to tire, to be made tired"""	"""tired"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	ru	"""утомлять, быть утомлённым"""	"""усталый"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	uk	"""стомлений, змучений (чол.)"""	"""втомлений"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	es	"""cansarse, fatigarse"""	"""cansado"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	fr	"""se fatiguer, être fatigué"""	"""fatigué"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	pos	"""verb"""	"""adj"""	партия эксперт: решение по ручной проверке
+sourced	B30.4	tense	"""present"""	null	партия эксперт: решение по ручной проверке
+sourced	B30.4	binyan	"""paal"""	null	партия эксперт: решение по ручной проверке
+sourced	B145.4	ru	"""нападающий"""	"""насильник"""	партия эксперт: решение по ручной проверке
+sourced	B145.4	uk	"""ґвалтівник; нападник"""	"""ґвалтівник"""	партия эксперт: решение по ручной проверке
+sourced	B145.4	es	"""atacante"""	"""violador"""	партия эксперт: решение по ручной проверке
+sourced	B145.4	fr	"""agresseur"""	"""violeur"""	партия эксперт: решение по ручной проверке
+sourced	B145.4	en	"""an attacker"""	"""rapist"""	партия эксперт: решение по ручной проверке
+sourced	A213.3	en	"""to force, coerce"""	"""to obligate, to charge"""	партия эксперт: решение по ручной проверке
+sourced	A213.3	ru	"""принуждать, заставлять"""	"""обязывать, вменять"""	партия эксперт: решение по ручной проверке
+sourced	A213.3	uk	"""зобов'язувати, змушувати (майб.)"""	"""зобов’язувати, нараховувати"""	партия эксперт: решение по ручной проверке
+sourced	A213.3	es	"""obligar, forzar"""	"""obligar, cargar en cuenta"""	партия эксперт: решение по ручной проверке
+sourced	A213.3	fr	"""obliger, contraindre"""	"""obliger, débiter"""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_he	"""אינני סותם את צינורותיהן."""	"""השיער סותם את הצינור."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_en	"""I'm not clogging their pipes."""	"""Hair is clogging the pipe."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_ru	"""Я не засоряю их трубы."""	"""Волосы забивают трубу."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_uk	"""Я не забиваю їм труби."""	"""Волосся забиває трубу."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_es	"""Yo no les atasco las tuberías."""	"""El pelo atasca la tubería."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_fr	"""Je ne bouche pas leurs tuyaux."""	"""Les cheveux bouchent le tuyau."""	партия эксперт: решение по ручной проверке
+sourced	A256.1	example_source	"""tatoeba:2130293"""	"""editorial:lesson-review"""	партия эксперт: решение по ручной проверке
+sourced	A17.1	ru	"""Дан"""	"""Дан (имя)"""	партия эксперт: решение по ручной проверке
+sourced	A17.1	uk	"""Дан"""	"""Дан (ім’я)"""	партия эксперт: решение по ручной проверке
+sourced	B96.3	en	"""evil, wickedness"""	"""strength, vigour (literary)"""	партия эксперт: решение по ручной проверке
+sourced	B96.3	ru	"""зло, нечестие"""	"""сила, мощь (книжн.)"""	партия эксперт: решение по ручной проверке
+sourced	B96.3	es	"""maldad, iniquidad"""	"""fuerza, vigor"""	партия эксперт: решение по ручной проверке
+sourced	B96.3	fr	"""méchanceté, iniquité"""	"""force, vigueur"""	партия эксперт: решение по ручной проверке
+sourced	B97.1	en	"""elephant"""	"""elephants of"""	партия эксперт: решение по ручной проверке
+sourced	B97.1	ru	"""слон"""	"""слоны (чего-л.)"""	партия эксперт: решение по ручной проверке
+sourced	B97.1	es	"""elefante de"""	"""elefantes de"""	партия эксперт: решение по ручной проверке
+sourced	B97.1	fr	"""éléphant de"""	"""éléphants de"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	pointed	"""סָךְ"""	"""סַךְ"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	pos	"""verb"""	"""noun"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	gender	null	"""m"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	en	"""to anoint oneself"""	"""sum"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	ru	"""помазываться"""	"""сумма"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	uk	"""змащувати, намазувати"""	"""сума"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	es	"""ungirse"""	"""suma"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	fr	"""s'oindre"""	"""somme"""	партия эксперт: решение по ручной проверке
+sourced	A50.4	tense	"""past"""	null	партия эксперт: решение по ручной проверке
+sourced	A50.4	binyan	"""paal"""	null	партия эксперт: решение по ручной проверке
+sourced	B232.3	pointed	"""נְדַל"""	"""נָדָל"""	партия эксперт: решение по ручной проверке
+sourced	B233.2	en	"""to load, cause someone to bear"""	"""will take"""	партия эксперт: решение по ручной проверке
+sourced	B233.2	ru	"""нагружать, заставлять нести"""	"""возьмёт"""	партия эксперт: решение по ручной проверке
+sourced	B233.2	uk	"""покладе тягар, навантажить (майб.)"""	"""візьме"""	партия эксперт: решение по ручной проверке
+sourced	B233.2	es	"""tomar, cargar, hacer cargar"""	"""tomará"""	партия эксперт: решение по ручной проверке
+sourced	B233.2	fr	"""prendre, porter, faire porter"""	"""prendra"""	партия эксперт: решение по ручной проверке
+sourced	B247.1	en	"""to mix, produce by mixing"""	"""(biblical) to mix"""	партия эксперт: решение по ручной проверке
+sourced	B247.1	ru	"""смешивать, получать смешением"""	"""(библ.) смешивать"""	партия эксперт: решение по ручной проверке
+sourced	B247.1	uk	"""змішає (майб.)"""	"""(бібл.) змішувати"""	партия эксперт: решение по ручной проверке
+sourced	B247.1	es	"""mezclar, preparar mezclando"""	"""(bíbl.) mezclar"""	партия эксперт: решение по ручной проверке
+sourced	B247.1	fr	"""mélanger, préparer en mélangeant"""	"""(bibl.) mélanger"""	партия эксперт: решение по ручной проверке
+sourced	A59.2	en	"""to sing"""	"""to sing for joy (poetic)"""	партия эксперт: решение по ручной проверке
+sourced	A59.2	ru	"""петь"""	"""ликовать (поэт.)"""	партия эксперт: решение по ручной проверке
+sourced	B268.4	en	"""to be furious"""	"""to foam; to be furious"""	партия эксперт: решение по ручной проверке
+sourced	A89.2	en	"""for anger to burn in someone"""	"""to anger"""	партия эксперт: решение по ручной проверке
+sourced	A89.2	ru	"""чтобы гнев горел в ком-то"""	"""гневаться"""	партия эксперт: решение по ручной проверке
+sourced	A89.2	uk	"""розсердився; розпалився гнівом (чол.)"""	"""гніватися (бібл.)"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	pointed	"""חָרַף"""	"""חֵרֶף"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	translit	"""kharaf"""	"""kheref"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	pos	"""verb"""	"""prep"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	en	"""to hibernate, to winter"""	"""despite (formal)"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	ru	"""впадать в спячку, зимовать"""	"""вопреки (офиц.)"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	uk	"""впадати в сплячку, зимувати"""	"""попри, всупереч"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	es	"""invernar, hibernar"""	"""a pesar de"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	fr	"""hiberner, passer l'hiver"""	"""malgré"""	партия эксперт: решение по ручной проверке
+sourced	A98.1	tense	"""past"""	null	партия эксперт: решение по ручной проверке
+sourced	A98.1	binyan	"""paal"""	null	партия эксперт: решение по ручной проверке
+sourced	D262.4	en	"""to act arrogantly"""	"""to advance, to qualify; to climb"""	партия эксперт: решение по ручной проверке
+sourced	D262.4	ru	"""вести себя высокомерно"""	"""пробиться, выйти (в следующий этап)"""	партия эксперт: решение по ручной проверке
+sourced	D262.4	uk	"""вести себе зневажливо"""	"""пробитися, вийти"""	партия эксперт: решение по ручной проверке
+sourced	D262.4	es	"""actuar con arrogancia"""	"""clasificarse"""	партия эксперт: решение по ручной проверке
+sourced	D262.4	fr	"""agir avec arrogance"""	"""se qualifier"""	партия эксперт: решение по ручной проверке
+sourced	A164.1	en	"""to come"""	"""he will come (poetic)"""	партия эксперт: решение по ручной проверке
+sourced	A164.1	ru	"""приходить"""	"""придёт (поэт.)"""	партия эксперт: решение по ручной проверке
+sourced	A164.1	uk	"""прийде (майб.)"""	"""прийде (поет.)"""	партия эксперт: решение по ручной проверке
+sourced	A179.4	en	"""to long, yearn"""	"""to long for (poetic)"""	партия эксперт: решение по ручной проверке
+sourced	B86.4	pointed	"""יֶאֱשַׂם"""	"""יֶאְשַׁם"""	партия эксперт: решение по ручной проверке
+sourced	D179.4	en	"""to become warm, to become hot"""	"""to be moved with pity"""	партия эксперт: решение по ручной проверке
+sourced	D179.4	ru	"""теплеть, нагреваться"""	"""проникнуться жалостью"""	партия эксперт: решение по ручной проверке
+sourced	D179.4	uk	"""теплішати, розжарюватися"""	"""перейнятися жалем"""	партия эксперт: решение по ручной проверке
+sourced	D179.4	es	"""calentarse, ponerse caliente"""	"""compadecerse"""	партия эксперт: решение по ручной проверке
+sourced	D179.4	fr	"""se réchauffer, devenir chaud"""	"""être ému de pitié"""	партия эксперт: решение по ручной проверке
+sourced	D290.3	en	"""to be cursed"""	"""(biblical) to be cursed"""	партия эксперт: решение по ручной проверке
+sourced	D290.3	ru	"""быть проклятым"""	"""(библ.) быть проклятым"""	партия эксперт: решение по ручной проверке
+sourced	D290.3	uk	"""бути проклятим"""	"""(бібл.) бути проклятим"""	партия эксперт: решение по ручной проверке
+sourced	D290.3	es	"""ser maldecido"""	"""(bíbl.) ser maldito"""	партия эксперт: решение по ручной проверке
+sourced	D290.3	fr	"""être maudit"""	"""(bibl.) être maudit"""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.p	"""טוֹב, אֲנִי אֶזְמִין אוֹתָם לְקָפֶה אֵצֶל מָיָה."""	"""טוֹב, אֲנִי אֶקַּח אוֹתָם לְמָאיָה."""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.tr	"""tov ani ezmin otam lekafe etsel maya"""	"""tov ani ekakh otam lemaya"""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.en	"""Good, I'll invite them for coffee at Maya's."""	"""Good, I'll take them to Maya."""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.ru	"""Хорошо, приглашу их на кофе к Майе."""	"""Хорошо, отведу их к Майе."""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.uk	"""Добре, запрошу їх на каву до Майї."""	"""Добре, відведу їх до Маї."""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.es	"""Bien, los invitaré a tomar un café en casa de Maya."""	"""Bien, los llevo con Maya."""	партия эксперт: решение по ручной проверке
+curriculum	d:expert-home-d0	replies.0.fr	"""Bien, je les inviterai à prendre un café chez Maya."""	"""Bien, je les emmène chez Maya."""	партия эксперт: решение по ручной проверке
+curriculum	i:slang-litpos-et-atsmkha-397	lemma	null	"""לתפוס את עצמך"""	ключ карточки остаётся прежним
+curriculum	i:slang-litpos-et-atsmkha-397	he	"""לתפוס את עצמך"""	"""לקחת את עצמך בידיים"""	партия эксперт: решение по ручной проверке
+curriculum	i:slang-litpos-et-atsmkha-397	p	"""לִתְפֹּס אֶת עַצְמְךָ"""	"""לָקַחַת אֶת עַצְמְךָ בַּיָּדַיִם"""	партия эксперт: решение по ручной проверке
+curriculum	i:slang-litpos-et-atsmkha-397	tr	"""litpos et atsmkha"""	"""lakakhat et atsmekha bayadayim"""	партия эксперт: решение по ручной проверке
+curriculum	i:slang-litpos-et-atsmkha-397	ex.p	"""תִּתְפֹּס אֶת עַצְמְךָ, זֶה רַק עֲבוֹדָה."""	"""קַח אֶת עַצְמְךָ בַּיָּדַיִם, זֶה רַק עֲבוֹדָה."""	партия эксперт: решение по ручной проверке
+curriculum	i:slang-litpos-et-atsmkha-397	ex.tr	"""titpos et atsmekha ze rak avoda"""	"""kakh et atsmekha bayadayim ze rak avoda"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-hitpasti-365	lemma	null	"""התפסתי"""	ключ карточки остаётся прежним
+curriculum	s:slang-hitpasti-365	he	"""התפסתי"""	"""נתקעתי"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-hitpasti-365	p	"""הִתְפַּסְתִּי"""	"""נִתְקַעְתִּי"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-hitpasti-365	tr	"""hitpasti"""	"""nitkati"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-hitpasti-365	ex.p	"""הִתְפַּסְתִּי בָּעֲבוֹדָה, סְלִיחָה."""	"""נִתְקַעְתִּי בָּעֲבוֹדָה, סְלִיחָה."""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-hitpasti-365	ex.tr	"""hitpasti baavoda slikha"""	"""nitkati baavoda slikha"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-shepits-195	tr	"""shepits"""	"""shpits"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-tsinnun-386	lemma	null	"""צינון"""	ключ карточки остаётся прежним
+curriculum	s:slang-tsinnun-386	he	"""צינון"""	"""הפסקה"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-tsinnun-386	p	"""צִנּוּן"""	"""הַפְסָקָה"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-tsinnun-386	tr	"""tsinun"""	"""hafsaka"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-tsinnun-386	ex.p	"""יֵשׁ לָהֶם צִנּוּן כְּבָר חֹדֶשׁ."""	"""יֵשׁ לָהֶם הַפְסָקָה כְּבָר חֹדֶשׁ."""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-tsinnun-386	ex.tr	"""yesh lahem tsinun kevar khodesh"""	"""yesh lahem hafsaka kevar khodesh"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-yalla-sidur-263	lemma	null	"""יאללה סידור"""	ключ карточки остаётся прежним
+curriculum	s:slang-yalla-sidur-263	he	"""יאללה סידור"""	"""יאללה, מסודר"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-yalla-sidur-263	p	"""יַאלָּה סִדּוּר"""	"""יַאלְלָה, מְסֻדָּר"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-yalla-sidur-263	tr	"""yalla sidur"""	"""yalla mesudar"""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-yalla-sidur-263	ex.p	"""יַאלָּה סִדּוּר, תּוֹדָה."""	"""יַאלְלָה, מְסֻדָּר, תּוֹדָה."""	партия эксперт: решение по ручной проверке
+curriculum	s:slang-yalla-sidur-263	ex.tr	"""yalla sidur toda"""	"""yalla mesudar toda"""	партия эксперт: решение по ручной проверке
+sourced	D245.4	en	"""to decide"""	"""to decide (an outcome), to determine"""	партия эксперт: решение по ручной проверке
+sourced	D245.4	ru	"""решать"""	"""решать (исход), определять"""	партия эксперт: решение по ручной проверке
+sourced	D245.4	uk	"""вирішувати; схиляти чашу терезів"""	"""вирішувати (результат), визначати"""	партия эксперт: решение по ручной проверке
+sourced	D245.4	es	"""decidir"""	"""decidir (un resultado), determinar"""	партия эксперт: решение по ручной проверке
+sourced	D245.4	fr	"""décider, trancher"""	"""décider (de l’issue), déterminer"""	партия эксперт: решение по ручной проверке
+sourced	D185.3	en	"""to beat, to strike"""	"""to knock, to tap"""	партия эксперт: решение по ручной проверке
+sourced	D185.3	ru	"""бить, ударять"""	"""стучать, постукивать"""	партия эксперт: решение по ручной проверке
+sourced	D185.3	uk	"""стукати, бити"""	"""стукати, постукувати"""	партия эксперт: решение по ручной проверке
+sourced	D185.3	es	"""golpear, pegar"""	"""golpear, dar golpecitos"""	партия эксперт: решение по ручной проверке
+sourced	D185.3	fr	"""frapper, battre"""	"""frapper, tapoter"""	партия эксперт: решение по ручной проверке
+sourced	D275.4	ru	"""одалживать"""	"""давать в долг (кому-то)"""	партия эксперт: решение по ручной проверке
+sourced	D275.4	uk	"""позичати комусь, давати в позику (майб.)"""	"""давати в борг (комусь)"""	партия эксперт: решение по ручной проверке
+published	convo-introductions#שלום, מה שמך	pointed	"""שָׁלוֹם, מַה שִּׁמְךָ"""	"""אֵיךְ קוֹרְאִים לְךָ?"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	unpointed	"""שלום, מה שמך"""	"""איך קוראים לך"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	translit	"""shalom, ma shimkha"""	"""eykh kor'im lekha"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	en	"""hello, what is your name (m)"""	"""what is your name (m)"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	ru	"""привет, как тебя зовут (м.)"""	"""как тебя зовут (м.)"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	uk	"""привіт, як тебе звати (чол.)"""	"""як тебе звати (чол.)"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	es	"""hola, ¿cómo te llamas? (m.)"""	"""¿cómo te llamas? (m.)"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions#שלום, מה שמך	fr	"""bonjour, comment t’appelles-tu ? (m.)"""	"""comment t’appelles-tu ? (m.)"""	решение по ручной проверке: живая форма фразы
+published	convo-introductions/key-phrase	*	"{""id"": ""key-phrase"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type the key phrase"", ""ru"": ""Наберите ключевую фразу"", ""he"": ""הקלידו את המשפט המפתח"", ""uk"": ""Наберіть ключову фразу"", ""es"": ""Escribe la frase clave"", ""fr"": ""Tapez la phrase clé""}, ""accepted"": [""מה שמך"", ""שלום, מה שמך""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	"{""id"": ""key-phrase"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type the key phrase"", ""ru"": ""Наберите ключевую фразу"", ""he"": ""הקלידו את המשפט המפתח"", ""uk"": ""Наберіть ключову фразу"", ""es"": ""Escribe la frase clave"", ""fr"": ""Tapez la phrase clé""}, ""accepted"": [""איך קוראים לך"", ""מה שמך"", ""שלום, מה שמך""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	решение по ручной проверке: живая форма фразы
+published	convo-introductions/mean-1	*	"{""id"": ""mean-1"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of שלום, מה שמך"", ""ru"": ""Значение שלום, מה שמך"", ""he"": ""שלום, מה שמך"", ""uk"": ""Значення: שלום, מה שמך"", ""es"": ""Significado de שלום, מה שמך"", ""fr"": ""Sens de שלום, מה שמך""}, ""choices"": [{""id"": ""hello, what is your name (m)"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""hello, what is your name (m)""], ""mode"": ""relaxed"", ""xp"": 10}"	"{""id"": ""mean-1"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of איך קוראים לך"", ""ru"": ""Значение איך קוראים לך"", ""he"": ""איך קוראים לך"", ""uk"": ""Значення: איך קוראים לך"", ""es"": ""Significado de איך קוראים לך"", ""fr"": ""Sens de איך קוראים לך""}, ""choices"": [{""id"": ""what is your name (m)"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""what is your name (m)""], ""mode"": ""relaxed"", ""xp"": 10}"	решение по ручной проверке: живая форма фразы
+published	convo-introductions/type-1	*	"{""id"": ""type-1"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: hello, what is your name (m)"", ""ru"": ""Наберите: привет, как тебя зовут (м.)"", ""he"": ""הקלידו שלום, מה שמך"", ""uk"": ""Наберіть: привіт, як тебе звати (чол.)"", ""es"": ""Escribe: hola, ¿cómo te llamas? (m.)"", ""fr"": ""Tapez : bonjour, comment t’appelles-tu ? (m.)""}, ""accepted"": [""שלום, מה שמך""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	"{""id"": ""type-1"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: what is your name (m)"", ""ru"": ""Наберите: как тебя зовут (м.)"", ""he"": ""הקלידו איך קוראים לך"", ""uk"": ""Наберіть: як тебе звати (чол.)"", ""es"": ""Escribe: ¿cómo te llamas? (m.)"", ""fr"": ""Tapez : comment t’appelles-tu ? (m.)""}, ""accepted"": [""איך קוראים לך"", ""שלום, מה שמך""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	решение по ручной проверке: живая форма фразы
+published	convo-emergency#צריך עזרה	pointed	"""צָרִיךְ עֶזְרָה"""	"""אֲנִי צָרִיךְ עֶזְרָה"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency#צריך עזרה	unpointed	"""צריך עזרה"""	"""אני צריך עזרה"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency#צריך עזרה	translit	"""tsarikh ezra"""	"""ani tsarikh ezra"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency/key-phrase	*	"{""id"": ""key-phrase"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type the key phrase"", ""ru"": ""Наберите ключевую фразу"", ""he"": ""הקלידו את המשפט המפתח"", ""uk"": ""Наберіть ключову фразу"", ""es"": ""Escribe la frase clave"", ""fr"": ""Tapez la phrase clé""}, ""accepted"": [""צריך עזרה"", ""צריך עזרה""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	"{""id"": ""key-phrase"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type the key phrase"", ""ru"": ""Наберите ключевую фразу"", ""he"": ""הקלידו את המשפט המפתח"", ""uk"": ""Наберіть ключову фразу"", ""es"": ""Escribe la frase clave"", ""fr"": ""Tapez la phrase clé""}, ""accepted"": [""אני צריך עזרה"", ""צריך עזרה"", ""צריך עזרה""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	решение по ручной проверке: живая форма фразы
+published	convo-emergency/mean-1	*	"{""id"": ""mean-1"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of צריך עזרה"", ""ru"": ""Значение צריך עזרה"", ""he"": ""צריך עזרה"", ""uk"": ""Значення: צריך עזרה"", ""es"": ""Significado de צריך עזרה"", ""fr"": ""Sens de צריך עזרה""}, ""choices"": [{""id"": ""I need help (m)"", ""en"": ""I need help (m)"", ""ru"": ""нужна помощь (м.)"", ""uk"": ""мені потрібна допомога (чол.)"", ""es"": ""necesito ayuda (m.)"", ""fr"": ""j’ai besoin d’aide (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""I need help (m)""], ""mode"": ""relaxed"", ""xp"": 10}"	"{""id"": ""mean-1"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of אני צריך עזרה"", ""ru"": ""Значение אני צריך עזרה"", ""he"": ""אני צריך עזרה"", ""uk"": ""Значення: אני צריך עזרה"", ""es"": ""Significado de אני צריך עזרה"", ""fr"": ""Sens de אני צריך עזרה""}, ""choices"": [{""id"": ""I need help (m)"", ""en"": ""I need help (m)"", ""ru"": ""нужна помощь (м.)"", ""uk"": ""мені потрібна допомога (чол.)"", ""es"": ""necesito ayuda (m.)"", ""fr"": ""j’ai besoin d’aide (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""I need help (m)""], ""mode"": ""relaxed"", ""xp"": 10}"	решение по ручной проверке: живая форма фразы
+published	convo-emergency/type-1	*	"{""id"": ""type-1"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: I need help (m)"", ""ru"": ""Наберите: нужна помощь (м.)"", ""he"": ""הקלידו צריך עזרה"", ""uk"": ""Наберіть: мені потрібна допомога (чол.)"", ""es"": ""Escribe: necesito ayuda (m.)"", ""fr"": ""Tapez : j’ai besoin d’aide (m.)""}, ""accepted"": [""צריך עזרה""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	"{""id"": ""type-1"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: I need help (m)"", ""ru"": ""Наберите: нужна помощь (м.)"", ""he"": ""הקלידו אני צריך עזרה"", ""uk"": ""Наберіть: мені потрібна допомога (чол.)"", ""es"": ""Escribe: necesito ayuda (m.)"", ""fr"": ""Tapez : j’ai besoin d’aide (m.)""}, ""accepted"": [""אני צריך עזרה"", ""צריך עזרה""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	решение по ручной проверке: живая форма фразы
+published	convo-emergency#אבדתי	pointed	"""אָבַדְתִּי"""	"""הָלַכְתִּי לְאִבּוּד"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency#אבדתי	unpointed	"""אבדתי"""	"""הלכתי לאיבוד"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency#אבדתי	translit	"""avadeti"""	"""halakhti le'ibud"""	решение по ручной проверке: живая форма фразы
+published	convo-emergency/mean-4	*	"{""id"": ""mean-4"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of אבדתי"", ""ru"": ""Значение אבדתי"", ""he"": ""אבדתי"", ""uk"": ""Значення: אבדתי"", ""es"": ""Significado de אבדתי"", ""fr"": ""Sens de אבדתי""}, ""choices"": [{""id"": ""I am lost"", ""en"": ""I am lost"", ""ru"": ""я потерялся / потерялась"", ""uk"": ""я загубився / загубилася"", ""es"": ""estoy perdido/a"", ""fr"": ""je suis perdu(e)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""I am lost""], ""mode"": ""relaxed"", ""xp"": 10}"	"{""id"": ""mean-4"", ""type"": ""mc"", ""prompt"": {""en"": ""Meaning of הלכתי לאיבוד"", ""ru"": ""Значение הלכתי לאיבוד"", ""he"": ""הלכתי לאיבוד"", ""uk"": ""Значення: הלכתי לאיבוד"", ""es"": ""Significado de הלכתי לאיבוד"", ""fr"": ""Sens de הלכתי לאיבוד""}, ""choices"": [{""id"": ""I am lost"", ""en"": ""I am lost"", ""ru"": ""я потерялся / потерялась"", ""uk"": ""я загубився / загубилася"", ""es"": ""estoy perdido/a"", ""fr"": ""je suis perdu(e)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}], ""accepted"": [""I am lost""], ""mode"": ""relaxed"", ""xp"": 10}"	решение по ручной проверке: живая форма фразы
+published	convo-emergency/type-4	*	"{""id"": ""type-4"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: I am lost"", ""ru"": ""Наберите: я потерялся / потерялась"", ""he"": ""הקלידו אבדתי"", ""uk"": ""Наберіть: я загубився / загубилася"", ""es"": ""Escribe: estoy perdido/a"", ""fr"": ""Tapez : je suis perdu(e)""}, ""accepted"": [""אבדתי""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	"{""id"": ""type-4"", ""type"": ""type_he"", ""prompt"": {""en"": ""Type: I am lost"", ""ru"": ""Наберите: я потерялся / потерялась"", ""he"": ""הקלידו הלכתי לאיבוד"", ""uk"": ""Наберіть: я загубився / загубилася"", ""es"": ""Escribe: estoy perdido/a"", ""fr"": ""Tapez : je suis perdu(e)""}, ""accepted"": [""הלכתי לאיבוד"", ""אבדתי""], ""mode"": ""relaxed"", ""xp"": 10, ""keyboard"": true}"	решение по ручной проверке: живая форма фразы
 sourced	קרה	translit	"""qara"""	"""kara"""	ק везде передаётся как k
 sourced	חבק	translit	"""khavaq"""	"""khavak"""	ק везде передаётся как k
 sourced	עקד	translit	"""ʿaqad"""	"""ʿakad"""	ק везде передаётся как k
@@ -7736,7 +7970,6 @@ sourced	חוש	construction	"""smichut"""	null	помета смихут у сл
 sourced	אוויר	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
 sourced	דוב	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
 sourced	תקוות	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
-sourced	אשמת	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
 sourced	מפקח	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
 sourced	חשבון	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
 sourced	בד	construction	"""smichut"""	null	помета смихут у слова в абсолютной форме
@@ -8583,6 +8816,7 @@ verbs	verb:rakad	future.3ms.plain	"""ירקד"""	"""ירקוד"""	plain в кт�
 verbs	verb:rakad	future.3fs.plain	"""תרקד"""	"""תרקוד"""	plain в ктив мале
 verbs	verb:rakad	future.1pl.plain	"""נרקד"""	"""נרקוד"""	plain в ктив мале
 verbs	verb:rakad	future.2fp.plain	"""תרקדנה"""	"""תרקודנה"""	plain в ктив мале
+verbs	verb:khay	past.3ms.plain	"""חי"""	"""חיה"""	plain в ктив мале
 verbs	verb:gamar	future.1sg.plain	"""אגמר"""	"""אגמור"""	plain в ктив мале
 verbs	verb:gamar	future.2ms.plain	"""תגמר"""	"""תגמור"""	plain в ктив мале
 verbs	verb:gamar	future.3ms.plain	"""יגמר"""	"""יגמור"""	plain в ктив мале
@@ -9041,12 +9275,12 @@ published	convo-introductions	explanation.ru	"""Как в ульпане: сна
 published	convo-introductions	explanation.uk	"""Як в ульпані: спочатку ціла корисна фраза, потім частини. Аудіювання не обов’язкове, поки немає TTS."""	"""Як в ульпані: спочатку ціла корисна фраза, потім частини."""	устаревшая фраза про TTS
 published	convo-introductions	explanation.es	"""Estilo ulpán: primero una frase útil entera, luego las piezas. Escuchar es opcional mientras no hay TTS."""	"""Estilo ulpán: primero una frase útil entera, luego las piezas."""	устаревшая фраза про TTS
 published	convo-introductions	explanation.fr	"""Style oulpan : d’abord une phrase utile entière, puis les morceaux. L’écoute est facultative tant que le TTS manque."""	"""Style oulpan : d’abord une phrase utile entière, puis les morceaux."""	устаревшая фраза про TTS
-published	convo-introductions/mean-1	choices	"[{""id"": ""hello, what is your name (m)"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""hello, what is your name (m)"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}]"	дистрактор из того же урока
+published	convo-introductions/mean-1	choices	"[{""id"": ""what is your name (m)"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""what is your name (m)"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}, {""id"": ""x"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}]"	дистрактор из того же урока
 published	convo-introductions/mean-2	choices	"[{""id"": ""my name is"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""my name is"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}, {""id"": ""x"", ""en"": ""nice to meet you"", ""ru"": ""очень приятно"", ""uk"": ""приємно познайомитися"", ""es"": ""encantado/a"", ""fr"": ""enchanté(e)""}]"	дистрактор из того же урока
 published	convo-introductions/mean-3	choices	"[{""id"": ""nice to meet you"", ""en"": ""nice to meet you"", ""ru"": ""очень приятно"", ""uk"": ""приємно познайомитися"", ""es"": ""encantado/a"", ""fr"": ""enchanté(e)""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""nice to meet you"", ""en"": ""nice to meet you"", ""ru"": ""очень приятно"", ""uk"": ""приємно познайомитися"", ""es"": ""encantado/a"", ""fr"": ""enchanté(e)""}, {""id"": ""x"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}]"	дистрактор из того же урока
-published	convo-introductions/mean-4	choices	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}]"	дистрактор из того же урока
+published	convo-introductions/mean-4	choices	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""goodbye"", ""ru"": ""до свидания"", ""uk"": ""бувай"", ""es"": ""adiós"", ""fr"": ""au revoir""}]"	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}]"	дистрактор из того же урока
 published	convo-introductions/mean-2	choices	"[{""id"": ""my name is"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}, {""id"": ""x"", ""en"": ""nice to meet you"", ""ru"": ""очень приятно"", ""uk"": ""приємно познайомитися"", ""es"": ""encantado/a"", ""fr"": ""enchanté(e)""}]"	"[{""id"": ""x"", ""en"": ""nice to meet you"", ""ru"": ""очень приятно"", ""uk"": ""приємно познайомитися"", ""es"": ""encantado/a"", ""fr"": ""enchanté(e)""}, {""id"": ""my name is"", ""en"": ""my name is"", ""ru"": ""меня зовут"", ""uk"": ""мене звати"", ""es"": ""me llamo"", ""fr"": ""je m’appelle""}]"	правильный ответ не всегда первый
-published	convo-introductions/mean-4	choices	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}]"	"[{""id"": ""x"", ""en"": ""hello, what is your name (m)"", ""ru"": ""привет, как тебя зовут (м.)"", ""uk"": ""привіт, як тебе звати (чол.)"", ""es"": ""hola, ¿cómo te llamas? (m.)"", ""fr"": ""bonjour, comment t’appelles-tu ? (m.)""}, {""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}]"	правильный ответ не всегда первый
+published	convo-introductions/mean-4	choices	"[{""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}, {""id"": ""x"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}]"	"[{""id"": ""x"", ""en"": ""what is your name (m)"", ""ru"": ""как тебя зовут (м.)"", ""uk"": ""як тебе звати (чол.)"", ""es"": ""¿cómo te llamas? (m.)"", ""fr"": ""comment t’appelles-tu ? (m.)""}, {""id"": ""I am from Russia"", ""en"": ""I am from Russia"", ""ru"": ""я из России"", ""uk"": ""я з Росії"", ""es"": ""soy de Rusia"", ""fr"": ""je viens de Russie""}]"	правильный ответ не всегда первый
 published	convo-shuk	explanation.en	"""Ulpan style: learn a whole useful line, then the pieces. Listening is optional while TTS is unavailable."""	"""Ulpan style: learn a whole useful line, then the pieces."""	устаревшая фраза про TTS
 published	convo-shuk	explanation.ru	"""Как в ульпане: сначала целая реплика, потом части. Аудирование необязательно без TTS."""	"""Как в ульпане: сначала целая реплика, потом части."""	устаревшая фраза про TTS
 published	convo-shuk	explanation.uk	"""Як в ульпані: спочатку ціла корисна фраза, потім частини. Аудіювання не обов’язкове, поки немає TTS."""	"""Як в ульпані: спочатку ціла корисна фраза, потім частини."""	устаревшая фраза про TTS
@@ -9129,11 +9363,13 @@ sourced	A254.4	uk	"""будь ласка (אנא)"""	"""будь ласка"""	�
 expected-senses	בטח	words[]	null	"{""he"": ""בטח"", ""rank"": 154, ""en"": ""surely, of course"", ""ru"": ""конечно, наверняка"", ""sense_source"": ""opus"", ""example_en"": ""You must be starving.""}"	значение частого слова после исправления
 expected-senses	דרך	words[]	null	"{""he"": ""דרך"", ""rank"": 179, ""en"": ""through, via; way"", ""ru"": ""через; дорога"", ""sense_source"": ""tatoeba"", ""example_en"": ""He walked through the forest.""}"	значение частого слова после исправления
 expected-senses	בזה	words[]	null	"{""he"": ""בזה"", ""rank"": 178, ""en"": ""in this"", ""ru"": ""в этом"", ""sense_source"": ""kaikki_first"", ""example_en"": ""It has its benefits.""}"	значение частого слова после исправления
+expected-senses	יאתה	words[]	null	"{""he"": ""יאתה"", ""rank"": 5, ""en"": ""he will come (poetic)"", ""ru"": ""придёт (поэт.)"", ""sense_source"": ""kaikki_first""}"	значение частого слова после исправления
 expected-senses	יש!	words[]	null	"{""he"": ""יש!"", ""rank"": 14, ""en"": ""(slang) Yes! Got it!"", ""ru"": ""(разг.) есть!, ура!"", ""sense_source"": ""kaikki_first""}"	значение частого слова после исправления
 expected-senses	הוזה	words[]	null	"{""he"": ""הוזה"", ""rank"": 36, ""en"": ""to daydream, to hallucinate"", ""ru"": ""галлюцинировать"", ""sense_source"": ""kaikki_first"", ""example_en"": ""He lives in a world of fantasy.""}"	значение частого слова после исправления
 expected-senses	האם	words[]	null	"{""he"": ""האם"", ""rank"": 75, ""en"": ""whether"", ""ru"": ""ли"", ""sense_source"": ""opus"", ""example_en"": ""Are you at home?""}"	значение частого слова после исправления
 expected-senses	למת	words[]	null	"{""he"": ""למת"", ""rank"": 38, ""en"": ""to die"", ""ru"": ""умереть"", ""sense_source"": ""tatoeba"", ""example_en"": ""He doesn’t want to die.""}"	значение частого слова после исправления
 expected-senses	באמת	words[]	null	"{""he"": ""באמת"", ""rank"": 68, ""en"": ""really, truly"", ""ru"": ""действительно, правда"", ""sense_source"": ""tatoeba"", ""example_en"": ""I'm really sorry!""}"	значение частого слова после исправления
+expected-senses	יכמה	words[]	null	"{""he"": ""יכמה"", ""rank"": 63, ""en"": ""to long for (poetic)"", ""ru"": ""тосковать, жаждать"", ""sense_source"": ""kaikki_first""}"	значение частого слова после исправления
 expected-senses	עדין	words[]	null	"{""he"": ""עדין"", ""rank"": 96, ""en"": ""still, yet"", ""ru"": ""всё ещё, до сих пор"", ""sense_source"": ""tatoeba"", ""example_en"": ""He is still asleep.""}"	значение частого слова после исправления
 expected-senses	שאת	words[]	null	"{""he"": ""שאת"", ""rank"": 133, ""en"": ""that you (f.)"", ""ru"": ""что ты (ж.)"", ""sense_source"": ""kaikki_first"", ""example_en"": ""I admit you're right.""}"	значение частого слова после исправления
 expected-senses	חיב	words[]	null	"{""he"": ""חיב"", ""rank"": 122, ""en"": ""must, obliged; debtor"", ""ru"": ""должен, обязан; должник"", ""sense_source"": ""kaikki_first"", ""example_en"": ""You must be careful.""}"	значение частого слова после исправления
@@ -9146,6 +9382,58 @@ expected-senses	מזה	words[]	null	"{""he"": ""מזה"", ""rank"": 196, ""en"":
 expected-senses	לעזאזל	words[]	null	"{""he"": ""לעזאזל"", ""rank"": 106, ""en"": ""Damn! Hell!"", ""ru"": ""Чёрт! К чёрту!"", ""sense_source"": ""kaikki_first"", ""example_en"": ""Damn, I missed the bus!""}"	значение частого слова после исправления
 expected-senses	יקרה	words[]	null	"{""he"": ""יקרה"", ""rank"": 135, ""en"": ""to happen, occur, go on"", ""ru"": ""происходить, случаться"", ""sense_source"": ""kaikki_first"", ""example_en"": ""What will happen tomorrow?""}"	значение частого слова после исправления
 expected-senses	יידע	words[]	null	"{""he"": ""יידע"", ""rank"": 27, ""en"": ""will know"", ""ru"": ""узнает"", ""sense_source"": ""tatoeba"", ""example_en"": ""No one will know.""}"	значение частого слова после исправления
+expected-senses	יחיב	words[]	null	"{""he"": ""יחיב"", ""rank"": 122, ""en"": ""to obligate, to charge"", ""ru"": ""обязывать, вменять"", ""sense_source"": ""kaikki_first""}"	значение частого слова после исправления
 expected-senses	שלום	words[]	null	"{""he"": ""שלום"", ""rank"": 152, ""en"": ""peace; hello; goodbye"", ""ru"": ""мир; привет; пока"", ""sense_source"": ""tatoeba"", ""example_en"": ""War is peace. Freedom is slavery. Ignorance is strength.""}"	значение частого слова после исправления
 expected-senses	טוב	words[]	null	"{""he"": ""טוב"", ""rank"": 22, ""en"": ""good"", ""ru"": ""хороший, хорошо"", ""sense_source"": ""tatoeba"", ""example_en"": ""We stayed and sat a while longer, since it was so good and nice here.""}"	значение частого слова после исправления
 expected-senses	אל	words[]	null	"{""he"": ""אל"", ""rank"": 47, ""en"": ""don’t"", ""ru"": ""не (запрет)"", ""sense_source"": ""tatoeba"", ""example_en"": ""Don't walk so fast! I can't keep up with you.""}"	значение частого слова после исправления
+sourced	A35.3	карточка	"""אנס"""	null	удалена по ручной проверке
+sourced	A38.2	карточка	"""שף"""	null	удалена по ручной проверке
+sourced	A75.3	карточка	"""לעז"""	null	удалена по ручной проверке
+sourced	A95.3	карточка	"""דאב"""	null	удалена по ручной проверке
+sourced	A101.2	карточка	"""דש"""	null	удалена по ручной проверке
+sourced	A123.1	карточка	"""אבב"""	null	удалена по ручной проверке
+sourced	A137.1	карточка	"""ערל"""	null	удалена по ручной проверке
+sourced	A142.1	карточка	"""שגל"""	null	удалена по ручной проверке
+sourced	A161.2	карточка	"""אכל את הכובע"""	null	удалена по ручной проверке
+sourced	A176.4	карточка	"""כובר"""	null	удалена по ручной проверке
+sourced	A178.3	карточка	"""ישום"""	null	удалена по ручной проверке
+sourced	A183.2	карточка	"""יכבר"""	null	удалена по ручной проверке
+sourced	A184.2	карточка	"""שולה"""	null	удалена по ручной проверке
+sourced	A194.1	карточка	"""ישלה"""	null	удалена по ручной проверке
+sourced	A199.2	карточка	"""מוהר"""	null	удалена по ручной проверке
+sourced	A250.2	карточка	"""בועל"""	null	удалена по ручной проверке
+sourced	A289.3	карточка	"""יבעל"""	null	удалена по ручной проверке
+sourced	A297.4	карточка	"""אלית"""	null	удалена по ручной проверке
+sourced	B22.2	карточка	"""עלת"""	null	удалена по ручной проверке
+sourced	B24.4	карточка	"""עולת"""	null	удалена по ручной проверке
+sourced	B58.1	карточка	"""זובל"""	null	удалена по ручной проверке
+sourced	B62.3	карточка	"""רעת"""	null	удалена по ручной проверке
+sourced	B135.2	карточка	"""יורת"""	null	удалена по ручной проверке
+sourced	B171.1	карточка	"""יאנס"""	null	удалена по ручной проверке
+sourced	B194.2	карточка	"""נוכס"""	null	удалена по ручной проверке
+sourced	B217.3	карточка	"""עודה"""	null	удалена по ручной проверке
+sourced	B218.4	карточка	"""יכס"""	null	удалена по ручной проверке
+sourced	B225.1	карточка	"""דושא"""	null	удалена по ручной проверке
+sourced	B230.2	карточка	"""ישוף"""	null	удалена по ручной проверке
+sourced	B240.3	карточка	"""יסרטן"""	null	удалена по ручной проверке
+sourced	B250.1	карточка	"""שוחק"""	null	удалена по ручной проверке
+sourced	B250.3	карточка	"""ישבר"""	null	удалена по ручной проверке
+sourced	B273.3	карточка	"""חלפי"""	null	удалена по ручной проверке
+sourced	B289.4	карточка	"""יעדה"""	null	удалена по ручной проверке
+sourced	G23.2	карточка	"""ידשא"""	null	удалена по ручной проверке
+sourced	G110.1	карточка	"""יזוד"""	null	удалена по ручной проверке
+sourced	G183.4	карточка	"""שוחף"""	null	удалена по ручной проверке
+sourced	G274.4	карточка	"""צוען"""	null	удалена по ручной проверке
+sourced	D19.3	карточка	"""שוגל"""	null	удалена по ручной проверке
+sourced	D57.3	карточка	"""יצען"""	null	удалена по ручной проверке
+sourced	D75.1	карточка	"""יחרפ"""	null	удалена по ручной проверке
+sourced	D169.4	карточка	"""יקפד"""	null	удалена по ручной проверке
+sourced	D189.1	карточка	"""יאונן"""	null	удалена по ручной проверке
+sourced	D202.1	карточка	"""יסגסג"""	null	удалена по ручной проверке
+sourced	D204.3	карточка	"""יאטלק"""	null	удалена по ручной проверке
+sourced	D205.3	карточка	"""ידבלל"""	null	удалена по ручной проверке
+sourced	D248.4	карточка	"""ימקים"""	null	удалена по ручной проверке
+sourced	D260.3	карточка	"""יצעיק"""	null	удалена по ручной проверке
+sourced	D264.1	карточка	"""ילעיב"""	null	удалена по ручной проверке
+sourced	D273.1	карточка	"""יג׳נרט"""	null	удалена по ручной проверке
+verbs	verb:kutav	карточка	"""verb:kutav"""	null	удалена по ручной проверке

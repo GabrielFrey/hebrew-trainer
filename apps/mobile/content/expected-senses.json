@@ -1419,6 +1419,13 @@
       "example_en": "It has its benefits."
     },
     {
+      "he": "יאתה",
+      "rank": 5,
+      "en": "he will come (poetic)",
+      "ru": "придёт (поэт.)",
+      "sense_source": "kaikki_first"
+    },
+    {
       "he": "יש!",
       "rank": 14,
       "en": "(slang) Yes! Got it!",
@@ -1456,6 +1463,13 @@
       "ru": "действительно, правда",
       "sense_source": "tatoeba",
       "example_en": "I'm really sorry!"
+    },
+    {
+      "he": "יכמה",
+      "rank": 63,
+      "en": "to long for (poetic)",
+      "ru": "тосковать, жаждать",
+      "sense_source": "kaikki_first"
     },
     {
       "he": "עדין",
@@ -1552,6 +1566,13 @@
       "ru": "узнает",
       "sense_source": "tatoeba",
       "example_en": "No one will know."
+    },
+    {
+      "he": "יחיב",
+      "rank": 122,
+      "en": "to obligate, to charge",
+      "ru": "обязывать, вменять",
+      "sense_source": "kaikki_first"
     },
     {
       "he": "שלום",
