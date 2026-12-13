@@ -30,6 +30,8 @@ export type LocalAttempt = {
   first?: Record<string, "correct" | "incorrect">;
   /** XP earned inside the lesson, including combo bonuses. Awarded on pass. */
   banked_xp?: number;
+  /** Cards repeated at the start of this lesson, fixed when it started so grading asks the same questions. */
+  review?: string[];
 };
 
 export type LocalSession = {
@@ -57,6 +59,8 @@ export type LocalSession = {
   credited?: Record<string, boolean>;
   /** Set once the stored placement credit has been repaired. */
   credited_migrated?: boolean;
+  /** XP given on this phone and not yet uploaded to the league. */
+  xp_gains?: import("./xp-queue").XpGain[];
   apiBase?: string;
 };
 

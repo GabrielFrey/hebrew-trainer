@@ -232,7 +232,7 @@ export const he = {
     saveFailed: "לא הצלחנו לשמור את ההתקדמות במכשיר. פנו מקום; התשובות נשמרות בזיכרון עד שהאפליקציה נסגרת.",
     noHearts: "נגמרו הלבבות. תרגלו כדי להרוויח לב, או חכו {time}.",
   },
-  keyboard: { space: "רווח", backspace: "מחיקה", niqqud: "ניקוד", clear: "ניקוי" },
+  keyboard: { full: "מקלדת מלאה", space: "רווח", backspace: "מחיקה", niqqud: "ניקוד", clear: "ניקוי", newline: "שורה חדשה" },
   practice: {
     open: "פתיחת השיעור",
     title: "תרגול",
@@ -264,6 +264,7 @@ export const he = {
     streak: "Biti חוגג רצף",
   },
   review: {
+    chooseWord: "איזו מילה זו?",
     due: "להיום: {count}",
     next: "החזרה הבאה: {date}",
     srsHint: "מרווחי SRS: 1 / 3 / 7 / 14 / 30 ימים.",
@@ -423,7 +424,10 @@ export const he = {
     noXp: "ללא XP",
     noXpCaption: "הפעם",
   },
+  guide: { title: "הסבר לשיעור", words: "מילים בשיעור: {n}", inLesson: "בשיעור הזה", start: "למשימות", family: "אותו שורש", literal: "מילולית", usage: "מתי אומרים", root: "שורש {root}", binyan: "בניין {name}", smichut: "סמיכות", tense_infinitive: "מקור", tense_present: "הווה", tense_past: "עבר", tense_future: "עתיד", pos_noun: "שם עצם", pos_verb: "פועל", pos_adj: "שם תואר", pos_adv: "תואר הפועל", pos_prep: "מילת יחס", pos_pron: "כינוי גוף", pos_conj: "מילת חיבור", pos_intj: "מילת קריאה", pos_part: "מילית", pos_num: "שם מספר", pos_det: "מגדיר" },
   engine: {
+    sayIt: "איך אומרים בעברית {word}?",
+    review: "חזרה",
     newWord: "מילה חדשה",
     check: "בדיקה",
     checking: "בודקים…",

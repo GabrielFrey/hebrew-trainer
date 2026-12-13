@@ -232,7 +232,7 @@ export const ru = {
     saveFailed: "Не удалось сохранить прогресс на устройстве. Освободите место; ответы хранятся в памяти, пока приложение открыто.",
     noHearts: "Сердца закончились. Повторите слова, чтобы вернуть одно, или подождите {time}.",
   },
-  keyboard: { space: "Пробел", backspace: "Стереть", niqqud: "Огласовки", clear: "Очистить" },
+  keyboard: { full: "Вся клавиатура", space: "Пробел", backspace: "Стереть", niqqud: "Огласовки", clear: "Очистить", newline: "Новая строка" },
   practice: {
     open: "Открыть урок",
     title: "Практика",
@@ -264,6 +264,7 @@ export const ru = {
     streak: "Biti празднует серию",
   },
   review: {
+    chooseWord: "Какое это слово на иврите?",
     due: "На сегодня: {count}",
     next: "Следующее повторение: {date}",
     srsHint: "Интервалы SRS: 1 / 3 / 7 / 14 / 30 дней.",
@@ -423,7 +424,10 @@ export const ru = {
     noXp: "Без XP",
     noXpCaption: "в этот раз",
   },
+  guide: { title: "Объяснение урока", words: "Слова урока: {n}", inLesson: "В этом уроке", start: "К заданиям", family: "Тот же корень", literal: "Дословно", usage: "Когда так говорят", root: "Корень {root}", binyan: "Биньян {name}", smichut: "Смихут", tense_infinitive: "Инфинитив", tense_present: "Настоящее", tense_past: "Прошедшее", tense_future: "Будущее", pos_noun: "Существительное", pos_verb: "Глагол", pos_adj: "Прилагательное", pos_adv: "Наречие", pos_prep: "Предлог", pos_pron: "Местоимение", pos_conj: "Союз", pos_intj: "Междометие", pos_part: "Частица", pos_num: "Числительное", pos_det: "Определитель" },
   engine: {
+    sayIt: "Как на иврите {word}?",
+    review: "Повторение",
     newWord: "Новое слово",
     check: "Проверить",
     checking: "Проверяем…",

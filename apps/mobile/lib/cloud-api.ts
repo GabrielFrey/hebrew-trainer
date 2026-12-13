@@ -186,6 +186,16 @@ export function pushRequests(config: CloudConfig, access: string, userId: string
   return calls;
 }
 
+/** XP given by the app, for the league. A row already on the server is left as it is. */
+export function xpRequest(config: CloudConfig, access: string, userId: string, gains: { id: string; xp: number; at: string }[]): HttpCall {
+  return {
+    url: `${config.url}/rest/v1/progress_xp?on_conflict=user_id,gain_id`,
+    method: "POST",
+    headers: { ...authHeaders(config, access), Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: gains.map((gain) => ({ user_id: userId, gain_id: gain.id, xp: gain.xp, earned_at: gain.at })),
+  };
+}
+
 export async function sendCall(call: HttpCall, fetchImpl: (url: string, init: RequestInit) => Promise<HttpResult>): Promise<HttpResult> {
   return fetchImpl(call.url, {
     method: call.method,

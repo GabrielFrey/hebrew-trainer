@@ -61,6 +61,10 @@ def main() -> None:
     # Explicit gate kinds — do not rely on docstring.
     payload["gateKinds"] = ["checkpoint", "boss", "legendary"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from add_vowel_lessons import patch  # lessons added after the API catalog
+
+    payload = patch(payload)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(lessons)} lessons)")
 

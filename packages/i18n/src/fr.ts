@@ -232,7 +232,7 @@ export const fr = {
     saveFailed: "Impossible d’enregistrer la progression sur l’appareil. Libérez de l’espace ; vos réponses restent en mémoire jusqu’à la fermeture de l’app.",
     noHearts: "Plus de cœurs. Révisez pour en regagner un, ou attendez {time}.",
   },
-  keyboard: { space: "Espace", backspace: "Effacer", niqqud: "Niqqud", clear: "Effacer tout" },
+  keyboard: { full: "Clavier complet", space: "Espace", backspace: "Effacer", niqqud: "Niqqud", clear: "Effacer tout", newline: "Nouvelle ligne" },
   practice: {
     open: "Ouvrir la leçon",
     title: "Pratique",
@@ -264,6 +264,7 @@ export const fr = {
     streak: "Biti fête une série",
   },
   review: {
+    chooseWord: "Quel est le mot en hébreu ?",
     due: "Pour aujourd’hui : {count}",
     next: "Prochaine révision : {date}",
     srsHint: "Le SRS utilise 1 / 3 / 7 / 14 / 30 jours.",
@@ -423,7 +424,10 @@ export const fr = {
     noXp: "Sans XP",
     noXpCaption: "cette fois",
   },
+  guide: { title: "Explication de la leçon", words: "Mots de la leçon : {n}", inLesson: "Dans cette leçon", start: "Passer aux exercices", family: "Même racine", literal: "Littéralement", usage: "Quand on le dit", root: "Racine {root}", binyan: "Binyan {name}", smichut: "Smikhout", tense_infinitive: "Infinitif", tense_present: "Présent", tense_past: "Passé", tense_future: "Futur", pos_noun: "Nom", pos_verb: "Verbe", pos_adj: "Adjectif", pos_adv: "Adverbe", pos_prep: "Préposition", pos_pron: "Pronom", pos_conj: "Conjonction", pos_intj: "Interjection", pos_part: "Particule", pos_num: "Numéral", pos_det: "Déterminant" },
   engine: {
+    sayIt: "Comment dit-on {word} en hébreu ?",
+    review: "Révision",
     newWord: "Mot nouveau",
     check: "Vérifier",
     checking: "Vérification…",

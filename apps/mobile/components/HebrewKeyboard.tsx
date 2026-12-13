@@ -21,6 +21,10 @@ const NIQQUD = [
   { mark: "\u05BC", name: "dagesh" },
 ];
 
+// Right to left, as on a Hebrew keyboard. Relaxed grading ignores sentence punctuation; geresh and
+// gershayim are part of words (ג׳, צה״ל) and are kept.
+const PUNCTUATION = [".", ",", "?", "!", ":", "-", "׳", "״"];
+
 export function HebrewKeyboard({
   value,
   onChange,
@@ -28,6 +32,8 @@ export function HebrewKeyboard({
   disabled = false,
   preview = true,
   compact = false,
+  newline = false,
+  dagesh = false,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -37,6 +43,10 @@ export function HebrewKeyboard({
   preview?: boolean;
   /** Shorter keys so the board still fits above the check button on a small phone. */
   compact?: boolean;
+  /** Adds a key that starts a new line; only for answer fields with several lines. */
+  newline?: boolean;
+  /** Adds the dagesh key, for a task that asks for a letter with a dagesh. */
+  dagesh?: boolean;
 }) {
   const palette = usePalette();
   const glass = useGlassTokens();
@@ -119,10 +129,35 @@ export function HebrewKeyboard({
           ))}
         </View>
       ) : null}
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 4 }}>
+        {dagesh ? (
+          <Pressable testID="key-dagesh" accessibilityRole="button" accessibilityLabel="dagesh" disabled={disabled} onPress={() => onChange(value + "\u05BC")} style={[keyStyle, { backgroundColor: glass.trackBg }]}>
+            <Text style={{ fontSize: 22, color: palette.ink }} {...({ lang: "he" } as object)}>{"א\u05BC"}</Text>
+          </Pressable>
+        ) : null}
+        {PUNCTUATION.map((mark) => (
+          <Pressable
+            key={mark}
+            testID={`key-punct-${mark}`}
+            accessibilityRole="button"
+            accessibilityLabel={mark}
+            disabled={disabled}
+            onPress={() => onChange(value + mark)}
+            style={[keyStyle, { backgroundColor: glass.trackBg }]}
+          >
+            <Text style={{ fontSize: 22, color: palette.ink }}>{mark}</Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={{ flexDirection: "row", gap: 6 }}>
         <Pressable testID="key-space" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.space")} onPress={() => onChange(value + " ")} style={[keyStyle, { flex: 4, maxWidth: undefined }]}>
           <Text style={{ color: palette.ink }}>{t(lang, "keyboard.space")}</Text>
         </Pressable>
+        {newline ? (
+          <Pressable testID="key-newline" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.newline")} disabled={disabled} onPress={() => onChange(value + "\n")} style={[keyStyle, { flex: 1.6, maxWidth: undefined }]}>
+            <Text style={{ color: palette.ink, fontSize: 20 }}>↵</Text>
+          </Pressable>
+        ) : null}
         <Pressable testID="key-backspace" accessibilityRole="button" accessibilityLabel={t(lang, "keyboard.backspace")} onPress={() => onChange(value.slice(0, -1))} style={[keyStyle, { maxWidth: undefined }]}>
           <Text style={{ color: palette.ink }}>⌫</Text>
         </Pressable>

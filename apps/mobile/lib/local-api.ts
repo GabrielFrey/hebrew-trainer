@@ -17,10 +17,12 @@ import { keptSession } from "./session-keep";
 import { newId, loadSession, peekSession, saveSession, type LocalAttempt, type LocalSession } from "./session";
 import { applyUiLanguage } from "./ui-language";
 import { ratingFor } from "./fsrs";
+import { lessonOutcomes, pickReview, reviewMode } from "./review-plan";
+import { assignTopics, buildGuide, familyIndex, type Guide, type GuideLesson, type Paradigm } from "./explain";
 import { crossedWordMilestone } from "./word-milestones";
 import { recordStudyHour, usualStudyHour } from "./reminders-core";
 import { flag } from "./flags";
-import {
+import { REVIEW_MAX, letterTiles,
   buildExamScript,
   buildLessonScript,
   expectedText,
@@ -33,6 +35,7 @@ import {
   type Vocab,
 } from "./lesson-engine";
 import { examBudget, examBySlug, examCooling, recordExam, seedExamWords, waivedSlugs } from "./section-exam";
+import { addGain } from "./xp-queue";
 import { replayXpShare, scaleXp } from "./replay-xp";
 import indexData from "@/content/audio/index.json";
 import { BUNDLED_AUDIO } from "./audio-bundle";
@@ -186,7 +189,65 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, RelatedWo
 
 let cachedExtras: ReturnType<typeof engineExtras> | null = null;
 
-function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
+/**
+ * One word from the lesson before this one and one from three lessons back. Taken from the course order,
+ * not from the learner's history, so an attempt grades the same after a restart.
+ */
+function reviewWords(spec: CatalogLesson): Vocab[] {
+  const row = catalog.lessons.filter((item) => item.level === spec.level && item.kind !== "exam" && !isGate(item.kind));
+  const at = row.findIndex((item) => item.slug === spec.slug);
+  if (at < 1) return [];
+  const [near, far] = [1, 3].map((back) => {
+    const earlier = row[at - back];
+    const words = (earlier ? lessonBySlug(earlier.slug)?.vocabulary || [] : []).filter((word) => word.kind !== "line" && word.kind !== "verse");
+    const turn = words.length ? (at + back) % words.length : 0;
+    return [...words.slice(turn), ...words.slice(0, turn)] as Vocab[];
+  });
+  // The two sources take turns, so both are asked when both have a word that fits.
+  return Array.from({ length: Math.max(near.length, far.length) }, (_, i) => [near[i], far[i]])
+    .flat()
+    .filter(Boolean);
+}
+
+let cachedRows: Map<string, Vocab> | null = null;
+
+/** Every catalog word by its card id. */
+function rowsById(): Map<string, Vocab> {
+  if (cachedRows) return cachedRows;
+  cachedRows = new Map();
+  for (const item of catalog.lessons) {
+    for (const row of cardableRows((lessonBySlug(item.slug)?.vocabulary || []) as Array<Record<string, string | null>>)) {
+      const id = wordCardId(String(row.lemma));
+      if (!cachedRows.has(id)) cachedRows.set(id, row as Vocab);
+    }
+  }
+  return cachedRows;
+}
+
+/** Words from the learner's own memory that are due or slipping, never this lesson's words. */
+function dueWords(session: LocalSession, spec: CatalogLesson): string[] {
+  if (spec.kind === "exam" || isGate(spec.kind)) return [];
+  const own = new Set(((spec.vocabulary || []) as Array<Record<string, unknown>>).map((row) => wordCardId(String(row.lemma || ""))));
+  return pickReview(Object.values(session.srs || {}), today(), own, REVIEW_MAX).map((card) => card.id);
+}
+
+/** The remembered words first; words of the lessons just before fill what is left. */
+function reviewRows(spec: CatalogLesson, ids: string[], cards: Record<string, SrsCard>): Vocab[] {
+  const known = ids.flatMap((id) => {
+    const row = rowsById().get(id);
+    return row ? [{ ...row, produce: (cards[id]?.step || 0) >= 2 ? "1" : null }] : [];
+  });
+  return [...known, ...reviewWords(spec)];
+}
+
+function scheduleFromLesson(session: LocalSession, script: LessonChallenge[], first: Record<string, string>) {
+  const day = today();
+  for (const [id, right] of lessonOutcomes(session.srs || {}, script, first, day)) {
+    session.srs = { ...session.srs, [id]: scheduleCard(session.srs![id], right ? 3 : 1, day) };
+  }
+}
+
+function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? [] : reviewWords(spec)): LessonChallenge[] | null {
   if (spec.kind === "exam") {
     return buildExamScript({ slug: spec.slug, level: spec.level, kind: spec.kind, vocabulary: spec.vocabulary });
   }
@@ -221,7 +282,7 @@ function scriptFor(spec: CatalogLesson): LessonChallenge[] | null {
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]) },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review },
   );
 }
 
@@ -387,6 +448,46 @@ function cardPrompt(row: Record<string, unknown>): Record<string, unknown> {
   return prompt;
 }
 
+type GuideData = { topics: Map<string, string[]>; families: ReturnType<typeof familyIndex> };
+// Built one level at a time: walking the whole catalog would delay opening the first lesson.
+const cachedGuides = new Map<string, GuideData>();
+
+/** The lesson's explanation. Exams and stage tests have none: it would hand out the answers. */
+function guideFor(spec: CatalogLesson): Guide | null {
+  if (spec.kind === "exam" || isGate(spec.kind)) return null;
+  let data = cachedGuides.get(spec.level);
+  if (!data) {
+    const lessons = catalog.lessons.filter((item) => item.level === spec.level).map((item) => lessonBySlug(item.slug)).filter(Boolean) as unknown as GuideLesson[];
+    data = { topics: assignTopics(lessons), families: familyIndex(lessons.flatMap((item) => item.vocabulary)) };
+    cachedGuides.set(spec.level, data);
+  }
+  const paradigms = (verbsData as unknown as { paradigms: Paradigm[] }).paradigms;
+  return buildGuide(spec as unknown as GuideLesson, data.topics.get(spec.slug) || [], data.families, paradigms);
+}
+
+/** A due card as the review screen shows it: without the schedule, with the way it is asked. */
+function presentCard(card: SrsCard, all: SrsCard[]) {
+  const { accepted, fsrs: _schedule, ...rest } = card;
+  const plainHe = (value: string) => value.replace(/[\u0591-\u05C7]/g, "");
+  const answer = String(accepted[0] || "");
+  let mode = reviewMode(card);
+  let choices: Array<{ value: string; he: string }> = [];
+  if (mode === "choose") {
+    // The wrong answers are other words the learner has met; the order is stable for the day.
+    const order = (value: string) => [...`${card.id}:${today()}:${value}`].reduce((hash, ch) => (Math.imul(hash, 31) + ch.charCodeAt(0)) | 0, 7);
+    const seen = new Set([plainHe(answer)]);
+    const others = all
+      .filter((other) => other.kind === "word" && other.id !== card.id && other.prompt.en !== card.prompt.en)
+      .map((other) => ({ value: String(other.accepted[0] || ""), he: String(other.prompt.he || other.accepted[0] || "") }))
+      .filter((other) => other.value && !seen.has(plainHe(other.value)) && Boolean(seen.add(plainHe(other.value))))
+      .sort((a, b) => order(a.value) - order(b.value))
+      .slice(0, 3);
+    if (others.length < 3) mode = "tiles";
+    else choices = [...others, { value: answer, he: String(card.prompt.he || answer) }].sort((a, b) => order(b.value) - order(a.value));
+  }
+  return { ...rest, mode, ...(choices.length ? { choices } : {}), ...(mode === "tiles" ? { tiles: letterTiles(card.id, plainHe(answer), String(card.prompt.he || "")) , space: answer.includes(" ") } : {}) };
+}
+
 export function canServeLocally(path: string, method: string): boolean {
   const m = method.toUpperCase();
   if (m === "POST" && path === "/auth/demo") return true;
@@ -542,11 +643,11 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const session = sessionOrThrow();
     const lesson = publicLesson(spec, session.user.course_id);
     const extra = reviewExercises(session, spec, sourceLang(session.user.course_id));
-    const script = scriptFor(spec);
+    const script = scriptFor(spec, reviewRows(spec, dueWords(session, spec), session.srs || {}));
     return {
       ...lesson,
       ...(extra.length ? { exercises: [...lesson.exercises, ...extra] } : {}),
-      ...(script ? { engine: "v2" as const, challenges: script.map(publicChallenge) } : {}),
+      ...(script ? { engine: "v2" as const, challenges: script.map(publicChallenge), guide: guideFor(spec) || undefined } : {}),
       ...(spec.kind === "exam" && script ? { mistake_limit: examBudget(script.filter((item) => item.graded).length), test_out: true, threshold: 0.8, exam_scope: examBySlug(catalog.lessons, spec.slug)?.scope } : {}),
     } as T;
   }
@@ -565,12 +666,14 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (lessonNeedsPlus(spec.level, slug in session.done)) throw new Error("plus_required");
     if (flag("heartsGate") && session.user.hearts <= 0 && !isGate(spec.kind) && spec.kind !== "exam" && !(slug in session.done)) throw new Error("no_hearts");
     const script = scriptFor(spec);
+    const review = script && body.engine === "v2" ? dueWords(session, spec) : [];
     const attempt: LocalAttempt = {
       id: newId("att"),
       slug,
       results: {},
       combo: 0,
       hint_level: 0,
+      ...(review.length ? { review } : {}),
       ...(script && body.engine === "v2" ? { engine: "v2" as const, first: {}, banked_xp: 0 } : {}),
     };
     session.attempts[attempt.id] = attempt;
@@ -603,7 +706,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       return { grade: g, replayed: false, hearts: session.user.hearts, combo: attempt.combo, expected: g.result === "correct" ? null : card.accepted[0] } as T;
     }
     if (attempt.engine === "v2" && reviewId.startsWith("v2:")) {
-      const challenge = (scriptFor(spec) || []).find((item) => item.id === reviewId);
+      const challenge = (scriptFor(spec, reviewRows(spec, attempt.review || [], session.srs || {})) || []).find((item) => item.id === reviewId);
       if (!challenge) throw new Error("exercise_missing");
       const existing = attempt.results[reviewId];
       if (existing?.result === "correct") return { grade: existing, replayed: true, hearts: session.user.hearts, combo: attempt.combo } as T;
@@ -669,7 +772,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     if (!attempt) throw new Error("attempt_missing");
     const spec = lessonBySlug(attempt.slug);
     if (!spec) throw new Error("version_missing");
-    const v2 = attempt.engine === "v2" ? scriptFor(spec) : null;
+    const v2 = attempt.engine === "v2" ? scriptFor(spec, reviewRows(spec, attempt.review || [], session.srs || {})) : null;
     const mandatory = v2
       ? v2.filter((item) => item.graded).map((item) => ({ id: item.id }))
       : (spec.exercises as Array<{ id: string; optional?: boolean; type?: string; requires_audio?: boolean; xp?: number }>).filter(
@@ -684,6 +787,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const correct = v2 ? firstCorrect : grades.filter((g) => g.result === "correct").length;
     const accuracy = correct / Math.max(1, grades.length);
     const alreadyPassed = (session.done[attempt.slug] || 0) + 1e-9 >= PASS;
+    if (v2) scheduleFromLesson(session, v2, attempt.first || {});
     session.done[attempt.slug] = Math.max(session.done[attempt.slug] || 0, accuracy);
     // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
     const before = currentStreak(session.streak);
@@ -738,6 +842,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
         review.push({ id: e.id, prompt: (e as { prompt?: Record<string, string> }).prompt, he: acc[0] });
       }
     }
+    session.xp_gains = addGain(session.xp_gains, { id: newId("xp"), xp, at: new Date().toISOString() });
     const wordsAfter = Object.values(session.srs).filter((c) => c.kind === "word").length;
     // A finished attempt is never replayed; dropping it keeps the stored progress small.
     delete session.attempts[attempt.id];
@@ -785,7 +890,8 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       const all = Object.values(sessionOrThrow().srs || {});
       cards = all.filter((c) => cardMatchesPattern(c.accepted, focus)).slice(0, 20);
     }
-    return { today: today(), total: cards.length, cards: cards.slice(0, 20).map(({ accepted: _a, fsrs: _f, ...rest }) => rest) } as T;
+    const all = Object.values(sessionOrThrow().srs || {});
+    return { today: today(), total: cards.length, cards: cards.slice(0, 20).map((card) => presentCard(card, all)) } as T;
   }
   const srsReview = path.match(/^\/srs\/([^/]+)\/review$/);
   if (method === "POST" && srsReview) {
@@ -800,13 +906,20 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       "en",
     );
     const correct = grade.result === "correct";
-    const next = scheduleCard(card, ratingFor(grade.result, Number(body.ms) || undefined));
+    // Saying a missed word again in the same sitting: graded, but it changes neither the schedule nor XP.
+    if (body.practice === true) {
+      return { grade, next_due: card.due_day, expected: correct ? null : card.accepted[0], hearts: session.user.hearts } as T;
+    }
+    // Picking from four is easier than recalling, so it never counts as "easy".
+    const rating = ratingFor(grade.result, Number(body.ms) || undefined);
+    const next = scheduleCard(card, body.mode === "choose" && rating === 4 ? 3 : rating);
     session.srs = { ...session.srs, [id]: next };
     if (correct) {
       session.user = { ...session.user, xp_total: session.user.xp_total + 5 };
       // Practice earns hearts back.
       setHearts(session, gainHeart(heartState(session)));
     }
+    session.xp_gains = addGain(session.xp_gains, { id: newId("xp"), xp: correct ? 5 : 0, at: new Date().toISOString() });
     const before = currentStreak(session.streak);
     const streak = touchStreak(session.streak);
     session.streak = storedStreak(streak);

@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BitiMascot } from "@/components/BitiMascot";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
+import { LetterTiles } from "@/components/LetterTiles";
 import { HebrewText } from "@/components/HebrewText";
 import { toCoreTranslit } from "@/lib/translit-lang";
 import { Translit } from "@/components/Translit";
@@ -17,7 +18,19 @@ import { usePrefs } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 import { formatDay } from "@/lib/bidi";
 
-type Card = { id: string; kind: string; prompt: Record<string, unknown>; step: number; due_day: string };
+type Card = {
+  id: string;
+  kind: string;
+  prompt: Record<string, unknown>;
+  step: number;
+  due_day: string;
+  mode?: "choose" | "tiles" | "type";
+  choices?: Array<{ value: string; he: string }>;
+  tiles?: string[];
+  space?: boolean;
+  /** A card missed earlier in this sitting, asked once more without touching its schedule. */
+  again?: boolean;
+};
 type ReviewResult = { grade: { result: string }; next_due: string; expected?: string | null; hearts?: number };
 
 export default function Review() {
@@ -47,6 +60,7 @@ function ReviewInner() {
   const [right, setRight] = useState(0);
   const [seen, setSeen] = useState(0);
   const prefs = usePrefs();
+  const [fullKeys, setFullKeys] = useState(false);
 
   useEffect(() => {
     api<{ cards: Card[]; total?: number }>(focus ? `/srs/due?focus=${encodeURIComponent(focus)}` : "/srs/due")
@@ -78,22 +92,36 @@ function ReviewInner() {
   const question = cardQuestion(card, lang);
   const answerHe = String(card.prompt.he || "");
 
-  async function send() {
+  const mode = card.mode || "type";
+
+  async function send(picked?: string) {
+    const answer = picked ?? value;
     const res = await api<ReviewResult>(`/srs/${encodeURIComponent(card.id)}/review`, {
       method: "POST",
-      body: JSON.stringify({ value: prefs.answerMode === "latin" ? toCoreTranslit(lang, value) : value, answer_mode: prefs.answerMode ?? "he", client_key: `srs-${card.id}`, ms: Date.now() - shownAt }),
+      body: JSON.stringify({
+        value: !picked && mode === "type" && prefs.answerMode === "latin" ? toCoreTranslit(lang, answer) : answer,
+        answer_mode: !picked && mode === "type" ? prefs.answerMode ?? "he" : "he",
+        client_key: `srs-${card.id}`,
+        ms: Date.now() - shownAt,
+        mode,
+        practice: Boolean(card.again),
+      }),
     });
     setResult(res);
+    if (card.again) return;
     setSeen((n) => n + 1);
     if (res.grade.result === "correct") setRight((n) => n + 1);
   }
 
   function nextCard() {
+    // A missed word comes back at the end of the sitting until it is said right once.
+    const missed = result?.grade.result === "incorrect";
     setResult(null);
     setValue("");
+    setFullKeys(false);
     setShownAt(Date.now());
-    setCards((list) => (list ? list.slice(1) : list));
-    if (cards && cards.length <= 1) void refresh();
+    setCards((list) => (list ? [...list.slice(1), ...(missed ? [{ ...list[0], again: true }] : [])] : list));
+    if (cards && cards.length <= 1 && !missed) void refresh();
   }
 
   const kind = result ? (result.grade.result === "correct" ? "correct" : result.grade.result === "almost" ? "almost" : "incorrect") : null;
@@ -101,41 +129,64 @@ function ReviewInner() {
     <View testID="review-card" style={{ backgroundColor: palette.paper, borderRadius: 24, padding: 20, gap: 14 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <Text style={{ fontSize: 22, fontWeight: "700", color: palette.ink }}>{focus ? t(lang, "review.focusTitle") : t(lang, "nav.review")}</Text>
-        <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{t(lang, "review.progress", { n: Math.min(seen + 1, total), total })}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{card.again ? t(lang, "engine.review") : t(lang, "review.progress", { n: Math.min(seen + 1, total), total })}</Text>
       </View>
-      <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{card.kind === "word" ? t(lang, "review.writeWord") : t(lang, "review.again")}</Text>
+      <Text style={{ color: palette.inkSoft, fontSize: 15 }}>{card.kind !== "word" ? t(lang, "review.again") : mode === "choose" ? t(lang, "review.chooseWord") : t(lang, "review.writeWord")}</Text>
       <Text testID="review-question" style={{ fontSize: 28, lineHeight: 36, fontWeight: "700", color: palette.ink }}>
         {question}
       </Text>
       {!result ? (
         <>
-          <AnswerModeSwitch />
-          {prefs.answerMode === "latin" ? (
-            <TextInput
-              testID="latin-input"
-              accessibilityLabel={t(lang, "lesson.answerLatin")}
-              value={value}
-              onChangeText={setValue}
-              autoCapitalize="none"
-              autoCorrect={false}
-              spellCheck={false}
-              placeholder={t(lang, "lesson.latinPlaceholder")}
-              placeholderTextColor={palette.inkSoft}
-              style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, borderRadius: 16, padding: 12, fontSize: 22, lineHeight: 32, color: palette.ink }}
-            />
-          ) : (
+          {mode === "choose" ? (
+            <View testID="review-choices" style={{ gap: 10 }}>
+              {(card.choices || []).map((item) => (
+                <Pressable key={item.value} accessibilityRole="button" accessibilityLanguage="he" onPress={() => send(item.value)} style={{ minHeight: 56, justifyContent: "center", borderRadius: 16, borderWidth: 2, borderColor: palette.line, paddingHorizontal: 16 }}>
+                  <HebrewText showNiqqud={prefs.niqqud} style={{ fontSize: 28, lineHeight: 42, textAlign: "center", color: palette.ink }}>{item.he}</HebrewText>
+                </Pressable>
+              ))}
+            </View>
+          ) : mode === "tiles" && !fullKeys ? (
+            <>
+              <View style={{ minHeight: 52, borderRadius: 16, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, paddingHorizontal: 12, justifyContent: "center" }}>
+                <Text accessibilityLanguage="he" style={{ fontSize: 28, lineHeight: 44, writingDirection: "rtl", textAlign: "right", color: palette.ink }} {...({ lang: "he" } as object)}>{value || "…"}</Text>
+              </View>
+              <LetterTiles letters={card.tiles || []} value={value} onChange={setValue} space={Boolean(card.space)} onFullKeyboard={() => setFullKeys(true)} />
+            </>
+          ) : mode === "tiles" ? (
             <HebrewKeyboard value={value} onChange={setValue} />
+          ) : (
+            <>
+              <AnswerModeSwitch />
+              {prefs.answerMode === "latin" ? (
+                <TextInput
+                  testID="latin-input"
+                  accessibilityLabel={t(lang, "lesson.answerLatin")}
+                  value={value}
+                  onChangeText={setValue}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
+                  placeholder={t(lang, "lesson.latinPlaceholder")}
+                  placeholderTextColor={palette.inkSoft}
+                  style={{ borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, borderRadius: 16, padding: 12, fontSize: 22, lineHeight: 32, color: palette.ink }}
+                />
+              ) : (
+                <HebrewKeyboard value={value} onChange={setValue} />
+              )}
+            </>
           )}
+          {mode === "choose" ? null : (
           <Pressable
             testID="check-answer"
             accessibilityRole="button"
             accessibilityLabel={t(lang, "lesson.check")}
             disabled={!value.trim()}
-            onPress={send}
+            onPress={() => send()}
             style={{ minHeight: 48, justifyContent: "center", backgroundColor: value.trim() ? palette.olive : palette.sandDeep, padding: 12, borderRadius: 999 }}
           >
             <Text style={{ color: value.trim() ? palette.paper : palette.ink, textAlign: "center", fontWeight: "700", fontSize: 17 }}>{t(lang, "lesson.check")}</Text>
           </Pressable>
+          )}
         </>
       ) : (
         <View testID="review-feedback" style={{ gap: 10, borderRadius: 16, padding: 14, borderWidth: 2, borderColor: palette[kind!], backgroundColor: palette[`${kind!}Bg` as "correctBg"] }}>

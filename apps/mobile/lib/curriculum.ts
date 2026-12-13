@@ -61,6 +61,8 @@ export type CatalogLesson = {
   exercises: CatalogExercise[];
   threshold?: number;
   l10n_fallback?: string[];
+  /** Added to the course after people had started it. */
+  added?: boolean;
   /** Dominant item theme (`th`, not `core`). Picks the picture-description scene. */
   theme?: string;
 };

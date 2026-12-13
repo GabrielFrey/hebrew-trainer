@@ -232,7 +232,7 @@ export const uk = {
     saveFailed: "Не вдалося зберегти прогрес на пристрої. Звільніть місце; відповіді зберігаються в пам’яті, доки застосунок відкритий.",
     noHearts: "Серця закінчилися. Повторіть слова, щоб повернути одне, або зачекайте {time}.",
   },
-  keyboard: { space: "Пробіл", backspace: "Стерти", niqqud: "Нікуд", clear: "Очистити" },
+  keyboard: { full: "Уся клавіатура", space: "Пробіл", backspace: "Стерти", niqqud: "Нікуд", clear: "Очистити", newline: "Новий рядок" },
   practice: {
     open: "Відкрити урок",
     title: "Практика",
@@ -264,6 +264,7 @@ export const uk = {
     streak: "Біті святкує серію",
   },
   review: {
+    chooseWord: "Яке це слово івритом?",
     due: "На сьогодні: {count}",
     next: "Наступне повторення: {date}",
     srsHint: "Інтервали SRS: 1 / 3 / 7 / 14 / 30 днів.",
@@ -423,7 +424,10 @@ export const uk = {
     noXp: "Без XP",
     noXpCaption: "цього разу",
   },
+  guide: { title: "Пояснення уроку", words: "Слова уроку: {n}", inLesson: "У цьому уроці", start: "До завдань", family: "Той самий корінь", literal: "Дослівно", usage: "Коли так кажуть", root: "Корінь {root}", binyan: "Біньян {name}", smichut: "Сміхут", tense_infinitive: "Інфінітив", tense_present: "Теперішній", tense_past: "Минулий", tense_future: "Майбутній", pos_noun: "Іменник", pos_verb: "Дієслово", pos_adj: "Прикметник", pos_adv: "Прислівник", pos_prep: "Прийменник", pos_pron: "Займенник", pos_conj: "Сполучник", pos_intj: "Вигук", pos_part: "Частка", pos_num: "Числівник", pos_det: "Означальне слово" },
   engine: {
+    sayIt: "Як івритом {word}?",
+    review: "Повторення",
     newWord: "Нове слово",
     check: "Перевірити",
     checking: "Перевіряємо…",

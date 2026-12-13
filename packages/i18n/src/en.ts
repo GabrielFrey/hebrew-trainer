@@ -232,7 +232,7 @@ export const en = {
     saveFailed: "Progress could not be saved on this device. Free up some space; your answers stay in memory until the app closes.",
     noHearts: "You are out of hearts. Practise to win one back, or wait {time}.",
   },
-  keyboard: { space: "Space", backspace: "Backspace", niqqud: "Niqqud", clear: "Clear" },
+  keyboard: { full: "Full keyboard", space: "Space", backspace: "Backspace", niqqud: "Niqqud", clear: "Clear", newline: "New line" },
   practice: {
     open: "Open lesson",
     title: "Practice",
@@ -264,6 +264,7 @@ export const en = {
     streak: "Biti celebrating a streak",
   },
   review: {
+    chooseWord: "Which Hebrew word is it?",
     due: "Due today: {count}",
     next: "Next review: {date}",
     srsHint: "SRS uses 1 / 3 / 7 / 14 / 30 days.",
@@ -423,7 +424,10 @@ export const en = {
     noXp: "No XP",
     noXpCaption: "this time",
   },
+  guide: { title: "Lesson explanation", words: "Words in this lesson: {n}", inLesson: "In this lesson", start: "Go to the tasks", family: "Same root", literal: "Literally", usage: "When it is said", root: "Root {root}", binyan: "Binyan {name}", smichut: "Smichut", tense_infinitive: "Infinitive", tense_present: "Present", tense_past: "Past", tense_future: "Future", pos_noun: "Noun", pos_verb: "Verb", pos_adj: "Adjective", pos_adv: "Adverb", pos_prep: "Preposition", pos_pron: "Pronoun", pos_conj: "Conjunction", pos_intj: "Interjection", pos_part: "Particle", pos_num: "Numeral", pos_det: "Determiner" },
   engine: {
+    sayIt: "How is {word} said in Hebrew?",
+    review: "Review",
     newWord: "New word",
     check: "Check",
     checking: "Checking…",

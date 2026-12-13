@@ -232,7 +232,7 @@ export const es = {
     saveFailed: "No se pudo guardar el progreso en el dispositivo. Libera espacio; tus respuestas siguen en memoria hasta cerrar la app.",
     noHearts: "Te quedaste sin corazones. Practica para recuperar uno o espera {time}.",
   },
-  keyboard: { space: "Espacio", backspace: "Borrar", niqqud: "Niqqud", clear: "Borrar todo" },
+  keyboard: { full: "Teclado completo", space: "Espacio", backspace: "Borrar", niqqud: "Niqqud", clear: "Borrar todo", newline: "Línea nueva" },
   practice: {
     open: "Abrir lección",
     title: "Práctica",
@@ -264,6 +264,7 @@ export const es = {
     streak: "Biti celebra una racha",
   },
   review: {
+    chooseWord: "¿Qué palabra hebrea es?",
     due: "Para hoy: {count}",
     next: "Próximo repaso: {date}",
     srsHint: "El SRS usa 1 / 3 / 7 / 14 / 30 días.",
@@ -423,7 +424,10 @@ export const es = {
     noXp: "Sin XP",
     noXpCaption: "esta vez",
   },
+  guide: { title: "Explicación de la lección", words: "Palabras de la lección: {n}", inLesson: "En esta lección", start: "A los ejercicios", family: "Misma raíz", literal: "Literalmente", usage: "Cuándo se dice", root: "Raíz {root}", binyan: "Binyan {name}", smichut: "Smijut", tense_infinitive: "Infinitivo", tense_present: "Presente", tense_past: "Pasado", tense_future: "Futuro", pos_noun: "Sustantivo", pos_verb: "Verbo", pos_adj: "Adjetivo", pos_adv: "Adverbio", pos_prep: "Preposición", pos_pron: "Pronombre", pos_conj: "Conjunción", pos_intj: "Interjección", pos_part: "Partícula", pos_num: "Numeral", pos_det: "Determinante" },
   engine: {
+    sayIt: "¿Cómo se dice {word} en hebreo?",
+    review: "Repaso",
     newWord: "Palabra nueva",
     check: "Comprobar",
     checking: "Comprobando…",

@@ -20,6 +20,8 @@ export type PathCatalog = {
     kind: string;
     prerequisites: string[];
     vocabulary?: Array<Record<string, string | null | undefined>>;
+    /** Added to the course after people had started it. */
+    added?: boolean;
   }>;
   /** `opensAfter` names the stage whose gate opens this one (default: the previous main stage). Sections are side tracks. */
   levels: Array<{ id: string; ulpan: string; cefr: string; opensAfter?: string; section?: boolean }>;
@@ -170,7 +172,14 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   const trailOf = (list: PathStage[]) => list.flatMap((s) => [...s.nodes, s.checkpoint]);
   const main = trailOf(stages.filter((s) => !s.section));
   const all = trailOf(stages);
-  const ready = (n: PathNode) => n.kind !== "exam" && n.status !== "planned" && n.unlocked && !n.completed;
+  // A lesson added to the course later does not send back a learner who has already moved past its level.
+  const mainLevels = catalog.levels.filter((row) => !row.section).map((row) => row.id);
+  const passedBy = (n: PathNode) => {
+    if (!lessonBySlug(n.slug)?.added) return false;
+    const gate = (catalog.checkpointSlugs as Record<string, string>)[n.level];
+    return (done[gate] || 0) + 1e-9 >= PASS || mainLevels.indexOf(String(session.user?.level || "")) > mainLevels.indexOf(n.level);
+  };
+  const ready = (n: PathNode) => n.kind !== "exam" && n.status !== "planned" && n.unlocked && !n.completed && !passedBy(n);
   const current =
     main.find(ready)?.slug ||
     all.find(ready)?.slug ||

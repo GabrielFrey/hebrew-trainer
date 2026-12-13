@@ -3,6 +3,7 @@
  * and stays silent when the Supabase env vars are missing.
  */
 import {
+  xpRequest,
   anonymousSignupRequest,
   emailOtpRequest,
   emailStepAfterUpdate,
@@ -31,6 +32,7 @@ import {
   type PrefsSlice,
   type ProgressSnapshot,
 } from "./progress-sync.ts";
+import { dropGains } from "./xp-queue.ts";
 import type { LocalSession } from "./session.ts";
 
 export type SyncStatus = "disabled" | "offline" | "synced" | "idle";
@@ -102,6 +104,21 @@ async function push(config: CloudConfig, cloud: CloudSession, snap: ProgressSnap
 }
 
 /**
+ * Upload the XP given on this phone; returns the ids the server has. A failure keeps them for the next
+ * sync and never fails the progress sync (the server may not have the table yet).
+ */
+async function sendXp(config: CloudConfig, cloud: CloudSession, session: LocalSession, deps: SyncDeps): Promise<string[]> {
+  const gains = session.xp_gains || [];
+  if (!gains.length) return [];
+  try {
+    const res = await sendCall(xpRequest(config, cloud.access_token, cloud.user_id, gains), deps.fetch);
+    return res.status >= 200 && res.status < 300 ? gains.map((gain) => gain.id) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Merge the cloud copy into the local session, then upload anything the cloud is missing.
  * Never starts a demo login and never replaces a local session with an empty one.
  */
@@ -135,6 +152,8 @@ export async function runSync(deps: SyncDeps): Promise<SyncStatus> {
     await deps.saveSession(applySnapshot(latest, plan.merged));
     await deps.savePrefs(prefsPatch(plan.merged));
   }
+  // Before the progress rows: the server must know this phone reports its own XP.
+  const sent = await sendXp(config, cloud, latest, deps);
   if (plan.push) {
     try {
       await push(config, cloud, plan.merged, deps);
@@ -143,6 +162,10 @@ export async function runSync(deps: SyncDeps): Promise<SyncStatus> {
     }
   }
   await deps.saveBaseline(plan.merged);
+  if (sent.length) {
+    const now = await deps.loadSession();
+    if (now?.user) await deps.saveSession({ ...now, xp_gains: dropGains(now.xp_gains, sent) });
+  }
   return plan.writeLocal || plan.push ? "synced" : "idle";
 }
 

@@ -8,7 +8,7 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
-import { sceneForLesson, type DescribeStep } from "../content/describe-scenes.ts";
+import { sceneForTheme, type DescribeStep } from "../content/describe-scenes.ts";
 
 export const ENGINE_MIN = 14;
 export const ENGINE_MAX = 20;
@@ -37,6 +37,10 @@ export type LessonChallenge = {
   id: string;
   kind: ChallengeKind;
   graded: boolean;
+  /** A word from an earlier lesson, asked again. */
+  review?: boolean;
+  /** freeInput at the first two levels: the letters offered instead of the whole keyboard. */
+  tiles?: string[];
   prompt: Record<string, string>;
   lexemeId?: string;
   hebrewClean?: string;
@@ -97,6 +101,8 @@ export type EngineContext = {
   related?: (row: Vocab) => RelatedWord[];
   /** True only for a bundled human recording. */
   audioOk?: (ref: string) => boolean;
+  /** Words from earlier lessons of the same level, to be asked again. */
+  review?: Vocab[];
 };
 
 export type EngineState = {
@@ -347,6 +353,26 @@ function meaningChoices(row: Vocab, words: Vocab[], pool: Vocab[], rand: () => n
   return shuffle([glossChoice(row, "right"), ...picked.map((item, i) => glossChoice(item, `d${i}`))], rand);
 }
 
+function hebrewChoices(row: Vocab, words: Vocab[], pool: Vocab[], rand: () => number): ChallengeChoice[] | null {
+  const own = rowPointed(row);
+  const picked: Vocab[] = [];
+  for (const item of shuffle([...words, ...pool], rand)) {
+    const he = rowPointed(item);
+    if (!he || sameHe(rowHe(item), rowHe(row)) || (item.en || "") === (row.en || "")) continue;
+    if (picked.some((have) => sameHe(rowHe(have), rowHe(item)))) continue;
+    picked.push(item);
+    if (picked.length === 3) break;
+  }
+  if (picked.length < 3) return null;
+  return shuffle([{ id: "right", he: own }, ...picked.map((item, i) => ({ id: `d${i}`, he: rowPointed(item) }))], rand);
+}
+
+/** "How is “bread” said in Hebrew?" in every content language. */
+function sayPrompt(row: Vocab): Record<string, string> {
+  const meaning = gloss(row) as Record<string, string | undefined>;
+  return Object.fromEntries(LANGS.map((lang) => [lang, `«${meaning[lang] || meaning.en || ""}»`]));
+}
+
 function feminineChoice(slug: string, row: Vocab, words: Vocab[], rand: () => number): LessonChallenge | null {
   const feminine = String(row.feminine || "");
   if (!feminine || sameHe(feminine, rowPointed(row))) return null;
@@ -566,6 +592,86 @@ export type EngineLesson = {
 };
 
 const LATE_LEVELS = new Set(["intermediate", "upper", "advanced", "fluent"]);
+/** Pre-Alef and Alef: answers are built from a few letter tiles, and there is no picture to describe. */
+const SOFT_LEVELS = new Set(["starter", "beginner"]);
+const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת";
+/** Words from earlier lessons asked again at the start of a lesson. */
+export const REVIEW_MAX = 3;
+
+/** The letters of the answer plus three that are not in it. A tile can be used more than once. */
+export function letterTiles(id: string, answer: string, pointed: string): string[] {
+  const rand = rng(`tiles:${id}`);
+  const own = [...new Set([...plain(answer)].filter((ch) => ch.trim()))];
+  const extra = shuffle([...LETTERS].filter((ch) => !own.includes(ch)), rand).slice(0, 3);
+  const tiles = shuffle([...own, ...extra], rand);
+  if (pointed.includes("\u05BC") && plain(pointed).length === 1) tiles.push("\u05BC");
+  return tiles;
+}
+
+/**
+ * Introduce two words, then ask them in the other order, so the position on screen does not give the
+ * answer away. A single word left over joins the last group.
+ */
+function interleave(list: LessonChallenge[]): LessonChallenge[] {
+  const intros = list.filter((item) => item.kind === "newWord");
+  const askFor = new Map<string, LessonChallenge>();
+  for (const item of list) {
+    if (item.kind === "multipleChoice" && /:mc:\d+$/.test(item.id) && item.lexemeId) askFor.set(item.lexemeId, item);
+  }
+  const moved = new Set<string>(intros.map((item) => item.id));
+  const head: LessonChallenge[] = [];
+  let at = 0;
+  while (at < intros.length) {
+    const left = intros.length - at;
+    const size = left === 3 ? 3 : Math.min(2, left);
+    const group = intros.slice(at, at + size);
+    head.push(...group);
+    const asks = group.map((item) => askFor.get(item.lexemeId || "")).filter((item): item is LessonChallenge => Boolean(item));
+    const turned = [...asks.slice(1), ...asks.slice(0, 1)];
+    for (const ask of turned) moved.add(ask.id);
+    head.push(...turned);
+    at += size;
+  }
+  return [...head, ...list.filter((item) => !moved.has(item.id))];
+}
+
+/** Old words first. They take the place of repeated filler, so a lesson keeps its length. */
+function withReview(slug: string, script: LessonChallenge[], words: Vocab[], old: Vocab[], pool: Vocab[]): LessonChallenge[] {
+  const rand = rng(`review:${slug}`);
+  const asked: LessonChallenge[] = [];
+  for (const row of old.filter(isContentWord)) {
+    if (asked.length === REVIEW_MAX) break;
+    const he = rowHe(row);
+    // A single letter is not a word to recall, and the wrong answers must not be words this lesson has not shown yet.
+    if (plain(he).length < 2 || words.some((word) => sameHe(rowHe(word), he)) || asked.some((item) => sameHe(item.lexemeId || "", he))) continue;
+    const seen = old.filter((other) => isContentWord(other) && plain(rowHe(other)).length > 1);
+    const others = pool.filter((other) => !words.some((word) => sameHe(rowHe(word), rowHe(other))));
+    // A word already recalled a few times is asked the harder way round: from the meaning to the Hebrew.
+    const build = row.produce ? hebrewChoices : meaningChoices;
+    // At the start of a level there may be too few met words; this lesson's words then fill in.
+    const choices = build(row, seen, others, rand) || build(row, seen, [...others, ...words], rand);
+    if (!choices) continue;
+    asked.push({
+      id: `v2:${slug}:review:${asked.length + 1}`,
+      kind: "multipleChoice",
+      graded: true,
+      review: true,
+      ...(row.produce
+        ? { direction: "hebrew" as const, prompt: sayPrompt(row) }
+        : { direction: "gloss" as const, prompt: PROMPT.mean, hebrewClean: he, hebrewNikud: rowPointed(row) }),
+      lexemeId: he,
+      choices,
+      accepted: ["right"],
+    });
+  }
+  const out = [...asked, ...script];
+  for (let i = out.length - 1, spare = asked.length; i >= 0 && spare > 0 && out.length > ENGINE_MIN; i--) {
+    if (!out[i].id.includes(":again:")) continue;
+    out.splice(i, 1);
+    spare -= 1;
+  }
+  return out.slice(0, ENGINE_MAX);
+}
 
 /**
  * 14–20 challenges, or null when the lesson does not contain enough verified material.
@@ -658,9 +764,19 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     const built = fromExercise(lesson.slug, ex, rand);
     if (built) out.push(built);
   }
-  const fitted = fit(lesson.slug, out);
-  if (fitted.length < ENGINE_MIN) return null;
-  const scene = lesson.kind === "exam" ? null : sceneForLesson(lesson.slug, lesson.theme);
+  const sized = fit(lesson.slug, out);
+  if (sized.length < ENGINE_MIN) return null;
+  const fitted = withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool);
+  const soft = SOFT_LEVELS.has(lesson.level || "");
+  if (soft) {
+    for (let i = 0; i < fitted.length; i++) {
+      const item = fitted[i];
+      if (item.kind !== "freeInput") continue;
+      fitted[i] = { ...item, tiles: letterTiles(item.id, item.accepted?.[0] || item.hebrewClean || "", item.hebrewNikud || "") };
+    }
+  }
+  // A picture only where it shows the lesson's own theme, and not before the learner can write sentences.
+  const scene = lesson.kind === "exam" || soft ? null : sceneForTheme(lesson.theme);
   if (scene) {
     if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 14–20
     fitted.push({

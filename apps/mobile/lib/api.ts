@@ -80,6 +80,8 @@ export type Lesson = {
   title: Record<string, string>;
   objective: Record<string, string>;
   explanation: Record<string, string>;
+  /** Shown before the first task; only the device builds it. */
+  guide?: import("./explain").Guide;
   vocabulary: Array<Record<string, string | null>>;
   exercises: Exercise[];
   threshold: number;

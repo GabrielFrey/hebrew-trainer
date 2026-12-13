@@ -13,6 +13,8 @@ import { BitiReaction } from "@/components/BitiReaction";
 import { useShellFooter } from "@/components/Shell";
 import { Card, GlassProgress, Pill, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
+import { LetterTiles } from "@/components/LetterTiles";
+import { LessonGuide } from "@/components/LessonGuide";
 import { HebrewText } from "@/components/HebrewText";
 import { AudioButton } from "@/components/AudioButton";
 import { DescribePicture } from "@/components/DescribePicture";
@@ -59,6 +61,12 @@ function playTone(correct: boolean) {
     .catch(() => undefined);
 }
 
+/** A single letter asked for with its dagesh (בּ): the keyboard then needs that mark. */
+function wantsDagesh(pointed: string | undefined): boolean {
+  const text = pointed || "";
+  return text.includes("\u05BC") && text.replace(/[\u0591-\u05C7]/g, "").length === 1;
+}
+
 export function LessonEngine({
   lesson,
   attempt,
@@ -87,6 +95,9 @@ export function LessonEngine({
   const [state, setState] = useState<EngineState>(() => startEngine(challenges.map((item) => item.id)));
   const [choice, setChoice] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const [fullKeys, setFullKeys] = useState(false);
+  // The explanation opens first and stays one tap away for the rest of the lesson.
+  const [guideOpen, setGuideOpen] = useState(() => Boolean(lesson.guide));
   const [bank, setBank] = useState<string[]>([]);
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const [xray, setXray] = useState(false);
@@ -115,6 +126,7 @@ export function LessonEngine({
   function resetAnswer() {
     setChoice(null);
     setTyped("");
+    setFullKeys(false);
     setBank([]);
     setPairs({});
     setXray(false);
@@ -287,7 +299,7 @@ export function LessonEngine({
         ) : null}
       </View>
     ) : null;
-  const pinned = useShellFooter(actions);
+  const pinned = useShellFooter(guideOpen ? null : actions);
 
 
   if (done) {
@@ -334,6 +346,10 @@ export function LessonEngine({
   if (!current) return <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text>;
 
   const typing = current.kind === "freeInput";
+  // The lesson's explanation, next to the words it is about. Generated lessons only repeat their title there.
+  const explained = loc(lesson.explanation, lang);
+  const introduces = challenges.some((item) => item.kind === "newWord");
+  const note = explained && explained !== loc(lesson.title, lang) && (introduces ? current.kind === "newWord" : state.cursor === 0) ? explained : "";
   const showKeyboard = typing && state.phase === "answering";
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
@@ -341,6 +357,26 @@ export function LessonEngine({
   const available = Math.max(320, windowHeight - topInset - 16 - (32 + bottomInset));
   const typedGloss = glossText(current.translation, lang);
   const letterCount = (current.hebrewClean || "").replace(/[^\u05D0-\u05EA]/g, "").length;
+
+  if (guideOpen && lesson.guide) {
+    return (
+      <View testID="lesson-engine" style={{ gap: 16 }}>
+        <Pressable testID="engine-close" accessibilityRole="button" accessibilityLabel={t(lang, "lesson.close")} onPress={onClose} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+          <GlassSurface style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ color: palette.ink, fontSize: 22 }}>×</Text>
+          </GlassSurface>
+        </Pressable>
+        <LessonGuide
+          guide={lesson.guide}
+          intro={explained && explained !== loc(lesson.title, lang) ? explained : ""}
+          lang={lang}
+          showPoints={niqqud}
+          translit={translit}
+          onStart={() => setGuideOpen(false)}
+        />
+      </View>
+    );
+  }
 
   if (current.kind === "describe_picture" && current.describe) {
     const lessonWords = ((lesson as { vocabulary?: Array<Record<string, unknown>> }).vocabulary || []).map((row) => String(row.unpointed || row.lemma || "")).filter(Boolean);
@@ -379,12 +415,23 @@ export function LessonEngine({
         {state.combo >= 3 ? <Text style={{ color: palette.indigo, fontWeight: "700" }}>{t(lang, "engine.combo", { n: state.combo })}</Text> : null}
       </View>
       {error ? <Text style={{ color: palette.incorrect }}>{error}</Text> : null}
+      {lesson.guide && !guideOpen ? (
+        <Pressable testID="guide-open" accessibilityRole="button" onPress={() => setGuideOpen(true)} style={{ minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: palette.line }}>
+          <Text style={{ color: palette.ink, fontWeight: "700" }}>{t(lang, "guide.title")}</Text>
+        </Pressable>
+      ) : null}
+      {note ? (
+        <View testID="lesson-note" style={{ borderRadius: 20, padding: 16, backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line }}>
+          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28 }}>{isolateHebrew(note)}</Text>
+        </View>
+      ) : null}
       <View style={{ marginTop: 24, flex: tabletop ? 1 : undefined }}>
       <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
         <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
       </View>
       <GlassSurface variant="content" style={{ borderRadius: 28, flex: tabletop ? 1 : undefined }}>
       <View style={{ gap: 12, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
+        {current.review ? <Text testID="engine-review" style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "700" }}>{t(lang, "engine.review")}</Text> : null}
         {typing ? (
           <View testID="engine-type-prompt" style={{ gap: 4 }}>
             <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 30, fontWeight: "700" }}>
@@ -395,7 +442,7 @@ export function LessonEngine({
             ) : null}
           </View>
         ) : (
-          <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{isolateHebrew(loc(current.prompt, lang))}</Text>
+          <Text style={{ color: palette.inkSoft, fontWeight: "700" }}>{current.review && current.direction === "hebrew" ? t(lang, "engine.sayIt", { word: loc(current.prompt, lang) }) : isolateHebrew(loc(current.prompt, lang))}</Text>
         )}
         {typing ? (
           <View testID="engine-type-input" style={{ minHeight: 52, borderRadius: 16, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.sand, paddingHorizontal: 12, justifyContent: "center" }}>
@@ -459,7 +506,10 @@ export function LessonEngine({
       {tabletop ? <View testID="hinge-gap" style={{ height: 28 }} /> : null}
       <View style={{ gap: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "flex-end" : undefined }}>
       {showKeyboard ? <View style={{ flexGrow: 1, minHeight: 12 }} /> : null}
-      {showKeyboard ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} /> : null}
+      {showKeyboard && current.tiles && !fullKeys ? (
+        <LetterTiles letters={current.tiles} value={typed} onChange={setTyped} space={(current.hebrewClean || "").includes(" ")} onFullKeyboard={() => setFullKeys(true)} />
+      ) : null}
+      {showKeyboard && (!current.tiles || fullKeys) ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} dagesh={wantsDagesh(current.hebrewNikud)} /> : null}
       {pinned ? null : actions}
       </View>
     </View>

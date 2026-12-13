@@ -184,7 +184,7 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
             showSoftInputOnFocus={false}
             style={{ minHeight: 96, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 14, fontSize: 20, lineHeight: 30, color: palette.ink, backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, writingDirection: "rtl", textAlign: heAlign }}
           />
-          <HebrewKeyboard value={answer} onChange={setAnswer} niqqud={false} preview={false} compact />
+          <HebrewKeyboard value={answer} onChange={setAnswer} niqqud={false} preview={false} compact newline />
           <Pressable
             testID="describe-check"
             accessibilityRole="button"
