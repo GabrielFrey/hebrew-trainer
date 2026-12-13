@@ -2,7 +2,7 @@ import { useIsFocused } from "expo-router";
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { Children, cloneElement, isValidElement, type ComponentRef, type ReactNode, useEffect, useRef } from "react";
-import { I18nManager, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector, State } from "react-native-gesture-handler";
 import Animated, {
   makeMutable,
@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useA11y } from "@/lib/a11y";
+import { useFromLeft } from "@/lib/from-left";
 import { flag } from "@/lib/flags";
 import { Gradient as LinearGradient } from "@/lib/gradient";
 import { initSimpleDrop, useSimpleDrop } from "@/lib/fps-store";
@@ -41,13 +42,6 @@ import { useScheme } from "@/lib/theme";
  * useSharedValue would be thrown away on navigation and the pill would jump.
  * These mutables keep the in-flight spring running across that remount.
  */
-/**
- * The drop is placed by coordinates measured from the left edge. In a right-to-left app iOS swaps a
- * `left` style to `right`, which drew the drop mirrored over the wrong tab; asking for `right` there
- * lands on the physical left again.
- */
-const fromLeft: "left" | "right" = I18nManager.isRTL && I18nManager.getConstants().doLeftAndRightSwapInRTL !== false ? "right" : "left";
-
 function createEdges() {
   return {
     min: makeMutable(0),
@@ -123,6 +117,7 @@ export function TabDrop({
   axis?: Axis;
   children: ReactNode;
 }) {
+  const fromLeft = useFromLeft();
   const vertical = axis === "vertical";
   const simple = useSimpleDrop();
   const focused = useIsFocused();
@@ -654,6 +649,7 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
   restH: SharedValue<number>;
   lift: SharedValue<number>;
 }) {
+  const fromLeft = useFromLeft();
   const scheme = useScheme();
   const { reduceTransparency, increaseContrast } = useA11y();
   const liquid = !reduceTransparency && !increaseContrast && glassBackend() === "liquid";

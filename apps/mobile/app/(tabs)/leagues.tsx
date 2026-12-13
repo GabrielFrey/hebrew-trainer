@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { memo, useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Alert, I18nManager, Modal, Pressable, ScrollView, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BitiMascot } from "@/components/BitiMascot";
@@ -27,6 +27,7 @@ import { courseFlag, resultToShow, ribbonState, tierAfter, xpGain, zoneLines, ty
 import { isOutfitId } from "@/lib/outfits";
 import { sameData } from "@/lib/same";
 import { afterDrop } from "@/lib/tab-switch";
+import { uiDirection } from "@/lib/ui-language";
 import { usePalette, useScheme } from "@/lib/theme";
 import { TAB_TOUCH_MIN } from "@/lib/tab-drop";
 
@@ -240,7 +241,8 @@ const Ribbon = memo(function Ribbon({ tier, lang }: { tier: number; lang: UiLang
   const scheme = useScheme();
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
-  const rtl = I18nManager.isRTL;
+  // From the language, not I18nManager: the native flag lags behind until the next launch.
+  const rtl = uiDirection(lang) === "rtl";
   useEffect(() => {
     if (!width) return;
     // Visual position of the current robot from the left edge; in RTL the ladder runs right to left.

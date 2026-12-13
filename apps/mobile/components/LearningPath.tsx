@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { I18nManager, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { useFromLeft } from "@/lib/from-left";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { GlassProgress } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
@@ -49,7 +50,9 @@ export function LearningPath({
   const palette = usePalette();
   const glass = useGlassTokens();
   const posture = useFoldPosture();
-  const rtl = I18nManager.isRTL || lang === "he";
+  // From the language: the native flag lags behind until the next launch.
+  const rtl = lang === "he";
+  const fromLeft = useFromLeft();
   const scroll = useShellScroll();
   const screenW = useWindowDimensions().width;
   const trailWidth = Math.max(280, Math.min(screenW - 32, 560));
@@ -145,7 +148,7 @@ export function LearningPath({
             </View>
             </GlassSurface>
             <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
-              <Svg width={trailWidth} height={height} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
+              <Svg width={trailWidth} height={height} style={{ position: "absolute", [fromLeft]: 0, top: 0 }} pointerEvents="none">
                 <Path
                   d={trail.line}
                   fill="none"
@@ -171,7 +174,7 @@ export function LearningPath({
                     }}
                     style={{
                       position: "absolute",
-                      left: box.x - box.labelWidth / 2,
+                      [fromLeft]: box.x - box.labelWidth / 2,
                       top: box.top,
                       width: box.labelWidth,
                       alignItems: "center",
