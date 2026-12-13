@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { usePalette } from "@/lib/theme";
 
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-12-13";
 
 export default function Privacy() {
   const palette = usePalette();
@@ -26,12 +26,15 @@ export default function Privacy() {
         backgroundColor: palette.sand,
       }}
     >
-      {/* Smaller than other titles: the long word in Russian broke in the middle at 34. */}
+      {/* Smaller than other titles so the one long word fits on a line in every language. */}
       <ScreenTitle size={28}>{t(lang, "privacy.title")}</ScreenTitle>
       <Text style={{ color: palette.inkSoft }}>{t(lang, "privacy.updated", { date: UPDATED })}</Text>
       <Text style={block}>{t(lang, "privacy.intro")}</Text>
       <Text style={block}>{t(lang, "privacy.device")}</Text>
       <Text style={block}>{t(lang, "privacy.network")}</Text>
+      <Text style={block}>{t(lang, "privacy.account")}</Text>
+      <Text style={block}>{t(lang, "privacy.visible")}</Text>
+      <Text style={block}>{t(lang, "privacy.delete")}</Text>
       <Text style={block}>{t(lang, "privacy.analytics")}</Text>
       <Text style={block}>{t(lang, "privacy.children")}</Text>
       <Text style={block}>{t(lang, "privacy.contact")}</Text>
