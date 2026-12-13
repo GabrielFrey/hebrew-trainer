@@ -290,7 +290,7 @@ export const fr = {
     version: "Version {version}",
     loadingCapabilities: "Chargement des fonctions…",
     backupTitle: "Sauvegarde de la progression",
-    backupNote: "Il n’y a pas de compte : la progression reste sur cet appareil. Exportez une sauvegarde avant de changer de téléphone ou de vous déconnecter.",
+    backupNote: "La progression est enregistrée sur cet appareil. Exportez une sauvegarde avant de changer de téléphone ou de vous déconnecter.",
     backupExport: "Exporter la progression",
     backupRestore: "Restaurer une sauvegarde",
     backupPaste: "Collez ici le texte de la sauvegarde",

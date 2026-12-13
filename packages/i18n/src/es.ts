@@ -290,7 +290,7 @@ export const es = {
     version: "Versión {version}",
     loadingCapabilities: "Cargando capacidades…",
     backupTitle: "Copia de seguridad del progreso",
-    backupNote: "No hay cuenta, así que el progreso solo está en este dispositivo. Exporta una copia antes de cambiar de teléfono o cerrar sesión.",
+    backupNote: "El progreso se guarda en este dispositivo. Exporta una copia antes de cambiar de teléfono o cerrar sesión.",
     backupExport: "Exportar progreso",
     backupRestore: "Restaurar copia",
     backupPaste: "Pega aquí el texto de la copia",

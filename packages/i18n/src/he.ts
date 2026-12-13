@@ -290,7 +290,7 @@ export const he = {
     version: "גרסה {version}",
     loadingCapabilities: "טוען יכולות…",
     backupTitle: "גיבוי התקדמות",
-    backupNote: "אין חשבון, לכן ההתקדמות נשמרת רק במכשיר הזה. ייצאו גיבוי לפני החלפת טלפון או התנתקות.",
+    backupNote: "ההתקדמות נשמרת במכשיר הזה. ייצאו גיבוי לפני החלפת טלפון או התנתקות.",
     backupExport: "ייצוא התקדמות",
     backupRestore: "שחזור מגיבוי",
     backupPaste: "הדביקו כאן את טקסט הגיבוי",

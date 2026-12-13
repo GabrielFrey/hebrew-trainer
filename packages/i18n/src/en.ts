@@ -290,7 +290,7 @@ export const en = {
     version: "Version {version}",
     loadingCapabilities: "Loading capabilities…",
     backupTitle: "Back up progress",
-    backupNote: "There is no account, so progress lives only on this device. Export a backup before you change phones or sign out.",
+    backupNote: "Your progress is stored on this device. Export a backup before you change phones or sign out.",
     backupExport: "Export progress",
     backupRestore: "Restore from backup",
     backupPaste: "Paste the backup text here",
