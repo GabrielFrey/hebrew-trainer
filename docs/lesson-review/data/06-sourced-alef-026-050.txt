@@ -1,0 +1,59 @@
+# Партия 06. Sourced, Алеф, уроки 26–50
+A26.2|V|2|T (в примере פַּחַד — существительное «страх»)|p=פַּחַד|tr=pakhad|pos=noun|g=m|en=fear|ru=страх|uk=страх|es=miedo|fr=peur
+A26.3|K|2|H|p=קֶסֶם|tr=kesem|pos=noun|g=m|es=magia, encanto|fr=magie, charme
+A27.2|K|2|H|p=שָׁמֵן|tr=shamen|pos=adj|es=gordo|fr=gros
+A27.4|K|2|H|p=מֶלֶךְ|tr=melekh|pos=noun|g=m|en=king|uk=король|es=rey|fr=roi
+A28.2|K|2|T (נִכְנַס — «вошёл», а не «работать в»)|en=to enter|ru=входить|uk=входити, заходити|es=entrar|fr=entrer
+A28.3|K|2|H|p=קַלָּה|tr=kala|pos=adj|g=f|en=light (f.)|ru=лёгкая|uk=легка|es=ligera|fr=légère
+A29.1|K|2|H|p=נַעַר|tr=na'ar|pos=noun|g=m|es=muchacho|fr=garçon, adolescent
+A29.2|K|24|H В примере זֶבֶל «мусор»; ערימת זבל — грубовато, пометить «разг.»|p=זֶבֶל|tr=zevel|pos=noun|g=m|en=garbage; (slang) crap|ru=мусор; (разг.) дрянь|uk=сміття; (розм.) непотріб|es=basura|fr=ordures, déchets
+A29.4|K|2|H|p=שָׂכָר|tr=sakhar|pos=noun|g=m|en=salary, wages|ru=зарплата, плата|uk=зарплата, платня|es=sueldo|fr=salaire
+A30.2|K|23|H צר לי — «мне жаль»|p=צַר|tr=tsar|pos=adj|en=narrow; (צר לי) I'm sorry|ru=узкий; (צר לי) мне жаль|uk=вузький; (צר לי) мені шкода|es=estrecho; (צר לי) lo siento|fr=étroit ; (צר לי) désolé
+A30.3|K|2|H|p=רֶכֶב|tr=rekhev|pos=noun|g=m|en=vehicle|ru=транспортное средство, машина|uk=транспортний засіб, автомобіль|es=vehículo|fr=véhicule
+A30.4|V|2|L (перевод описательный)|en=to hit, to harm|ru=попадать, повреждать; обижать|uk=влучати, пошкоджувати; ображати|es=herir, dañar; ofender|fr=toucher, abîmer ; blesser
+A31.3|M|2|R в примере настоящее טָס — совпадает с леммой, изменений нет по огласовке; uk «летить» уместнее «літати»|uk=летіти
+A31.4|K|2|H|p=סֵדֶר|tr=seder|pos=noun|g=m|en=order|ru=порядок|uk=порядок, лад|es=orden|fr=ordre
+A32.1|K|2|H|p=שַׁבָּת|tr=shabat|pos=noun|g=f|es=sábado, Shabat|fr=samedi, chabbat
+A33.1|M|2|R Апостроф в начале транслитерации лишний|tr=azar
+A33.4|K|2|H|p=שָׁלֵם|tr=shalem|pos=adj|es=entero, completo|fr=entier, complet
+A34.1|K|2|H|p=גַּז|pos=noun|g=m|uk=газ|es=gas|fr=gaz
+A34.3|K|2|H|p=פְּרָס|tr=pras|pos=noun|g=m|es=premio|fr=prix, récompense
+A34.4|M|3|L Пример — עמד מלכת «остановился» (идиома), добавить в перевод|en=to stand; (עמד מלכת) to stop|ru=стоять; (עמד מלכת) остановиться|uk=стояти; (עמד מלכת) зупинитися
+A35.1|K|2|H В примере עֶצֶם «предмет»|p=עֶצֶם|tr=etsem|pos=noun|g=m|en=object; (f.) bone|ru=предмет; (ж. р.) кость|uk=предмет; (ж. р.) кістка|es=objeto; hueso|fr=objet ; os
+A35.3|V?|3|L Тяжёлое слово (אָנַס — «насиловать»), а пример תום/ НЛО не тот: у A35.3 примера нет. Для Алефа неуместно|en=to rape; to force|ru=насиловать; принуждать|uk=ґвалтувати; примушувати
+A36.1|K|2|H|p=דֶּלֶק|tr=delek|pos=noun|g=m|en=fuel, petrol|ru=топливо, бензин|uk=пальне, бензин|es=gasolina, combustible|fr=essence, carburant
+A36.4|K|2|H|p=סֶנְט|tr=sent|pos=noun|g=m|en=cent|ru=цент|es=centavo|fr=centime
+A37.1|K|2|H|p=שֶׁטַח|tr=shetakh|pos=noun|g=m|uk=площа; територія|es=área, superficie|fr=surface, zone
+A37.3|K|2|H|p=צָבָא|tr=tsava|pos=noun|g=m|es=ejército|fr=armée
+A37.4|V|2|F (в примере гадéль — настоящее)|en=to grow|ru=расти|uk=рости|es=crecer|fr=grandir
+A38.1|K|2|H В примере בָּאֵשׁ «в огне» (עלתה באש — «загорелась»)|p=בָּאֵשׁ|tr=ba'esh|pos=noun|en=in fire (עלה באש — to go up in flames)|ru=в огне (עלה באש — загореться)|uk=у вогні (עלה באש — загорітися)|es=en llamas|fr=en flammes
+A38.2|V?|3|L Редчайший глагол без примера; для Алефа неуместен. Вероятно, имеется в виду שֶׁף (повар) или שָׂף. Решить|
+A38.3|K|23|H В примере שווה נפש «равнодушный»|p=נֶפֶשׁ|tr=nefesh|pos=noun|g=f|en=soul (שווה נפש — indifferent)|ru=душа (שווה נפש — всё равно)|uk=душа (שווה נפש — байдуже)|es=alma (שווה נפש: indiferente)|fr=âme (שווה נפש : indifférent)
+A38.4|K|2|H|p=רַעַשׁ|tr=ra'ash|pos=noun|g=m|uk=шум, гуркіт|es=ruido|fr=bruit
+A39.4|K|2|X (в примере כְּלֹא — «как не…», а не «сажать»)|p=כָּלָא|xhe=המשטרה כלאה את הגנב.|xen=The police locked up the thief.|xru=Полиция посадила вора в тюрьму.|xuk=Поліція ув’язнила злодія.|xes=La policía encarceló al ladrón.|xfr=La police a emprisonné le voleur.
+A40.1|K|23|H מזג האוויר — «погода»|p=מֶזֶג|tr=mezeg|pos=noun|g=m|en=temperament (מזג האוויר — weather)|ru=нрав (מזג האוויר — погода)|uk=вдача (מזג האוויר — погода)|es=temperamento (מזג האוויר: el tiempo)|fr=tempérament (מזג האוויר : le temps)
+A40.2|K|2|X (в примере בְּנָהּ «её сын», а не «строил»)|p=בָּנָה|xhe=הוא בנה בית קטן.|xen=He built a small house.|xru=Он построил маленький дом.|xuk=Він збудував маленький будинок.|xes=Construyó una casa pequeña.|xfr=Il a construit une petite maison.
+A40.4|K|2|H В примере עֵקֶב «из-за»|p=עֵקֶב|tr=ekev|pos=prep|en=because of; (noun) heel|ru=из-за; пятка|uk=через; п’ята|es=a causa de; talón|fr=à cause de ; talon
+A41.1|M|2|R Апостроф в транслитерации|tr=ana
+A41.3|K|2|H|p=חֶרֶב|tr=kherev|pos=noun|g=f|uk=меч|es=espada|fr=épée
+A42.1|V|2|R «qɔm» — не та система транслитерации|tr=kam
+A42.3|K|24|H בלה מינור — это нота «ля» (לָה с предлогом ב): «в ля миноре». Слово בָּלָה «изнашиваться» в примере отсутствует|xhe=הנעליים האלה בלו מהר.|xen=These shoes wore out quickly.|xru=Эти туфли быстро износились.|xuk=Ці туфлі швидко зносилися.|xes=Estos zapatos se gastaron rápido.|xfr=Ces chaussures se sont vite usées.
+A42.4|K|2|H|p=עֵט|tr=et|pos=noun|g=m|uk=ручка|es=bolígrafo, pluma|fr=stylo
+A43.1|K|2|H|p=סֵבֶל|tr=sevel|pos=noun|g=m|uk=страждання|es=sufrimiento|fr=souffrance
+A44.1|M|2|R|tr=na
+A44.2|V|12|T (в примере פסק זמן «перерыв», שם פֶּסֶק)|p=פֶּסֶק|tr=pesek|pos=noun|g=m|en=break (פסק זמן — time-out)|ru=перерыв (פסק זמן — тайм-аут)|uk=перерва (פסק זמן — тайм-аут)|es=pausa|fr=pause
+A44.4|V|3|X Книжный библейский глагол; в живой речи не используется, примера нет. Вероятно, по частотному списку имелось в виду другое (אוֹיֵב «враг»). Решить|en=to be hostile (biblical)|ru=враждовать (библ.)|uk=ворогувати (бібл.)
+A45.1|K|2|H|p=הַפָּנִים|tr=hapanim|pos=noun|g=m|en=the face|ru=лицо|uk=обличчя|es=la cara|fr=le visage
+A45.3|V|13|H В примере נֵד — имя «Нед», а не глагол|xhe=העם נד ממקום למקום.|xen=The people wandered from place to place.|xru=Народ скитался с места на место.|xuk=Народ блукав з місця на місце.|xes=El pueblo vagaba de un lugar a otro.|xfr=Le peuple errait d’un endroit à l’autre.
+A45.4|K|2|H|p=גֶּשֶׁר|tr=gesher|pos=noun|g=m|uk=міст|es=puente|fr=pont
+A46.1|K|12|H השעה — «час» с артиклем (מה השעה — который час)|p=הַשָּׁעָה|tr=hasha'a|pos=noun|g=f|en=the hour, the time|ru=час; время (который час)|uk=година; котра година|es=la hora|fr=l’heure
+A47.2|K|2|H|p=כַּעַס|tr=ka'as|pos=noun|g=m|uk=гнів|es=enfado, ira|fr=colère
+A47.3|V|2|T (в примере «надеть обувь» — נָעַל נעליים, императив נְעַל)|en=to put on (shoes); to lock|ru=обувать; запирать|uk=взувати; замикати|es=calzarse; cerrar con llave|fr=chausser ; fermer à clé
+A48.1|K|2|H|p=רֶקַע|tr=reka|pos=noun|g=m|en=background|ru=опыт, подготовка; фон|uk=досвід, підготовка; тло|es=formación, experiencia; fondo|fr=formation ; arrière-plan
+A48.3|K|2|H|p=נָהָר|tr=nahar|pos=noun|g=m|uk=річка|es=río|fr=fleuve
+A49.3|K|2|H|p=שֶׁלֶט|tr=shelet|pos=noun|g=m|uk=вивіска, знак|es=letrero|fr=panneau
+A49.4|K|2|H|p=חֲתָךְ|tr=khatakh|pos=noun|g=m|en=cut|ru=порез|uk=поріз|es=corte|fr=coupure
+A50.1|V|2|P В примере прилагательное רָזֶה|p=רָזֶה|tr=raze|pos=adj|en=thin|ru=худой|uk=худий|es=flaco, delgado|fr=maigre
+A50.2|K|23|H В примере חַוָּה — имя Ева|p=חָוָה|xhe=הוא חווה חוויה מיוחדת.|xen=He had a special experience.|xru=Он пережил особенное ощущение.|xuk=Він пережив особливе враження.|xes=Vivió una experiencia especial.|xfr=Il a vécu une expérience particulière.
+A50.3|V|2|T (в примере פֶּצַע «рана»)|p=פֶּצַע|tr=petsa|pos=noun|g=m|en=wound|ru=рана|uk=рана|es=herida|fr=blessure|xru=У меня рана.|xuk=У мене рана.|xes=Tengo una herida.|xfr=J’ai une blessure.|xen=I have a wound.
+A50.4|V?|3|X Редкое библейское «умащаться», частотность набрана по סַךְ «сумма» (סך הכול)|p=סַךְ|tr=sakh|pos=noun|g=m|en=sum (סך הכול — in total)|ru=сумма (סך הכול — всего)|uk=сума (סך הכול — усього)|es=suma (סך הכול: en total)|fr=somme (סך הכול : au total)

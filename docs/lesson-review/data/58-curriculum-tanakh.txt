@@ -1,0 +1,8 @@
+# Партия 58. Curriculum: стихи Танаха v:*
+*tanakh-old-orthography|M|3|Испанский текст в орфографии 1909 года (crió, fué, á) и с буквальными архаизмами: для учебного приложения взять современную редакцию
+v:tanakh-22-8-7|K|3|В английский попало служебное слово «Friends» (подзаголовок следующего стиха)|en=Many waters can’t quench love, neither can floods drown it. If a man would give all the wealth of his house for love, he would be utterly scorned.
+v:tanakh-19-121-4|M|3|Русская строка начинается со строчной и без «Вот»|ru=Вот, не дремлет и не спит хранящий Израиля.
+v:tanakh-19-34-15|M|3|Точка вместо точки с запятой|en=Depart from evil, and do good; seek peace, and pursue it.
+v:tanakh-21-3-1|V|2|לְכָל читается lekhol (камац катан)|tr=lakol zman veet lekhol khefets takhat hashamayim
+v:tanakh-19-133-1|M|3|Испанская строка начинается со строчной|es=¡Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno!
+v:tanakh-22-6-3|M|3|Лишние кавычка и дефис в конце|uk=Я належу своєму коханому, а мені — мій коханий, що пасе між лілеями!|fr=Je suis à mon bien-aimé, et mon bien-aimé est à moi ; Il fait paître son troupeau parmi les lis.

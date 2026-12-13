@@ -1,0 +1,27 @@
+# Партия 33. Sourced, Гимель, уроки 101–125
+G101.1|K|234|I Перевод примера неверен: זוחל לפקודתה — «пресмыкается перед ней», не «наводит жуть»|xen=He grovels at her command.|xru=Он пресмыкается перед ней.|xuk=Він плазує перед нею.|xes=Él se arrastra ante ella.|xfr=Il rampe devant elle.
+G102.3|K|2|T «Рисовать» — ложный друг draw; это «черпать (воду)»|en=to draw (water)|ru=черпать (воду)|es=sacar (agua)|fr=puiser
+G103.3|K|2|H קוֹרֵס — «рушащийся»; «курс» — קוּרְס|p=קוּרְס|tr=kurs|pos=noun|g=m|bin=—|en=course|ru=курс|uk=курс|es=curso|fr=cours
+G106.1|K|2|X Пример יְזַמֵּר «поёт», не «обрезать лозу»|p=יְזַמֵּר|tr=yezamer|bin=piel|en=will sing|ru=будет петь|uk=співатиме|es=cantará|fr=chantera
+G107.1|V|2|T Пример «игральная карта»|en=(playing) card; parchment|ru=карта; пергамент|uk=карта; пергамент|es=carta; pergamino|fr=carte ; parchemin
+G107.2|K|2|X Пример глагол מְכַסֶּה «закрываю», не «крышка»|xhe=איפה המכסה של הסיר?|xen=Where is the pot lid?|xru=Где крышка от кастрюли?|xuk=Де кришка від каструлі?|xes=¿Dónde está la tapa de la olla?|xfr=Où est le couvercle de la casserole ?
+G107.4|K|2|X Пример דָּקַר «ударил ножом», не «кирка»|p=דָּקַר|tr=dakar|pos=verb|bin=paal|g=—|en=to stab|ru=колоть, ударить ножом|uk=колоти, штрикати|es=apuñalar|fr=poignarder|xhe=הקוץ דקר אותי.|xen=The thorn pricked me.|xru=Колючка меня уколола.|xuk=Колючка мене вколола.|xes=La espina me pinchó.|xfr=L’épine m’a piqué.
+G108.2|K|2|X Пример מָנָה «порция, блюдо», не «мина»|p=מָנָה|tr=mana|g=f|en=portion, dish|ru=порция, блюдо|uk=порція, страва|es=porción, plato|fr=portion, plat
+G108.3|V|2|T Пример «строю»|en=beaver; (verb) builds|ru=бобр; строит|uk=бобер; будує
+G108.4|V|2|X Пример — фамилия Нобель|xhe=הפרח נובל בלי מים.|xen=The flower is wilting without water.|xru=Цветок вянет без воды.|xuk=Квітка в’яне без води.|xes=La flor se marchita sin agua.|xfr=La fleur se fane sans eau.
+G110.1|V?|23|H יָזוּד — редкое/артефакт. Решить|
+G112.1|V|2|X Пример מוּנָּה «назначен», не «счётчик»|xhe=המונה במונית פועל.|xen=The taxi meter is running.|xru=Счётчик в такси работает.|xuk=Лічильник у таксі працює.|xes=El taxímetro está funcionando.|xfr=Le compteur du taxi tourne.
+G112.4|K|2|X «Ремень» — неверно; пример הִבְטַחְתָּ «ты обещал»|p=הִבְטַחַת|en=promise (of); securing|ru=обещание; обеспечение|es=promesa; garantía|fr=promesse ; garantie|xhe=הבטחת התנאים היא באחריות המנהל.|xen=Securing the conditions is the manager's responsibility.|xru=Обеспечение условий — обязанность руководителя.|xuk=Забезпечення умов — обов’язок керівника.|xes=Garantizar las condiciones es responsabilidad del director.|xfr=Assurer les conditions relève du directeur.
+G113.2|K|2|T «Клочок» — неверно: גֶּזֶר «морковь»; пример גָּזַר «приговорил»|en=carrot|ru=морковь|uk=морква|es=zanahoria|fr=carotte|xhe=אני אוהב גזר טרי.|xen=I like fresh carrots.|xru=Я люблю свежую морковь.|xuk=Я люблю свіжу моркву.|xes=Me gusta la zanahoria fresca.|xfr=J’aime les carottes fraîches.
+G114.1|V|2|T Пример חיות פרא «дикие звери»|en=wild ass; (חיות פרא) wild|ru=дикий осёл; дикий|uk=дикий осел; дикий|es=onagro; salvaje|fr=onagre ; sauvage
+G115.1|V|2|T «Знать» — неверно; «уловит, усвоит»|en=will absorb, will grasp|ru=воспримет, усвоит
+G115.2|K|23|X ru: Acre — «Акко, город в Израиле» вместо штата Бразилии|xru=Акр — это единица измерения; Аккра — столица Ганы, а Акри — штат в Бразилии.
+G116.1|V|2|T «Знать» — неверно; «улавливать, схватывать»|en=to catch on, to grasp|ru=улавливать, схватывать
+G117.2|K|23|T כנסייה — «церковь», не «союз»|en=church (of)|ru=церковь|uk=церква|es=iglesia|fr=église
+G118.2|V|2|T Основное значение — «вывихнуть»|en=to dislocate; to become alienated|ru=вывихнуть; отчуждаться|es=dislocar; distanciarse|fr=luxer ; s’éloigner
+G119.2|M|23|E Пример: חליפת מגן — защитный костюм, не спасжилет|xen=Rock fishing without a protective suit can be very dangerous.|xru=Рыбалка на скалах без защитного костюма может быть очень опасной.|xuk=Риболовля зі скель без захисного костюма може бути дуже небезпечною.|xes=Pescar en las rocas sin traje protector puede ser muy peligroso.|xfr=Pêcher sur les rochers sans combinaison de protection peut être très dangereux.
+G122.3|V|2|X Пример — имя Том|xhe=הוא דיבר בתום לב.|xen=He spoke in good faith.|xru=Он говорил чистосердечно.|xuk=Він говорив щиросердно.|xes=Habló de buena fe.|xfr=Il a parlé de bonne foi.
+G123.1|K|2|R Ошибка рода в примере: שלוש זוגות → שלושה זוגות|xhe=תום תלה שלושה זוגות מכנסי ג'ינס רטובים על חבל הייבוש.
+G124.2|V|2|X Пример טִפּוּס הרים «альпинизм»|en=type; climbing|ru=тип; лазание (альпинизм)|uk=тип; лазіння (альпінізм)|es=tipo; escalada|fr=type ; escalade
+G124.4|V|2|X Пример אוֹהֶבֶת «люблю»|xhe=היא אהובתי.|xen=She is my beloved.|xru=Она моя любимая.|xuk=Вона моя кохана.|xes=Ella es mi amada.|xfr=Elle est ma bien-aimée.
+G125.2|K|2|T «Внутренность» — неверно; «долг»|en=debt|ru=долг|uk=борг|es=deuda|fr=dette

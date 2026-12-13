@@ -1,0 +1,12 @@
+# Партия 46. Sourced, Далет, уроки 151–175
+D151.3|V|2|T «Женить, выдавать замуж»|en=to marry off|ru=женить, выдавать замуж|es=casar (a alguien)
+D154.2|V|2|T קיבץ — «собирать», не «упаковывать»|en=to gather|ru=собирать|es=reunir|fr=rassembler
+D156.3|V|2|T שידל — «уговаривать»|en=to persuade, to talk into|ru=уговаривать, склонять|es=persuadir|fr=persuader
+D163.2|V|2|T ניאץ — «поносить»|en=to revile|ru=поносить, оскорблять|es=injuriar|fr=injurier
+D163.4|V|2|T ניתב — «направлять, прокладывать маршрут»|en=to route, to steer|ru=направлять, прокладывать маршрут
+D168.4|V|2|T ערר — «обжаловать»|en=to appeal, to contest|ru=обжаловать|es=apelar|fr=faire appel
+D169.1|V|2|T Пиэль: «приводить в отчаяние»|en=to drive to despair|ru=приводить в отчаяние
+D169.4|V?|23|H יקפד «отрезать» — редкое; не путать с יקפיד. Решить|
+D171.3|K|2|E «Молоть» (grind) — это «шлифовать»|en=to polish|ru=шлифовать, полировать|es=pulir|fr=polir
+D172.3|K|2|T קילס — «насмехаться», не «топать»|en=to mock, to scorn|ru=насмехаться|uk=висміювати|es=burlarse|fr=se moquer
+D175.1|K|23|X Карточка יהוה: пример — стих с именем Бога, лемма читается как Тетраграмматон|xhe=שלושה חודשים יהוו רבעון.|xen=Three months will constitute a quarter.|xru=Три месяца составят квартал.|xuk=Три місяці становитимуть квартал.|xes=Tres meses constituirán un trimestre.|xfr=Trois mois constitueront un trimestre.

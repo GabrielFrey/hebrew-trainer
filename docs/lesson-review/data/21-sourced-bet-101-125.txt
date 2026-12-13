@@ -1,0 +1,37 @@
+# Партия 21. Sourced, Бет, уроки 101–125
+B101.2|V|2|X Пример אָהַבְתָּ «ты любил»|p=אָהַבְתָּ|tr=ahavta|pos=verb|bin=paal|g=—|en=to love|ru=любить|uk=кохати, любити|es=amar|fr=aimer
+B102.3|K|2|H В примере כְּלָל «вовсе» (לא … כלל)|p=כְּלָל|tr=klal|pos=noun|en=rule; (not) at all|ru=правило; вовсе (не)|uk=правило; зовсім (не)|es=regla; (no) en absoluto|fr=règle ; (pas) du tout|g=m
+B102.4|K|2|H נוּרָה «лампочка»; в примере נוֹרָה «был застрелен»|p=נוֹרָה|tr=nora|pos=verb|en=to be shot|ru=быть застреленным|uk=бути застреленим|es=recibir un disparo|fr=être abattu|bin=nifal
+B103.3|K|2|H В примере הָעִסְקָה «сделка», а не «наём»|p=עִסְקָה|tr=iska|pos=noun|en=deal|ru=сделка|uk=угода|es=trato|fr=marché, affaire|g=f
+B103.4|M|2|X Смихут; ок|
+B104.2|K|34|L Пример «есть яйца?», а перевод — вульгарное «мужские яйца, смелость»|en=eggs; (vulgar slang) balls, guts|ru=яйца; (груб. сленг) смелость|uk=яйця; (груб. сленг) відвага|es=huevos; (vulg.) agallas|fr=œufs ; (vulg.) couilles, cran
+B106.2|M|2|L Добавить «заботиться»|en=to worry; to take care (of)
+B106.3|K|2|H מְרֻצֶּה «довольный»; в примере מַרְצֶה «преподаватель»|p=מַרְצֶה|tr=martse|pos=noun|g=m|en=lecturer|ru=преподаватель, лектор|uk=викладач, лектор|es=profesor (universitario)|fr=maître de conférences
+B106.4|M|4|L הומו — разговорное; нейтрально также הומוסקסואל|en=gay (man)|uk=гей
+B107.3|V|2|T Пример «бешенство» (כַּלֶּבֶת)|p=כַּלֶּבֶת|tr=kalevet
+B107.4|K|2|H הַשְׁתָּנָה «мочеиспускание»; в примере הִשְׁתַּנָּה «изменился»|p=הִשְׁתַּנָּה|tr=hishtana|pos=verb|en=to change (intr.)|ru=измениться|uk=змінитися|es=cambiar|fr=changer|bin=hitpael
+B108.4|K|2|H קוֹלֶה «жарит»; в примере קוֹלָהּ «её голос»|p=קוֹלָהּ|tr=kola|pos=noun|en=her voice|ru=её голос|uk=її голос|es=su voz|fr=sa voix|g=m
+B109.1|V|2|R Без огласовки|p=חֹק|tr=khok
+B109.3|V|23|T דווקא — не «неожиданно»: «как раз, именно; назло; вопреки ожиданию»|en=actually, precisely; of all things|ru=как раз, именно; вопреки ожиданиям|uk=саме, якраз; всупереч очікуванню|es=precisamente|fr=justement
+B109.4|M|2|R אֲשַׁם — смихут/иное; прилагательное אָשֵׁם|p=אָשֵׁם|tr=ashem|pos=adj|g=—
+B110.1|V|2|R Без огласовки|p=צֹרֶךְ|tr=tsorekh
+B110.2|K|2|H הַקָּפָה «обход/кредит»; в примере הַקָּפֶה «кофе»|p=קָפֶה|tr=kafe|pos=noun|en=coffee|ru=кофе|uk=кава|es=café|fr=café|g=m
+B113.1|M|2|R В примере активное «найдёт» — יִמְצָא|p=יִמְצָא|bin=paal|en=will find|ru=найдёт|uk=знайде
+B113.4|V|2|T «арсенал» не то|en=tool, utensil, vessel; (כלי רכב) vehicle|ru=инструмент, посуда; (כלי רכב) транспортное средство|es=herramienta, utensilio; (כלי רכב) vehículo|fr=outil, ustensile ; (כלי רכב) véhicule
+B115.3|V|2|T Как существительное — «осторожность»|en=caution, care; (זהירות!) watch out!|ru=осторожность|es=precaución; ¡cuidado!|fr=prudence ; attention !
+B116.3|K|2|T Конденсатор — не для уровня Бет; частотное קִבֵּל «получил»|p=קַבָּל|tr=kabal|pos=noun|en=capacitor|ru=конденсатор|uk=конденсатор|es=condensador|fr=condensateur|g=m
+B118.1|V|2|X Пример глагол עָבַד «сработал», а не «раб»|p=עָבַד|tr=avad|pos=verb|bin=paal|g=—|en=to work|ru=работать|uk=працювати|es=trabajar|fr=travailler
+B118.2|V|2|T «доверие к Богу» — не то|en=confidence; security|ru=уверенность; безопасность|uk=впевненість; безпека|es=confianza; seguridad|fr=confiance ; sécurité
+B119.2|V|2|M «улажен» — סֻדַּר|p=סֻדַּר|tr=sudar|bin=pual|en=was arranged, settled|ru=был улажен|uk=був залагоджений|es=fue resuelto|fr=a été réglé
+B120.1|K|2|H גַּנָּב «вор»; в примере גָּנַב «украл»|p=גָּנַב|tr=ganav|pos=verb|en=to steal|ru=красть|uk=красти|es=robar|fr=voler|bin=paal
+B120.3|V|2|X Пример — глагол עָלָה («на нервы»), не «лист»|xhe=העלה נפל מהעץ.|xen=The leaf fell from the tree.|xru=Лист упал с дерева.|xuk=Листок упав з дерева.|xes=La hoja cayó del árbol.|xfr=La feuille est tombée de l’arbre.|p=עָלֶה
+B121.1|V|2|X Пример — глагол «напоминает»|xhe=היא עובדת כמזכירה.|xen=She works as a secretary.|xru=Она работает секретарём.|xuk=Вона працює секретаркою.|xes=Trabaja de secretaria.|xfr=Elle travaille comme secrétaire.
+B121.3|K|2|H מְאֹהָב «влюблённый»; в примере מְאַהֵב «любовник»|p=מְאַהֵב|tr=me’ahev|pos=noun|en=lover|ru=любовник|uk=коханець|es=amante|fr=amant|g=m
+B121.4|K|2|H В примере יָשְׁבָה «сидела», а не «захватит»|p=יָשְׁבָה|tr=yashva|pos=verb|en=to sit|ru=сидеть|uk=сидіти|es=sentarse|fr=être assis|bin=paal
+B122.4|K|2|H סוס יאור = бегемот (סוּס יְאוֹר), а не «будет сиять»|p=יְאוֹר|tr=ye’or|pos=noun|en=river (the Nile)|ru=река (Нил)|uk=річка (Ніл)|es=río (el Nilo)|fr=fleuve (le Nil)|g=m
+B123.2|M|2|R Абсолютная форма זָקָן|p=זָקָן
+B124.2|V?|23|H יִנְעַר «будет реветь (осёл)» / uk «струсить» — противоречие. Решить|
+B124.3|V|2|R Прилагательное|p=עֵר|tr=er|pos=adj|g=—
+B124.4|K|2|H В примере מַרְשִׁים «разрешают» (לא מרשים), перевод «впечатляющий»|p=מַרְשִׁים|tr=marshim|pos=adj|en=impressive|ru=впечатляющий|uk=вражаючий|es=impresionante|fr=impressionnant|g=—|xhe=זה היה נאום מרשים.|xen=It was an impressive speech.|xru=Это была впечатляющая речь.|xuk=Це була вражаюча промова.|xes=Fue un discurso impresionante.|xfr=C’était un discours impressionnant.
+B125.2|V|2|X Пример נַגִּיד «скажем»|p=נַגִּיד|tr=nagid|pos=verb|bin=hifil|g=—|en=let’s say|ru=скажем|uk=скажімо|es=digamos|fr=disons
+B125.3|M|2|L Добавить «вид, род»|en=sex, gender; kind|ru=пол; вид

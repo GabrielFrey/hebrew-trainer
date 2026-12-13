@@ -1,0 +1,57 @@
+# Партия 07. Sourced, Алеф, уроки 51–75
+A51.1|K|2|H В примере בֶּרֶךְ «колено» (כרעה ברך — «преклонила колено»)|p=בֶּרֶךְ|tr=berekh|pos=noun|g=f|en=knee|ru=колено|uk=коліно|es=rodilla|fr=genou
+A51.2|K|2|H|p=פָּרָה|pos=noun|g=f|uk=корова|es=vaca|fr=vache
+A52.1|V|2|T (в примере «потянул мышцу»)|en=to stretch; to pull (a muscle)|ru=растягивать; потянуть (мышцу)|uk=натягувати; розтягнути (м’яз)
+A52.3|V|2|X Пример זעם — существительное «ярость», и фраза книжная|p=זַעַם|tr=za'am|pos=noun|g=m|en=fury, rage|ru=ярость, гнев|uk=лють, гнів|es=furia|fr=fureur
+A52.4|K|2|H|p=קֵץ|tr=kets|pos=noun|g=m|es=fin|fr=fin|uk=кінець
+A53.1|K|2|H|p=פַּח|pos=noun|g=m|en=trap (בטמון פח); bin, tin|ru=ловушка (טמן פח); жестяное ведро, мусорка|uk=пастка (טמן פח); смітник, бляшанка|es=trampa; cubo de basura|fr=piège ; poubelle
+A53.2|K|2|H|p=הֶלֶם|tr=helem|pos=noun|g=m|en=shock|uk=шок|es=shock, conmoción|fr=choc
+A53.4|K|2|H|p=טֶבַע|tr=teva|pos=noun|g=m|uk=природа; натура|es=naturaleza|fr=nature
+A54.2|M|2|L|es=encontrarse con, conocer|fr=rencontrer
+A54.4|M|2|L|uk=видихати; дути
+A55.1|V|2|H В примере מָנָה «порция»|p=מָנָה|tr=mana|pos=noun|g=f|en=portion, serving|ru=порция|uk=порція|es=porción, ración|fr=portion, part
+A55.2|K|2|H|p=עֵז|tr=ez|pos=noun|g=f|en=goat (female)|ru=коза|uk=коза|es=cabra|fr=chèvre
+A55.4|V|3|X В примере שֵׁשׁ־בֵּשׁ «нарды», глагола בּוֹשׁ там нет; сам глагол книжный|p=בֵּשׁ|pos=noun|en=(שש־בש) backgammon|ru=(שש־בש) нарды|uk=(שש־בש) нарди|es=(שש־בש) backgammon|fr=(שש־בש) backgammon|tr=besh
+A56.1|K|2|X (в примере נֵשֵׁב «сядем», а не «дуть»)|p=נָשַׁב|xhe=רוח קרירה נשבה מהים.|xen=A cool wind blew from the sea.|xru=С моря дул прохладный ветер.|xuk=З моря дув прохолодний вітер.|xes=Del mar soplaba un viento fresco.|xfr=Un vent frais soufflait de la mer.
+A56.4|V|2|F (в примере רַפֵּא, piel «вылечить», а лемма помечена pual)|p=רִפֵּא|tr=ripe|pos=verb|bin=piel|en=to cure, to heal|ru=лечить, исцелять|uk=лікувати, зцілювати|es=curar|fr=guérir, soigner
+A57.3|V?|3|X Редкий глагол без примера, для Алефа неуместен (частота набрана по другому слову)|
+A58.1|K|2|H|p=דֶּבֶק|tr=devek|pos=noun|g=m|en=glue|ru=клей|uk=клей|es=pegamento|fr=colle
+A58.2|K|2|H|p=קְלָף|tr=klaf|pos=noun|g=m|en=(playing) card; parchment|ru=карта (игральная)|uk=карта (гральна)|es=carta, naipe|fr=carte (à jouer)
+A58.3|K|2|H|p=פֶּרַח|tr=perakh|pos=noun|g=m|uk=квітка|es=flor|fr=fleur
+A58.4|K|2|H|p=חוֹל|tr=khol|pos=noun|g=m|uk=пісок|es=arena|fr=sable
+A59.2|V?|3|X Книжное «ликовать»; без примера. Частота, вероятно, по имени Ран. Для Алефа неуместно|en=to sing for joy (poetic)|ru=ликовать (поэт.)
+A59.4|K|2|H В примере מָסָךְ «экран»|p=מָסָךְ|tr=masakh|pos=noun|g=m|en=screen|ru=экран|uk=екран|es=pantalla|fr=écran
+A60.2|M|23|L Пример про имя Ной (נֹחַ), не про глагол «отдыхать»|xhe=הוא נח אחרי העבודה.|xen=He rested after work.|xru=Он отдохнул после работы.|xuk=Він відпочив після роботи.|xes=Descansó después del trabajo.|xfr=Il s’est reposé après le travail.
+A60.4|K|2|H В примере זֶרַע «семя»|p=זֶרַע|tr=zera|pos=noun|g=m|en=seed|ru=семя, семена|uk=насіння, зерно|es=semilla|fr=graine, semence
+A61.2|V|12|L Пенсия — только одно из значений|en=to resign, to retire; to withdraw|ru=уходить в отставку, на пенсию; отделяться|uk=іти у відставку, на пенсію
+A61.3|V|12|T (в примере «припарковался»)|en=to park; to camp|ru=парковаться; разбивать лагерь|uk=паркуватися; ставати табором|es=aparcar, estacionar; acampar|fr=se garer ; camper
+A61.4|K|2|H|p=סַחַר|tr=sakhar|pos=noun|g=m|en=trade, commerce|ru=торговля|uk=торгівля|es=comercio|fr=commerce
+A62.2|V|2|T (в примере «приказал»)|en=to order; to visit; to count|ru=приказывать; посещать; пересчитывать|uk=наказувати; відвідувати; перелічувати|es=ordenar; pasar revista|fr=ordonner ; recenser
+A62.3|V|2|P|pos=adj|en=thirsty|ru=испытывающий жажду|uk=спраглий|es=sediento|fr=assoiffé
+A62.4|K|2|H В примере מָשָׁל «притча, пословица»|p=מָשָׁל|tr=mashal|pos=noun|g=m|en=proverb, parable|ru=притча, пословица|uk=притча, приказка|es=proverbio, parábola|fr=proverbe, parabole
+A63.1|K|2|H|p=קֶבֶר|tr=kever|pos=noun|g=m|uk=могила|es=tumba|fr=tombe
+A63.3|K|2|H В примере טַבָּח «повар»|p=טַבָּח|tr=tabakh|pos=noun|g=m|en=cook, chef|uk=кухар|es=cocinero|fr=cuisinier
+A63.4|M|2|R|tr=kara
+A65.1|K|2|H|p=צֶמַח|tr=tsemakh|pos=noun|g=m|uk=рослина|es=planta|fr=plante
+A65.2|V|2|T (в примере «происшествие случилось»)|en=to occur, to fall on (date)|ru=приходиться (о дате), наступать|uk=припадати, наставати|es=ocurrir, caer (fecha)|fr=avoir lieu, tomber (date)
+A65.3|M|2|L|en=to act, to operate|ru=действовать|uk=діяти
+A66.4|V|2|F (в примере דָּמָה, paal «походил», а не pual «уподоблен»)|p=דָּמָה|tr=dama|bin=paal|en=to resemble, to be like|ru=быть похожим|uk=бути схожим|es=parecerse|fr=ressembler
+A67.3|K|2|H|p=זַמָּר|tr=zamar|pos=noun|g=m|en=singer|uk=співак|es=cantante|fr=chanteur
+A68.2|K|2|H|p=נֶכֶס|tr=nekhes|pos=noun|g=m|en=property, asset|ru=имущество, собственность|uk=майно, власність|es=propiedad, bien|fr=bien, propriété
+A68.3|K|2|H|p=דֶּשֶׁא|tr=deshe|pos=noun|g=m|uk=трава, газон|es=césped, hierba|fr=gazon, herbe
+A68.4|M|2|R|tr=khatam
+A69.1|V|12|T (в примере «утверждал»; «грузить» — редкое)|en=to claim, to argue; to load|ru=утверждать; грузить|uk=стверджувати; вантажити|es=afirmar, alegar; cargar|fr=affirmer, prétendre ; charger
+A69.2|V|12|T (נשא נאום — «произнёс речь»)|en=to carry, to bear; (נשא נאום) to give a speech|ru=нести, поднимать; (נשא נאום) произносить речь|uk=нести, піднімати; (נשא נאום) виголошувати промову
+A70.3|K|2|H В примере נֶשֶׁר «орёл»|p=נֶשֶׁר|tr=nesher|pos=noun|g=m|en=eagle, vulture|uk=орел|es=águila, buitre|fr=aigle, vautour
+A70.4|M|3|L Пример о гомосексуальности и грехе — для учебника спорно, заменить|xhe=הוא חטא ואחר כך התחרט.|xen=He sinned and later regretted it.|xru=Он согрешил, а потом раскаялся.|xuk=Він згрішив, а потім покаявся.|xes=Pecó y después se arrepintió.|xfr=Il a péché, puis il l’a regretté.
+A71.1|K|2|H В примере אֲנִי עֵדָה «я свидетельница»|p=עֵדָה|tr=eda|pos=noun|g=f|en=witness (f.)|ru=свидетельница|uk=свідок (жін.)|es=testigo (f.)|fr=témoin (f.)
+A71.2|K|2|X (в примере חֶרֶק «насекомое / баг»)|p=חָרַק|xhe=הדלת חרקה.|xen=The door creaked.|xru=Дверь скрипнула.|xuk=Двері скрипнули.|xes=La puerta chirrió.|xfr=La porte a grincé.
+A71.3|V|3|T (в примере «кишела»; глагол книжный)|en=to hum, to teem (literary)|ru=гудеть, шуметь (книжн.)|uk=гудіти, вирувати (книжн.)|es=bullir, zumbar|fr=bourdonner, grouiller
+A71.4|K|2|H В примере יָדָהּ «её руку»|p=יָדָהּ|tr=yadah|pos=noun|g=f|en=her hand|ru=её рука|uk=її рука|es=su mano (de ella)|fr=sa main (à elle)
+A72.3|V|2|E В примере גָּרַר «натри (на тёрке)» — это גָּרַד/גַּרֵּר; переводы примера про тёрку, слово — «тащить»|xhe=הוא גרר את המזוודה.|xen=He dragged the suitcase.|xru=Он тащил чемодан.|xuk=Він тягнув валізу.|xes=Arrastró la maleta.|xfr=Il a traîné la valise.
+A72.4|K|2|H|p=צְלָב|tr=tslav|pos=noun|g=m|en=cross|uk=хрест|es=cruz|fr=croix
+A73.1|V|3|L В примере идиома טרף קל «лёгкая добыча» (טֶרֶף — сущ.)|p=טֶרֶף|tr=teref|pos=noun|g=m|en=prey|ru=добыча|uk=здобич|es=presa|fr=proie
+A74.1|K|2|H В примере עֶצֶב «грусть»|p=עֶצֶב|tr=etsev|pos=noun|g=m|en=sadness; (עָצָב) nerve|ru=грусть, печаль|uk=сум, смуток|es=tristeza|fr=tristesse
+A74.2|K|2|H|p=דֶּגֶם|tr=degem|pos=noun|g=m|en=model|uk=модель|es=modelo|fr=modèle
+A75.3|V?|3|X Редчайшее слово без примера; частота, вероятно, по לעזאזל/לַעַז. Неуместно в Алефе|
+*rare-alef|V|3|Системная: в уроках Алеф много редких и книжных глаголов (לן, רן, בז, גוע, המה, לעז, זד, נפש, שף, סך, כלה, זן) — это артефакт подбора по частоте омографа без огласовки. Их место в старших уровнях; решить отдельно (слова не удаляю)|

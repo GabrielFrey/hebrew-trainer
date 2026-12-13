@@ -1,0 +1,36 @@
+# Партия 08. Sourced, Алеф, уроки 76–100
+A76.1|K|2|H В примере נָבָל «негодяй»|p=נָבָל|tr=naval|pos=noun|g=m|en=scoundrel|ru=негодяй, подлец|uk=негідник|es=canalla|fr=canaille
+A76.3|K|2|H В примере כֶּבֶשׂ «баранина, ягнёнок» (буква שׂ, другое слово)|p=כֶּבֶשׂ|tr=keves|pos=noun|g=m|en=sheep, lamb|ru=овца, баранина|uk=вівця, баранина|es=oveja, cordero|fr=mouton, agneau
+A76.4|M|2|L|uk=палити, горіти|ru=жечь, гореть|es=quemar(se)
+A78.1|K|2|H|p=צַלָּף|tr=tsalaf|pos=noun|g=m|en=sniper|uk=снайпер
+A78.2|V|3|X Пример — фраза הרה אסון (высок.), смысл «чреватый»; книжное|en=to conceive; (הרה אסון) fraught with disaster|ru=зачать; (הרה אסון) чреватый катастрофой|uk=зачати; (הרה אסון) загрожує катастрофою
+A81.4|V|2|T (в примере «подключи»)|en=to stick in, to plug in|ru=втыкать, вставлять|uk=встромляти, вмикати|es=clavar, enchufar|fr=enfoncer, brancher
+A82.3|M|2|L|uk=вимагати
+A84.1|V|2|T (в примере «отменил/отозвал»)|en=to deny, to rule out|ru=отрицать, лишать|uk=заперечувати, позбавляти
+A84.4|K|2|T Это будущее время «съест», а помечено как прошедшее; лемма יאכל — форма לאכול|pos=verb|en=he will eat|ru=он съест, будет есть|uk=він з’їсть, їстиме|es=comerá|fr=il mangera|note=tense=future
+A85.3|K|2|H В примере גַּבָּהּ «её спину»|p=גַּבָּהּ|tr=gabah|pos=noun|g=m|en=her back|ru=её спина|uk=її спина|es=su espalda (de ella)|fr=son dos (à elle)
+A86.1|K|2|H|p=שְׁטָר|tr=shtar|pos=noun|g=m|en=banknote, bill; deed|ru=купюра; вексель|uk=купюра; вексель|es=billete|fr=billet
+A86.3|K|2|H|p=שֶׁקַע|tr=sheka|pos=noun|g=m|en=socket|uk=розетка|es=enchufe|fr=prise
+A87.1|K|2|H В примере תָּפֵר — будущее от להפר «нарушать», а не «шить»|p=תָּפַר|xhe=היא תפרה שמלה לבד.|xen=She sewed a dress herself.|xru=Она сама сшила платье.|xuk=Вона сама пошила сукню.|xes=Ella misma cosió un vestido.|xfr=Elle a cousu une robe elle-même.
+A87.2|K|2|H|p=עֵדֶר|tr=eder|pos=noun|g=m|en=herd, flock|ru=стадо|uk=стадо, отара|es=rebaño|fr=troupeau
+A88.1|K|2|H В примере סֶדֶק «трещина»|p=סֶדֶק|tr=sedek|pos=noun|g=m|en=crack|ru=трещина|uk=тріщина|es=grieta|fr=fissure
+A88.3|M|3|L Книжное; помета «высок.»|ru=подобать (книжн.)|uk=личити (книжн.)
+A89.1|K|2|H|p=מַסָּה|tr=masa|pos=noun|g=f|en=essay; mass|ru=эссе; масса|uk=есе, нарис; маса|es=ensayo; masa|fr=essai ; masse
+A89.2|V?|3|X Библейская идиома (חרה לו), без примера|en=to anger (biblical: חרה לו — he was angry)|ru=гневаться (библ.: חרה לו)|uk=гніватися (бібл.)
+A90.4|K|2|H|p=עֵמֶק|tr=emek|pos=noun|g=m|en=valley|ru=долина|uk=долина|es=valle|fr=vallée
+A91.2|K|2|H В примере הַדַּק «тонкий» (ה + דַּק)|p=הַדַּק|tr=hadak|pos=adj|en=the thin (one)|ru=тонкий (с артиклем)|uk=тонкий (з артиклем)|es=el delgado|fr=le mince
+A91.3|K|2|H|p=סֶקֶר|tr=seker|pos=noun|g=m|en=survey, poll|ru=опрос|uk=опитування|es=encuesta|fr=sondage
+A92.2|K|2|H|p=נֶפַח|tr=nefakh|pos=noun|g=m|en=volume|ru=объём; (звук) громкость|uk=об’єм; гучність|es=volumen|fr=volume
+A93.1|V|2|L en/ru «знать» не передаёт смысл «уловил, понял»|en=to pick up, to grasp|ru=улавливать, понимать|uk=уловлювати, розуміти
+A93.2|V|2|P В примере прилагательное קְהֵה חושים|p=קָהָה|en=to become dull (קהה חושים — numb)|ru=притупляться (קהה חושים — оцепенелый)|uk=притуплятися (קהה חושים — заціпенілий)
+A93.4|K|2|H В примере קֶצֶף «пена»|p=קֶצֶף|tr=ketsef|pos=noun|g=m|en=foam|ru=пена|uk=піна|es=espuma|fr=mousse
+A94.2|K|2|H В примере גֶּרֶב «носок»|p=גֶּרֶב|tr=gerev|pos=noun|g=f|en=sock, stocking|ru=носок, чулок|uk=шкарпетка, панчоха|es=calcetín, media|fr=chaussette, bas
+A94.4|V|3|L Пример — идиома פשט רגל «обанкротился»|en=to take off; (פשט רגל) to go bankrupt|ru=снимать; (פשט רגל) обанкротиться|uk=знімати; (פשט רגל) збанкрутувати|es=quitarse; (פשט רגל) quebrar|fr=ôter ; (פשט רגל) faire faillite
+A95.3|V?|3|X Книжное, без примера; неуместно в Алефе|
+A96.1|K|2|H В примере גַּנָּן «садовник»|p=גַּנָּן|tr=ganan|pos=noun|g=m|en=gardener|ru=садовник|uk=садівник|es=jardinero|fr=jardinier
+A96.3|V|3|L Пример — идиома נחל הצלחה «имел успех»|en=to inherit; (נחל הצלחה) to meet with success|ru=унаследовать; (נחל הצלחה) иметь успех|uk=успадкувати; (נחל הצלחה) мати успіх
+A97.4|V|2|P В примере прилагательное יַזָּם «предприимчивый»|p=יַזָּם|tr=yazam|pos=noun|g=m|en=entrepreneur; enterprising|ru=предприниматель; предприимчивый|uk=підприємець; заповзятливий|es=emprendedor|fr=entreprenant, entrepreneur
+A98.1|V?|3|X Редчайшее; חרף в речи — предлог «вопреки» (חֵרֶף)|p=חֵרֶף|tr=kheref|pos=prep|en=despite (formal)|ru=вопреки (офиц.)|uk=попри, всупереч|es=a pesar de|fr=malgré
+A99.1|M|24|L Пример «вопил, как баба» — сексистский и грубый, заменить|xhe=טום צרח מרוב פחד.|xen=Tom screamed with fear.|xru=Том закричал от страха.|xuk=Том закричав від страху.|xes=Tom gritó de miedo.|xfr=Tom a hurlé de peur.
+A100.1|M|3|L Пример о насилии («избил Мэри»), заменить|xhe=המכבש מחץ את הפחית.|xen=The press crushed the can.|xru=Пресс раздавил банку.|xuk=Прес розчавив бляшанку.|xes=La prensa aplastó la lata.|xfr=La presse a écrasé la canette.
+*violent-examples|M|3|Системная: в примерах Алефа много насилия и тяжёлых тем (убийства, ранения, самоубийство «שמה קץ לימיה», изнасилование в списке слов). Для начинающих стоит заменить; отдельное решение|

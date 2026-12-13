@@ -1,0 +1,18 @@
+# Партия 51. Sourced, Далет, уроки 276–300
+D276.3|M|2|T Книжное|
+D276.4|K|2|T הואיל — «соизволить», не «продолжать»|en=to be so kind as to; to agree|ru=соизволить, согласиться|es=dignarse, tener a bien|fr=daigner
+D278.2|V|2|T «Боксировать», не «бороться»|en=to box|ru=боксировать|es=boxear|fr=boxer
+D284.2|V|2|T התכרבל — «свернуться, укутаться»|en=to curl up, to snuggle|ru=свернуться калачиком, укутаться
+D285.2|V|4|S Неологизм-сленг без пометы|en=to mansplain (sl.)|ru=снисходительно объяснять (сленг)
+D286.2|V|2|T התאלמן — о мужчине; о женщине — התאלמנה|en=to be widowed|ru=овдоветь
+D287.2|K|2|X Пример «вымрет» — другой глагол (ייכחד, nif‘al)|xhe=הוא לא יכחד את האמת.|xen=He will not deny the truth.|xru=Он не станет отрицать правду.|xuk=Він не заперечуватиме правду.|xes=No negará la verdad.|xfr=Il ne niera pas la vérité.
+D287.1|M|2|X Перевод примера «мне было бы тяжело» — ок|
+D288.2|K|2|X Пример יַמִּית «морская», не «убьёт»|xhe=השופט לא ימית אף אדם.|xen=The judge will not put anyone to death.|xru=Судья никого не предаст смерти.|xuk=Суддя нікого не стратить.|xes=El juez no dará muerte a nadie.|xfr=Le juge ne mettra personne à mort.
+D290.3|V?|23|H יוּאַר «быть проклятым» — библейское; сегодня читается как «будет освещён». Решить|
+D291.3|V|4|S Физиологическая лексика без пометы. Решить|
+D294.3|K|2|X Пример «загустеет» — другой глагол (יִסְמַיך)|xhe=המנהל יסמיך אותו לחתום.|xen=The manager will authorize him to sign.|xru=Директор уполномочит его подписывать.|xuk=Директор уповноважить його підписувати.|xes=El director lo autorizará a firmar.|xfr=Le directeur l’autorisera à signer.
+D294.4|V|2|T השמיט — «пропустить, опустить»|en=to omit; to drop|ru=пропустить, опустить
+D297.2|V|2|X Пример אם ישנן «если есть», не «изучает»|xhe=הוא ישנן את המילים לקראת המבחן.|xen=He will memorize the words for the test.|xru=Он будет заучивать слова к экзамену.|xuk=Він буде завчати слова до іспиту.|xes=Memorizará las palabras para el examen.|xfr=Il apprendra les mots par cœur pour l’examen.
+D299.1|M|2|X Пример-афоризм с игрой слов сложен|
+D300.2|V|2|X Перевод примера «получу весточку» — ок; лемма יארך «удлинится»|
+D300.3|K|2|X Пример ברגל יְחֵפָה «босой», не «покрытый»|xhe=הגג יחופה ברעפים.|p=יְחֻפֶּה|xen=The roof will be covered with tiles.|xru=Крышу покроют черепицей.|xuk=Дах вкриють черепицею.|xes=El tejado se cubrirá con tejas.|xfr=Le toit sera couvert de tuiles.

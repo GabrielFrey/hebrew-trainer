@@ -1,0 +1,26 @@
+# Партия 56. Curriculum: частотные слова w:f4314–f4916
+w:f4352-karka-it|M|3|«земля (прил.)» — пометы вместо перевода|en=bottom; ground (adj., f.)|ru=дно; наземная
+w:f4362-gumi|V|3|uk прилагательное вместо существительного|uk=гума
+w:f4365-neft|K|3|«масло» — не нефтяное|en=oil, petroleum; kerosene|ru=нефть; керосин
+w:f4478-komot|K|3|«полы» вместо «этажи»|ru=этажи
+w:f4502-dgusha|V|2|דגושה — «с дагешем»|en=with dagesh; emphasized|ru=с дагешем (ж.)
+w:f4503-neheget|K|3|«выраженный» — не то|en=pronounced (of a sound, f.)|ru=произносимая
+w:f4539-hodi-a|V|2|Активный глагол передан пассивом|ru=сообщила, объявила|es=informó, anunció|fr=a informé, a annoncé
+w:f4540-he-edif|V|2|Активный глагол передан пассивом|ru=предпочёл
+w:f4576-ibda|V|2|Активный глагол передан пассивом|ru=потеряла
+w:f4637-hikdish|V|2|Активный глагол передан пассивом|ru=посвятил|es=dedicó|fr=a consacré
+w:f4659-sayeret|K|1+3|Сейчас סיירת — прежде всего спецразведка, а не крейсер|en=reconnaissance commando unit; (naval) cruiser|ru=разведывательный спецназ; крейсер|uk=розвідувальний спецпідрозділ; крейсер|es=unidad de reconocimiento; crucero|fr=unité de reconnaissance ; croiseur
+w:f4745-garu-a|M|3|Прилагательное|ru=плохой, скверный
+w:f4748-bkhirim|K|3|בכירים — руководство, а не пожилые|en=senior officials|ru=высокопоставленные лица, руководство|es=altos cargos|fr=hauts responsables
+w:f4776-lehitpate-akh|K|2|Возвратная форма: «развиваться»|ru=развиваться
+w:f4792-khofshit|K|3|«бесплатно» — не «свободная»|ru=свободная
+w:f4823-parashim|V|3|«кавалеры» читается как «ухажёры»|en=horsemen, riders|ru=всадники
+w:f4827-gerila|V|3|«партизан» — это человек|ru=партизанская война, герилья
+w:f4829-hish-ir|K|3|«слева» — ошибочный перевод left|ru=оставил
+w:f4855-tokef|K|2+3|תֹּקֶף — «действие, сила»; «атакующий» — תּוֹקֵף|en=validity; force|ru=сила, действие (напр. закона)|es=vigencia; fuerza|fr=validité ; force
+w:f4865-notsri|K|3|«Кристиан» — имя|ru=христианин; христианский
+w:f4872-kharifa|K|3|«горячий / тяжелый» — не то|en=spicy; sharp, severe (f.)|ru=острая; резкая
+w:f4874-dagesh|K|3|«стресс» — ложный друг|en=emphasis, stress; dagesh|ru=ударение, упор; дагеш
+w:f4878-makhteret|V|3|«под землей» — не то|ru=подполье
+w:f4882-amira|K|3|«говоря (сущ.)» — бессмыслица|en=statement, utterance|ru=высказывание
+w:f4905-edut|M|3|Форма|ru=свидетельство, показания

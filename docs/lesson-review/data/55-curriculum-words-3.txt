@@ -1,0 +1,57 @@
+# Партия 55. Curriculum: частотные слова w:f3233–f4305, транслитерация
+w:f3254-likhdei|K|3|«о / к» — бессмыслица|en=so as to; up to the point of|ru=так чтобы; вплоть до
+w:f3306-ishim|V|3|אישים — деятели, личности|en=personalities, figures|ru=деятели, личности
+w:f3309-megurim|K|3|מגורים — проживание; «стимулированные» — мусор|en=residence, housing|ru=проживание, жильё|uk=проживання, житло|es=residencia, vivienda|fr=résidence, habitation
+w:f3315-pagash|V|2|Число: ед.|ru=встретил
+w:f3328-bamikra|M|3|«в легенде» — не то|en=in Scripture; in the Bible|ru=в Танахе; в Писании|es=en la Biblia|fr=dans la Bible
+w:f3345-mabat|K|3|«смотри» вместо «взгляд»|ru=взгляд
+w:f3358-mukhan|V|3|«желаю» — ошибка|en=ready, prepared|ru=готов
+w:f3374-tikhnen|V|2|Активный глагол передан пассивом|ru=спланировал, спроектировал
+w:f3377-garma|V|2|Активный глагол передан неверно|ru=вызвала (ж.)
+w:f3409-shimushim|K|3|«использует» вместо «применения»|ru=применения, способы использования
+w:f3448-munakh|K|3|מונח — «термин», не «срок»|en=term; placed|ru=термин; положенный
+w:f3460-gavi-a|V|3|«чашка» — это ספל/כוס|ru=кубок; Грааль|uk=кубок; Грааль
+w:f3508-hitpashtut|K|3|Пропущено главное значение «распространение»|ru=распространение; раздевание
+w:f3530-koma|K|3|«пол» — ошибочный перевод floor (этаж)|ru=этаж; рост
+w:f3548-hikhfifa|V|2|Активный глагол|ru=подчинила
+w:f3550-enoshit|V|3|Основное значение — «человеческая»|en=human; humane (f.)|ru=человеческая; гуманная
+w:f3559-tavlitim|V|3|תבליט — рельеф|en=reliefs|ru=рельефы
+w:f3588-niftekha|V|2|Глагол, а не краткое прилагательное|ru=открылась
+w:f3605-gadla|V|2|Женский род|ru=выросла
+w:f3622-dakha|V|2|Активный глагол передан пассивом|ru=отклонил; отложил
+w:f3645-laz|V?|2|Редкая форма «לז» в списке частотных слов сомнительна
+w:f3671-barova|V|3|«quarter» понят как четверть|en=in the quarter (district)|es=en el barrio|fr=dans le quartier
+w:f3720-mikhtavim|K|3|«буквы» вместо «письма»|ru=письма
+w:f3723-shuman|K|3|Существительное «жир», а не «толстый»|en=fat (noun)|ru=жир|es=grasa|fr=graisse
+w:f3725-ibed|V|2|Активный глагол передан пассивом|ru=потерял
+w:f3726-asaf|V|2|Огласовано имя «Асаф»; глагол — אָסַף|p=אָסַף|ru=собрал|es=recogió|fr=a rassemblé
+w:f3745-amura|V|3|«предполагалось» — не то|ru=должна (по плану)
+w:f3776-ma-aravit|K|3|«вестерн» вместо «западная»|ru=западная (ж.)
+w:f3838-sviva|K|2+3|Огласована «вокруг неё», а слово — סביבה «окружающая среда»|p=סְבִיבָה|en=environment, surroundings|ru=окружающая среда; окрестности|uk=довкілля; околиці|es=entorno, alrededores|fr=environnement, environs
+w:f3848-tsumet|K|3|«обращая» — это часть выражения תשומת לב|en=attention (in תשומת לב)|ru=внимание (в תשומת לב)
+w:f3851-muvhak|V|3|«безошибочный» — не то|en=clear, distinct|ru=явный, ярко выраженный
+w:f3861-kela|K|3|קלע — праща; пуля — קליע|en=sling|ru=праща|es=honda|fr=fronde
+w:f3895-nirkhevet|V|3|uk мужского рода|uk=широка (ж.)
+w:f3909-neshifa|V|3|blow понят как «удар»|en=exhalation; puff|ru=выдох; дуновение
+w:f3922-tsibur|V|3|Существительное|ru=общество, публика
+w:f3924-me-ukheret|V|3|Прилагательное, а не наречие|ru=поздняя
+w:f3947-khana|K|2|Огласовано имя «Хана»; глагол — חָנָה|p=חָנָה|ru=припарковал; остановился на стоянку
+w:f3958-ifshera|K|3|«включено» — ошибочный перевод enabled|ru=позволила, дала возможность
+w:f3978-patkha|K|2|Активный глагол, а не «открыт»|ru=открыла
+w:f4096-aktse|M|2|Форма редкая для списка частотных слов
+w:f4097-khiber|V|2|Активный глагол передан пассивом|ru=соединил; сочинил
+w:f4100-hitpate-akh|V|2|«развитый» вместо «развился»|ru=развился
+w:f4127-zvuvim|K|3|«летает» вместо «мухи»|ru=мухи
+w:f4155-beynoni|V|3|בינוני — «средний»|en=medium, average|ru=средний|es=mediano, medio|fr=moyen
+w:f4219-pikud|K|3|«команда» — это צוות; פיקוד — командование|ru=командование
+w:f4237-emtsa|K|3|«средний» вместо «середина»|ru=середина
+w:f4242-limud|K|3|לימוד — учёба, не исследование|en=study, learning|ru=учёба, изучение
+w:f4271-leguf|V|2|Предлог потерян|en=to a body; on point|ru=к телу; для тела
+w:f4285-ikhpat|V|3|Значение|ru=не всё равно
+w:f4297-bikhvedut|V|3|«сильно» — не то|ru=тяжело, с трудом
+w:f4298-tsamkhu|V|2|Число|ru=выросли
+w:khag-sameakh|K|2|שָׂמֵחַ читается sameakh|tr=khag sameakh|ex.tr=khag sameakh lekhulam
+s:slang-khag-samekha-284|K|2|שָׂמֵחַ читается sameakh|tr=khag sameakh|ex.tr=khag sameakh lekhulam
+w:kol|K|2|כָּל читается kol (камац катан)|tr=kol
+v:tanakh-21-1-9|V|2|כָּל читается kol (камац катан)|tr=ma shehaya hu sheyihye uma shenaasa hu sheyease veen kol khadash takhat hashamesh
+v:tanakh-22-8-7|V|2|כָּל читается kol (камац катан)|tr=mayim rabim lo yukhlu lekhabot et haahava unharot lo yishtefuha im yiten ish et kol hon beto baahava boz yavuzu lo

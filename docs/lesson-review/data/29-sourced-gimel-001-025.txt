@@ -1,0 +1,28 @@
+# Партия 29. Sourced, Гимель, уроки 1–25
+G1.1|V|2|T Пример חיות בר «дикие»|en=bar; wild (חיות בר)|ru=бар; дикий (о животных)|uk=бар; дикий (про тварин)|es=bar; salvaje|fr=bar ; sauvage
+G2.4|K|2|X Пример שְׁאָר «остальные», не «плоть»|p=שְׁאָר|tr=she’ar|en=rest, remainder|ru=остальные, остаток|uk=решта|es=resto, demás|fr=reste, autres
+G3.3|M|2|E en «a idiot»|en=an idiot
+G5.1|K|2|X Пример — повелительное «сядь!», не «плен»|p=שְׁבִי|tr=shvi|pos=verb|bin=paal|g=—|en=sit! (f.)|ru=сядь!|uk=сядь!|es=¡siéntate!|fr=assieds-toi !
+G6.3|V|23|H Пример: сплав меди с цинком — это латунь, не ארד (бронза)|xhe=ארד הוא סגסוגת של נחושת ובדיל.|xen=Bronze is an alloy of copper and tin.|xru=Бронза — это сплав меди с оловом.|xuk=Бронза — це сплав міді з оловом.|xes=El bronce es una aleación de cobre y estaño.|xfr=Le bronze est un alliage de cuivre et d’étain.
+G7.4|M|2|T Пример «актёр»|en=player; actor|ru=игрок; актёр|es=jugador; actor|fr=joueur ; acteur
+G8.2|K|2|R «Процент» — אָחוּז|p=אָחוּז|tr=akhuz
+G10.3|V|2|X Пример «снег идёт/выпадает»|en=to go down, to fall; emigrant from Israel|ru=спускаться, идти (о снеге); эмигрант из Израиля|uk=спускатися, падати; емігрант з Ізраїлю|es=bajar, caer; emigrante|fr=descendre, tomber ; émigrant
+G12.2|V|2|X Пример על הרגל «на ногу», не «привычка»|xhe=קשה לשנות הרגל.|xen=It is hard to change a habit.|xru=Трудно изменить привычку.|xuk=Важко змінити звичку.|xes=Es difícil cambiar un hábito.|xfr=Il est difficile de changer une habitude.
+G12.4|K|2|X Пример נַגִּיד «скажем», не «князь»|p=נַגִּיד|tr=nagid|pos=verb|g=—|bin=hifil|en=let’s say|ru=скажем|uk=скажімо|es=digamos|fr=disons
+G15.2|M|2|T ru «врач» — здесь «доктор»|ru=доктор
+G17.1|V|2|X Пример וְעַד «и до», не «совет»|xhe=ועד הבית נפגש הערב.|xen=The house committee meets tonight.|xru=Домовой комитет собирается сегодня вечером.|xuk=Будинковий комітет збирається сьогодні ввечері.|xes=La junta del edificio se reúne esta noche.|xfr=Le conseil de l’immeuble se réunit ce soir.
+G17.3|K|2|X Пример חַיּוֹת «животные», не «жизнелюбие»|p=חַיּוֹת|tr=khayot|uk=тварини|es=animales|fr=animaux|ru=животные
+G17.4|V|2|X Грамматический термин, пример — «полагается на»|en=to rely (on)|ru=полагаться|uk=покладатися|es=confiar en, apoyarse|fr=compter sur|pos=verb|bin=paal|g=—
+G18.2|V|2|T Пример «не работает»|en=to work, to act; worker|ru=действовать, работать; рабочий|uk=діяти, працювати; робітник
+G18.3|V|2|H «Контракт» — חוֹזֶה|p=חוֹזֶה|uk=договір|es=contrato|fr=contrat
+G19.1|K|2|H חֲמוֹר «осёл»; «серьёзный» — חָמוּר|p=חָמוּר|tr=khamur|pos=adj|g=—|uk=серйозний
+G19.3|V|2|X Пример מוּטָב «лучше»|p=מוּטָב|tr=mutav|en=better; payee|ru=лучше; получатель платежа|uk=краще; отримувач|es=mejor; beneficiario|fr=mieux vaut ; bénéficiaire
+G19.4|V|2|T Пример יעשה חַיִל «преуспеет»|en=corps, force; (עשה חיל) to succeed|ru=корпус, войска; (עשה חיל) преуспеть|p=חַיִל
+G20.1|K|2|X Пример צָדַקְתָּ «ты был прав», не «милостыня»|p=צָדַקְתָּ|tr=tsadakta|pos=verb|bin=paal|g=—|en=to be right|ru=быть правым|uk=мати рацію|es=tener razón|fr=avoir raison
+G20.3|M|2|R|p=מַעֲרָב
+G21.4|M|2|R|p=סַרְטָן
+G22.1|V|2|X Пример глагол «выполняет»|en=performer, operator; (verb) performs|ru=исполнитель; выполняет|uk=виконавець; виконує
+G22.2|K|2|X Пример חֲבֵרוֹת «подруги», не «дружба»|xhe=החברות שלנו חשובה לי.|xen=Our friendship is important to me.|xru=Наша дружба важна для меня.|xuk=Наша дружба важлива для мене.|xes=Nuestra amistad es importante para mí.|xfr=Notre amitié compte beaucoup pour moi.
+G23.2|V?|23|H יִדְשָׁא — библейское/артефакт. Решить|
+G24.3|K|2|X Пример יִצּוֹר «создаст», не «существо»|xhe=זה יצור נדיר.|xen=This is a rare creature.|xru=Это редкое существо.|xuk=Це рідкісна істота.|xes=Es una criatura rara.|xfr=C’est une créature rare.
+G24.4|V|2|X Пример הִזְמַנְתָּ «ты пригласил»|xhe=קיבלתי הזמנה לחתונה.|xen=I received a wedding invitation.|xru=Я получил приглашение на свадьбу.|xuk=Я отримав запрошення на весілля.|xes=Recibí una invitación de boda.|xfr=J’ai reçu une invitation à un mariage.

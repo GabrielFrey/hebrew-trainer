@@ -1,0 +1,32 @@
+# Партия 24. Sourced, Бет, уроки 176–200
+B176.1|V|2|R Прилагательное|p=כָּבֵד|tr=kaved|pos=adj|g=—
+B176.3|V|2|X Пример כוכב לכת «планета» (опечатка הלכת), не «галаха»|xhe=זו ההלכה.|xen=That is the law (halakha).|xru=Это галаха.|xuk=Це галаха.|xes=Esa es la halajá.|xfr=C’est la halakha.
+B177.3|M|2|R|p=חָלָל
+B177.4|M|2|R|p=מָרָק
+B178.2|V|2|X Пример — имя Кен, не «гнездо»|xhe=יש קן על העץ.|xen=There is a nest in the tree.|xru=На дереве гнездо.|xuk=На дереві гніздо.|xes=Hay un nido en el árbol.|xfr=Il y a un nid dans l’arbre.
+B178.3|M|2|P Глагол, не существительное|pos=verb|bin=nifal|g=—
+B180.1|M|3|L «חווה דז’ה וו» — ок; ru/uk «чувство» — ок|
+B180.3|M|2|T|uk=зникне
+B181.1|V|2|X Пример «Дж. У. Буш», не «крюк»; политика|xhe=תלה את המעיל על הוו.|xen=Hang the coat on the hook.|xru=Повесь пальто на крючок.|xuk=Повісь пальто на гачок.|xes=Cuelga el abrigo en el gancho.|xfr=Accroche le manteau au crochet.|p=וָו
+B181.2|M|2|R|p=נִסָּיוֹן
+B181.4|K|2|X Пример יָשַׁבְתָּ «ты сидел», не «прекратит работу»|p=יָשַׁבְתָּ|tr=yashavta|bin=paal|en=to sit|ru=сидеть|uk=сидіти|es=sentarse|fr=s’asseoir
+B183.2|M|2|T Пример «мой отец»|en=my father; father of|ru=мой отец
+B184.2|M|2|R|p=עֵרֶךְ
+B185.1|V|2|P Пример глагол «ты мог»; «была способность» — другое|p=יָכֹלְתָּ|tr=yakholta|pos=verb|bin=paal|g=—|en=to be able (you could)|ru=мочь|uk=могти|es=poder|fr=pouvoir
+B186.4|V?|23|H יָמוּל «совершит обрезание» — артефакт (מול «напротив»). Решить|
+B188.2|M|2|R «сад» — גַּן, не גֶּן (ген)|p=גַּן|tr=gan
+B188.3|V?|2|H אֲרִי «лев» — вероятно артефакт от הֲרֵי; без примера. Решить|p=אֲרִי
+B188.4|M|2|L Добавить «страница»|en=pillar, column; page|ru=столб, колонна; страница
+B189.4|V?|23|H יְחַיֵּל «завербует» — артефакт (חיל). Решить|
+B190.3|V|2|T Пример глагол «изучает»|en=researcher; (verb) studies, investigates|ru=исследователь; изучает|uk=дослідник; вивчає
+B191.4|M|2|T «проводник» ≠ conductor (дирижёр)|en=conductor; winner|ru=дирижёр; победитель|es=director de orquesta; vencedor
+B193.2|M|2|L|uk=поранює, ранить
+B194.1|V|2|R Нет огласовки|p=דֹּב|tr=dov
+B194.2|V?|23|H נוֹכֵס «покупает недвижимость» — артефакт. Решить|
+B195.1|V?|2|R Нет огласовки|p=אַשְׁמַת|tr=ashmat
+B195.4|V|2|T Значение «счёт, аккаунт», не «арифметика»|en=bill, account; arithmetic|ru=счёт, аккаунт; арифметика|uk=рахунок, акаунт; арифметика|es=cuenta; aritmética|fr=compte ; arithmétique
+B196.2|K|2|X Пример חֵמַת חלילים «волынка», не «ярость»|xhe=שפך את חמתו עליי.|xen=He poured out his wrath on me.|xru=Он излил на меня свой гнев.|xuk=Він вилив на мене свій гнів.|xes=Descargó su ira sobre mí.|xfr=Il a déversé sa colère sur moi.
+B197.1|V|2|T Пример פֶּן «как бы не»|p=פֶּן|tr=pen|pos=conj|g=—|en=lest; aspect, facet|ru=как бы не; сторона, грань|uk=щоб не, бодай не; грань|es=no sea que; faceta|fr=de peur que ; facette
+B197.2|V|2|X Пример מוּנָּה «назначен/избран»|xhe=הוא מונה את הכסף.|xen=He is counting the money.|xru=Он считает деньги.|xuk=Він рахує гроші.|xes=Está contando el dinero.|xfr=Il compte l’argent.
+B199.4|M|2|L|uk=торт, пиріг
+B200.4|M|2|R|p=עֵט

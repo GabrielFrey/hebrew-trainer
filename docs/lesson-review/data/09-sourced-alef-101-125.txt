@@ -1,0 +1,28 @@
+# Партия 09. Sourced, Алеф, уроки 101–125
+A101.2|V|3|X Редкое «молотить»; в живой речи דָּשׁ בְּ־ «обсуждать». Неуместно в Алефе|
+A102.3|V|2|T (в примере «шантажировал» — сленговое/переносное, дать и его)|en=to squeeze; to blackmail|ru=выжимать; шантажировать|uk=вичавлювати; шантажувати|es=exprimir; chantajear|fr=presser ; faire chanter
+A102.4|V|2|T (в примере «подвернул лодыжку»)|en=to sprain|ru=вывихнуть, подвернуть|uk=вивихнути, підвернути|es=torcerse|fr=se fouler
+A103.2|K|2|H В примере תַּמָּה «закончилась» (от תם)|p=תַּמָּה|xhe=אני תמה על התשובה שלו.|xen=I am astonished at his answer.|xru=Я поражён его ответом.|xuk=Я вражений його відповіддю.|xes=Me asombra su respuesta.|xfr=Sa réponse m’étonne.|p=תָּמַהּ
+A103.3|K|2|H В примере דַּלָּה «бедная» (ж. р. от דַּל)|p=דַּלָּה|tr=dala|pos=adj|g=f|en=poor, scanty (f.)|ru=бедная, скудная|uk=бідна, убога|es=pobre, escasa|fr=pauvre
+A103.4|V|12|L «носить» слишком общо: חָבַשׁ — о головном уборе и повязке|en=to wear (a hat); to bandage|ru=надевать (головной убор); перевязывать|uk=надягати (головний убір); перев’язувати|es=ponerse (un sombrero); vendar|fr=mettre (un chapeau) ; panser
+A104.4|K|2|T «спасать» — калька с английского save; חָסַךְ — экономить|ru=экономить, сберегать|uk=заощаджувати
+A105.1|K|2|H В примере מַדָּד «индекс»|p=מַדָּד|tr=madad|pos=noun|g=m|en=index|ru=индекс|uk=індекс|es=índice|fr=indice
+A106.1|K|2|H В примере פֵּשֶׁר «смысл» (ללא פשר — бессмысленный)|p=פֵּשֶׁר|tr=pesher|pos=noun|g=m|en=meaning (ללא פשר — senseless)|ru=смысл (ללא פשר — бессмысленный)|uk=сенс (ללא פשר — безглуздий)|es=sentido|fr=sens
+A106.4|M|2|L|en=to accumulate|ru=копить, накапливать
+A107.2|K|2|H В примере חומר גלם «сырьё»|p=גֶּלֶם|tr=gelem|pos=noun|g=m|en=raw material (חומרי גלם); pupa|ru=сырьё (חומרי גלם)|uk=сировина (חומרי גלם)|es=materia prima|fr=matière première|xen=He deals in raw materials.
+A107.4|V|2|T (נטה ל־ — «собирался, склонялся»)|en=to lean, to tend; (נטה ל־) to be about to|ru=наклоняться, склоняться; собираться|uk=нахилятися, схилятися; збиратися
+A108.4|V|2|L uk содержит «каструвати» — лишнее|uk=виривати, видаляти (зуб)
+A109.2|K|2|T (в примере אָסַר «запретил» — основное значение)|en=to forbid; to imprison|ru=запрещать; заключать|uk=забороняти; ув’язнювати|es=prohibir; encarcelar|fr=interdire ; emprisonner
+A109.3|V|2|T (в примере «пахал» — חָרַשׁ)|en=to plow|ru=пахать|uk=орати|es=arar|fr=labourer
+A109.4|V|2|X В примере נָקָם «месть» (сущ.)|p=נָקָם|tr=nakam|pos=noun|g=m|en=revenge|ru=месть|uk=помста|es=venganza|fr=vengeance
+A110.4|K|23|X В примере פֶּסַח «Песах»; en «Easter» неверно: פסח — не Пасха христиан|p=פֶּסַח|tr=pesakh|pos=noun|g=m|en=Passover|ru=Песах|uk=Песах|es=Pésaj|fr=Pessah|xen=Happy and kosher Passover!|xes=¡Feliz y kosher Pésaj!|xfr=Joyeux Pessah casher !
+A111.3|V|2|P|pos=noun|g=m|tr=shakhaf
+A111.3|V|3|R «שָׁחַף» — это «чайка» (сущ.), глагол помечен ошибочно; uk в примере «мартин», а в слове «чайка»|uk=мартин
+A112.2|V|2|T (в примере «заставил»)|en=to force, to impose; to overturn|ru=принуждать, заставлять|uk=примушувати|es=obligar; volcar|fr=forcer ; renverser
+A114.2|K|2|H В примере רְפֵה שֵׂכֶל «слабоумный»|p=רָפֶה|tr=rafe|pos=adj|en=weak, slack (רפה שכל — feeble-minded)|ru=слабый, вялый (רפה שכל — слабоумный)|uk=слабкий, млявий (רפה שכל — недоумкуватий)|es=flojo|fr=mou, faible
+A115.4|K|2|H В примере כְּרַךְ «мегаполис»|p=כְּרַךְ|tr=krakh|pos=noun|g=m|en=big city, metropolis; volume|ru=мегаполис; том|uk=мегаполіс; том|es=gran ciudad; tomo|fr=grande ville ; tome
+A116.3|K|2|H В примере בְּדַל «кончик, огрызок»|p=בְּדַל|tr=bdal|pos=noun|g=m|en=end, stub (בדל של קצה חוט — the slightest clue)|ru=кончик, огрызок (בדל של… — ни малейшего)|uk=кінчик, недогризок|es=cabo, colilla|fr=bout, mégot
+A119.1|K|2|H В примере גְּרָף «график»|p=גְּרָף|tr=graf|pos=noun|g=m|en=graph|ru=график|uk=графік|es=gráfico|fr=graphique
+A120.2|K|23|H В примере נֵצֶר «отпрыск»; книжное|p=נֵצֶר|tr=netser|pos=noun|g=m|en=scion, descendant (literary)|ru=отпрыск (книжн.)|uk=нащадок (книжн.)|es=vástago|fr=rejeton
+A123.1|V?|3|X Искусственная или реконструированная форма אֲבַב (слова в живом языке нет). Убрать или заменить — решить|
+*late-alef|V|23|Системная: Алеф 101–125 почти целиком библейские и редкие глаголы без примеров (נסך, ספד, רדה, פעה, סרר, גחן, נהק, מהל…). Для уровня א непригодны; переносить уровни — отдельное решение|

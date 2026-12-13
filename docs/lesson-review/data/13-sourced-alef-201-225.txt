@@ -1,0 +1,32 @@
+# Партия 13. Sourced, Алеф, уроки 201–225
+A201.1|K|2|X Пример יְקָרָה «дорогая», слово — יִקְרֶה «случится»|xhe=מה יקרה מחר?|xen=What will happen tomorrow?|xru=Что будет завтра?|xuk=Що буде завтра?|xes=¿Qué pasará mañana?|xfr=Que se passera-t-il demain ?
+A201.3|M|2|R Прилагательное, не существительное|pos=adj|g=—
+A202.1|K|23|X «קדם את המוסיקה» — бессмыслица (калька face the music)|xhe=קודם תאכל, אחר כך תשחק.|xen=Eat first, play later.|xru=Сначала поешь, потом играй.|xuk=Спочатку поїж, потім грайся.|xes=Primero come, después juega.|xfr=Mange d’abord, tu joueras après.
+A202.4|M|2|R|tr=kal
+A203.4|K|2|X Пример — повелительное אֱמֹר «скажи», а не אָמוּר «должен»|xhe=הוא אמור להגיע בשמונה.|xen=He is supposed to arrive at eight.|xru=Он должен приехать в восемь.|xuk=Він має приїхати о восьмій.|xes=Se supone que llega a las ocho.|xfr=Il est censé arriver à huit heures.
+A204.1|V|2|T es/fr — существительное «знакомый», пример — глагол «знаешь»|pos=verb|bin=hifil|g=—|en=to know (someone)|uk=знає (когось)|es=conocer|fr=connaître
+A204.4|V|2|E «это проблема»/«виходить» ≠ יש בעיה|xru=Тогда есть проблема…|xuk=Тоді є проблема…
+A205.2|K|2|H В примере מְשַׁנֶּה «имеет значение», а не מִשְׁנֶה «второй/Мишна»|p=מְשַׁנֶּה|tr=meshane|pos=verb|bin=piel|g=—|en=matters; changes|ru=имеет значение; меняет|uk=має значення; змінює|es=importar; cambiar|fr=importer ; changer
+A206.3|V|2|L Пропущено «никогда» (с отрицанием), а пример именно такой|en=forever; (with negation) never|ru=навсегда; (с отриц.) никогда|uk=назавжди; (із запереч.) ніколи|es=para siempre; (en negación) nunca|fr=pour toujours ; (avec négation) jamais
+A207.1|V|2|X Пример אמצע הלילה — «ночи», а не «сегодня ночью»|xhe=הלילה אני עובד.|xen=I’m working tonight.|xru=Сегодня ночью я работаю.|xuk=Сьогодні вночі я працюю.|xes=Esta noche trabajo.|xfr=Je travaille cette nuit.
+A207.2|M|2|L ru «о» слишком узко|ru=насчёт, относительно|tr=legabei
+A207.4|K|2|H В примере מְקַוֶּה «надеюсь», а не מִקְוֶה «миква»|p=מְקַוֶּה|tr=mekave|pos=verb|bin=piel|g=—|en=to hope|ru=надеяться|uk=сподіватися|es=esperar (tener esperanza)|fr=espérer
+A210.1|M|2|R По норме צוות|
+A210.2|V|2|T «подходящий» — не то; значение «стоит (того)»|en=worthwhile, worth it|ru=стоит (того)|uk=варто|es=vale la pena|fr=ça vaut la peine|tr=kedai
+A211.2|K|2|H В примере נוּכַל «мы сможем», а не נוֹכֵל «мошенник»|p=נוּכַל|tr=nukhal|pos=verb|g=—|en=we can, we will be able|ru=мы сможем|uk=ми зможемо|es=podremos|fr=nous pourrons
+A211.3|K|2|R «минуты» — דַּקּוֹת; דַּקּוּת — «тонкость»|p=דַּקּוֹת|tr=dakot|uk=хвилини
+A212.4|K|2|H В примере יֵדַע «узнает» (пааль), а не пуаль|p=יֵדַע|tr=yeda|bin=paal|en=will know|ru=узнает|uk=дізнається|es=sabrá|fr=saura
+A213.1|K|2|T מעולם לא — «никогда», а не «испокон веков»|en=never (with לא); ever|ru=никогда (с לא)|uk=ніколи (з לא)|es=nunca, jamás|fr=jamais
+A213.3|V?|23|H יְחַיֵּב — артефакт от חייב «должен»; дубль. Решить|
+A214.4|V|3|T Пример חולק על «не согласен»|en=to divide; (חולק על) to disagree|ru=делить; (חולק על) не соглашаться|uk=ділити; (חולק על) не погоджуватися|es=dividir; (חולק על) discrepar|fr=diviser ; (חולק על) être en désaccord
+A215.1|K|2|H «Покупать жену» — ошибка: יְמַהֵר «поспешит»|p=יְמַהֵר|tr=yemaher|bin=piel|en=will hurry|ru=поспешит|uk=поспішить|es=se apresurará|fr=se hâtera
+A217.1|V|24|X Пример «в твоей жизни» — не то; это разг. «да ладно, ну»|en=(colloq.) come on!|ru=(разг.) да ладно!, ну пожалуйста!|xhe=בחייך, תפסיק!|xen=Come on, stop it!|xru=Да ладно тебе, прекрати!|xuk=Та годі тобі, припини!|xes=¡Vamos, para ya!|xfr=Allez, arrête !
+A217.3|V|2|L Пропущено главное «вместо»|en=instead of; in place|ru=вместо; на месте|es=en lugar de; en su sitio|fr=au lieu de ; à sa place
+A218.4|M|2|R По норме כוח|
+A222.3|K|2|R שֶׁבּוֹ «в котором», а не שְׁבוֹ «агат»|p=שֶׁבּוֹ|tr=shebo|pos=pron|g=—|en=in which, where|ru=в котором, где
+A223.2|M|2|R По норме מטורף|
+A223.3|V|4|L Вульгаризм без пометы в уроке Алеф|en=(vulgar) crap, shit|ru=(груб.) дерьмо|uk=(груб.) лайно|es=(vulg.) mierda|fr=(vulg.) merde
+A224.1|K|2|H В примере מְאַחֵר «опаздывает», а не מְאֻחָר «поздний»|p=מְאַחֵר|tr=me'akher|pos=verb|bin=piel|g=—|en=to be late|ru=опаздывать|uk=запізнюватися|es=llegar tarde|fr=être en retard
+A225.1|K|2|X Ошибка согласования в примере: ילד … תוכל → יוכל|xhe=תסביר לי את זה כך שאפילו ילד בן 7 יוכל להבין.
+A225.2|K|2|H В примере הִנּוֹ «есть, является» (книжн.), а не «то есть»|p=הִנּוֹ|tr=hino|en=is (formal copula)|ru=есть, является (книжн.)|uk=є (книжн.)|es=es (formal)|fr=est (soutenu)
+A225.3|M|2|R Прилагательное, не существительное; дубль חיב (A181.4)|pos=adj|g=—|p=חַיָּב

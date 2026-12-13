@@ -1,0 +1,23 @@
+# Партия 26. Sourced, Бет, уроки 226–250
+B226.4|K|2|T en «to traverse» — неверно; «торговать, торговец»|en=to trade, to deal; merchant|ru=торговать; торговец|es=comerciar; comerciante|fr=faire commerce ; commerçant
+B227.2|V?|23|H יְבַעֵר «уничтожит» — библейское; современное «сожжёт». Решить|
+B228.1|K|234|X Значение «яички/кураж» (мат), а пример — птичьи яйца|p=בֵּיצֵי|en=eggs (of)|ru=яйца (чьи-л.)|uk=яйця (чиї)|es=huevos (de)|fr=œufs (de)
+B230.2|V?|23|H יָשׁוּף — библейское «поразит». Решить|
+B230.4|V|2|T «Доска» — устаревшее; «страница, лист»|en=page, sheet (of paper)|ru=страница, лист|es=página, hoja|fr=page, feuille
+B232.3|V?|23|H נָדָל «сороконожка» — редкое, вероятно артефакт. Решить|p=נָדָל
+B233.2|V?|23|H יִטֹּל = «возьмёт», не «нагрузит»|en=will take|ru=возьмёт|uk=візьме|es=tomará|fr=prendra
+B233.3|K|2|X Пример יָקִים «построит», а не יְקַיֵּם «выполнит»|p=יָקִים|tr=yakim|bin=hifil|en=to set up, to build|ru=возводить, создавать|uk=зводити, створювати|es=levantar, crear|fr=ériger, créer
+B234.3|K|23|X en и uk примера — совсем другое предложение (про голову собаки)|xen=Here are some Hebrew proverbs, in alphabetical order, with English translations.|xuk=Тут кілька єврейських прислів’їв в алфавітному порядку з перекладами англійською.
+B235.1|V|2|X Пример глагол מָכַר «продал»|p=מָכַר|tr=makhar|pos=verb|bin=paal|g=—|en=to sell|ru=продавать|uk=продавати|es=vender|fr=vendre
+B236.2|V|2|R «Зарядное» — מַטְעֵן (מִטְעָן — груз)|p=מַטְעֵן|tr=mat’en
+B236.3|V|2|T Пример כלפי מעלה «вверх»|p=מַעְלָה|tr=ma’la|pos=adv|g=—
+B237.1|V|2|X Пример «первого мая», не «режиссёр»|xhe=הבמאי צילם סרט חדש.|xen=The director shot a new film.|xru=Режиссёр снял новый фильм.|xuk=Режисер зняв новий фільм.|xes=El director rodó una nueva película.|xfr=Le réalisateur a tourné un nouveau film.
+B238.3|M|4|L Пометить «разг.»|ru=(разг.) болван|uk=(розм.) дурень, бовдур
+B240.3|V?|23|H יְסַרְטֵן «вызовет рак» — не для уровня. Убрать — решить|
+B241.2|M|2|R|p=סָלָט
+B242.1|V|2|T Пример «чемпион»|en=champion; major general|ru=чемпион; генерал-майор|es=campeón; general de división|fr=champion ; général de division
+B242.3|M|2|T|ru=охота
+B242.4|K|2|T «Пересекать» — неверно; «торговать»|en=to trade|ru=торговать|uk=торгуватиме (майб.)|es=comerciar|fr=commercer
+B247.1|V?|23|H יִמְסֹךְ — библейское. Решить|
+B250.1|V?|23|H שׂוֹחֵק «смеяться» — редкое; обычно שׁוֹחֵק «стирать». Решить|
+B250.3|V?|23|H יְשַׂבֵּר «ждать» — библейское/артефакт (שבר). Решить|

@@ -1,0 +1,39 @@
+# Партия 15. Sourced, Алеф, уроки 251–275
+A252.1|V?|23|H יֶחֱזַק — артефакт от חזק. Решить|
+A252.2|K|2|H В примере פְּנֵי «лицо (кого-л.)», а не «пенни»|p=פְּנֵי|tr=pnei|pos=noun|en=face of|ru=лицо (кого-л.)|uk=обличчя (чогось)|es=rostro de|fr=face de|g=m
+A252.4|M|2|R По норме במיוחד|
+A253.1|K|34|L Грубый мат в Алефе без пометы; es/fr переведены как восклицание «joder/putain», в примере «мне плевать»|en=(vulgar) dick; (שם זין) not to give a damn|ru=(груб.) хрен; (שם זין) плевать хотел|uk=(груб.) хрін; (שם זין) начхати|es=(vulg.) polla; (שם זין) importar un carajo|fr=(vulg.) bite ; (שם זין) s’en foutre|pos=noun
+A254.1|K|2|H В примере שְׁמִי «моё имя», а не שֵׁמִי «семитский»|p=שְׁמִי|tr=shmi|pos=noun|en=my name|ru=моё имя|uk=моє ім’я|es=mi nombre|fr=mon nom|g=m
+A254.4|V|2|R Служебный текст в транслитерации|tr=ana
+A255.1|V?|23|H יִסְתֹּם — артефакт от סתם «просто». Решить|
+A256.1|V?|23|H סותם — вероятно артефакт от סתם; пример неестествен. Решить|
+A256.2|M|2|R По норме בעיית|
+A258.1|K|2|H В примере מֵעֵבֶר «за пределами», а не «переход»|p=מֵעֵבֶר|tr=me'ever|pos=prep|en=beyond|ru=за пределами, выше|uk=поза, понад|es=más allá de|fr=au-delà de|g=—
+A258.2|K|2|X Ошибка в иврите: היתי|xhe=אתמול הייתי חולה.
+A258.3|V|2|P В примере глагол «ненавидит»; es «enemigo»|pos=verb|bin=paal|g=—|en=to hate|ru=ненавидеть|uk=ненавидіти|es=odiar|fr=haïr, détester
+A259.2|V|2|E «Их Величество ждут» ≠ His Majesty|xru=Его Величество ждёт.
+A259.4|K|2|H מֻשְׁלָם «идеальный»; в примере מְשַׁלֵּם «плачу»|p=מְשַׁלֵּם|tr=meshalem|pos=verb|en=to pay|ru=платить|uk=платити|es=pagar|fr=payer|bin=piel
+A260.1|K|2|H חֶבֶל «верёвка»; в примере חֲבָל «жаль»|p=חֲבָל|tr=khaval|pos=intj|en=too bad, a pity|ru=жаль|uk=шкода|es=qué pena|fr=dommage|g=—
+A261.4|V|2|L Основное значение חומר «материал, вещество» пропущено|en=material, substance; clay|ru=материал, вещество; глина|uk=матеріал, речовина; глина|es=material, sustancia; arcilla|fr=matière, substance ; argile
+A262.2|M|4|L Нет пометы «разг.»|en=(colloq.) cool, great
+A262.3|K|2|H מִדְבָּר «пустыня»; в примере מְדַבֵּר «говорю»|p=מְדַבֵּר|tr=medaber|pos=verb|en=to speak, to talk|ru=говорить|uk=говорити|es=hablar|fr=parler|bin=piel
+A263.2|K|2|H מְכִירָה «продажа»; в примере מַכִּירָה «знаешь»|p=מַכִּירָה|tr=makira|pos=verb|en=to know (someone)|ru=знать, быть знакомым|uk=знати (когось)|es=conocer|fr=connaître|bin=hifil
+A264.1|V|3|X Пример про осьминога Пауля — имя, а не «бобы»|xhe=אנחנו אוכלים פול.|xen=We’re eating fava beans.|xru=Мы едим бобы.|xuk=Ми їмо боби.|xes=Comemos habas.|xfr=Nous mangeons des fèves.
+A264.4|M|2|R По норме ברירה|
+A265.2|K|2|H В примере прилагательное שְׂמֵחָה «рада»|p=שְׂמֵחָה|tr=smekha|pos=adj|en=happy, glad (f.)|ru=рада, довольная|uk=рада, задоволена|es=contenta|fr=contente|g=—
+A266.2|V?|23|H יִשְׁכֹּל «потеряет ребёнка» — артефакт (שכל); тяжёлая тема. Решить|
+A268.2|V|4|L Пример с грубым словом; en «hell of a» без пометы|en=(colloq.) a real piece of; a hell of a
+A268.3|V?|2|R Лемма תוכ с нефинальной כ — не слово. Проверить|p=תּוֹךְ
+A269.1|K|2|H שָׁחֹר «чёрный»; в примере и en/ru שַׁחַר «рассвет»|p=שַׁחַר|tr=shakhar|pos=noun|en=dawn|ru=рассвет|uk=світанок|es=amanecer|fr=aube|g=m
+A269.4|K|2|H В примере глагол אָרַךְ «длилось», а не אָרֹךְ «длинный»|p=אָרַךְ|tr=arakh|pos=verb|en=to last, to take (time)|ru=длиться, занимать (время)|uk=тривати|es=durar|fr=durer|bin=paal
+A270.3|K|2|T דין — «закон, суд», не «адвокат» (это עורך דין)|en=law, judgment; (עורך דין — lawyer)|ru=закон, суд; (עורך דין — адвокат)|uk=закон, суд; (עורך דין — адвокат)|es=ley, juicio; (עורך דין — abogado)|fr=loi, jugement ; (עורך דין — avocat)
+A271.1|K|2|H В примере מֵתִים «умирают», а не библ. מְתִים «мужи»|p=מֵתִים|tr=metim|pos=verb|en=(they) die; dead|ru=умирают; мёртвые|uk=помирають; мертві|es=mueren; muertos|fr=meurent ; morts|bin=paal
+A271.2|K|2|T Пример и частота — «фильм», а не «лента»|en=film, movie; ribbon|ru=фильм; лента|es=película; cinta|fr=film ; ruban
+A272.1|V|2|T В примере глагол «заставляет»|pos=verb|bin=qal|g=—|en=to cause, to make (someone do)|ru=вызывать, заставлять|uk=спричиняти, змушувати|es=causar, hacer|fr=causer, faire
+A272.2|V|2|L Мусор в en («bird - i.e»)|en=young woman, girl
+A273.3|V?|23|H יִמְעַל — артефакт (מעל «над»). Решить|
+A274.2|V|2|T «armory/арсенал» — не то значение|en=tool, instrument; vessel, utensil|ru=инструмент, орудие; посуда|uk=знаряддя, інструмент; посуд|es=herramienta, instrumento; utensilio|fr=outil, instrument ; ustensile
+A274.4|K|2|H В примере מוֹצֵא «находит» (מוצא חן)|p=מוֹצֵא|tr=motse|pos=verb|en=to find|ru=находить|uk=знаходити|es=encontrar|fr=trouver|bin=paal
+A275.1|V|3|L «Машаллах» — см. A189.3|xru=Тьфу-тьфу, чтоб не сглазить.|xuk=Щоб не наврочити.|xen=Knock on wood.
+A275.2|K|2|H В примере זוּז «подвинься», а не монета|p=זוּז|tr=zuz|pos=verb|en=move!|ru=подвинься!|uk=посунься!|es=¡muévete!|fr=pousse-toi !|bin=paal
+A275.4|K|2|R מֵילָה «обрезание» (mila); в примере מִלָּה «слово»|p=מִלָּה|tr=mila|pos=noun|en=word|ru=слово|uk=слово|es=palabra|fr=mot|g=f

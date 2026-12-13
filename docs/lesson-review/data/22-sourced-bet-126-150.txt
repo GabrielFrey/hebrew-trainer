@@ -1,0 +1,34 @@
+# Партия 22. Sourced, Бет, уроки 126–150
+B126.1|M|2|R מָתַי|p=מָתַי|tr=matai|pos=adv
+B128.2|K|2|E en «I scream for ice cream», uk «кричу, бо хочу морозива» — это другой (шуточный) перевод|xen=That’s a very bad choice.|xuk=Це дуже поганий вибір.
+B128.3|V|2|T Пример שובת לב «очаровательная» — идиома|en=to strike; to rest|xhe=העובדים שובתים היום.|xen=The workers are on strike today.|xru=Рабочие сегодня бастуют.|xuk=Робітники сьогодні страйкують.|xes=Hoy los trabajadores están en huelga.|xfr=Les ouvriers font grève aujourd’hui.
+B129.1|M|4|L Добавить «разг.: дыра, дрянь»|en=garbage, trash
+B131.1|V|34|L «Принуждать» — основное значение глагола אָנַס «насиловать»; тяжёлая тема в уроке без примера. Решить|en=to force; to rape|ru=принуждать; насиловать
+B131.3|M|2|R|uk=усміхнеться
+B132.2|V|2|X Пример בני נוער «подростки», не «реветь»|xhe=החמור נוער.|xen=The donkey is braying.|xru=Осёл ревёт.|xuk=Осел реве.|xes=El burro rebuzna.|xfr=L’âne brait.
+B132.3|V|2|X Пример глагол פָּגַע «попала»|p=פָּגַע|tr=paga|pos=verb|bin=paal|g=—|en=to hit, to hurt|ru=попадать, ранить|uk=влучати, ранити|es=alcanzar, herir|fr=toucher, blesser
+B132.4|K|2|H שַׂר «министр»; в примере שָׁר «поёт»|p=שָׁר|tr=shar|pos=verb|en=to sing|ru=петь|uk=співати|es=cantar|fr=chanter|bin=paal
+B133.1|V|2|T Пример «водить»|en=to drive; to behave habitually|ru=водить (машину); вести себя|uk=водити (авто); поводитися|es=conducir; comportarse|fr=conduire ; se comporter
+B135.1|K|2|T מילת — «слово (чего-л.)», а не «пепел»|p=מִלַּת|en=word of|ru=слово (чего-л.)|uk=слово (чогось)|es=palabra de|fr=mot de
+B135.2|V?|2|H יורת «стрелок (ж.)» — артефакт. Решить|
+B135.4|K|2|X Пример יְשַׁלֵּם «заплатит», а не «будет цел»|p=יְשַׁלֵּם|bin=piel|en=will pay|ru=заплатит|uk=заплатить|es=pagará|fr=paiera
+B136.2|V?|23|H יָחוּד «загадает загадку» — артефакт (יחוד). Решить|
+B137.3|M|2|T|uk=пам’ятає
+B137.4|M|2|L en «to be noisy» → пример «громко»|p=רוֹעֵשׁ|tr=ro’esh|pos=adj|en=noisy, loud|ru=шумный|uk=гучний|es=ruidoso|fr=bruyant|g=—
+B138.3|V|2|X Пример מוּסָר «мораль», не «передаёт»|p=מוּסָר|tr=musar|pos=noun|en=morals, ethics|ru=мораль|uk=мораль|es=moral, ética|fr=morale|g=m
+B138.4|M|2|R|tr=eifoshehu
+B139.2|V|2|X Пример זמן קצר «короткое время», не «замыкание»|p=קָצָר|tr=katsar|pos=adj|en=short|ru=короткий|uk=короткий|es=corto, breve|fr=court|g=—
+B140.2|V|2|R Глагол פָּתַח, не «существительное»|p=פָּתַח|tr=patakh|pos=verb|bin=paal|g=—|en=to open|ru=открывать|uk=відчиняти|es=abrir|fr=ouvrir
+B141.2|V|2|T Смихут; лучше רחמים|p=רַחֲמֵי|en=mercy of
+B141.4|V|2|X Пример בּוֹחֵר «избиратель»|en=to choose; voter|ru=выбирать; избиратель|uk=вибирати; виборець|es=elegir; votante|fr=choisir ; électeur
+B142.3|K|2|H טַס «поднос»; в примере טָס «летит»|p=טָס|tr=tas|pos=verb|en=to fly|ru=летать|uk=літати|es=volar|fr=voler|bin=paal
+B143.4|V|2|X Пример מֵעֵבֶר לַ… «за борт»|p=מֵעֵבֶר|tr=me’ever|pos=prep|g=—|en=beyond, over|ru=за, по ту сторону|uk=за, по той бік|es=más allá; por encima de|fr=au-delà, par-dessus
+B144.2|M|2|E Пример ru/uk «понравлюсь» — это es «caer bien»; verb «любить»|xru=Том меня полюбит.|xuk=Том мене полюбить.
+B144.3|K|2|H Пример בּוֹאֵשׁ «скунс» — существительное|p=בּוֹאֵשׁ|tr=bo’esh|pos=noun|en=skunk|ru=скунс|uk=скунс|es=mofeta|fr=mouffette|g=m
+B145.1|V|2|T Пример «несёт»|en=subject, topic; (verb) to carry|ru=тема; нести|uk=тема; нести|es=tema; llevar|fr=sujet ; porter
+B145.4|V?|34|L «Насильник» без примера в базовом уровне. Решить|ru=насильник|uk=ґвалтівник|es=violador|fr=violeur|en=rapist
+B146.4|M|2|R פֶּשַׁע (ayin с патахом)|p=פֶּשַׁע|tr=pesha|ru=преступление
+B148.2|V|2|T Пример הָפַךְ «стал», не «противоположность»|p=הָפַךְ|tr=hafakh|pos=verb|bin=paal|g=—|en=to turn (into), to become|ru=превращаться, становиться|uk=ставати, перетворюватися|es=convertirse|fr=devenir
+B148.4|V|2|X Пример נָהַג לקום «обычно вставал»|en=driver; (נהג ל…) used to|ru=водитель; (נהג ל…) обычно делал|uk=водій; (נהג ל…) зазвичай робив|es=conductor; soler|fr=conducteur ; avoir l’habitude de
+B149.4|V|2|T ru «стрелять» — это לִירוֹת; нужно «увольнять»|ru=увольнять
+B150.2|K|2|H Лемма יצור в примере — יְצוּר «существо», а огласовано как глагол|p=יְצוּר|tr=yetsur|pos=noun|g=m|bin=—

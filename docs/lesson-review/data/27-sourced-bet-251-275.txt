@@ -1,0 +1,25 @@
+# Партия 27. Sourced, Бет, уроки 251–275
+B251.3|K|2|X Пример יִקְרָא «пропоёт (петух)», не «будет прочитан»|p=יִקְרָא|tr=yikra|bin=paal|en=will call; (rooster) will crow|ru=позовёт; (петух) пропоёт|uk=покличе; (півень) проспіває|es=llamará; cantará (gallo)|fr=appellera ; chantera (coq)
+B252.1|V|2|X Пример глагол מְתַקֵּן «чинит»|xhe=זה מתקן ספורט חדש.|xen=This is a new sports facility.|xru=Это новый спортивный объект.|xuk=Це нова спортивна споруда.|xes=Es una instalación deportiva nueva.|xfr=C’est une nouvelle installation sportive.
+B253.1|K|2|X Пример תִּקַּנְתָּ «ты исправил»|p=תִּקַּנְתָּ|tr=tikanta|pos=verb|bin=piel|g=—|en=to fix, to correct|ru=чинить, исправлять|uk=лагодити, виправляти|es=arreglar, corregir|fr=réparer, corriger
+B254.1|M|2|R|p=אוּלָם
+B256.1|V|2|T Пример כיוון ש… «поскольку»|en=direction; (כיוון ש־) since|ru=направление; (כיוון ש־) поскольку|uk=напрямок; (כיוון ש־) оскільки|es=dirección; (כיוון ש־) ya que|fr=direction ; (כיוון ש־) puisque
+B256.3|M|4|L «Озорник, шпана», не нейтральное «подросток»|en=rascal, brat|ru=сорванец, шалопай|es=pillo, mocoso|fr=garnement
+B257.2|V|2|T נוטל ידיים — омовение рук; «нагружать» неверно|en=to take; (ידיים) to wash hands|ru=брать; (ידיים) мыть руки|uk=брати; (ידיים) мити руки|es=tomar; lavarse (las manos)|fr=prendre ; se laver (les mains)
+B257.3|K|2|X Пример קֶצֶב «темп», не «мясник»|p=קֶצֶב|tr=ketsev|en=pace, rhythm|ru=темп, ритм|uk=темп, ритм|es=ritmo|fr=rythme
+B258.2|K|2|X Пример глагол מְגַדֵּל «выращивает»|xhe=יש מגדל גבוה בעיר.|xen=There is a tall tower in the city.|xru=В городе есть высокая башня.|xuk=У місті є висока вежа.|xes=Hay una torre alta en la ciudad.|xfr=Il y a une grande tour dans la ville.
+B260.1|K|2|X Пример הַצַּלַּחַת «тарелка», не «успех»|xhe=ההצלחה שלו הפתיעה את כולם.|xen=His success surprised everyone.|xru=Его успех всех удивил.|xuk=Його успіх усіх здивував.|xes=Su éxito sorprendió a todos.|xfr=Son succès a surpris tout le monde.
+B261.3|V|2|T en «television», остальные «телевизионная»|ru=телевидение (чего-л.)|uk=телебачення|es=televisión|fr=télévision
+B262.1|K|2|H «Вниз» — מַטָּה (מַטֵּה — жезл, штаб)|p=מַטָּה|tr=mata|pos=adv|g=—|uk=вниз|es=abajo|fr=en bas
+B262.3|V|2|X Пример — французское «chat», не «ягнёнок»|xhe=שה אחד הלך לאיבוד.|xen=One lamb got lost.|xru=Один ягнёнок потерялся.|xuk=Одне ягня загубилося.|xes=Un cordero se perdió.|xfr=Un agneau s’est perdu.
+B264.2|K|2|X Пример בָּגַד «изменил», не «одежда»|p=בָּגַד|tr=bagad|pos=verb|bin=paal|g=—|en=to betray, to cheat on|ru=изменять, предавать|uk=зраджувати|es=traicionar, engañar|fr=trahir, tromper
+B264.3|V|2|X Пример עָמַדְתָּ «собирался»|xhe=מה עמדתו בנושא?|xen=What is his position on the matter?|xru=Какова его позиция по этому вопросу?|xuk=Яка його позиція з цього питання?|xes=¿Cuál es su postura sobre el tema?|xfr=Quelle est sa position sur la question ?
+B266.4|V|2|P Существительное|pos=noun|g=m|bin=—|en=governor, ruler|ru=губернатор, правитель|es=gobernador|fr=gouverneur
+B267.1|K|2|P «Гараж» помечен глаголом; es/fr — глагольные|pos=noun|g=m|bin=—|es=taller, garaje|fr=garage
+B268.2|K|2|X Пример פח זבל «мусорное ведро», не «силок»|en=bin, can; tin; trap|ru=ведро, бак; жесть; ловушка|uk=бак, відро; пастка|es=cubo, papelera; trampa|fr=poubelle ; piège
+B268.4|V?|23|H קוֹצֵף «пенится; гневается» (книжн.). Решить|en=to foam; to be furious
+B269.4|M|2|T «Неправильно» → глагол|en=to be wrong, to err|ru=ошибаться|uk=помилятися
+B273.3|V?|23|H חַלָּפֵי «нож резника» — артефакт. Убрать — решить|
+B274.1|V?|23|H יָעוֹז — редкое/артефакт. Решить|
+B274.3|V|2|X Пример שפת הכוח «язык (речь)»|en=lip; language (of); edge|ru=губа; язык (чего-л.); край|es=labio; lengua de|fr=lèvre ; langue de
+B275.4|K|23|E ru «Хочу цветок» ≠ «Я вижу цветок»|xru=Я вижу цветок на столе.

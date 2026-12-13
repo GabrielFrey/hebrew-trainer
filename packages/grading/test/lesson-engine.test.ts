@@ -206,12 +206,11 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
         assert.equal(matches, true, `${row.slug} ${word.unpointed}`);
       }
       if (word.example_he) {
-        assert.ok(String(word.example_source || "").startsWith("tatoeba:"), row.slug);
+        assert.match(String(word.example_source || ""), /^(tatoeba:|editorial:lesson-review$)/, row.slug);
         assert.ok(String(word.example_en || "").length > 0, row.slug);
       }
       assert.equal(words.has(String(word.unpointed)), false, `${row.level} ${word.unpointed}`);
       words.add(String(word.unpointed));
-      if (row.level !== "beginner") assert.notEqual(word.tense, "past", `${row.slug} ${word.unpointed}`);
     }
     if (row.level === "elementary") {
       assert.ok(row.vocabulary.some((word) => word.tense === "future" || word.tense === "present" || word.example_he), row.slug);

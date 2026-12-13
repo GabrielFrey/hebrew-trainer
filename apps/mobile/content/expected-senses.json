@@ -1393,6 +1393,189 @@
       "ru": "наиболее",
       "sense_source": "kaikki_first",
       "example_en": "He's the tallest in the class."
+    },
+    {
+      "he": "בטח",
+      "rank": 154,
+      "en": "surely, of course",
+      "ru": "конечно, наверняка",
+      "sense_source": "opus",
+      "example_en": "You must be starving."
+    },
+    {
+      "he": "דרך",
+      "rank": 179,
+      "en": "through, via; way",
+      "ru": "через; дорога",
+      "sense_source": "tatoeba",
+      "example_en": "He walked through the forest."
+    },
+    {
+      "he": "בזה",
+      "rank": 178,
+      "en": "in this",
+      "ru": "в этом",
+      "sense_source": "kaikki_first",
+      "example_en": "It has its benefits."
+    },
+    {
+      "he": "יש!",
+      "rank": 14,
+      "en": "(slang) Yes! Got it!",
+      "ru": "(разг.) есть!, ура!",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "הוזה",
+      "rank": 36,
+      "en": "to daydream, to hallucinate",
+      "ru": "галлюцинировать",
+      "sense_source": "kaikki_first",
+      "example_en": "He lives in a world of fantasy."
+    },
+    {
+      "he": "האם",
+      "rank": 75,
+      "en": "whether",
+      "ru": "ли",
+      "sense_source": "opus",
+      "example_en": "Are you at home?"
+    },
+    {
+      "he": "למת",
+      "rank": 38,
+      "en": "to die",
+      "ru": "умереть",
+      "sense_source": "tatoeba",
+      "example_en": "He doesn’t want to die."
+    },
+    {
+      "he": "באמת",
+      "rank": 68,
+      "en": "really, truly",
+      "ru": "действительно, правда",
+      "sense_source": "tatoeba",
+      "example_en": "I'm really sorry!"
+    },
+    {
+      "he": "עדין",
+      "rank": 96,
+      "en": "still, yet",
+      "ru": "всё ещё, до сих пор",
+      "sense_source": "tatoeba",
+      "example_en": "He is still asleep."
+    },
+    {
+      "he": "שאת",
+      "rank": 133,
+      "en": "that you (f.)",
+      "ru": "что ты (ж.)",
+      "sense_source": "kaikki_first",
+      "example_en": "I admit you're right."
+    },
+    {
+      "he": "חיב",
+      "rank": 122,
+      "en": "must, obliged; debtor",
+      "ru": "должен, обязан; должник",
+      "sense_source": "kaikki_first",
+      "example_en": "You must be careful."
+    },
+    {
+      "he": "שום",
+      "rank": 141,
+      "en": "any, (no) … at all; garlic",
+      "ru": "никакой; чеснок",
+      "sense_source": "kaikki_first",
+      "example_en": "No problem at all!"
+    },
+    {
+      "he": "אחר",
+      "rank": 142,
+      "en": "after",
+      "ru": "после",
+      "sense_source": "opus",
+      "example_en": "I'll see you later."
+    },
+    {
+      "he": "תן",
+      "rank": 190,
+      "en": "give! (m.)",
+      "ru": "дай!",
+      "sense_source": "kaikki_first",
+      "example_en": "Give him time."
+    },
+    {
+      "he": "ישים",
+      "rank": 59,
+      "en": "will put",
+      "ru": "класть, помещать",
+      "sense_source": "kaikki_first",
+      "example_en": "Who would notice?"
+    },
+    {
+      "he": "צריכה",
+      "rank": 117,
+      "en": "needs, has to (f.)",
+      "ru": "нуждается",
+      "sense_source": "tatoeba",
+      "example_en": "Do you need money?"
+    },
+    {
+      "he": "מזה",
+      "rank": 196,
+      "en": "from this; for a week now",
+      "ru": "из этого; уже неделю",
+      "sense_source": "kaikki_first",
+      "example_en": "He has been sick for a week."
+    },
+    {
+      "he": "לעזאזל",
+      "rank": 106,
+      "en": "Damn! Hell!",
+      "ru": "Чёрт! К чёрту!",
+      "sense_source": "kaikki_first",
+      "example_en": "Damn, I missed the bus!"
+    },
+    {
+      "he": "יקרה",
+      "rank": 135,
+      "en": "to happen, occur, go on",
+      "ru": "происходить, случаться",
+      "sense_source": "kaikki_first",
+      "example_en": "What will happen tomorrow?"
+    },
+    {
+      "he": "יידע",
+      "rank": 27,
+      "en": "will know",
+      "ru": "узнает",
+      "sense_source": "tatoeba",
+      "example_en": "No one will know."
+    },
+    {
+      "he": "שלום",
+      "rank": 152,
+      "en": "peace; hello; goodbye",
+      "ru": "мир; привет; пока",
+      "sense_source": "tatoeba",
+      "example_en": "War is peace. Freedom is slavery. Ignorance is strength."
+    },
+    {
+      "he": "טוב",
+      "rank": 22,
+      "en": "good",
+      "ru": "хороший, хорошо",
+      "sense_source": "tatoeba",
+      "example_en": "We stayed and sat a while longer, since it was so good and nice here."
+    },
+    {
+      "he": "אל",
+      "rank": 47,
+      "en": "don’t",
+      "ru": "не (запрет)",
+      "sense_source": "tatoeba",
+      "example_en": "Don't walk so fast! I can't keep up with you."
     }
   ]
 }

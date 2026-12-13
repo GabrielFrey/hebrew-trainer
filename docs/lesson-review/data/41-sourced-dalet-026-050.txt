@@ -1,0 +1,24 @@
+# Партия 41. Sourced, Далет, уроки 26–50
+D31.1|V|2|T Хифиль переходный: «возвращать», не «возвращаться»|en=to return (something); to reply|ru=вернуть; ответить
+D31.4|V|2|T «Развиваться»|ru=развиваться
+D34.1|K|2|T Основное значение — «участвовать»|en=to participate; (בצער) to sympathize|ru=участвовать; сочувствовать|es=participar|fr=participer
+D34.2|V|2|X Пример с прилагательным נָאוֹת, не глагол|xhe=הוא לא יאות לעזור.|xen=He will not agree to help.|xru=Он не согласится помочь.|xuk=Він не погодиться допомогти.|xes=No aceptará ayudar.|xfr=Il n’acceptera pas d’aider.
+D35.2|V|24|T «Доносить, ябедничать»|en=to inform on, to snitch|ru=доносить, ябедничать
+D36.3|V|2|T Основное — «жертвовать»|en=to sacrifice; to bring closer|ru=жертвовать; приближать
+D37.4|K|4|S Сленг о наркотиках; «фыркать» неверно|en=to snort (drugs, sl.)|ru=нюхать (наркотик, сленг)|uk=нюхати (наркотик, сленг)
+D39.1|V|2|X Пример «заглохнет» — это דמם «замолкать»|xhe=הפצע ידמם עוד קצת.|xen=The wound will bleed a bit more.|xru=Рана ещё немного покровоточит.|xuk=Рана ще трохи кровитиме.|xes=La herida sangrará un poco más.|xfr=La plaie saignera encore un peu.
+D41.3|V|2|X Пример נוטר טינה «таит обиду»|en=to guard; (טינה) to bear a grudge|ru=охранять; (טינה) таить обиду
+D42.4|V|2|X «Моя кошка лает» — бессмыслица|xhe=הכלב שלי נובח.|xen=My dog barks.|xru=Моя собака лает.|xuk=Мій собака гавкає.|xes=Mi perro ladra.|xfr=Mon chien aboie.
+D43.2|K|2|X Перевод примера не соответствует ивриту|xhe=הוא אוצר אוכל במחסן.|xen=He hoards food in the storeroom.|xru=Он запасает еду в кладовой.|xuk=Він запасає їжу в коморі.|xes=Acapara comida en el almacén.|xfr=Il stocke de la nourriture dans la réserve.
+D43.3|K|2|P Существительное «гость» помечено глаголом|pos=noun|g=m|bin=—|en=guest|es=invitado|fr=invité
+D44.1|K|2|T Основное значение — «замышлять»|en=to plot, to scheme|ru=замышлять|uk=замишляти|es=tramar|fr=comploter
+D45.1|V|2|X Пример חוּנַּךְ «получил образование» (пуаль)|en=to educate, to inaugurate|ru=наставлять; освящать
+D45.2|V|2|T Пример גורס ש «считает, что»|en=to shred; to hold (that)|ru=измельчать; полагать
+D45.3|V|2|T «Вращать» неверно|ru=прясть, плести
+D46.3|K|2|H Существительное «файл» — קוֹבֶץ, помечено глаголом|p=קוֹבֶץ|tr=kovets|pos=noun|g=m|bin=—
+D47.2|K|2|E «Обесцвечивать» (blanch) неверно; Том → «Фома»|ru=бланшировать, отваривать|es=escaldar|xru=Том варит яйцо.
+D47.3|V|2|X Пример עֹנֶשׁ «наказание»|xhe=המורה עונש אותו בחומרה.|xen=The teacher punishes him severely.|xru=Учитель строго его наказывает.|xuk=Учитель суворо його карає.|xes=El maestro lo castiga con severidad.|xfr=Le professeur le punit sévèrement.
+D47.4|V|2|T Обычно существительное «советник»|pos=noun|g=m|bin=—|en=adviser, consultant|ru=советник, консультант|es=asesor|fr=conseiller
+D48.4|K|2|H Сирена — צוֹפָר (сущ.)|p=צוֹפָר|tr=tsofar|pos=noun|g=m|bin=—
+D49.4|V|24|S Грубый сленг без пометы|en=to screw up (vulgar)|ru=запороть (груб.)|es=cagarla (vulg.)|fr=foirer (vulg.)
+D50.1|V|2|X Пример — «женится» (יינשא)|en=to be raised; to marry|ru=быть поднятым; жениться/выйти замуж

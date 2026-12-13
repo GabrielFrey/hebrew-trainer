@@ -1,0 +1,15 @@
+# Партия 43. Sourced, Далет, уроки 76–100
+D76.3|V|2|T «Угождать» — это «быть приятным»|ru=быть приятным
+D82.1|K|2|E «Обесцвечивать» (blanch) неверно|ru=бланшировать, отваривать|en=to blanch, to scald
+D82.4|V|2|E uk «топтати виноград», а речь об оливках|uk=укладати оливки в чан
+D84.4|K|2|T Современное значение קרץ — «подмигивать»|en=to wink; to cut out|ru=подмигивать; вырезать|es=guiñar un ojo|fr=cligner de l’œil
+D85.4|V|2|E uk «мочитися» — ошибка|uk=кровоточити
+D89.1|K|2|X «Нужда» — существительное צוֹרֶךְ|p=צוֹרֶךְ|tr=tsorekh|pos=noun|g=m|bin=—|en=need|ru=нужда, потребность|es=necesidad|fr=besoin
+D89.4|K|2|X Пример и значение — существительное «якорь»|p=עוֹגֶן|tr=ogen|pos=noun|g=m|bin=—|en=anchor|ru=якорь|uk=якір|es=ancla|fr=ancre
+D91.4|V|2|X Пример קוּצַּץ (пуаль)|en=to cut, to chop|ru=резать, урезать
+D93.2|K|2|X «Затор» — существительное גּוֹדֶשׁ|p=גּוֹדֶשׁ|tr=godesh|pos=noun|g=m|bin=—|en=congestion|ru=затор, перегруженность|es=congestión|fr=encombrement
+D93.3|K|2|X נוסח — «формулировать / формулировка», не «сносить»|p=נוּסָח|tr=nusakh|pos=noun|g=m|bin=—|en=wording, version|ru=формулировка, версия|uk=формулювання|es=redacción|fr=formulation
+D94.3|V|2|T «Оскорблять» → «издеваться»|ru=издеваться, жестоко обращаться
+D96.1|V|2|T Основное — «оперировать; анализировать»|en=to operate (surgery); to analyze; to cut up|ru=оперировать; анализировать|es=operar; analizar|fr=opérer ; analyser
+D96.2|V|2|T שיתף — «делиться, привлекать»|en=to share; to involve|ru=делиться; привлекать (к участию)|es=compartir; hacer partícipe|fr=partager ; associer
+D98.3|M|2|T «Прятаться»|ru=прятаться

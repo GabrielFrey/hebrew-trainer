@@ -1,0 +1,21 @@
+# Партия 31. Sourced, Гимель, уроки 51–75
+G51.4|M|2|E Пример «изберём Путина» — политика; заменить|en=chosen, elected|ru=избранный|uk=обраний|es=elegido|fr=élu|xhe=הוא נבחר לראש הוועד.|xen=He was elected committee head.|xru=Его избрали главой комитета.|xuk=Його обрали головою комітету.|xes=Fue elegido presidente del comité.|xfr=Il a été élu chef du comité.
+G52.3|K|2|H לִבְנֵה — не «белая»; לְבָנָה|p=לְבָנָה|tr=levana|pos=adj|g=—|en=white (f.)|ru=белая|uk=біла|es=blanca|fr=blanche
+G53.1|V|2|T Пример «популярен»; «каббалист» — не основное|en=popular; accepted|ru=популярный; принятый|uk=популярний; загальноприйнятий|es=popular; aceptado|fr=populaire ; admis
+G53.2|K|2|H שׁוֹק — «голень»; «рынок» — שׁוּק|p=שׁוּק|tr=shuk|g=m
+G54.4|K|2|X Пример הֲרוֹג «убей!», не «убитый»|p=הָרוּג|xhe=היה שם הרוג אחד.|xen=There was one person killed there.|xru=Там был один убитый.|xuk=Там був один убитий.|xes=Allí hubo un muerto.|xfr=Il y a eu un mort là-bas.
+G58.4|K|2|H אוֹרֵז — «упаковщик»; «рис» — אֹרֶז|p=אֹרֶז|tr=orez|uk=рис
+G60.4|M|2|T|en=to be cancelled, to lapse
+G61.2|V|2|X Пример שֶׁקַּל «что легко», не «шекель»|xhe=זה עולה שקל אחד.|xen=It costs one shekel.|xru=Это стоит один шекель.|xuk=Це коштує один шекель.|xes=Cuesta un séquel.|xfr=Ça coûte un shekel.
+G63.2|M|2|T Пример הכרת תודה «благодарность»|en=recognition; (הכרת תודה) gratitude|ru=признание; (הכרת תודה) благодарность
+G63.3|K|2|X Пример יִשָּׁמֵר «поберегись», не «будет сохранён»|p=יִשָּׁמֵר|tr=yishamer|bin=nifal|en=to be careful; to be kept|ru=беречься|uk=берегтися|es=tener cuidado|fr=faire attention
+G63.4|M|2|L en «serif» — мусор|en=tag, label|ru=метка, ярлык, ценник|uk=значок, ярлик|es=etiqueta|fr=étiquette
+G65.3|V|2|T Пример יוצא דופן «необычный»|en=side, wall; (יוצא דופן) unusual|ru=стенка, бок; (יוצא דופן) необычный|uk=стінка, бік; (יוצא דופן) незвичайний
+G66.3|M|2|T|en=pulling; attraction; withdrawal|ru=притяжение; снятие (денег)
+G69.3|M|2|R Лемма: ктив мале — יאיים (lemma не менять)|
+G70.4|V|2|T Пример «отвратительно»|en=to push away, to reject; repulsive|ru=отталкивать, отвергать; отвратительный
+G72.3|K|23|T Основное значение — «уверенность, безопасность», не «доверие к Богу»|en=security; confidence|ru=безопасность; уверенность|uk=безпека; впевненість|es=seguridad; confianza|fr=sécurité ; assurance
+G73.4|M|2|E ru вин. падеж|ru=почта
+G74.1|K|2|T en «action or process» — мусор|en=photography, filming; photo|ru=фотографирование, съёмка|uk=фотографування, зйомка|es=fotografía, filmación|fr=photographie, tournage
+G74.2|K|2|X Пример שַׁפַּעַת «грипп», не «влияние»|xhe=יש לו השפעה טובה עליה.|xen=He has a good influence on her.|xru=Он хорошо на неё влияет.|xuk=Він добре на неї впливає.|xes=Tiene una buena influencia sobre ella.|xfr=Il a une bonne influence sur elle.
+G75.2|V|2|T Пример «проигрыватель»|en=musician; (נגן) player (device)|ru=музыкант; проигрыватель|uk=музикант; програвач|es=músico; reproductor|fr=musicien ; lecteur
