@@ -5,7 +5,7 @@
 |---|---|
 | Репозиторий | `GabrielFrey/hebrew-trainer`, приложение в `apps/mobile` |
 | Ветка | `cursor/biti-profile-league` (не `main`) |
-| Коммит сборки | `c46a517` «Build 38» (после него только эта справка) |
+| Коммит сборки | `8e4d067` «Keep a chosen level across sync» (после `c46a517` «Build 38»; дальше только эта справка) |
 | Версия / сборка | **1.0.0 (38)** |
 | Bundle ID | `app.biti.hebrew` |
 | App Store Connect ID | `6840442512` (есть в `apps/mobile/eas.json`) |
@@ -50,17 +50,18 @@ cd ios && pod install
 - Обновлена страница конфиденциальности.
 - «Выйти» отключает облачный аккаунт: старый прогресс не возвращается.
 - iPhone Duo: панель вкладок справа, экраны не заезжают под камеру и часы.
+- Уровень переносится между устройствами; нераспознанное название уровня не сбрасывает его на Пре-Алеф.
 
 ## «What to Test» для TestFlight
 > New League tab and profile screen. Sign out, then start again: old progress should not come back. Right-to-left (Hebrew) interface. On iPhone Duo the tab bar is on the right, folded and open. After returning from the background, watch for a stutter.
 
 ## Проверки
-- `typecheck`, `lint`: чисто; `test:offline`: 205 из 205.
+- `typecheck`, `lint`: чисто; `test:offline`: 210 из 210.
 - Симулятор iPhone 18 Pro: переключение вкладок 12–16 мс, вылетов нет (`docs/smoothness-plan.md`).
 - На настоящем устройстве сборка 38 ещё не проверялась.
 
 ## Что не входит
-- Коммит `355b2ed` из PR #43: «Начать с Алефа» сохраняется как Пре-Алеф. В этой ветке ошибка остаётся.
+- Из PR #43 (`355b2ed`) взято всё, кроме одного: кнопка «Начать с Алефа» по-прежнему начинает с букв (Пре-Алеф). Решение владельца: иначе новичок пропускал буквы.
 - PR #42 и PR #43 открыты и не слиты. Изменения PR #42 в ветке есть.
 
 ## Что не в git (намеренно)
