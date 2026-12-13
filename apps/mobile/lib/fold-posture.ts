@@ -40,6 +40,17 @@ export function foldPosture(signals: FoldSignals): FoldPosture {
   return signals.width >= signals.height ? "book" : "portrait";
 }
 
+/** Room a vertical tab bar needs beside the content. */
+export const SIDE_COLUMN = 60;
+
+/**
+ * iPhone Duo keeps a column free on the right of both its screens (camera and status items), and the tab bar
+ * stands in that column. An ordinary iPhone has no right inset when upright, and equal ones when on its side.
+ */
+export function sideTabs(leftInset: number, rightInset: number): boolean {
+  return rightInset - leftInset >= SIDE_COLUMN;
+}
+
 /** Lesson cards across the inner screen. Compact stays a single trail. */
 export function lessonColumns(posture: FoldPosture): number {
   if (posture === "landscape") return 4;

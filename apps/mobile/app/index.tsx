@@ -12,6 +12,7 @@ import { t, type UiLang } from "@/lib/i18n";
 import { cloudSyncAvailable } from "@/lib/progress-cloud";
 import { markSignUpOffered } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
+import { useSideInsets } from "@/lib/from-left";
 
 const LANGS: { code: UiLang; label: string }[] = [
   { code: "en", label: "English" },
@@ -46,6 +47,7 @@ const STEPS: readonly Step[] = cloudSyncAvailable() ? ALL_STEPS : ALL_STEPS.filt
 export default function Onboarding() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const { width } = useWindowDimensions();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
@@ -301,7 +303,7 @@ export default function Onboarding() {
   }
 
   return (
-    <View testID="onboarding" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset, paddingBottom: bottomInset + 16 }}>
+    <View testID="onboarding" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset, paddingBottom: bottomInset + 16, paddingLeft: side.left, paddingRight: side.right }}>
       <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", flex: 1, paddingHorizontal: 24 }}>
         {index > 0 ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }}>

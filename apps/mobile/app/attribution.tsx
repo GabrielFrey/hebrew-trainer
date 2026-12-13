@@ -4,11 +4,13 @@ import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { usePalette } from "@/lib/theme";
+import { useSideInsets } from "@/lib/from-left";
 
 /** In-app attribution. Lists only what this build actually ships. Pending imports are not included. */
 export default function Attribution() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { lang } = useAuth();
@@ -18,7 +20,8 @@ export default function Attribution() {
       contentContainerStyle={{
         paddingTop: topInset + 20,
         paddingBottom: bottomInset + 32,
-        paddingHorizontal: 24,
+        paddingLeft: 24 + side.left,
+        paddingRight: 24 + side.right,
         gap: 16,
         backgroundColor: palette.sand,
       }}

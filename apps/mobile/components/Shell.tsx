@@ -18,6 +18,8 @@ import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, DROP_LENS_LABEL, tabPressSupp
 import { usePalette } from "@/lib/theme";
 import { goTab, markTabTap, markTabVisible, TAB_SCREENS } from "@/lib/tab-switch";
 import { useFoldPosture } from "@/lib/use-fold";
+import { useFromLeft, useSideInsets } from "@/lib/from-left";
+import { sideTabs } from "@/lib/fold-posture";
 
 /** Six destinations; Review lives inside Practice (and is reached from the path). League is the last, on the right. */
 const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }> = [
@@ -104,8 +106,12 @@ header,
 }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
+  // Live values only: a foldable moves its side cutout when the posture changes.
+  const sides = { paddingLeft: side.left, paddingRight: side.right };
+  const fromLeft = useFromLeft();
   const path = usePathname();
   const screenFocused = useIsFocused();
   // The pathname is global: the screen being left still sees the new path for a moment while it is focused.
@@ -122,6 +128,9 @@ header,
   const posture = useFoldPosture();
   const rail = posture === "landscape";
   const spread = posture === "landscape" || posture === "portrait" || posture === "book";
+  const { width, height } = useWindowDimensions();
+  // Duo, folded or open: the bar stands in the column on the right instead of floating at the bottom.
+  const sideBar = !rail && sideTabs(insets.left, insets.right);
   const { user, ready, lang } = useAuth();
   const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
@@ -132,6 +141,11 @@ header,
   const fingerScrolling = useRef(false);
   const frozen = useRef<ReactElement | null>(null);
   const [footer, setFooterState] = useState<ReactNode | null>(null);
+  // A bar hidden by scrolling comes back when the phone changes between the side and the bottom bar.
+  useEffect(() => {
+    tabHidden.current = false;
+    tabShift.setValue(0);
+  }, [sideBar, tabShift]);
   const setFooter = useCallback<FooterSetter>((node) => setFooterState((prev) => (prev === node ? prev : node)), []);
 
   useEffect(() => {
@@ -185,7 +199,7 @@ header,
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
   // The phone bar floats over the scroller, including a wide Duo or Fold in portrait, book,
   // or tabletop. The landscape rail and the wide compact side nav do not.
-  const floatingBar = !focused && !rail && !(wide && posture === "compact");
+  const floatingBar = !focused && !rail && !sideBar && !(wide && posture === "compact");
   const bottomPad = floatingBar ? Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 96 : 32 + bottomInset;
 
   const setTabHidden = (next: boolean) => {
@@ -210,7 +224,7 @@ header,
   };
   const onScroll = (event: { nativeEvent: { contentOffset: { y: number }; layoutMeasurement?: { height: number } } }) => {
     onScrollY?.(event.nativeEvent.contentOffset.y, event.nativeEvent.layoutMeasurement?.height ?? 0);
-    if (focused || wide || rail) return;
+    if (focused || wide || rail || sideBar) return;
     const y = event.nativeEvent.contentOffset.y;
     const dy = y - scrollY.current;
     scrollY.current = y;
@@ -220,7 +234,12 @@ header,
     else if (dy > 12) setTabHidden(true);
     else if (dy < -12) setTabHidden(false);
   };
-  const contentStyle = { padding: wide ? 28 : 16, paddingBottom: bottomPad, gap: 16, width: "100%" as const, maxWidth, alignSelf: "center" as const };
+  // The scroller reaches the screen edges and insets its content instead, so card shadows are not cut at the cutout.
+  // Not beside the rail or the side nav: there it would run under them.
+  const bleed = !rail && !(wide && posture === "compact" && !sideBar);
+  const pad = wide ? 28 : 16;
+  const scrollStyle = { flex: 1, marginLeft: bleed ? -side.left : 0, marginRight: bleed ? -side.right : 0 };
+  const contentStyle = { paddingTop: pad, paddingLeft: pad + (bleed ? side.left : 0), paddingRight: pad + (bleed ? side.right : 0), paddingBottom: bottomPad, gap: 16, width: "100%" as const, maxWidth, alignSelf: "center" as const };
 
   const content = (
     <ShellScrollCtx.Provider value={scrollRef}>
@@ -233,7 +252,7 @@ header,
           ListHeaderComponent={<View style={{ gap: 10, marginBottom: list.gap ?? 10 }}>{list.header}</View>}
           ListFooterComponent={list.footer ? <View style={{ marginTop: 16, gap: 12 }}>{list.footer}</View> : undefined}
           ItemSeparatorComponent={() => <View style={{ height: list.gap ?? 10 }} />}
-          style={{ flex: 1 }}
+          style={scrollStyle}
           contentContainerStyle={{ ...contentStyle, gap: 0 }}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
@@ -247,7 +266,7 @@ header,
       ) : (
         <ScrollView
           ref={scrollRef}
-          style={{ flex: 1 }}
+          style={scrollStyle}
           contentContainerStyle={contentStyle}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
@@ -263,7 +282,7 @@ header,
   if (focused) {
     return (
       <ShellFooterCtx.Provider value={setFooter}>
-        <View testID="focused-shell" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
+        <View testID="focused-shell" style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset, ...sides }}>
           <AmbientBackground />
           <StorageBanner lang={lang} />
           {content}
@@ -339,6 +358,8 @@ header,
 
   const tabs = (vertical: boolean) => (
     <TabDrop
+      // Folding or unfolding resizes the bar in steps and the drop can stop between tabs: measure it from scratch.
+      key={`${width}x${height}:${insets.left}:${insets.right}`}
       axis={vertical ? "vertical" : "horizontal"}
       index={routeIndex}
       count={TABS.length}
@@ -375,7 +396,7 @@ header,
 
   if (rail) {
     return keep(
-      <View testID="duo-landscape" style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
+      <View testID="duo-landscape" style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset, ...sides }}>
         <AmbientBackground />
         <View style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
@@ -389,7 +410,7 @@ header,
           <StorageBanner lang={lang} />
           {header}
           {content}
-          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
+          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16 + side.left, right: 16 + side.right, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
         <View style={{ width: 88, paddingTop: 8, paddingBottom: Math.max(bottomInset, 12), paddingEnd: 12, justifyContent: "center" }}>
           <GlassSurface testID="tab-rail" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
@@ -400,9 +421,9 @@ header,
     );
   }
 
-  if (wide && posture === "compact") {
+  if (wide && posture === "compact" && !sideBar) {
     return keep(
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset }}>
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: palette.sand, paddingTop: topInset, ...sides }}>
         <AmbientBackground />
         <View testID="side-nav" accessibilityRole="tablist" style={{ width: 240, paddingHorizontal: 16, paddingVertical: 20, gap: 8, backgroundColor: palette.paper, borderRightWidth: 1, borderRightColor: palette.line }}>
           <View style={{ marginBottom: 18 }}>{brand}</View>
@@ -430,14 +451,14 @@ header,
           <StorageBanner lang={lang} />
           {header}
           {content}
-          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
+          {overlay ? <View pointerEvents="box-none" style={{ position: "absolute", left: 16 + side.left, right: 16 + side.right, bottom: Math.max(bottomInset, 12) }}>{overlay}</View> : null}
         </View>
       </View>,
     );
   }
 
   return keep(
-    <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset }}>
+    <View style={{ flex: 1, backgroundColor: palette.sand, paddingTop: topInset, ...sides }}>
       <AmbientBackground />
       <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 6 }}>
         <GlassSurface testID="app-header" style={{ borderRadius: 24 }}>
@@ -451,15 +472,23 @@ header,
       {header}
       {content}
       {overlay ? (
-        <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 18 }}>
+        <View pointerEvents="box-none" style={{ position: "absolute", left: 16 + side.left, right: 16 + side.right, bottom: sideBar ? Math.max(bottomInset, 12) : Math.max(bottomInset, 8) + TAB_TOUCH_MIN + 18 }}>
           {overlay}
         </View>
       ) : null}
-      <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET, right: TAB_BAR_INSET, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
-        <GlassSurface testID="tab-bar" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
-          {tabs(false)}
-        </GlassSurface>
-      </Animated.View>
+      {sideBar ? (
+        <View pointerEvents="box-none" style={{ position: "absolute", [fromLeft === "left" ? "right" : "left"]: 6, width: insets.right, bottom: Math.max(bottomInset, 12), paddingHorizontal: 6 }}>
+          <GlassSurface testID="tab-rail" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
+            {tabs(true)}
+          </GlassSurface>
+        </View>
+      ) : (
+        <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: TAB_BAR_INSET + side.left, right: TAB_BAR_INSET + side.right, bottom: Math.max(bottomInset, 8), transform: [{ translateY: tabShift }] }}>
+          <GlassSurface testID="tab-bar" clip={false} raised={raisedBar} style={{ borderRadius: 32 }}>
+            {tabs(false)}
+          </GlassSurface>
+        </Animated.View>
+      )}
     </View>,
   );
 }

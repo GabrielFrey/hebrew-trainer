@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFromLeft } from "@/lib/from-left";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { GlassProgress } from "@/components/ui";
@@ -55,7 +56,8 @@ export function LearningPath({
   const fromLeft = useFromLeft();
   const scroll = useShellScroll();
   const screenW = useWindowDimensions().width;
-  const trailWidth = Math.max(280, Math.min(screenW - 32, 560));
+  const insets = useSafeAreaInsets();
+  const trailWidth = Math.max(280, Math.min(screenW - 32 - insets.left - insets.right, 560));
   const [forced, setForced] = useState<Record<string, boolean>>({});
   const [measured, setMeasured] = useState<Record<string, number>>({});
   const containsCurrent = (stage: PathStage) =>

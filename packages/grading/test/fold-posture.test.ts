@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { foldPosture, lessonColumns } from "../../../apps/mobile/lib/fold-posture.ts";
+import { foldPosture, sideTabs, lessonColumns } from "../../../apps/mobile/lib/fold-posture.ts";
 
 const root = join(import.meta.dirname, "../../..");
 
@@ -37,4 +37,10 @@ test("the shell keeps the phone tab bar and adds a rail for the open landscape s
   assert.match(engine, /hinge-gap/);
   assert.match(readFileSync(join(root, "apps/mobile/components/LearningPath.tsx"), "utf8"), /path-hero/);
   assert.match(readFileSync(join(root, "apps/mobile/app/(tabs)/learn.tsx"), "utf8"), /book-split/);
+});
+
+test("Duo stands the tab bar on the right; an ordinary iPhone keeps it at the bottom", () => {
+  assert.equal(sideTabs(0, 85), true);
+  assert.equal(sideTabs(0, 0), false);
+  assert.equal(sideTabs(62, 62), false);
 });

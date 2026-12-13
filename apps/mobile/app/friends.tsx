@@ -18,6 +18,7 @@ import { leagueKey } from "@/lib/leagues";
 import { isOutfitId } from "@/lib/outfits";
 import { knownHandle, loadAccount } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
+import { useSideInsets } from "@/lib/from-left";
 
 type Load = { kind: "loading" } | { kind: "ready"; list: FriendList; rating: FriendCard[] } | { kind: "problem"; key: string; toAccount?: boolean };
 
@@ -39,6 +40,7 @@ function problemKey<T>(result: FriendResult<T>): string {
 export default function Friends() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { lang } = useAuth();
@@ -169,7 +171,7 @@ export default function Friends() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       style={{ backgroundColor: palette.sand }}
-      contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingHorizontal: 16, gap: 16 }}
+      contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingLeft: 16 + side.left, paddingRight: 16 + side.right, gap: 16 }}
     >
       <ScreenTitle>{t(lang, "social.friends.title")}</ScreenTitle>
       {load.kind === "loading" ? (

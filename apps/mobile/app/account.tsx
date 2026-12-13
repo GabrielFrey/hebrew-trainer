@@ -16,6 +16,7 @@ import { usePalette } from "@/lib/theme";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
 import { COURSE_FOR_LANG } from "@/lib/device-lang";
 import { goTab } from "@/lib/tab-switch";
+import { useSideInsets } from "@/lib/from-left";
 
 /** Explanation languages a course exists for. Hebrew speakers are not the audience. */
 const COURSES = UI_LANGUAGE_OPTIONS.filter((o) => o.code !== "he").map((o) => ({ id: COURSE_FOR_LANG[o.code], label: o.label }));
@@ -25,6 +26,7 @@ type Note = { key: string; vars?: Record<string, string>; bad?: boolean } | null
 export default function Account() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { lang, user, refresh, signOut } = useAuth();
@@ -69,7 +71,7 @@ export default function Account() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       style={{ backgroundColor: palette.sand }}
-      contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingHorizontal: 16, gap: 16 }}
+      contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 32, paddingLeft: 16 + side.left, paddingRight: 16 + side.right, gap: 16 }}
     >
       <ScreenTitle>{t(lang, "social.account.title")}</ScreenTitle>
       {note ? (

@@ -5,12 +5,14 @@ import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { usePalette } from "@/lib/theme";
+import { useSideInsets } from "@/lib/from-left";
 
 const UPDATED = "2026-12-13";
 
 export default function Privacy() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const { lang } = useAuth();
@@ -21,7 +23,8 @@ export default function Privacy() {
       contentContainerStyle={{
         paddingTop: topInset + 20,
         paddingBottom: bottomInset + 32,
-        paddingHorizontal: 24,
+        paddingLeft: 24 + side.left,
+        paddingRight: 24 + side.right,
         gap: 16,
         backgroundColor: palette.sand,
       }}

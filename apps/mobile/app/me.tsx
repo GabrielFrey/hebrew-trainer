@@ -26,6 +26,7 @@ import { loadAccount, type AccountState } from "@/lib/social";
 import type { SocialProfile } from "@/lib/social-api";
 import { usePalette, useScheme } from "@/lib/theme";
 import { goTab } from "@/lib/tab-switch";
+import { useSideInsets } from "@/lib/from-left";
 
 type Social = {
   profile: SocialProfile;
@@ -48,6 +49,7 @@ export default function MeScreen() {
   const palette = usePalette();
   const scheme = useScheme();
   const insets = useSafeAreaInsets();
+  const side = useSideInsets();
   const { user, lang } = useAuth();
   const tier = useLeagueTier();
   const [view, setView] = useState<View_>(cache ?? { kind: "loading" });
@@ -115,7 +117,7 @@ export default function MeScreen() {
   const soft = { color: palette.inkSoft, fontSize: 14, lineHeight: 20 };
 
   return (
-    <View testID="me" style={{ flex: 1, backgroundColor: palette.sand }}>
+    <View testID="me" style={{ flex: 1, backgroundColor: palette.sand, paddingLeft: side.left, paddingRight: side.right }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingTop: 12, paddingBottom: 6, backgroundColor: backdrop }}>
         <Pressable testID="me-close" accessibilityRole="button" accessibilityLabel={t(lang, "social.me.close")} onPress={() => router.back()} hitSlop={8} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
           <Sym name="xmark" fallback="✕" color={palette.ink} />
