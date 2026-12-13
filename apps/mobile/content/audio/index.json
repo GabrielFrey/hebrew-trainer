@@ -1,0 +1,6 @@
+{
+ "format": "biti-audio-index",
+ "version": 1,
+ "note": "Empty: the synthetic macOS-voice pack was removed (licence). Native-speaker or commercially licensed packs go here.",
+ "packs": []
+}

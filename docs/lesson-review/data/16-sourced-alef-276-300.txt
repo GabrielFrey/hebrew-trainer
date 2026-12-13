@@ -1,0 +1,39 @@
+# Партия 16. Sourced, Алеф, уроки 276–300
+A276.1|V|2|P В примере глагол «помогает»|pos=verb|bin=paal|g=—|en=to help; assistant|ru=помогать; помощник|uk=допомагати; помічник|es=ayudar; ayudante|fr=aider ; assistant
+A276.2|K|2|X «צרך אומץ לב» — неверный иврит (נדרש/הצריך); слово — «нужда»|xhe=אין צורך לדאוג.|xen=There’s no need to worry.|xru=Нет нужды волноваться.|xuk=Немає потреби хвилюватися.|xes=No hay necesidad de preocuparse.|xfr=Pas besoin de s’inquiéter.
+A277.2|M|2|L es «celda» не годится для биологической клетки|es=celda; célula
+A277.4|K|2|X Ошибка согласования: ילד … תוכל|xhe=תסביר לי את זה כך שאפילו ילד בן 7 יוכל להבין.
+A278.3|K|2|H מֻקְדָּם «ранний»; в примере מְקַדֵּם «содействует»|p=מְקַדֵּם|tr=mekadem|pos=verb|en=to promote, to advance|ru=продвигать, содействовать|uk=просувати, сприяти|es=promover|fr=promouvoir|bin=piel
+A279.2|K|2|H מְסֻכָּן «опасный»; в примере מִסְכֵּן «несчастный»|p=מִסְכֵּן|tr=misken|pos=adj|en=poor, unfortunate|ru=бедный, несчастный|uk=бідолашний, нещасний|es=pobre, desdichado|fr=pauvre, malheureux|g=—
+A279.3|V|2|X «אתה מתוק שלי» без артикля — ошибка|xhe=אתה המתוק שלי.
+A280.2|V|2|T В примере «куда делся», перевод только «скрытый»|en=disappeared; hidden|ru=исчез; скрытый|uk=зник; прихований|es=desapareció; oculto|fr=a disparu ; caché
+A280.3|K|2|H В примере מְשַׁגֵּעַ «сводит с ума»|p=מְשַׁגֵּעַ|tr=meshage'a|pos=verb|en=to drive crazy|ru=сводить с ума|uk=зводити з розуму|es=volver loco|fr=rendre fou|bin=piel
+A281.1|M|2|L ru «прошлой ночью» против примера|ru=вчера вечером
+A281.3|K|2|H В примере עוֹלֶה «стоит (цена)», а не «всесожжение»|p=עוֹלֶה|tr=ole|pos=verb|en=to cost; to go up|ru=стоить; подниматься|uk=коштувати; підніматися|es=costar; subir|fr=coûter ; monter|bin=paal
+A283.1|K|2|R שֶׁמֶךְ — не форма; «твоё имя»: שִׁמְךָ (м.) / שְׁמֵךְ (ж.)|p=שִׁמְךָ|tr=shimkha|pos=noun|en=your name|ru=твоё имя|uk=твоє ім’я|es=tu nombre|fr=ton nom|g=m
+A284.1|V|2|L Пропущено главное «дерево (растение)»|en=tree; wood|ru=дерево; древесина|uk=дерево; деревина|es=árbol; madera|fr=arbre ; bois
+A284.2|K|2|H В примере глагол חָזַרְתָּ «ты вернулся»|p=חָזַרְתָּ|tr=khazarta|pos=verb|en=to return, to come back|ru=возвращаться|uk=повертатися|es=volver|fr=revenir|bin=paal
+A285.3|K|2|H שֻׁמָּר «фенхель»; в примере שָׁמַר «хранил»|p=שָׁמַר|tr=shamar|pos=verb|en=to keep, to guard|ru=хранить, беречь|uk=зберігати, берегти|es=guardar|fr=garder|bin=paal
+A287.3|K|2|H «Курдюк» вместо אֵלֶיהָ «ей, к ней»|p=אֵלֶיהָ|tr=eleha|pos=prep|en=to her|ru=к ней, ей|uk=до неї, їй|es=a ella|fr=à elle|g=—
+A288.3|K|2|H «Конденсатор» вместо קַבֵּל «возьми»|p=קַבֵּל|tr=kabel|pos=verb|en=to receive, to take|ru=получать, брать|uk=отримувати, брати|es=recibir, tomar|fr=recevoir, prendre|bin=piel|xes=Aquí tienes el cambio.|xfr=Voici la monnaie.
+A289.3|V|34|L «Совокупляться» (будущее) в Алефе — артефакт; убрать (нужно «ок»)|
+A289.4|K|2|H В примере שַׁעַר «ворота, выход», а не «волосы»|p=שַׁעַר|tr=sha'ar|pos=noun|en=gate|ru=ворота; выход (на посадку)|uk=ворота; вихід (на посадку)|es=puerta (de embarque)|fr=porte (d’embarquement)|g=m
+A290.1|K|2|H В примере שׁוּרָה «строка», а не «замачивает»|p=שׁוּרָה|tr=shura|pos=noun|en=line, row|ru=строка, ряд|uk=рядок, ряд|es=línea, fila|fr=ligne, rangée|g=f|bin=—
+A290.2|K|2|H В примере יְסַפֵּר «расскажет», а не יִסְפֹּר «посчитает»|p=יְסַפֵּר|tr=yesaper|pos=verb|en=to tell|ru=рассказывать|uk=розповідати|es=contar (narrar)|fr=raconter|bin=piel
+A291.1|M|2|R По норме ניתוח|
+A292.1|K?|2|H תאנה: en «авария» (תאונה), uk «повод» (תֹּאֲנָה); по написанию — «инжир». Решить|p=תְּאֵנָה|tr=te'ena|en=fig|ru=инжир|uk=інжир|es=higo|fr=figue
+A292.2|K|2|T ru «могучий» — неверно|en=liable to, may (bad thing)|ru=может, способен (о плохом)
+A292.3|V|3|X В примере имя Мэг, а не «маг»|xhe=המג הטיל כישוף.|xen=The mage cast a spell.|xru=Маг наложил заклятие.|xuk=Маг наклав закляття.|xes=El mago lanzó un hechizo.|xfr=Le mage a jeté un sort.
+A294.1|K|2|T В примере «просьба не…», а не «недоваренный»|en=please (formal); undercooked|ru=пожалуйста, просьба (офиц.); сырой|uk=прохання, будь ласка (офіц.); сирий|es=por favor; crudo|fr=veuillez ; pas cuit|pos=part|g=—
+A294.4|K|2|T עורך — «редактор»; «адвокат» только עורך דין|en=editor; (עורך דין — lawyer)|ru=редактор; (עורך דין — адвокат)|es=editor; (עורך דין — abogado)|fr=rédacteur ; (עורך דין — avocat)
+A295.1|V?|23|H יָחוּג — артефакт от חג «праздник». Решить|
+A295.3|K|2|X Пример — повелительное «ищи!», а не «свободный»|xhe=אני חופשי היום.|xen=I’m free today.|xru=Я сегодня свободен.|xuk=Я сьогодні вільний.|xes=Hoy estoy libre.|xfr=Je suis libre aujourd’hui.
+A296.3|V|2|T В примере «в конце (предложения)»|en=in the end; at the end (of)|ru=в конце; наконец|uk=наприкінці; нарешті|es=al final|fr=à la fin
+A297.2|V?|23|H יְמַסְפֵּר — артефакт от מספר «число». Решить|
+A297.4|V?|23|H «Курдюк» — артефакт разбора, убрать из Алефа. Решить|
+A298.2|V|2|X Пример כַּלְבָּהּ «её пёс», а не כַּלְבָּה; uk «сука» грубо|xhe=יש לי כלבה קטנה.|xen=I have a little female dog.|xru=У меня маленькая собака (сука).|xuk=У мене маленька собачка.|xes=Tengo una perrita.|xfr=J’ai une petite chienne.|uk=собака (самиця)
+A299.2|K|2|H В примере глагол פָּעֲלָה «подействовало»|p=פָּעֲלָה|tr=pa'ala|pos=verb|en=to act, to work|ru=действовать|uk=діяти|es=actuar, funcionar|fr=agir|bin=paal
+A299.3|K|2|H חַשָּׁב «бухгалтер»; в примере חָשַׁב «думал»|p=חָשַׁב|tr=khashav|pos=verb|en=to think|ru=думать|uk=думати|es=pensar|fr=penser|bin=paal
+A299.4|K|23|X קָלִי — «жареное зерно», не тост; «אני רוצה קלי» так не говорят (טוסט)|en=roasted grain|ru=жареные зёрна|uk=смажене зерно|es=grano tostado|fr=grains grillés|xhe=אכלנו קלי.|xen=We ate roasted grain.|xru=Мы ели жареные зёрна.|xuk=Ми їли смажене зерно.|xes=Comimos grano tostado.|xfr=Nous avons mangé des grains grillés.
+A300.1|K|2|H В примере מֶטֶר «метр», а не «дождь»|p=מֶטֶר|tr=meter|pos=noun|en=meter|ru=метр|uk=метр|es=metro|fr=mètre|g=m
+A300.4|M|2|R По норме מעניין|

@@ -1,0 +1,68 @@
+# Партия 05. Sourced, Алеф, уроки 1–25
+# Ключ A3.2 = урок «Алеф · 3», второе слово. Примеры и переводы, не названные в строке, изменений не требуют.
+A1.1|K|2|H|p=אֲבָל|pos=conj
+A1.4|K|2|H|p=שָׁם|tr=sham|pos=adv
+A2.1|K|2|H|p=כַּמָּה|tr=kama|pos=adv|es=cuánto(s)|fr=combien
+A2.2|K|2|H|p=כְּבָר|tr=kvar|pos=adv
+A2.3|K|2|H|p=פַּעַם|pos=noun|g=f|uk=раз; колись|es=vez, una vez|fr=fois, une fois
+A3.1|K|2|H|p=שֶׁלָּהּ|tr=shelah|pos=pron|es=su (de ella)|fr=son, sa (à elle)
+A3.2|K|2|H|p=חָבֵר|tr=khaver|pos=noun|g=m|uk=друг
+A4.1|K|23|H|p=בֶּטַח|tr=betakh|pos=adv|en=surely, of course|ru=конечно, наверняка|uk=звісно, напевно|es=seguro, claro|fr=sûrement, bien sûr
+A4.2|K|2|H|p=דֶּרֶךְ|tr=derekh|pos=prep|en=through, via; way|ru=через; дорога|uk=через, крізь; дорога|es=a través de; camino|fr=à travers ; chemin
+A4.3|V|2|F (настоящее время «выглядит», а не прошедшее)|p=נִרְאֶה|tr=nir'e
+A5.1|K|2|H|p=מַהֵר|tr=maher|pos=adv|en=fast, quickly|ru=быстро|es=rápido, deprisa|fr=vite
+A5.2|K|2|H|p=חֵלֶק|tr=khelek|pos=noun|g=m
+A5.3|K|2|H|p=גֶּבֶר|tr=gever|pos=noun|g=m
+A5.4|K|2|H|p=שָׂמֵחַ|tr=sameakh|pos=adj|en=happy, glad|ru=счастливый, радостный|uk=щасливий, радісний|es=feliz, contento|fr=heureux, content
+A6.1|K|2|H|p=רַב|pos=noun|g=m
+A6.2|K|2|H|p=קֶשֶׁר|tr=kesher|pos=noun|g=m
+A6.3|K|2|H|p=אֵלַי|tr=elay|pos=prep|en=to me; (you mean) me|ru=ко мне; (имеешь в виду) меня|uk=до мене; мене|es=a mí, me|fr=à moi, me
+A6.4|V|2|P|pos=adj|uk=живий
+A7.1|K|2|H|p=חָזָק|pos=adj|en=strong|ru=сильный, крепкий|uk=сильний, міцний|es=fuerte|fr=fort
+A7.2|K|2|H|p=רַבָּה|tr=raba|pos=adj|g=f|en=much, great (תודה רבה — thanks a lot)|ru=большая, многая (תודה רבה — большое спасибо)|uk=велика (תודה רבה — дуже дякую)|es=mucha|fr=grande, beaucoup de
+A7.3|K|24|H|p=סְתָם|tr=stam|pos=adv|uk=просто, так собі|es=solo, porque sí
+A7.4|K|2|H|p=חַג|pos=noun|g=m|es=fiesta, festividad|fr=fête
+A8.1|K|2|H|p=שָׁכֵן|tr=shakhen|pos=noun|g=m|es=vecino|fr=voisin
+A8.3|V|2|P|pos=adj|en=full|ru=полный|uk=повний|es=lleno|fr=plein
+A8.4|V|12|T (в примере «вывихнул плечо»)|en=to dislocate; to unload|ru=вывихнуть; разгружать|uk=вивихнути; розвантажувати|es=dislocar; descargar|fr=démettre ; décharger
+A9.2|K|2|H|p=נֶגֶד|tr=neged|pos=prep|es=contra|fr=contre
+A9.4|K|24|H В примере разговорное חם רצח «жара убийственная» (сленг, пометить «разг.»)|p=רֶצַח|tr=retsakh|pos=noun|g=m|en=murder (חם רצח, coll.: insanely hot)|ru=убийство (חם רצח, разг.: адская жара)|uk=вбивство (חם רצח, розм.: страшенна спека)|es=asesinato (חם רצח, coloq.: un calor infernal)|fr=meurtre (חם רצח, fam. : une chaleur de dingue)
+A10.1|K|2|H|p=מֵעַל|tr=me'al|pos=prep|es=por encima de, más de|fr=au-dessus de, plus de
+A10.2|K|2|X (в примере שֵׁב «садись», а слово שָׁב «вернулся»)|p=שָׁב|xhe=הוא שב הביתה.|xen=He came back home.|xru=Он вернулся домой.|xuk=Він повернувся додому.|xes=Volvió a casa.|xfr=Il est rentré à la maison.
+A10.3|K|2|H|p=כְּלָל|tr=klal|pos=noun|g=m|en=rule; בדרך כלל — usually|ru=правило; בדרך כלל — обычно|uk=правило; בדרך כלל — зазвичай|es=regla; בדרך כלל: normalmente|fr=règle ; בדרך כלל : en général
+A10.4|K|2|T (в примере «она поёт», а переводы — «замачивать»)|tr=shara|en=sings; sang|ru=поёт; пела|uk=співає; співала|es=canta; cantó|fr=chante ; a chanté
+A11.1|M|2|L (остальные глаголы даны инфинитивом)|en=to give|ru=давать, дать|uk=давати, дати
+A12.3|K|2|H|p=חָכָם|pos=adj|en=smart, wise|uk=розумний, мудрий|es=listo, sabio|fr=intelligent, sage
+A12.4|K|2|H|p=שֶׁקֶט|tr=sheket|pos=noun|g=m|es=silencio|fr=silence
+A13.1|K|2|H|p=נֶשֶׁק|tr=neshek|pos=noun|g=m|es=arma|fr=arme
+*translit-q|M|2|Системная: ק в sourced передаётся то q (qara), то k (kashar), а в published всегда k. Унифицировать на k|
+A14.1|K|2|H|p=בָּזֶה|tr=baze|pos=pron|en=in this|ru=в этом|uk=у цьому|es=en esto|fr=en cela
+A14.2|K|2|H|p=גֵּאֶה|tr=ge'e|pos=adj|es=orgulloso|fr=fier
+A14.4|K|2|X (в примере נַעֲשֶׂה «мы сделаем», а слово נַעֲשָׂה «сделан»)|xhe=זה נעשה בסוד.|xen=It was done in secret.|xru=Это было сделано тайно.|xuk=Це зроблено таємно.|xes=Se hizo en secreto.|xfr=Cela a été fait en secret.
+A15.3|M|3|L Книжное слово, в живой речи почти не употребляется; добавить помету «книжн.»|en=to dwell (literary)|ru=обитать (книжн.)|uk=мешкати (книжн.)|es=residir (culto)|fr=demeurer (litt.)
+A16.1|K|2|H|p=סָפֵק|tr=safek|pos=noun|g=m|es=duda|fr=doute
+A16.3|V|2|T (в примере חזר על — «повторил»)|en=to return; (חזר על) to repeat|ru=возвращаться; (חזר על) повторять|uk=повертатися; (חזר על) повторювати|es=volver; (חזר על) repetir|fr=revenir ; (חזר על) répéter
+A17.1|V?|13|L Имя собственное в качестве учебного слова; ru/uk расходятся с примером (Дан/Дэн, Ден). Решить, оставлять ли|ru=Дан (имя)|uk=Дан (ім’я)
+A17.2|K|2|H|p=קָצָר|pos=adj|es=corto|fr=court
+A17.4|K|23|H Пример — цитата (Лев. 19:32)|p=זָקֵן|tr=zaken|pos=noun|g=m|en=old man; old|ru=старик; старый|uk=старий, літня людина|es=anciano; viejo|fr=vieillard ; vieux
+A18.1|K|2|H|p=כְּאֵב|tr=ke'ev|pos=noun|g=m|uk=біль|es=dolor|fr=douleur
+A18.3|V|2|F (в примере настоящее קָרֵב)|p=קָרֵב|tr=karev
+A18.4|K|2|H|p=אוֹר|tr=or|pos=noun|g=m|es=luz|fr=lumière
+A19.1|K|2|H|p=צַד|pos=noun|g=m
+A19.2|K|2|H|p=טַעַם|pos=noun|g=m|en=taste|ru=вкус|uk=смак; присмак|es=sabor|fr=goût
+A19.4|K|2|H|p=רָעֵב|tr=ra'ev|pos=adj|uk=голодний|es=hambriento|fr=affamé
+A20.1|K|2|H|p=שֶׁבָּהּ|tr=shebah|pos=pron|en=in which|ru=в котором, когда|uk=в якому, коли|es=en el que|fr=où, dans lequel
+A20.3|V|2|T (в примере הפך ל־ — «стал»)|en=to turn over; (הפך ל־) to become|ru=переворачивать; (הפך ל־) стать|uk=перевертати; (הפך ל־) стати|es=voltear; (הפך ל־) convertirse en|fr=retourner ; (הפך ל־) devenir
+A20.4|K|2|H Это העיר «город» с артиклем|p=הָעִיר|tr=ha'ir|pos=noun|g=f|en=the city|ru=город|uk=місто
+A21.1|K|2|H|p=עֵרֶךְ|tr=erekh|pos=noun|g=m|en=value|ru=ценность, значение|uk=цінність, вартість|es=valor|fr=valeur
+A21.2|K|2|H|p=צַעַד|pos=noun|g=m|uk=крок|es=paso|fr=pas
+A21.4|K|12|X (в примере פטר — имя Пётр, а не «уволил»; ru «стрелять» — калька с to fire)|ru=увольнять|uk=звільняти|xhe=הבוס פיטר את העובד.|xen=The boss fired the worker.|xru=Начальник уволил работника.|xuk=Начальник звільнив працівника.|xes=El jefe despidió al empleado.|xfr=Le patron a licencié l’employé.
+A22.1|K|2|H|p=רָעָה|pos=adj|g=f|uk=погана; зло|es=mala|fr=mauvaise
+A22.3|V|2|R Мусор в транслитерации «ʕala/ala»|tr=ala
+A23.2|K|2|H|p=אָשֵׁם|tr=ashem|pos=adj|es=culpable|fr=coupable
+A23.3|K|2|X (в примере נִהְיֶה «мы будем», а слово נִהְיָה «стал»)|xhe=הוא נהיה רופא.|xen=He became a doctor.|xru=Он стал врачом.|xuk=Він став лікарем.|xes=Se hizo médico.|xfr=Il est devenu médecin.
+A23.4|K|2|H|p=צֶבַע|tr=tseva|pos=noun|g=m|en=paint; colour|ru=краска; цвет|uk=фарба; колір|es=pintura; color|fr=peinture ; couleur
+A24.4|V|2|P|pos=adj|en=heavy|ru=тяжёлый|uk=важкий|es=pesado|fr=lourd
+A25.1|K|2|H|p=פֶּשַׁע|tr=pesha|pos=noun|g=m|es=crimen|fr=crime
+A25.3|K|2|H|p=חַד|pos=adj
+*past-gloss|M|23|Системная: лемма в прошедшем времени переведена то инфинитивом, то прошедшим («убил», «слышал», «працював (чол.)»), причём в разных языках по-разному. Привести все переводы глаголов к инфинитиву|

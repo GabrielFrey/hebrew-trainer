@@ -1,0 +1,26 @@
+# Партия 28. Sourced, Бет, уроки 276–300
+B276.4|K|2|X Пример בַּז «сокол», а не «добыча»; uk «орел»|en=falcon; booty|ru=сокол; добыча|uk=сокіл; здобич|es=halcón; botín|fr=faucon ; butin|xuk=Сокіл ширяв високо в повітрі.|g=m
+B277.2|V|2|X Пример глагол «меняется»|en=variable; (verb) changes|ru=переменная; меняется|uk=змінна; змінюється
+B278.1|V|2|X Пример прилагательное צָמֵא «жаждущий»|p=צָמֵא|tr=tsame|pos=adj|g=—|en=thirsty|ru=жаждущий|uk=спраглий|es=sediento|fr=assoiffé
+B279.4|V|2|T Основное значение «волна»|en=wave; heap; shaft|ru=волна; куча; вал|uk=хвиля; купа; вал|es=ola; montón|fr=vague ; tas
+B280.2|V|4|L Грубое слово без пометы|en=bastard (vulgar)|ru=ублюдок (груб.)|uk=байстрюк, покидьок (груб.)|es=bastardo (vulg.)|fr=bâtard (vulg.)
+B282.1|K|2|X Пример «утверждаю», не «грузить»|en=to claim; to load|ru=утверждать; грузить|uk=стверджувати; вантажити|es=afirmar; cargar|fr=prétendre ; charger
+B282.3|V|2|X Пример אוֹהֵב «люблю», не «любимый»|xhe=היא האהוב שלי.|xen=She is my beloved.|xru=Она моя любимая.|xuk=Вона моя кохана.|xes=Ella es mi amada.|xfr=Elle est ma bien-aimée.
+B284.4|K|2|X Пример בְּצֵל «в тени», не «лук»|xhe=חתכתי בצל לסלט.|xen=I chopped an onion for the salad.|xru=Я порезал лук в салат.|xuk=Я нарізав цибулю в салат.|xes=Corté cebolla para la ensalada.|xfr=J’ai coupé un oignon pour la salade.
+B285.1|M|2|T|ru=доставка, отправка
+B285.4|K|2|R Ошибка в иврите: שקי השנה → שקי השינה|xhe=רכסנו את שקי השינה שלנו יחד כדי ליצור שק אחד גדול.
+B287.3|V|23|T en «emblem of idolatry» — мусор|en=dragon|ru=дракон|es=dragón|fr=dragon
+B289.1|V|2|X Пример הִמְתַּנְתָּ? «заставил ждать» — не существительное|xhe=ההמתנה הייתה ארוכה.|xen=The wait was long.|xru=Ожидание было долгим.|xuk=Очікування було довгим.|xes=La espera fue larga.|xfr=L’attente a été longue.
+B289.4|V?|23|H יַעֲדֶה «украсит» — библейское/артефакт. Решить|
+B290.4|K|2|T «Быть спрессованным» — неверно|en=to be lost, to perish|ru=пропадать, теряться|uk=губитися, пропадати
+B291.1|K|2|T «Распространять» — неверно; «предложит»|en=will offer, will suggest|ru=предложит|uk=запропонує|es=propondrá, ofrecerá|fr=proposera, offrira
+B292.2|K|2|X Пример זֵכֶר «память», не זָכָר «самец»|p=זֵכֶר|tr=zekher|en=memory, remembrance|ru=память|uk=пам’ять|es=memoria, recuerdo|fr=mémoire, souvenir
+B294.1|V|2|X Пример הֵפַרְתָּ «ты нарушил»|xhe=זו הפרה של החוק.|xen=This is a violation of the law.|xru=Это нарушение закона.|xuk=Це порушення закону.|xes=Es una infracción de la ley.|xfr=C’est une infraction à la loi.
+B294.4|V|2|T «Вздыхать» — неверно; «гудеть, шуметь»|en=to bustle, to hum|ru=гудеть, шуметь|es=bullir|fr=grouiller, bruire
+B295.2|K|2|T «Bill/счёт» — это «клюв»; в примере «источник»|en=source; beak|ru=источник; клюв|uk=джерело; дзьоб|es=fuente; pico|fr=source ; bec
+B295.4|K|23|E ru «для учеников тихона» — брак|xru=Это хороший словарь для старшеклассников.
+B296.1|K|2|T «Бросать» — неверно; «признает; благодарит»|en=to admit; to thank|ru=признавать; благодарить|es=admitir; agradecer|fr=admettre ; remercier
+B296.3|K|2|X Пример глагол חָרַב «разрушен», перевод uk «меч»|p=חָרַב|tr=kharav|pos=verb|bin=paal|g=—|uk=бути зруйнованим
+B297.1|K|2|H דוּגְמַת «образец, вроде», а не «догма»|en=example of, like|ru=образец; наподобие|uk=зразок, приклад|es=ejemplo de, como|fr=exemple de, comme
+B298.2|V|2|X Пример דָּאַגְתָּ «ты переживал»|xhe=ראיתי את דאגת ההורים.|xen=I saw the parents' concern.|xru=Я видел тревогу родителей.|xuk=Я бачив занепокоєння батьків.|xes=Vi la preocupación de los padres.|xfr=J’ai vu l’inquiétude des parents.
+B299.3|V|2|X Пример יָעִיף מבט «бросит взгляд», не «утомит»|p=יָעִיף|tr=ya’if|bin=hifil|en=to cast (a glance); to fly|ru=бросит (взгляд)|uk=кине (погляд)|es=echará (un vistazo)|fr=jettera (un coup d’œil)

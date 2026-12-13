@@ -1,0 +1,24 @@
+# Партия 34. Sourced, Гимель, уроки 126–150
+G127.2|K|2|H מָסַךְ — «смешал»; «экран» — מָסָךְ|p=מָסָךְ|tr=masakh
+G128.2|K|2|T «Великолепие» — не основное; «вечность»|en=eternity|ru=вечность|uk=вічність|es=eternidad|fr=éternité
+G128.3|K|2|X Пример כביש ישיר «прямая дорога», не «сбрасывать листья»|p=יָשִׁיר|tr=yashir|pos=adj|g=—|bin=—|en=direct|ru=прямой|uk=прямий|es=directo|fr=direct
+G129.1|M|2|R|p=מַדְעָן|tr=mad’an
+G132.2|V|2|X Пример בליל כל הקדושים — «в ночь» (ליל), не «смесь»|xhe=זה היה בליל של שפות.|xen=It was a mix of languages.|xru=Это была смесь языков.|xuk=Це була суміш мов.|xes=Era una mezcla de idiomas.|xfr=C’était un mélange de langues.
+G132.3|V|2|T Пример «пошёл первым»; пометка «глагол»|en=first, before; previous|ru=раньше, первым; предыдущий|pos=adv|es=antes, primero|fr=d’abord, avant
+G132.4|M|2|T Пример «был в опасности» (נתון ל…)|en=datum; (נתון ל־) subject to|ru=данное; (נתון ל־) подверженный
+G133.1|V|2|X Пример глагол «произносит»|xhe=יש לו מבטא זר.|xen=He has a foreign accent.|xru=У него иностранный акцент.|xuk=У нього іноземний акцент.|xes=Tiene acento extranjero.|xfr=Il a un accent étranger.
+G136.4|V|2|T «Поднимет»; пример «сдастся» (идиома)|en=will raise, will lift|ru=поднимет
+G137.1|V|2|X Пример קַבָּלַת אורחים «гостеприимство»|en=receipt; receiving|ru=квитанция; приём
+G137.4|V|2|X Пример הִצַּלְתָּ «ты спас»|xhe=תודה על ההצלה.|xen=Thank you for the rescue.|xru=Спасибо за спасение.|xuk=Дякую за порятунок.|xes=Gracias por el rescate.|xfr=Merci pour le sauvetage.
+G138.3|V|2|T Основное значение — «инсульт»|en=stroke; agony|ru=инсульт; муки|uk=інсульт; муки|es=derrame, ictus|fr=attaque (AVC)
+G138.4|K|2|X Пример לא מטיל ספק «не сомневаюсь»|en=ingot, bar; (מטיל ספק) doubting|ru=слиток; (מטיל ספק) сомневающийся|uk=злиток; (מטיל ספק) той, що сумнівається|es=lingote; (מטיל ספק) que duda|fr=lingot ; (מטיל ספק) qui doute
+G139.3|V?|23|H יִלְוֶה «займёт» (לווה) vs «будет сопровождать». Решить|
+G140.3|V|2|T Пример «уволен» (פֻּטַּר)|p=פֻּטַּר|tr=putar|bin=pual|en=to be fired|es=ser despedido
+G142.2|K|2|X Пример מָכְרָה «продала», а не «шахта»|p=מִכְרֶה|tr=mikhre|xhe=אבא שלו עבד במכרה פחם.|xen=His father worked in a coal mine.|xru=Его отец работал на угольной шахте.|xuk=Його батько працював на вугільній шахті.|xes=Su padre trabajaba en una mina de carbón.|xfr=Son père travaillait dans une mine de charbon.
+G143.1|V|2|T Пример כל אימת ש… «всякий раз»|en=terror; (כל אימת ש־) whenever|ru=ужас; (כל אימת ש־) всякий раз когда
+G143.3|K|23|T אליל — «идол, божество», не «никчёмность»|en=idol, deity|ru=идол, божество|uk=ідол, божество|es=ídolo, deidad|fr=idole, divinité
+G144.3|V|34|X Пример с расистским оскорблением (цитата Али) — заменить|xhe=היה ביניהם ריב קשה.|xen=There was a bad quarrel between them.|xru=Между ними была сильная ссора.|xuk=Між ними була сильна сварка.|xes=Hubo una fuerte pelea entre ellos.|xfr=Il y a eu une grosse dispute entre eux.
+G146.2|K|2|X Пример משל עצמי «своих собственных», не «притча»|en=allegory, parable; (משל־) one’s own|ru=притча; (משל־) свой|uk=притча; (משל־) власний
+G147.2|K|2|X Пример נָחַת «приземлился», не «морпех»|p=נָחַת|tr=nakhat|pos=verb|bin=paal|g=—|en=to land|ru=приземляться|uk=приземлятися|es=aterrizar|fr=atterrir
+G149.1|V|34|L Оскорбительное «невежда»; пометить «разг.»|en=ignoramus|ru=невежда
+G150.1|V|2|X Пример עמד מלכת «остановилось»|en=queen; (עמד מלכת) stopped|ru=королева; (עמד מלכת) остановиться

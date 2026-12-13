@@ -1,0 +1,28 @@
+# Партия 04. Алфавит, сцены с картинками, генератор упражнений
+# Охват: alphabet.json (22 буквы, конечные, варианты), describe-scenes.ts, lib/lesson-engine.ts.
+# Ивритские образцы ответов сцен проверены: ошибок в иврите и огласовке нет.
+letter:alef|V|23|Названия всех 22 букв в uk набраны латиницей (alef…tav) — видно украинским ученикам|name.uk=алеф
+letter:bet|V|3|uk латиницей|name.uk=бет
+letter:gimel|V|3|uk латиницей; es/fr без местной орфографии|name.uk=ґімель|name.es=guímel|name.fr=guimel
+letter:dalet|V|3|uk латиницей|name.uk=далет|name.es=dálet
+letter:he|V|3|uk латиницей; ru «хей» здесь, «Һе» в уроках|name.uk=гей
+letter:vav|V|3|uk латиницей|name.uk=вав
+letter:zayin|V|3|uk латиницей|name.uk=заїн
+letter:het|V|3|uk латиницей|name.uk=хет|name.es=jet
+letter:tet|V|3|uk латиницей|name.uk=тет
+letter:yod|V|3|uk латиницей; ru «йуд» здесь, «Йод» в уроках|name.uk=йод|name.ru=йод
+letter:kaf|V|3|uk латиницей|name.uk=каф
+letter:lamed|V|3|uk латиницей|name.uk=ламед|name.es=lámed
+letter:mem|V|3|uk латиницей|name.uk=мем
+letter:nun|V|3|uk латиницей|name.uk=нун|name.fr=noun
+letter:samekh|V|3|uk латиницей|name.uk=самех|name.es=sámej
+letter:ayin|V|3|uk латиницей|name.uk=аїн|name.es=áyin
+letter:pe|V|3|uk латиницей; ru «пей» здесь, «Пе» в уроках|name.uk=пе|name.ru=пе
+letter:tsadi|V|3|uk латиницей|name.uk=цаді|name.fr=tsadé
+letter:qof|V|3|uk латиницей; ru «куф» здесь, «Коф» в уроках|name.uk=коф|name.ru=коф
+letter:resh|V|3|uk латиницей|name.uk=реш
+letter:shin|V|3|uk латиницей|name.uk=шин
+letter:tav|V|3|uk латиницей|name.uk=тав
+*scenes-es-fr|V|3|Подсказки к картинкам есть только на ru/uk/en; испанцы и французы видят не свой язык. Добавить es «Describe la imagen en hebreo: 2 o 3 frases sencillas.» и fr «Décrivez l’image en hébreu : 2 à 3 phrases simples.»|
+*scenes-gender|M|1|תאר את התמונה — только мужской род; нейтрально: תארו את התמונה|
+*speak-trace|M|2|speak/trace/listen_mc новый плеер не показывает; они видны только в старом плеере (короткие уроки)|

@@ -1,0 +1,19 @@
+# Партия 32. Sourced, Гимель, уроки 76–100
+G76.2|K|2|X Пример פָּרַשׁ «ушёл на пенсию», не «всадник»|p=פָּרַשׁ|tr=parash|pos=verb|bin=paal|g=—|en=to retire|ru=уйти (на пенсию)|uk=піти (на пенсію)|es=retirarse, jubilarse|fr=prendre sa retraite
+G77.2|M|2|L Добавить «убежище»|en=receiver; shelter|ru=приёмник; убежище
+G77.3|K|23|E ru «Ищи ветра в поле» — другая пословица|xru=Это всё равно что искать иголку в стоге сена.
+G81.3|K|2|H Опечатка в примере: ביות → ביותר|xhe=זאת מסעדת הדגים הטובה ביותר בשכונה.
+G82.4|K|2|H אֶגְרוֹף — «кулак»; «бокс» — אִגְרוּף|p=אִגְרוּף|tr=igruf|uk=бокс
+G84.2|V|2|X Пример הוֹפַעְתָּ «ты пришёл»|xhe=ההופעה הייתה נהדרת.|xen=The show was great.|xru=Выступление было великолепным.|xuk=Виступ був чудовим.|xes=El espectáculo fue estupendo.|xfr=Le spectacle était magnifique.
+G85.1|V|2|T Пример «переходит дорогу»|en=to cross; to halve|ru=переходить; делить пополам|uk=переходити; ділити навпіл|es=cruzar; dividir por la mitad|fr=traverser ; couper en deux
+G90.1|V|2|X Пример עָצַרְתָּ «ты задержал»|xhe=השתתפנו בעצרת גדולה.|xen=We took part in a large rally.|xru=Мы участвовали в большом митинге.|xuk=Ми взяли участь у великому мітингу.|xes=Participamos en una gran concentración.|xfr=Nous avons participé à un grand rassemblement.
+G90.3|K|2|X Пример גֵּאוּת «прилив», не «гордость»|xhe=גאוותו לא הרשתה לו להתנצל.|xen=His pride did not let him apologize.|xru=Гордость не позволила ему извиниться.|xuk=Гордість не дозволила йому вибачитися.|xes=Su orgullo no le permitió disculparse.|xfr=Sa fierté ne lui a pas permis de s’excuser.
+G91.4|K|2|X Пример חָטַף «выхватил», не «хатаф»|p=חָטַף|tr=khataf|pos=verb|bin=paal|g=—|en=to grab, to snatch|ru=хватать, выхватывать|uk=хапати, вихоплювати|es=arrebatar|fr=arracher
+G92.1|V|2|T Пример глагол «злился»|en=fury; (verb) was furious|ru=ярость; был в ярости|uk=лють; був розлючений
+G93.2|K|2|X Пример בָּקָר «говядина», не «инспектор»|p=בָּקָר|tr=bakar|en=cattle; beef (בשר בקר)|ru=крупный рогатый скот; говядина|uk=велика рогата худоба; яловичина|es=ganado vacuno; carne de res|fr=bovins ; bœuf
+G93.3|V|2|T Пример «впечатление»|en=impression; (verb) to write down|ru=впечатление; записывать|uk=враження; записувати|es=impresión; anotar|fr=impression ; noter
+G98.4|V|2|X Пример глагол נָטַל «взял»|xhe=זה נטל כבד על המשפחה.|xen=This is a heavy burden on the family.|xru=Это тяжёлое бремя для семьи.|xuk=Це важкий тягар для родини.|xes=Es una carga pesada para la familia.|xfr=C’est un lourd fardeau pour la famille.
+G99.1|V|2|X Пример глагол צָמַח «зарождался»; en «Chlorophyta» — мусор|en=plant|ru=растение|xhe=הצמח הזה צריך הרבה מים.|xen=This plant needs a lot of water.|xru=Этому растению нужно много воды.|xuk=Цій рослині потрібно багато води.|xes=Esta planta necesita mucha agua.|xfr=Cette plante a besoin de beaucoup d’eau.
+G99.3|V|2|X Пример глагол פָּצַע «ранил»|xhe=יש לו פצע ביד.|xen=He has a wound on his hand.|xru=У него рана на руке.|xuk=У нього рана на руці.|xes=Tiene una herida en la mano.|xfr=Il a une blessure à la main.
+G99.4|K|2|X Пример שִׁעוּרֵי בית «домашнее задание»|p=שִׁעוּרֵי|tr=shi’urei|en=lessons of; (שיעורי בית) homework|ru=уроки; (שיעורי בית) домашнее задание|uk=уроки; домашнє завдання|es=deberes|fr=devoirs
+G100.4|V|2|T «Делать паузу» — неверно; «молчащий, неподвижный»|en=silent, still|ru=молчаливый, неподвижный|es=callado, inmóvil|fr=silencieux, immobile

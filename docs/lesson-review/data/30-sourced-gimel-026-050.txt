@@ -1,0 +1,22 @@
+# Партия 30. Sourced, Гимель, уроки 26–50
+G26.3|V|2|X Пример מֵקֵל ראש «относится легко»|xhe=הוא הולך עם מקל.|xen=He walks with a stick.|xru=Он ходит с палкой.|xuk=Він ходить із палицею.|xes=Camina con un bastón.|xfr=Il marche avec un bâton.
+G27.1|K|2|H צֶלֶם — «образ, идол»; фотограф — צַלָּם|p=צַלָּם|tr=tsalam
+G29.1|V|2|X Пример глагол נָגַע|p=נָגַע|tr=naga|pos=verb|bin=paal|g=—|en=to touch|ru=касаться, трогать|uk=торкатися|es=tocar|fr=toucher
+G29.3|V|2|X Пример תָּקֵף «действителен»|p=תָּקֵף|tr=takef|pos=adj|g=—|en=valid|ru=действительный|uk=чинний|es=válido|fr=valable
+G31.3|K|2|X Пример תָּרוּץ «будет бегать», а не «отговорка»|xhe=תמיד יש לו תירוץ.|xen=He always has an excuse.|xru=У него всегда есть отговорка.|xuk=У нього завжди є відмовка.|xes=Siempre tiene una excusa.|xfr=Il a toujours une excuse.|p=תֵּרוּץ
+G32.2|K|2|X Пример אֶצְבַּע «покрашу» (אצבע), не «палец»|xhe=נחתכתי באצבע.|xen=I cut my finger.|xru=Я порезал палец.|xuk=Я порізав палець.|xes=Me corté el dedo.|xfr=Je me suis coupé le doigt.
+G34.2|K|2|H רָשׁוּת — «власть, орган»; «разрешение» — רְשׁוּת|p=רְשׁוּת|tr=reshut
+G34.4|V|2|X Пример глагол מְתָאֵר «описывает»|en=outline; (verb) describes|ru=контур; описывает|uk=контур; описує|es=contorno; describe|fr=contour ; décrit
+G36.3|K|2|X Пример אֹרַח חיים «образ жизни», не «гость»|xhe=יש לנו אורח לארוחת ערב.|xen=We have a guest for dinner.|xru=У нас гость к ужину.|xuk=У нас гість на вечерю.|xes=Tenemos un invitado a cenar.|xfr=Nous avons un invité à dîner.
+G37.2|V|2|X Пример глагол «создаёт»|en=potter; creator; (verb) creates, makes|ru=гончар; творец; создаёт|uk=гончар; творець; створює
+G37.3|K|2|X Пример טָעַן «утверждал», не «грузчик»|p=טָעַן|tr=ta’an|pos=verb|bin=paal|g=—|en=to claim|ru=утверждать|uk=стверджувати|es=afirmar|fr=prétendre
+G38.1|K|2|T «Ночь» — неверно; «бал, вечер» (נעלי נשף — нарядные туфли)|en=ball, dance party|ru=бал, вечер|uk=бал, вечірка|es=baile, gala|fr=bal, soirée
+G39.2|V|34|L «Калека» — обидное слово|en=disabled person|ru=инвалид (человек с инвалидностью)|es=persona con discapacidad|fr=personne handicapée
+G41.4|K|2|X Пример עוֹבֶדֶת «работает», не «факт»|xhe=זו עובדה ידועה.|xen=This is a well-known fact.|xru=Это известный факт.|xuk=Це відомий факт.|xes=Es un hecho conocido.|xfr=C’est un fait connu.
+G42.1|K|2|X Пример מָשַׁךְ «тянул», не «длительность»|xhe=במשך כל היום ירד גשם.|xen=It rained all day long.|xru=В течение всего дня шёл дождь.|xuk=Протягом усього дня йшов дощ.|xes=Llovió durante todo el día.|xfr=Il a plu toute la journée.
+G42.3|K|2|X Пример חַוַּת דעת «мнение», не «ферма»|xhe=ביקרנו בחוות הסוסים.|xen=We visited the horse farm.|xru=Мы побывали на конной ферме.|xuk=Ми побували на кінній фермі.|xes=Visitamos la granja de caballos.|xfr=Nous avons visité la ferme équestre.
+G42.4|K|2|X Пример глагол מְחַשֶּׁבֶת «вычисляет», не «мысль»|xhe=זו הייתה מחשבה טובה.|xen=It was a good thought.|xru=Это была хорошая мысль.|xuk=Це була добра думка.|xes=Fue una buena idea.|xfr=C’était une bonne idée.|p=מַחְשָׁבָה
+G43.2|V?|23|H גּוֹרֵב «носит носки» — редкое. Решить|
+G45.3|K|2|X Пример טֻפַּל «улажено», не «мазать»|p=טֻפַּל|tr=tupal|bin=pual|en=to be taken care of|ru=быть улаженным|uk=бути вирішеним|es=ser atendido|fr=être pris en charge
+G45.4|V|34|E Пример про гомосексуальность как грех — заменить|xhe=זה חטא לזרוק אוכל.|xen=It’s a sin to throw food away.|xru=Грех выбрасывать еду.|xuk=Гріх викидати їжу.|xes=Es un pecado tirar comida.|xfr=C’est un péché de jeter de la nourriture.
+G46.3|V?|23|H מוֹסֶה «растворяет» — артефакт. Решить|

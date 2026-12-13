@@ -1,0 +1,16 @@
+# Партия 45. Sourced, Далет, уроки 126–150
+D126.3|K|2|E «Быть добытым» (mined) — это «заминированным»|ru=быть заминированным
+D130.4|M?|2|P Лемма «יימס \ ימס» склеена из двух написаний. Лемму не менять|
+D131.2|V|2|T Пример «опоздает на поезд»|en=to miss (an opportunity); to sour|ru=упустить; закиснуть
+D131.4|V|2|T Пример «догонит»|en=to glue; to catch up with|ru=приклеивать; догонять
+D133.1|V|2|X Пример с прилагательным יציב «устойчивый»|xhe=הוא יציב את הסולם ליד הקיר.|xen=He will set the ladder by the wall.|xru=Он поставит лестницу у стены.|xuk=Він поставить драбину біля стіни.|xes=Colocará la escalera junto a la pared.|xfr=Il placera l’échelle contre le mur.
+D134.3|V|2|T עיין — «изучать, просматривать»|en=to peruse, to look into|ru=изучать, просматривать
+D138.3|V|2|T גימד — «затмевать, делать ничтожным»|en=to dwarf|ru=затмевать, делать незначительным|uk=затьмарювати|es=empequeñecer|fr=éclipser
+D138.4|K|2|T Переходный: «обратить в иудаизм»|en=to convert (someone) to Judaism|ru=обратить в иудаизм|es=convertir (a alguien) al judaísmo|fr=convertir (qqn) au judaïsme
+D141.3|V|2|T «Стирать»|ru=стирать|en=to launder
+D142.2|V|24|T Перевод сужен до сексуального|en=to stimulate, to provoke|ru=раздражать, возбуждать (интерес, аппетит)|es=estimular|fr=stimuler
+D143.1|V|24|S Сленг без пометы|en=to bum out (sl.)|ru=расстраивать, обламывать (сленг)
+D145.1|V|2|T Основное — «загрязнять»|en=to pollute; to infect|ru=загрязнять; заражать
+D145.3|K|2|T ביכר — «предпочитать»|en=to prefer; (animal) to bear first young|ru=предпочитать|uk=віддавати перевагу|es=preferir|fr=préférer
+D147.4|K|2|T חילל сегодня — «осквернять»|en=to desecrate; to play the flute (rare)|ru=осквернять; играть на флейте|uk=оскверняти|es=profanar|fr=profaner
+D148.4|K|2|T כיפר — «искупать»|en=to atone|ru=искупать (вину)|uk=спокутувати|es=expiar|fr=expier

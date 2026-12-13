@@ -1,0 +1,56 @@
+# Зависимости и сборка
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+__pycache__/
+.next/
+.expo/
+.turbo/
+dist/
+build/
+web-build/
+coverage/
+*.tsbuildinfo
+apps/mobile/ios/
+apps/mobile/android/
+ios/Pods/
+ios/build/
+
+# Кэши и отчёты
+.cache/
+.tts-cache/
+scripts/cache/
+playwright-report/
+test-results/
+blob-report/
+e2e/playwright-report/
+e2e/test-results/
+
+# Старый код
+legacy/
+
+# Словари и контент (структуру смотреть через head -n 15 или TS-интерфейсы)
+content/**/*.json
+apps/mobile/content/*.json
+packages/sdk/openapi.json
+content/review/imports/out/
+content/review/imports/cache/
+
+# Медиа
+apps/mobile/content/audio/
+apps/mobile/assets/
+apps/web/public/
+artifacts/*.png
+store/**/*.png
+docs/icon-concepts/
+docs/assets/
+
+# Lock-файлы и прочие тяжёлые данные
+package-lock.json
+**/package-lock.json
+*.sqlite
+*.sqlite3
+*.csv
+*.jsonl
+*.gz

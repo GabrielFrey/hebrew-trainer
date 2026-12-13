@@ -1,0 +1,49 @@
+# Партия 20. Sourced, Бет, уроки 76–100
+B76.2|M|2|R Абсолютная форма כֹּחַ; тег смихут лишний|p=כֹּחַ|tr=koakh|en=strength, power|ru=сила
+B76.3|K|2|H В примере מוּלְךָ «перед тобой», а не «царствует»|p=מוּלְךָ|tr=mulkha|pos=prep|en=in front of you|ru=перед тобой|uk=перед тобою|es=delante de ti|fr=devant toi|g=—
+B76.4|K|2|H В примере עַצְמָהּ «себя», а не «мощь»|p=עַצְמָהּ|tr=atsma|pos=pron|en=herself, itself|ru=себя (саму)|uk=себе (саму)|es=sí misma|fr=elle-même|g=—
+B77.2|V?|23|H «степень (матем.)/презумпция» противоречат; без примера, не для уровня Бет. Решить|uk=ступінь, показник
+B78.1|K|2|H В примере אָחוּז «процент»|p=אָחוּז|tr=akhuz|pos=noun|en=percent|ru=процент|uk=відсоток|es=por ciento|fr=pour cent|g=m
+B78.3|V|4|L Грубая реплика «заткнись» (סתום ת'פה) без пометы|en=blocked, closed; (slang, rude) shut (up)|ru=закрытый, забитый; (груб.) заткнись|xhe=הכביש סתום.|xen=The road is blocked.|xru=Дорога перекрыта.|xuk=Дорогу заблоковано.|xes=La carretera está bloqueada.|xfr=La route est bloquée.
+B78.4|K|2|H В примере גב' = גְּבֶרֶת «госпожа», не «спина»|p=גַּב|tr=gav|pos=noun|en=back|ru=спина|uk=спина|es=espalda|fr=dos|g=m|xhe=יש לי כאב גב.|xen=I have a backache.|xru=У меня болит спина.|xuk=У мене болить спина.|xes=Tengo dolor de espalda.|xfr=J’ai mal au dos.
+B79.2|K|2|H В примере יָשִׁישׁ «старый»|p=יָשִׁישׁ|tr=yashish|pos=adj|en=elderly, very old|ru=престарелый|uk=старезний|es=anciano|fr=très âgé|g=—
+B79.4|V|2|R סְפֵק — смихут|p=סָפֵק|tr=safek
+B80.2|K|2|H В примере глагол עָבְרָה «прошёл», а не «паром»|p=עָבְרָה|tr=avra|pos=verb|en=to pass, to cross|ru=проходить, пересекать|uk=проходити, перетинати|es=pasar, cruzar|fr=passer, traverser|bin=paal
+B80.3|V|2|T Пример и частота — «фильм»|en=film, movie; ribbon|ru=фильм; лента|es=película; cinta|fr=film ; ruban|p=סֶרֶט
+B80.4|M|2|R Тег «ж. р., смихут» неверен, «(noun)» мусор|en=brother|ru=брат|p=אָח|g=m
+B81.3|V|2|X В примере «мини-(юбка)», а не «сексуальный»|xhe=משיכה מינית היא דבר טבעי.|xen=Sexual attraction is natural.|xru=Сексуальное влечение естественно.|xuk=Статевий потяг природний.|xes=La atracción sexual es natural.|xfr=L’attirance sexuelle est naturelle.
+B81.4|V?|23|H סוֹנֵט «насмехается» — артефакт (סונט — «сонет»). Решить|
+B82.1|K|2|H В примере שָׁרוֹת «поют», а не «служба»|p=שָׁרוֹת|tr=sharot|pos=verb|en=to sing|ru=петь|uk=співати|es=cantar|fr=chanter|bin=paal
+B82.2|M|2|R Абсолютная форма עֵץ; тег лишний|
+B83.1|K|2|H «פרק» в примере — Park Street (ошибка переноса)|p=פֶּרֶק|tr=perek|pos=noun|en=chapter, section|ru=глава, раздел|uk=розділ, глава|es=capítulo|fr=chapitre|g=m|xhe=קראתי את הפרק הראשון.|xen=I read the first chapter.|xru=Я прочитал первую главу.|xuk=Я прочитав перший розділ.|xes=Leí el primer capítulo.|xfr=J’ai lu le premier chapitre.
+B84.2|V|2|L «כדור בסיס» — калька; бейсбол — בייסבול|en=base; basis|xhe=זה הבסיס לכל.|xen=This is the basis of everything.|xru=Это основа всего.|xuk=Це основа всього.|xes=Esta es la base de todo.|xfr=C’est la base de tout.
+B84.4|M|2|L Без примера «диверсия» — ок|
+B85.1|M|2|L en можно добавить «одалживать»|en=to ask; to borrow
+B86.3|M|2|R בְּשַׂר — смихут|p=בָּשָׂר|tr=basar|pos=noun|en=meat, flesh|ru=мясо, плоть|uk=м’ясо, плоть|es=carne|fr=viande, chair|g=m
+B86.4|V?|2|R יֶאֱשַׂם — неверная форма (יֶאְשַׁם). Решить|p=יֶאְשַׁם
+B87.2|V|2|T «правый, верный» — прилагательные; это «правая сторона; правый»|en=right (side)|ru=правая сторона; правый|uk=правий бік; правий
+B87.3|V|2|T Пример «толпа» ок; частотное значение «много»|en=a lot of; a crowd|ru=уйма, много; толпа|uk=безліч; натовп|es=un montón; multitud|fr=plein de ; foule
+B87.4|M|2|R Прилагательное|pos=adj
+B88.1|K|2|H בַּעֲלָה — не то; в примере בַּעְלָהּ «её муж»|p=בַּעְלָהּ|tr=ba’la|pos=noun|en=her husband|ru=её муж|uk=її чоловік|es=su marido|fr=son mari|g=m
+B88.2|V|2|X Пример קוֹצֶר (רוח) «нетерпение», не «жнёт»|xhe=החקלאי קוצר את החיטה.|xen=The farmer is reaping the wheat.|xru=Фермер жнёт пшеницу.|xuk=Фермер жне пшеницю.|xes=El agricultor siega el trigo.|xfr=Le fermier moissonne le blé.
+B88.4|M|2|R Абсолютная форма דּוֹד|p=דּוֹד
+B89.4|K|2|H В примере глагол שָׂמַחְתָּ «ты был рад», не «радость»|p=שִׂמְחַת|tr=simkhat|pos=noun|en=joy of|ru=радость (чего-л.)|uk=радість (чогось)|es=alegría de|fr=joie de|g=f|xhe=שמחת החג מורגשת בכל מקום.|xen=The joy of the holiday is felt everywhere.|xru=Праздничная радость чувствуется повсюду.|xuk=Святкова радість відчувається всюди.|xes=La alegría de la fiesta se siente en todas partes.|xfr=La joie de la fête se sent partout.
+B90.2|V|2|X Пример — «подвинься/сделай шаг», не монета|xhe=זה זוז אחד.|xen=This is one zuz (ancient coin).|xru=Это один зуз.|xuk=Це один зуз.|xes=Esto es un zuz.|xfr=C’est un zuz.
+B90.3|V|23|T «оператор» не то; מבצע — «операция; акция; исполнитель»|en=performer; operation; sale (מבצע)|ru=исполнитель; операция; акция|uk=виконавець; операція; акція|es=intérprete; operación; oferta|fr=interprète ; opération ; promotion
+B91.1|V|2|H В примере חֲבֵרוֹת «подружки»; «дружба» — חֲבֵרוּת|p=חֲבֵרוֹת|tr=khaverot|en=(female) friends; girlfriends|ru=подруги|uk=подруги|es=amigas; novias|fr=amies
+B92.2|M|2|L|uk=назад
+B92.4|M|2|E en «ранить» — uk «поранити» недоконаний|uk=ранить, завдавати болю
+B93.3|V|2|R טיפש без огласовки, это прилагательное|p=טִפֵּשׁ|tr=tipesh|pos=adj|g=—
+B94.4|V|2|T «хороший» слишком широко|en=worthy, deserving, proper|ru=достойный; стоит (того)
+B95.2|V|2|X Пример — повелительное שַׁתֵּף «раздели», не «партнёр»|xhe=הוא השותף שלי.|xen=He is my partner.|xru=Он мой партнёр.|xuk=Він мій партнер.|xes=Él es mi socio.|xfr=C’est mon associé.
+B95.4|V|2|R Без огласовки, тег смихут лишний|p=עִנְיָן|tr=inyan
+B96.2|V|2|T Пример סר רוח «ворчливый» — идиома, не «ветер»|xhe=יש היום רוח חזקה.|xen=There’s a strong wind today.|xru=Сегодня сильный ветер.|xuk=Сьогодні сильний вітер.|xes=Hoy hace mucho viento.|xfr=Il y a beaucoup de vent aujourd’hui.|p=רוּחַ|g=f
+B96.3|V?|23|H אוֹן «сила» против en «evil» — омоним, книжное. Решить|en=strength, vigour (literary)|ru=сила, мощь (книжн.)|es=fuerza, vigor|fr=force, vigueur
+B96.4|M|2|L Мусор «(intj.)»|en=Watch out!|ru=Осторожно!
+B97.1|V?|2|H פִּילֵי «слоны (чего-л.)» — случайная форма. Решить|en=elephants of|ru=слоны (чего-л.)|es=elefantes de|fr=éléphants de
+B97.2|K|34|L Мат в уроке без пометы; es/fr — восклицания, не то значение|p=זַיִן|en=(vulgar) dick; (שם זין) not give a damn|ru=(груб.) хрен; (שם זין) плевать|uk=(груб.) хрін; (שם זין) начхати|es=(vulg.) polla; importar una mierda|fr=(vulg.) bite ; s’en foutre
+B98.1|V|2|X Пример רֹאשִׁי «моей голове», не «главный»|xhe=זה הכביש הראשי.|xen=This is the main road.|xru=Это главная дорога.|xuk=Це головна дорога.|xes=Esta es la carretera principal.|xfr=C’est la route principale.
+B98.2|M|2|X Пример — глагол «усложняет»|xhe=זה עניין מסובך.|xen=It’s a complicated matter.|xru=Это сложное дело.|xuk=Це складна справа.|xes=Es un asunto complicado.|xfr=C’est une affaire compliquée.
+B98.3|V|2|T «нападать» — не то; пример «будет жить»|en=will live, reside|ru=будет жить|uk=житиме|es=vivirá|fr=habitera
+B99.1|V|2|R שְׁבוּעַ — смихут|p=שָׁבוּעַ|tr=shavua
+B100.3|M|2|R Абсолютная форма צַעַד|

@@ -1,0 +1,41 @@
+# Партия 14. Sourced, Алеф, уроки 226–250
+A226.1|V|23|L uk «правий» — русизм («правий» = с правой стороны)|uk=той, хто має рацію
+A226.3|K|2|X Пример — повелительное עִצְמִי «закрой», не «себя»|en=myself|ru=сам, себя|uk=сам, себе|es=yo mismo|fr=moi-même|xhe=עשיתי את זה בעצמי.|xen=I did it myself.|xru=Я сделал это сам.|xuk=Я зробив це сам.|xes=Lo hice yo mismo.|xfr=Je l’ai fait moi-même.
+A228.1|V|2|P «писатель» — существительное; uk «лічить» (считает) — лишнее|pos=noun|g=m|bin=—|uk=письменник
+A228.3|K|2|H В примере מִכָּל «из всех, со всех», а не מְכָל «контейнер»|p=מִכָּל|tr=mikol|pos=prep|en=from all, of all|ru=из всех, со всех|uk=з усіх|es=de todos|fr=de tous|g=—
+A229.1|M|2|R По норме מסוגל|
+A229.2|V|3|X «העולם זה עם» — бессмыслица|xhe=העולם גדול.|xen=The world is big.|xru=Мир большой.|xuk=Світ великий.|xes=El mundo es grande.|xfr=Le monde est grand.
+A230.1|M|2|R По норме אמיתי|
+A230.2|M|2|R По норме אופן|
+A231.1|V?|23|H שועה «смотрит» — артефакт (частота שעה «час»). Решить|
+A231.4|K|2|H В примере בַּמֶּה «чем, в чём», а не בָּמָה «возвышенность»|p=בַּמֶּה|tr=bame|pos=pron|en=in what, with what|ru=в чём, чем|uk=у чому, чим|es=en qué, con qué|fr=en quoi, avec quoi|g=—
+A232.3|V?|23|H שוכל «теряет ребёнка» — артефакт (שכל «ум»/«что все»); тяжёлая тема. Решить|
+A233.1|V|2|E ru в винительном падеже|ru=рука
+A234.1|V|2|P Помечено «существительное», это глагол|pos=verb|bin=paal|g=—
+A234.2|K|2|H בְּלִילָה — «замешивание»; в примере «ночью»|p=בַּלַּיְלָה|tr=balayla|pos=adv|en=at night|ru=ночью|uk=вночі|es=de noche|fr=la nuit|g=—
+A235.2|K|2|X В примере שֶׁכָּל «что все», а не שֵׂכֶל «ум»|xhe=יש לו הרבה שכל.|xen=He has a lot of sense.|xru=У него много ума.|xuk=Він має багато глузду.|xes=Tiene mucha cabeza.|xfr=Il a beaucoup de jugeote.
+A235.3|K|2|H В примере יְמֵי «дни (чего-л.)», а не יַמִּי «морской»|p=יְמֵי|tr=yemei|pos=noun|en=days of|ru=дни (чего-л.)|uk=дні (чогось)|es=días de|fr=jours de
+A236.1|V|2|T ru не подходит к примеру («через несколько дней»)|ru=через (о времени); пока|es=dentro de; mientras|fr=dans (délai) ; tandis que
+A237.1|V|2|L Нет самого частого значения «привет; пока»|en=peace; hello; goodbye|ru=мир; привет; пока|uk=мир; привіт; бувай|es=paz; hola; adiós|fr=paix ; bonjour ; au revoir|pos=noun
+A237.2|K|2|H В примере предлог מִן «из, от», а не «манна»|p=מִן|tr=min|pos=prep|en=from, of|ru=из, от|uk=з, від|es=de, desde|fr=de, depuis|g=—
+A237.3|V?|23|H יַעֲרֹב «поручится» — артефакт от ערב «вечер». Решить|
+A238.4|V|24|T ru «ага как же» не соответствует; разг. «ладно уж, пусть»|en=(colloq.) fine, whatever; let it be|ru=(разг.) ладно уж, пусть будет|uk=(розм.) хай уже буде|es=(coloq.) vale, lo que sea|fr=(fam.) bon, admettons
+A239.2|V?|23|H יִקְשֹׁר — вероятно артефакт от קשר. Решить|
+A240.2|M|2|R По норме מיוחד|
+A240.4|K|2|H בֹּאָהּ «её приход»; в примере בָּאָה «иду» (ж.)|p=בָּאָה|tr=ba'a|pos=verb|en=coming (f.)|ru=идёт, приходит (ж.)|uk=іде, приходить (ж.)|es=viene|fr=vient|bin=paal
+A241.4|M|2|R По норме מצוין|
+A242.2|M|2|E en «blowing east» путает|xen=A west wind is blowing.
+A243.1|K|2|H В примере רוֹבֶה «ружьё» (כדור רובה)|p=רוֹבֶה|tr=rove|pos=noun|en=rifle|ru=ружьё, винтовка|uk=рушниця, гвинтівка|es=rifle, fusil|fr=fusil|g=m|bin=—
+A243.3|K|2|H В примере מַעֲלֶה עשן «пускает дым», а не מְעֻלֶּה «отличный»|p=מַעֲלֶה|tr=ma'ale|pos=verb|en=to raise, to give off|ru=поднимать; выпускать|uk=піднімати; випускати|es=subir; echar|fr=monter ; dégager|bin=hifil
+A243.4|K|2|X Пример הבקר — «скот» (בָּקָר), а не «сегодня утром»|xhe=הבוקר שתיתי קפה.|xen=I drank coffee this morning.|xru=Сегодня утром я пил кофе.|xuk=Сьогодні вранці я пив каву.|xes=Esta mañana tomé café.|xfr=Ce matin, j’ai bu du café.
+A244.2|K|2|X Пример סְפֹר «считай», а не סִפּוּר «рассказ»|xhe=זה סיפור ארוך.|xen=It’s a long story.|xru=Это длинная история.|xuk=Це довга історія.|xes=Es una historia larga.|xfr=C’est une longue histoire.
+A245.4|K|2|X Пример עוֹנֶה «отвечает», а не עוֹנָה «сезон»|xhe=איזו עונה את אוהבת?|xen=Which season do you like?|xru=Какое время года ты любишь?|xuk=Яку пору року ти любиш?|xes=¿Qué estación te gusta?|xfr=Quelle saison aimes-tu ?
+A246.2|V?|34|L Грубое слово и пример «эта женщина — проститутка» в уроке Алеф. Решить об удалении или пометить «груб.»|en=(vulgar) whore; prostitute|ru=(груб.) шлюха; проститутка
+A246.3|V|2|P «ворон» — существительное; uk «змішує» лишнее|pos=noun|g=m|bin=—|uk=ворон
+A247.1|K|2|H В примере שְׁמָהּ «её имя», а не שָׁמָּה «туда»|p=שְׁמָהּ|tr=shma|pos=noun|en=her name|ru=её имя|uk=її ім’я|es=su nombre|fr=son nom|g=m
+A247.2|M|2|R По норме עניין|
+A247.3|V|3|X Политический пример (Путин) в учебном материале|xhe=בואו נתחיל מחדש.|xen=Let’s start over.|xru=Давайте начнём заново.|xuk=Почнімо спочатку.|xes=Empecemos de nuevo.|xfr=Recommençons.
+A248.4|K|2|H В примере יְשֵׁנָה «спит», а не «повторит»|p=יְשֵׁנָה|tr=yeshena|pos=verb|en=to sleep|ru=спать|uk=спати|es=dormir|fr=dormir|bin=paal
+A250.1|K|2|H В примере אוּכַל «смогу»; частотное אוֹכֶל «еда»|p=אֹכֶל|tr=okhel|pos=noun|en=food|ru=еда|uk=їжа|es=comida|fr=nourriture|g=m|xhe=האוכל טעים מאוד.|xen=The food is very tasty.|xru=Еда очень вкусная.|xuk=Їжа дуже смачна.|xes=La comida está muy rica.|xfr=La nourriture est très bonne.
+A250.2|V|34|L Библейское «совокупляться» — убрать из Алефа (нужно «ок»)|
+A250.3|V?|2|H Частотное שייך «принадлежит», а не «шейх». Решить|p=שַׁיָּךְ|tr=shayakh|en=belonging (to)|ru=принадлежит, относится|uk=належить|es=pertenece|fr=appartient

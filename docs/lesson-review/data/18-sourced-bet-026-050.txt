@@ -1,0 +1,38 @@
+# Партия 18. Sourced, Бет, уроки 26–50
+*future-lemma|V|2|L Многие «глагольные» карточки — не инфинитив, а форма будущего 3 л. (יעבד, ישמח, יִפְתַּח…), часто без примера; часть вообще артефакт от омонима (יעיר от עיר). Для карточки нужен инфинитив в переводе или замена слова
+B26.2|V|2|X Пример — повелительное «запиши», а не «написанный»|xhe=זה כתוב בספר.|xen=It is written in the book.|xru=Это написано в книге.|xuk=Це написано в книжці.|xes=Está escrito en el libro.|xfr=C’est écrit dans le livre.
+B28.2|K|2|X В примере הָרֶגֶל «нога», а не הֶרְגֵּל «привычка»|xhe=עישון הוא הרגל רע.|xen=Smoking is a bad habit.|xru=Курение — плохая привычка.|xuk=Паління — погана звичка.|xes=Fumar es una mala costumbre.|xfr=Fumer est une mauvaise habitude.
+B28.3|K|2|H Нужен предлог נֶגֶד «против»; es/fr — «сопротивление»|p=נֶגֶד|tr=neged|pos=prep|en=against|ru=против|uk=проти|es=contra|fr=contre|g=—
+B28.4|K|2|H לֶקַח «урок»; в примере לָקַח «взял»|p=לָקַח|tr=lakakh|pos=verb|en=to take|ru=брать|uk=брати|es=tomar, llevar|fr=prendre|bin=paal|xru=Почему вы так долго?
+B29.1|V|2|R קְרוֹב — смихут|p=קָרוֹב|tr=karov|pos=adj|g=—
+B29.2|V?|23|H יִשְׁעֶה — артефакт (שעה «час»). Решить|
+B30.4|V?|23|H יָעֵף «утомлять» — артефакт (עף «летает»). Решить|
+B31.1|V?|2|R אוֹשֵׂם — неверная форма; «виновен» — אָשֵׁם|p=אָשֵׁם|tr=ashem
+B31.3|K|2|H В примере שַׂמְתָּ «ты положил», а не «пустошь»|p=שַׂמְתָּ|tr=samta|pos=verb|en=to put|ru=класть, положить|uk=класти, покласти|es=poner|fr=mettre|bin=paal
+B31.4|V|2|T «Богослужение» вместо «работа (чего-л.)»|en=work of; service|ru=работа (чего-л.); служение|uk=праця (чогось); служіння|es=trabajo de; servicio|fr=travail de ; service
+B32.2|K|2|H זַכּוּת «чистота»; в примере זְכוּת «право»|p=זְכוּת|tr=zkhut|pos=noun|en=right, privilege, merit|ru=право; заслуга|uk=право; заслуга|es=derecho; mérito|fr=droit ; mérite|g=f
+B32.3|V|2|T В примере глагол «удаётся»|en=successful; to manage (to)|ru=успешный; получаться, удаваться|uk=успішний; вдаватися
+B34.4|K|2|H אוֹפַן «колесо»; в примере אֹפֶן «манера»|p=אֹפֶן|tr=ofen|pos=noun|en=way, manner|ru=способ, манера|uk=спосіб, манера|es=manera, modo|fr=manière, façon|g=m
+B35.1|V|2|E ru в винительном падеже|ru=рука
+B35.3|V?|23|H יְבֻזֶּה — артефакт (זה). Решить|
+B37.4|K|2|X שינוי «изменение»; пример שָׁנוּי במחלוקת — другое слово|p=שִׁנּוּי|tr=shinui|pos=noun|en=change|ru=изменение|uk=зміна|es=cambio|fr=changement|g=m|xhe=זה שינוי גדול.|xen=That’s a big change.|xru=Это большое изменение.|xuk=Це велика зміна.|xes=Es un gran cambio.|xfr=C’est un grand changement.
+B38.1|K|2|H חֶזְקָה «презумпция»; в примере חֲזָקָה «сильная»|p=חֲזָקָה|tr=khazaka|pos=adj|en=strong (f.)|ru=сильная|uk=сильна|es=fuerte|fr=forte|g=—
+B38.2|K|2|H В примере יְשָׁרָה «честная», а не «замачивает»|p=יְשָׁרָה|tr=yeshara|pos=adj|en=honest, straight (f.)|ru=честная, прямая|uk=чесна, пряма|es=honesta, recta|fr=honnête, droite|g=—
+B39.1|K|2|H В примере יַרְאֶה «покажет», а не יִרְאָה «страх»|p=יַרְאֶה|tr=yar’e|pos=verb|en=to show|ru=показывать|uk=показувати|es=mostrar|fr=montrer|bin=hifil
+B39.3|K|2|X Опечатка в иврите: אתאיסטט|xhe=ברוך השם, אני אתאיסט.
+B40.1|K|2|X Пример (Песнь песней) — עָרֵב «сладкий», а не «вечер»|xhe=ערב טוב!|xen=Good evening!|xru=Добрый вечер!|xuk=Добрий вечір!|xes=¡Buenas noches!|xfr=Bonsoir !
+B41.2|V|2|R חֲדַר — смихут|p=חֶדֶר|tr=kheder
+B42.2|K|2|H שְׁאֵר «плоть»; в примере שְׁאָר «остальные»|p=שְׁאָר|tr=she’ar|pos=noun|en=the rest|ru=остальные, остаток|uk=решта|es=el resto|fr=le reste|g=m
+B43.1|K|2|H В примере глагол עָזַרְתָּ «ты помог»|p=עָזַרְתָּ|tr=azarta|pos=verb|en=to help|ru=помогать|uk=допомагати|es=ayudar|fr=aider|bin=paal
+B43.2|V|2|X «עושה חיל» — חַיִל, не «солдат»|xhe=אחי חייל.|xen=My brother is a soldier.|xru=Мой брат — солдат.|xuk=Мій брат — солдат.|xes=Mi hermano es soldado.|xfr=Mon frère est soldat.
+B44.1|V|2|X В примере מְגַחֵךְ «ухмыляешься», а не «нелепый»|xhe=זה רעיון מגוחך.|xen=That’s a ridiculous idea.|xru=Это нелепая идея.|xuk=Це безглузда ідея.|xes=Es una idea ridícula.|xfr=C’est une idée ridicule.
+B44.3|K|2|H «Хлопать» не подходит; в примере יְסַפֵּק «удовлетворит»|p=יְסַפֵּק|tr=yesapek|pos=verb|en=to supply, to satisfy|ru=обеспечивать, удовлетворять|uk=забезпечувати, задовольняти|es=proporcionar, satisfacer|fr=fournir, satisfaire|bin=piel
+B44.4|K|2|H В примере глагол מְשַׂחֵק «играю»|p=מְשַׂחֵק|tr=mesakhek|pos=verb|en=to play|ru=играть|uk=грати|es=jugar|fr=jouer|bin=piel
+B45.3|V|3|L Пример-калька «הייתי במהלך אפיית עוגה»|xhe=במהלך השיעור הוא נרדם.|xen=He fell asleep during the lesson.|xru=Во время урока он уснул.|xuk=Під час уроку він заснув.|xes=Se durmió durante la clase.|xfr=Il s’est endormi pendant le cours.
+B47.2|V|3|X «תום מגן הסביבה» неестественно|xhe=החייל החזיק מגן.|xen=The soldier held a shield.|xru=Солдат держал щит.|xuk=Солдат тримав щит.|xes=El soldado sostenía un escudo.|xfr=Le soldat tenait un bouclier.
+B48.2|M|2|X Пример — идиома «банкротство», не «нога»|xhe=כואבת לי הרגל.|xen=My leg hurts.|xru=У меня болит нога.|xuk=У мене болить нога.|xes=Me duele la pierna.|xfr=J’ai mal à la jambe.
+B48.3|M|2|L Мусор «(noun)»|en=choice|ru=выбор
+B49.4|K|2|R «дыра» — חוֹר (khor), не חוּר|p=חוֹר|tr=khor|pos=noun|en=hole|ru=дыра|uk=дірка|es=agujero|fr=trou|g=m
+B50.2|V|2|R חֲכַם — смихут|p=חָכָם|tr=khakham|pos=adj|g=—
+B50.3|K|2|T דין — не «адвокат»|en=law, judgment; (עורך דין — lawyer)|ru=закон, суд; (עורך דין — адвокат)|uk=закон, суд; (עורך דין — адвокат)|es=ley, juicio|fr=loi, jugement
+B50.4|M|2|L es «seis (f.)» при мужском роде|es=seis

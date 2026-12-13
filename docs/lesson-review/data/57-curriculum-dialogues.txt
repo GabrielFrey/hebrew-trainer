@@ -1,0 +1,55 @@
+# Партия 57. Curriculum: мини-диалоги d:*
+*dialog-translit|V|2|Транслитерация в диалогах: שְׁנֵי/שְׁתֵּי записаны «shene/shete» (нужно shnei/shtei), שְׁנִיָּה — «sheniya» (shniya), כָּל — «kal» (kol, камац катан). Исправить во всех репликах и ответах
+d:basic-food-d0|K|1+2+3|עָלִים — «листья», а не салат|lines.1.p=שַׁקְשׁוּקָה וְסָלָט. וְאַתָּה?|replies.0.p=פָּלָאפֶל וְסָלָט, בְּלִי חָרִיף.
+d:intermediate-home-d0|K|1+2|עָלִים — «листья», а не салат (неверный вариант ответа)|replies.1.p=פָּלָאפֶל וְסָלָט.
+d:expert-people-d0|K|1+2|עָלִים — «листья», а не салат|replies.1.p=פָּלָאפֶל וְסָלָט.
+d:advanced-greetings-d0|K|1+2|עָלִים — «листья», а не салат|replies.1.p=פָּלָאפֶל וְסָלָט.
+d:expert-greetings-d0|K|1+2|עָלִים — «листья», а не салат|replies.1.p=פָּלָאפֶל וְסָלָט.
+d:elementary-work-d0|K|1+2|Формы אָקִיחַ не существует|lines.1.p=כֵּן, אֲנִי אַסִּיעַ אוֹתְךָ.|lines.1.tr=ken ani asia otkha
+d:basic-clothes-d0|K|1+2|«מִדָּה יוֹתֵר» без прилагательного — неграмматично|lines.0.p=הַחֻלְצָה הַזֹּאת קְטַנָּה עָלַי. יֵשׁ מִדָּה יוֹתֵר גְּדוֹלָה?
+d:basic-school-d0|K|2|מִשְׁפָּט мужского рода|lines.1.p=כֵּן, לִקְרֹא פֶּרֶק וְלִכְתֹּב חֲמִשָּׁה מִשְׁפָּטִים.|lines.1.tr=ken likro perek velikhtov khamisha mishpatim
+d:basic-travel-d0|K|1+2|Платформа — רָצִיף; רֶצֶף — «последовательность»|lines.1.p=כֵּן, רָצִיף שָׁלוֹשׁ. יֵשׁ לְךָ כַּרְטִיס?|lines.1.tr=ken ratsif shalosh yesh lekha kartis
+d:basic-tech-d0|V|1|«ליד הקפה» — «рядом с кофе», а переводы говорят о кофемашине|lines.1.p=עַל הַפֶּתֶק לְיַד מְכוֹנַת הַקָּפֶה.
+d:basic-health-d0|V|1+2|«через десять минут» — בְּעוֹד|lines.1.p=בְּסֵדֶר, שֵׁב. הוּא יִקְרָא לְךָ בְּעוֹד עֶשֶׂר דַּקּוֹת.
+d:basic-daily-d0|V|2|Неверный никуд и пустая транслитерация|lines.1.p=אֲנִי, רַק אַחֲרֵי הַמִּקְלַחַת.|lines.1.tr=ani rak akharei hamiklakhat
+d:basic-feelings-d0|V|2|Говорит женщина, а es и fr в мужском роде|lines.1.es=Estoy estresada antes de la llamada.|lines.1.fr=Je suis stressée avant l'appel.
+d:basic-greetings-d0|V|1|«מִן הַחֹדֶשׁ» не значит «с этого месяца»|replies.0.p=כֵּן, מֵהַחֹדֶשׁ הַזֶּה. בּוֹא נֵשֵׁב לְקָפֶה.|replies.0.uk=Так, із цього місяця. Ходімо вип'ємо кави.
+d:elementary-food-d0|V|3|חַלָּה переведена как «выпечка», а в русском — «хала»|lines.0.en=Hi, can I have coffee and a challah?|lines.0.es=Hola, ¿me pone un café y una jalá?|lines.0.fr=Bonjour, je pourrais avoir un café et une hallah ?
+d:elementary-colors-d0|M|1|Про рубашку «נְעִימָה» неестественно|lines.1.p=הַכְּחֻלָּה. הִיא יוֹתֵר יָפָה.|lines.1.en=The blue. It's prettier.|lines.1.ru=Синюю. Она красивее.|lines.1.uk=Синю. Вона гарніша.|lines.1.es=La azul. Es más bonita.|lines.1.fr=La bleue. Elle est plus jolie.
+d:intermediate-people-d0|K|1+3|«רווית מהשוק» — «с рынка»; нужно שִׁוּוּק «маркетинг»|lines.0.p=אַתְּ מַכִּירָה אֶת רָוִית מֵהַשִּׁוּוּק?|lines.0.tr=at makira et ravit mehashivuk|lines.0.ru=Ты знаешь Равит из маркетинга?|lines.0.es=¿Conoces a Ravit, la de marketing?|lines.0.fr=Tu connais Ravit, celle du marketing ?
+d:intermediate-body-d0|K|2|Врач говорит «я открою рот» — нужно повеление пациенту|replies.0.p=תִּפְתַּח אֶת הַפֶּה, בְּבַקָּשָׁה.|replies.0.tr=tiftakh et hape bevakasha
+d:intermediate-clothes-d0|V|1+2|«יֵשׁ לְקַצֵּר» не по-ивритски; ответ «заберу» противоречит «оставьте»|lines.0.p=הַמִּכְנָסַיִם אֲרֻכִּים עָלַי. אֶפְשָׁר לְקַצֵּר?|replies.0.p=טוֹב, אֲנִי אַשְׁאִיר וְאָשׁוּב מָחָר.|replies.0.en=Good, I'll leave them and come back tomorrow.|replies.0.ru=Хорошо, оставлю и вернусь завтра.|replies.0.uk=Добре, залишу і повернуся завтра.|replies.0.es=Bien, los dejo y vuelvo mañana.|replies.0.fr=Bien, je les laisse et je reviens demain.
+d:intermediate-food-d0|K|3|«No heat» понято как отопление|title.en=No spice|title.es=Sin picante|title.fr=Sans piment
+d:intermediate-greetings-d0|M|2|Лишний дагеш|replies.0.p=לֹא נוֹרָא. בּוֹא נִפְגַּשׁ הַשָּׁבוּעַ.
+d:intermediate-animals-d0|M|3|Двор назван площадкой|title.ru=Кошка во дворе|title.uk=Кішка на подвір'ї
+d:intermediate-city-d0|K|2|Двойной артикль в смихуте|lines.0.p=אֵיזֶה קַו הוֹלֵךְ לְשׁוּק הַכַּרְמֶל?|lines.0.tr=eze kav holekh leshuk hakarmel
+d:intermediate-weather-d0|K|3|«Хасиен» — такого слова нет|title.ru=Хамсин
+d:advanced-news-d0|K|2|Нужен пиэль יְשַׁנֶּה|lines.1.p=כֵּן. בַּשֶּׁטַח זֶה יְשַׁנֶּה אֶת הַתַּחְבּוּרָה בָּעִיר.|lines.1.tr=ken bashetakh ze yeshane et hatakhbura bair
+d:advanced-body-d0|K|1+2|«хромать» — צוֹלֵעַ, а не חוֹלֵעַ|lines.0.p=הַבֶּרֶךְ כּוֹאֶבֶת לְךָ? אַתָּה צוֹלֵעַ.|lines.0.tr=haberekh koevet lekha ata tsolea
+d:advanced-tech-d0|M|2|Никуд אֲתָר|lines.0.p=הָאֲתָר לֹא עוֹלֶה. זֶה אֶצְלֵנוּ אוֹ אֶצְלָם?
+d:advanced-shopping-d0|K|1+2|В иврите «не подходит внешний вид», в переводах — размер; store credit передан как «на карту»|lines.0.p=קָנִיתִי אֶת זֶה אֶתְמוֹל, הַמִּדָּה לֹא מַתְאִימָה. אֶפְשָׁר לְהַחְזִיר?|lines.0.tr=kaniti et ze etmol hamida lo matima efshar lehakhzir|lines.1.ru=Есть чек? Без чека только кредит в магазине, не наличные.|replies.0.ru=Есть, в телефоне. Возьму кредит в магазине.|replies.0.es=Sí, en el teléfono. Quiero un saldo a favor.|replies.0.fr=Oui, sur mon téléphone. Je prends un avoir.|title.es=Una devolución|title.fr=Un retour d'article
+d:advanced-home-d0|K|1+2|Слов לְשַׁבְרַק и שּׁוֹסְתוֹת нет|lines.1.p=אֲנִי אֶקְרָא לִשְׁרַבְרָב. יֵשׁ לוֹ זְמַן הַיּוֹם?|lines.1.tr=ani ekra lishravrav yesh lo zman hayom|replies.0.p=תִּבְדֹּק, וְאִם לֹא — נִסְגֹּר אֶת הַבֶּרֶז הָרָאשִׁי.|replies.0.tr=tivdok veim lo nisgor et haberez harashi
+d:advanced-clothes-d0|V|2|«хайтек» — הַיְּיטֶק|lines.0.p=מָה לוֹבְשִׁים לָרֵאָיוֹן? זֶה הַיְּיטֶק אוֹ מִשְׂרָד יָשָׁן?|lines.0.tr=ma lovshim lareayon ze haytek o misrad yashan|lines.1.p=הַיְּיטֶק. חֻלְצָה נְקִיָּה, בְּלִי עֲנִיבָה.|lines.1.tr=haytek khultsa nekiya beli aniva
+d:advanced-colors-d0|K|2|«off-white» — לָבָן שָׁבוּר; «будет выглядеть» — יֵרָאֶה|lines.0.p=אֵיזֶה צֶבַע לַקִּיר? לָבָן שָׁבוּר אוֹ אָפֹר בָּהִיר?|lines.0.tr=eze tseva lakir lavan shavur o afor bahir|lines.1.p=אָפֹר בָּהִיר. עִם הָאוֹר מִן הַחַלּוֹן זֶה יֵרָאֶה נָקִי.|lines.1.tr=afor bahir im haor min hakhalon ze yerae naki
+d:advanced-city-d0|K|2|אָחוֹת женского рода|replies.2.p=זֹאת אָחוֹת שֶׁלִּי.|replies.2.tr=zot akhot sheli
+d:advanced-time-d0|K|2|«двенадцать» (ж.) — שְׁתֵּים עֶשְׂרֵה|replies.0.p=אָז נִקְבַּע לִשְׁתֵּים עֶשְׂרֵה.|replies.0.tr=az nikba lishtem esre|title.es=Mover la semana
+d:advanced-daily-d0|K|2|«заплачу» — אֲשַׁלֵּם (пиэль)|replies.0.p=סָגוּר, אֲנִי אֲשַׁלֵּם הַיּוֹם בָּעֶרֶב.|replies.0.tr=sagur ani ashalem hayom baerev
+d:advanced-food-d0|K|2|«уточню» — אֲוַדֵּא|lines.1.p=בַּסַּלָּט כֵּן. בַּמָּנָה הָעִקָּרִית לֹא, אֲנִי אֲוַדֵּא בַּמִּטְבָּח.|lines.1.tr=basalat ken bamana haikarit lo ani avade bamitbakh
+d:advanced-health-d0|K|1+2|אֳכָלוֹת — не слово; в uk пропало начало фразы|replies.0.p=אֲנִי אֶקַּח בֵּין הָאֲרוּחוֹת, כְּמוֹ שֶׁאָמְרוּ.|replies.0.tr=ani ekakh bein haarukhot kemo sheamru|lines.1.uk=Усе гаразд, лише залізо трохи занижене. Треба приймати таблетки місяць.
+d:advanced-travel-d0|K|1+2|«דִּיסְרִי» и «בִּקּוֹרֶת» вместо досмотра безопасности|lines.0.p=הַתּוֹר לַבִּדּוּק אָרֹךְ. יֵשׁ מַשְׁקָאוֹת אַחֲרֵי הַבִּדּוּק?|lines.0.tr=hator labiduk arokh yesh mashkaot akharei habiduk|title.uk=У терміналі
+d:expert-abstract-d0|K|1+4|«עושה קו» — про дорожку наркотика; «провести черту» — מוֹתֵחַ קַו|lines.0.p=אֲנִי מוֹתֵחַ קַו: בְּלִי עוֹד אִחוּרִים בַּדֶּדְלַיִן הַזֶּה.|lines.0.tr=ani moteakh kav beli od ikhurim badedlayin haze
+d:expert-body-d0|V|1+3|תִּרְגַּע — «успокойся», а не «отдыхай»|replies.0.p=תָּנוּחַ, נְכַסֶּה אוֹתְךָ בַּיְּשִׁיבָה.|replies.0.tr=tanuakh nekhase otkha bayshiva|replies.0.es=Descansa, te cubriremos en la reunión.|replies.0.fr=Repose-toi, on te couvrira pendant la réunion.
+d:expert-news-d0|K|1+2|Слова קוֹרְנִית нет|lines.0.p=הַכַּתָּבָה צַעֲקָנִית. מָה בָּאֱמֶת קָרָה, לְדַעְתְּךָ?|lines.0.tr=hakatava tsaakanit ma baemet kara ledaatkha
+d:expert-clothes-d0|K|1+2|נְהַלֵּךְ вместо נֵלֵךְ; «плоские» переведены как «удобные»|lines.1.p=הִיא מַתְאִימָה. רַק תַּחְלִיפִי אֶת הַנָּעֲלַיִם לְנוֹחוֹת, נֵלֵךְ הַרְבֵּה.|lines.1.tr=hi matima rak takhlifi et hanaalayim lenokhot nelekh harbe|replies.0.ru=Ты права, надену туфли без каблука.|lines.0.p=הַשִּׂמְלָה הַזֹּאת נְכוֹנָה לָעֶרֶב, אוֹ יוֹתֵר מִדַּי?
+d:expert-colors-d0|V|1+2|«קורא טוב» — калька reads well|lines.0.p=הַכָּחֹל הַכֵּהֶה נִקְרָא טוֹב עַל לָבָן, אֲבָל לֹא עַל אָפֹר.|lines.0.tr=hakakhol hakehe nikra tov al lavan aval lo al afor
+d:expert-tech-d0|V|1|Фраза про переключение на почту неестественна|lines.1.p=תִּבְדֹּק אִם יֵשׁ רֶשֶׁת, וְאִם לֹא — לִפְעָמִים אֶפְשָׁר לְקַבֵּל אֶת הַקּוֹד בַּמֵּייל.
+d:expert-numbers-d0|K|1+3|В uk потерян весь вопрос о платеже|lines.0.uk=Новий платіж виходить чотири тисячі двісті. Потягнемо?|lines.0.p=הַהַחְזֵר הַחָדָשׁ יוֹצֵא אַרְבַּעַת אֲלָפִים וּמָאתַיִם. עוֹמְדִים בָּזֶה?|lines.1.p=אִם נְקַצֵּץ אֶת הַחוּג שֶׁל הַיְּלָדִים — כֵּן. אַחֶרֶת יִהְיֶה לַחַץ.
+d:expert-family-d0|K|3|es и fr: «позвоню тебе» вместо «позвоню им»|lines.0.p=אָמַרְתְּ לַהוֹרִים שֶׁאֲנַחְנוּ לֹא בָּאִים בַּחַג?|lines.1.es=Todavía no. Los llamo esta noche, no por WhatsApp.|lines.1.fr=Pas encore. Je les appelle ce soir, pas sur WhatsApp.
+d:expert-animals-d0|K|2|«на три дня»: род и артикль|lines.0.p=אַתָּה יָכוֹל לָתֵת אֹכֶל לֶחָתוּל שֶׁלָּנוּ בְּמֶשֶׁךְ שְׁלוֹשָׁה יָמִים?|lines.0.tr=ata yakhol latet okhel lekhatul shelanu bemeshekh shlosha yamim|lines.1.p=כֵּן, בַּבֹּקֶר לִפְנֵי הָעֲבוֹדָה. תַּשְׁאִיר מַפְתֵּחַ אֵצֶל הַשּׁוֹמֵר.
+d:expert-weather-d0|M|1|«перенесём домой»|lines.1.p=כֵּן. נַעֲבִיר הַבַּיְתָה: כָּל אֶחָד מֵבִיא מַשֶּׁהוּ קָטָן.
+d:expert-travel-d0|K|3|es и fr: «тесная связь» вместо стыковки|title.es=Una conexión ajustada|title.fr=Une correspondance serrée
+d:expert-travel-d0|V?|1|«Если чемодан не сдаём — да»: по-ивритски «не проходит»; логика реплики неясна|lines.1.p=אִם הַמִּזְוָדָה עוֹבֶרֶת יָשָׁר — כֵּן. אִם צָרִיךְ לֶאֱסֹף אוֹתָהּ, יִהְיֶה לַחַץ.
+d:expert-time-d0|K|2|«сдвинемся» — נִדָּחֶה; נִדָּחֵק — «протиснемся»|lines.0.p=סֶפְּטֶמְבֶּר מָלֵא. אִם לֹא נִסְגֹּר תַּאֲרִיךְ הַיּוֹם, נִדָּחֶה לְאוֹקְטוֹבֶּר.|lines.0.tr=september male im lo nisgor taarikh hayom nidakhe leoktober
+d:expert-shopping-d0|K|2|«сфотографируй» — תְּצַלֵּם; «до конца года»|lines.1.p=כֵּן, עַד סוֹף הַשָּׁנָה. תְּצַלֵּם אֶת הַחֲשְׁבוֹנִית וַאֲנִי אֶפְתַּח קְרִיאָה.|lines.1.tr=ken ad sof hashana tetsalem et hakhashbonit vaani eftakh kria
+d:expert-work-d0|K|1|«отправка» — שְׁלִיחָה|replies.0.p=אֲנִי אֶכְתֹּב כָּכָה וְאַעֲבִיר לְךָ לִפְנֵי הַשְּׁלִיחָה.|replies.0.tr=ani ekhtov kakha veaavir lekha lifne hashlikha
+d:expert-home-d0|V?|1|Детей «приглашают на кофе» у Майи — ответ нелогичен|replies.0.p=טוֹב, אֲנִי אֶקַּח אוֹתָם אֵצֶל מָיָה.|replies.0.en=Good, I'll take them to Maya's.|replies.0.ru=Хорошо, отведу их к Майе.|replies.0.uk=Добре, відведу їх до Майї.|replies.0.es=Bien, los llevo a casa de Maya.|replies.0.fr=Bien, je les emmène chez Maya.

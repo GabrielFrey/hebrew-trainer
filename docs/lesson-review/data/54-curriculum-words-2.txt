@@ -1,0 +1,45 @@
+# Партия 54. Curriculum: частотные слова w:f2373–f3232 и новостные
+w:f2399-nikhshal|M|3|Естественнее «потерпел неудачу»|ru=потерпел неудачу
+w:f2459-bekav|V|3|Предлог потерян|en=on the line; in line|ru=на линии; в ряду
+w:f2467-beshira|V|3|Предлог потерян|ru=в пении; в поэзии
+w:f2501-besamim|V|2|Предлог потерян|en=on drugs; in drugs|ru=в наркотиках; под наркотиками
+w:f2506-yakhla|K|3|«мог бы» — не прошедшее|ru=могла
+w:f2525-sgan|K|3|«депутат» — ложный друг для deputy|ru=заместитель
+w:f2527-mesibot|K|3|«сторонам» — ошибочный перевод parties (вечеринки)|ru=вечеринки; по причинам
+w:f2529-ivri|V|3|«Иврит (прилаг.)»|ru=ивритский; еврейский
+w:f2537-azav|K|3|«слева» — ошибочный перевод left|ru=оставил, покинул
+w:f2547-khukit|V|3|Форма перевода|ru=законная; законно
+w:f2553-rekhava|K|3|uk мужского рода|uk=широка (ж.)
+w:f2586-isher|V|2|Активный глагол передан пассивом|ru=одобрил, подтвердил
+w:f2596-hiskim|V|2|Прошедшее время|ru=согласился
+w:f2616-goremet|K|2+3|«причины» — ошибка|ru=вызывает (ж.)|es=causa (ella)|fr=cause (elle)
+w:f2622-khatam|V|2|Активный глагол передан пассивом|ru=подписал
+w:f2641-bifras|M|2|Предлог потерян|en=in/with a prize|ru=в награде; с призом
+w:f2652-hits-hir|V|2|Активный глагол передан пассивом|ru=заявил, объявил
+w:f2662-menase|K|2|Это настоящее время, а не повелительное|en=trying; tries|ru=пытается, пробует|es=intenta|fr=essaie
+w:f2689-ikhud|M|3|Точнее «объединение»|ru=объединение
+w:f2695-gdudi|K|2+3|גדוד — батальон|en=of a battalion|ru=батальонный|es=de batallón|fr=de bataillon
+w:f2709-hishtamesh|K|3|«б/у» — ошибочный перевод used|ru=воспользовался, использовал
+w:f2715-bedegel|V|2|Предлог потерян|en=with a flag; on a flag|ru=с флагом; на флаге|es=en la bandera|fr=sur le drapeau
+w:f2750-kehe|M|3|Прилагательное|ru=тёмный
+w:f2773-general|K|3|גנרל — только воинское звание|en=general (army rank)|ru=генерал
+w:f2811-tsakhak|K|2|«засмеялась» при мужском роде|ru=засмеялся
+w:f2832-shniya|V|2|«второй» вместо «секунда»|en=second (of time); second (f.)|ru=секунда; вторая
+w:f2838-efsharit|V|3|Форма перевода|ru=возможная
+w:f2839-enoshi|V|3|Основное значение — «человеческий»|en=human; humane|ru=человеческий; гуманный
+w:f2860-gol|K|3|«цель» — ошибочный перевод goal (гол)|ru=гол
+w:f2867-harugim|M|3|harugim — убитые|en=the killed, dead|ru=убитые, погибшие
+w:f2887-tkhunot|K|3|«персонажи» — ошибочный перевод characters|en=traits, attributes|ru=свойства, черты
+w:f2891-imunim|V|3|אימונים — тренировки|ru=тренировки
+w:f2913-katuv|M|3|Прилагательное|ru=написанный
+w:f2928-lehityakhes|V|3|Основное значение — «относиться»|en=to relate, to refer|ru=относиться; ссылаться|es=referirse, tratar|fr=se rapporter, traiter
+w:f3045-bemered|V|2|Предлог потерян|en=in a rebellion|ru=в восстании|es=en la rebelión|fr=dans la révolte
+w:f3061-bitakhon|V|3|«доверие» — это אמון|ru=безопасность; уверенность
+w:f3074-raban|V|2|Смешаны «раббан» и «их раввин»|en=Rabban (title of a sage)|ru=раббан (титул мудреца)|es=Rabán (título)|fr=Rabban (titre)
+w:f3093-lish-ol|K|3|«попросить / одолжить»: шааль — спрашивать|en=to ask (a question); to borrow|ru=спрашивать; брать взаймы
+w:f3095-hitkhil|V|2|Активный глагол передан неверно|ru=начал
+w:f3112-ona|K|3|«ответы» вместо «отвечает»|en=season; answers (she)|ru=сезон; отвечает (ж.)
+w:f3182-imun|V|3|אימון — тренировка|ru=тренировка
+w:knesset|V|2|Начальная шва не читается|tr=kneset
+w:briut|V|2|Начальная шва не читается|tr=briut
+w:koakh|K|2|כֹּחַ читается koakh|tr=koakh|ex.tr=en li koakh levashel

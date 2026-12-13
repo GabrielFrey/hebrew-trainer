@@ -1,0 +1,43 @@
+# Партия 19. Sourced, Бет, уроки 51–75
+B51.3|V?|23|H יָעִיר «разбудит» — артефакт (עיר «город»). Решить|
+B53.1|K|2|H דֹּק «плёнка»; в примере דַּק «тонкий»|p=דַּק|tr=dak|pos=adj|en=thin, subtle|ru=тонкий|uk=тонкий|es=fino, sutil|fr=fin, subtil|g=—
+B54.1|V|2|X Пример נַחֵשׁ «угадай», а не «змея»|xhe=ראיתי נחש בגינה.|xen=I saw a snake in the garden.|xru=Я видел в саду змею.|xuk=Я бачив у саду змію.|xes=Vi una serpiente en el jardín.|xfr=J’ai vu un serpent dans le jardin.
+B54.3|K|2|H В примере חַיּוֹת «животные», а не חִיּוּת «живость»|p=חַיּוֹת|tr=khayot|pos=noun|en=animals|ru=животные|uk=тварини|es=animales|fr=animaux|g=f
+B54.4|V|2|P В примере глагол «заставляет»|pos=verb|bin=paal|g=—|es=causar, hacer|fr=causer, faire
+B56.1|V|2|R מַצַּב — «пост/гарнизон»|p=מַצָּב|tr=matsav
+B56.3|K|2|R В примере глагол גָּרַם «вызвал»|p=גָּרַם|tr=garam|pos=verb|en=to cause|ru=вызывать, причинять|uk=спричиняти|es=causar|fr=causer|bin=paal
+B57.1|K|2|X Ошибка в иврите: «שביתינו ימלא»|xhe=אני מקווה שביתנו יהיה מלא באהבה ואושר.
+B57.2|V?|23|H צוֹבֵא — артефакт. Решить|
+B58.1|V?|23|H זוֹבֵל — артефакт; en «inclose» бессмысленно. Решить|
+B58.3|K|2|T אלף — «тысяча», не «тысячелетие»|en=thousand|ru=тысяча|es=mil|fr=mille|p=אֶלֶף
+B59.1|V|3|T «Отец жены» и uk «свекор» противоречат|en=my father-in-law|ru=мой тесть; мой свёкор|uk=мій тесть; мій свекор|es=mi suegro|fr=mon beau-père
+B60.3|K|2|H Пример — «втягиваю» (מְעָרֵב); «смешанный» не подходит. Частотное מַעֲרָב «запад» стоит учесть|p=מְעָרֵב|tr=me’arev|pos=verb|en=to involve, to mix|ru=вовлекать, смешивать|uk=залучати, змішувати|es=involucrar, mezclar|fr=impliquer, mêler|bin=piel
+B60.4|K|2|H В примере глагол שָׁאַלְתָּ «ты спросил»|p=שָׁאַלְתָּ|tr=sha’alta|pos=verb|en=to ask|ru=спрашивать|uk=питати|es=preguntar|fr=demander|bin=paal
+B61.4|K|2|H В примере הָלְכָה «пошла», а не «галаха»|p=הָלְכָה|tr=halkha|pos=verb|en=to go, to walk|ru=идти, ходить|uk=іти, ходити|es=ir|fr=aller|bin=paal
+B62.1|K|2|H חֶבֶל «верёвка»; в примере חֲבָל «жаль»|p=חֲבָל|tr=khaval|pos=intj|en=too bad, a pity|ru=жаль|uk=шкода|es=qué pena|fr=dommage|g=—
+B62.2|K|2|H В примере שֶׁיָּכוֹל «что может», а не «перестановка»|p=שֶׁיָּכוֹל|tr=sheyakhol|pos=verb|en=that can, that may|ru=что может|uk=що може|es=que puede|fr=qui peut
+B62.3|V?|23|H רָעַת «зло (чего-л.)» — артефакт для базового уровня. Решить|
+B63.2|M|2|E ru наречие вместо прилагательного|ru=вкусный
+B63.4|M|2|T Пример — глагол «ездит»|en=traveler; (he) travels|ru=путешественник; ездит
+B64.2|K|2|H מְאֻשָּׁר «счастливый»; в примере מֵאֲשֶׁר «чем»|p=מֵאֲשֶׁר|tr=me’asher|pos=conj|en=than|ru=чем|uk=ніж|es=que|fr=que|g=—
+B64.3|K|2|H В примере פְּעָמִים «раз(а)», а не «дважды»|p=פְּעָמִים|tr=pe’amim|pos=noun|en=times|ru=раз(а)|uk=рази, разів|es=veces|fr=fois|g=f
+B64.4|K|2|H В примере глагол לָחַץ «нажал»|p=לָחַץ|tr=lakhats|pos=verb|en=to press|ru=нажимать, давить|uk=натискати|es=presionar, pisar|fr=appuyer|bin=paal
+B65.1|K|2|H В примере שׁוּבָהּ «её возвращение», а не «захватывает»|p=שׁוּבָהּ|tr=shuva|pos=noun|en=her return|ru=её возвращение|uk=її повернення|es=su regreso|fr=son retour|g=m
+B67.1|M|2|T Пример — глагол «пользуюсь»|en=user; (he) uses|ru=пользователь; пользуется|uk=користувач; користується
+B68.1|K|2|H В примере גָּר «живёт»|p=גָּר|tr=gar|pos=verb|en=to live, to reside|ru=жить|uk=жити|es=vivir|fr=habiter|bin=paal
+B68.4|V|2|L Пропущено «превращаться, становиться»|en=to turn (over); to become|ru=переворачивать; превращаться|uk=перевертати; перетворюватися|es=voltear; convertirse|fr=retourner ; devenir
+B69.1|M|2|X Пример — повелительное «целься»|xhe=באיזה כיוון ללכת?|xen=Which direction should we go?|xru=В каком направлении идти?|xuk=У якому напрямку йти?|xes=¿En qué dirección vamos?|xfr=Dans quelle direction aller ?
+B69.2|K|23|T Основное значение «муж; владелец», а не «идол»|en=husband; owner; (בעל חיים) animal|ru=муж; хозяин; (בעל חיים) животное|uk=чоловік; власник; (בעל חיים) тварина|es=marido; dueño|fr=mari ; propriétaire|p=בַּעַל
+B69.3|K|2|H «Узость» (צָרוּת) — не то; צָרוֹת «беды; узкие»|p=צָרוֹת|tr=tsarot|pos=noun|en=troubles; narrow (f. pl.)|ru=беды; узкие|uk=біди; вузькі|es=desgracias; estrechas|fr=malheurs ; étroites|g=f
+B69.4|V|2|X Пример אָיֹם ונורא «ужасный», а не «угроза»|xhe=זה היה איום אמיתי.|xen=It was a real threat.|xru=Это была настоящая угроза.|xuk=Це була справжня загроза.|xes=Fue una amenaza real.|xfr=C’était une vraie menace.
+B70.3|V|2|X Пример — глагол «прошла ночь», а не «прошлое»|xhe=אל תחשוב על העבר.|xen=Don’t think about the past.|xru=Не думай о прошлом.|xuk=Не думай про минуле.|xes=No pienses en el pasado.|xfr=Ne pense pas au passé.|p=עָבָר
+B70.4|V|2|X Пример כפור חָמוּר «сильный мороз», а не «осёл»|xhe=החמור אוכל עשב.|xen=The donkey is eating grass.|xru=Осёл ест траву.|xuk=Осел їсть траву.|xes=El burro come hierba.|xfr=L’âne mange de l’herbe.
+B71.3|K|2|H В примере מִסִּים «налоги», а не מְסֻיָּם «определённый»|p=מִסִּים|tr=misim|pos=noun|en=taxes|ru=налоги|uk=податки|es=impuestos|fr=impôts|g=m
+B72.3|K|2|X Ошибка согласования: הוא איבדת|xhe=הוא איבד כל תקווה.
+B73.1|M|2|R В примере «будет отправлено» — יִשָּׁלַח|p=יִשָּׁלַח|bin=nifal|en=will be sent|ru=будет отправлено
+B73.2|V|2|T Пример — «опыт», а не «попытка»|en=experience; attempt|ru=опыт; попытка|es=experiencia; intento|fr=expérience ; tentative
+B73.3|V|2|X Пример וְעַד «и до», а не «совет»|xhe=ועד הבית נפגש הערב.|xen=The house committee meets tonight.|xru=Домовой комитет собирается сегодня вечером.|xuk=Будинковий комітет збирається сьогодні ввечері.|xes=La junta de vecinos se reúne esta noche.|xfr=Le comité d’immeuble se réunit ce soir.
+B73.4|K|2|H В примере שֻׁלַּם «оплачено», а не «в безопасности»|p=שֻׁלַּם|tr=shulam|pos=verb|en=to be paid|ru=быть оплаченным|uk=бути оплаченим|es=ser pagado|fr=être payé|bin=pual
+B74.1|K|2|H В примере глагол יָדַע «знал»|p=יָדַע|tr=yada|pos=verb|en=to know|ru=знать|uk=знати|es=saber|fr=savoir|bin=paal
+B74.2|M|2|R|tr=takua
+B75.2|K|2|H В примере צָדַקְתָּ «ты был прав», а не «праведница»|p=צָדַקְתָּ|tr=tsadakta|pos=verb|en=to be right|ru=быть правым|uk=мати рацію|es=tener razón|fr=avoir raison|bin=paal

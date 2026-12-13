@@ -1,0 +1,14 @@
+# Партия 37. Sourced, Гимель, уроки 201–225
+G203.2|V|2|T ru «спасать» → «сэкономить»|ru=сэкономит|uk=заощадить
+G204.4|K|2|X Пример נוּגֶה «грустный», не «сиять»|p=נוּגֶה|tr=nuge|pos=adj|g=—|en=sad, melancholy|ru=грустный|uk=сумний|es=melancólico|fr=mélancolique
+G206.2|V|2|T Пример תפיסת עולם «мировоззрение»|en=grasp; perception (תפיסת עולם — worldview)|ru=захват; восприятие (мировоззрение)
+G208.2|K|2|X Пример על ידם «ими», не «делать паузу»|xhe=ידום ליבי רגע.|xen=My heart will stand still for a moment.|xru=Моё сердце на миг замрёт.|xuk=Моє серце на мить завмре.|xes=Mi corazón callará un instante.|xfr=Mon cœur se taira un instant.
+G208.3|K|2|T «Опрокидывать» — неверно; «заставит»|en=will force, will impose|ru=заставит, навяжет|uk=змусить, нав’яже|es=obligará, impondrá|fr=forcera, imposera
+G210.2|V|2|T Пример הוצאת דיבה «клевета»|en=expense; publishing; (הוצאת דיבה) libel|ru=расход; издание; (הוצאת דיבה) клевета
+G212.3|K|2|X Пример — титул «сэр», не «кастрюля»|xhe=שמתי סיר על האש.|xen=I put a pot on the stove.|xru=Я поставил кастрюлю на огонь.|xuk=Я поставив каструлю на вогонь.|xes=Puse una olla al fuego.|xfr=J’ai mis une marmite sur le feu.
+G216.1|K|2|X Пример יִחוּס «знатность», не «пожалеет»|p=יִחוּס|tr=yikhus|pos=noun|g=m|bin=—|en=lineage, pedigree|ru=родовитость, происхождение|uk=родовитість|es=abolengo|fr=lignée
+G216.4|V|2|X Пример סופית «окончательно»|en=suffix; final, finally|ru=суффикс; окончательно|uk=суфікс; остаточно
+G218.4|K|2|X Пример יֵצֵא «выйдет», не «экспортирует»|xhe=המפעל ייצא סחורה לאירופה.|xen=The factory will export goods to Europe.|xru=Завод будет экспортировать товары в Европу.|xuk=Завод експортуватиме товари до Європи.|xes=La fábrica exportará mercancías a Europa.|xfr=L’usine exportera des marchandises en Europe.
+G221.4|V|2|T Пример «застрянет»|en=to stick, lodge; to blow (a horn)|ru=воткнуть, застрять; трубить|es=clavarse; tocar|fr=se loger ; sonner
+G222.1|K|2|X Пример הַכְּנֶסֶת «Кнессет»|xhe=הכנסת אורחים היא מצווה.|xen=Hospitality is a commandment.|xru=Гостеприимство — заповедь.|xuk=Гостинність — заповідь.|xes=La hospitalidad es un precepto.|xfr=L’hospitalité est un commandement.
+G222.2|K|2|T «Опрокидывать» — неверно; «принуждать»|en=to force, to impose|ru=принуждать, навязывать|es=obligar, imponer|fr=forcer, imposer

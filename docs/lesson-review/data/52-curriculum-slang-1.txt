@@ -1,0 +1,94 @@
+# Партия 52. Curriculum: идиомы и сленг (часть 1)
+*slang-translit|V|2|Транслитерация в сленговом блоке сделана механически: шва и камац катан прочитаны неверно (kal вместо kol, haom вместо hayom, setam, sheniya, batukha, kokha). Ниже перечислены найденные случаи; нужен сквозной пересмотр tr у единиц и примеров
+*editorial-usage|V|3|В usage попали редакторские пометки («без религиозной символики в тексте», «без проповеди», «калька»), пользователь их видит
+i:kol-hakavod|K|2|כָּל читается kol (камац катан)|tr=kol hakavod|ex.tr=kol hakavod al haavoda
+s:slang-kal-hakavod-47|K|2|כָּל читается kol|tr=kol hakavod|ex.tr=kol hakavod al haavoda
+s:slang-gever-13|V|2|kal → kol в примере|ex.tr=kol hakavod gever
+i:slang-shave-kal-shekel-221|K|2+3|כָּל читается kol; в es-примере опечатка «séquel»|tr=shave kol shekel|ex.es=El hotel vale cada shékel.
+s:slang-kal-tuv-252|K|2|כָּל читается kol|tr=kol tuv
+s:slang-lala-tov-278|K|2|לַיְלָה читается layla|tr=layla tov|ex.tr=layla tov tishan tov
+w:laila|K|2|לַיְלָה читается layla|tr=layla
+s:slang-en-li-kokha-32|K|2|כֹּחַ читается koakh|tr=en li koakh|ex.tr=en li koakh levashel
+s:slang-en-li-kokha-elayikh-385|V|2|כֹּחַ читается koakh|tr=en li koakh elayikh
+i:slang-al-akharautkha-403|V|2|אַחֲרָיוּת читается akhrayut|tr=al akhrayutkha|ex.tr=im ata ose kakha ze al akhrayutkha
+s:slang-lakakhat-akharaut-231|V|2|akhrayut|tr=lakakhat akhrayut|ex.tr=ani lokeakh akhrayut al hataut
+i:slang-latet-barosh-237|V|2+3|הַיּוֹם — hayom; uk передаёт другое значение («дать нагоняй»)|ex.tr=hayom natanu barosh baavoda|uk=викластися на повну
+s:slang-shakhakhti-legamre-143|K|1+2|Смихут: артикль ставится ко второму слову — יוֹם הַהֻלֶּדֶת|ex.p=שָׁכַחְתִּי לְגַמְרֵי אֶת יוֹם הַהֻלֶּדֶת.|ex.tr=shakhakhti legamre et yom hahuledet
+s:slang-gamur-341|M|2|hayom|ex.tr=ani gamur akharei hayom haze
+s:slang-setam-9|V|2|Начальная шва: stam|tr=stam|ex.tr=stam shaalti
+s:slang-setam-sheela-187|V|2|stam she'ela|tr=stam sheela
+s:slang-sheniya-34|V|2|shniya|tr=shniya|ex.tr=shniya ani one
+s:slang-ten-li-sheniya-60|M|2|shniya|tr=ten li shniya|ex.tr=ten li shniya lakhshov
+s:slang-sheniya-itkha-393|V|1+2|Естественно «שנייה, אני איתך»; переводы дословны и непонятны|tr=shniya itkha|en=I'll be right with you|ru=секунду, я сейчас к тебе|uk=секунду, я зараз до тебе|es=un segundo y estoy contigo|fr=une seconde et je suis à toi
+s:slang-batukha-176|K|2+1|בָּטוּחַ — batuakh; в примере כתובת женского рода (שזו), огласовка כְּתוֹבֶת|tr=batuakh|ex.p=אַתָּה בָּטוּחַ שֶׁזּוֹ הַכְּתוֹבֶת?|ex.tr=ata batuakh shezo haktovet
+s:slang-bediuk-17|M|2|bidyuk|tr=bidyuk
+s:slang-hazu-131|V|2|hazuy|tr=hazuy|ex.tr=ze hazuy ma shekore po
+s:slang-shepits-195|V?|1+4|שְׁפִּיץ — shpits, «кончик, верхушка»; «יש בזה שפיץ» не идиоматично|tr=shpits
+s:slang-beluf-204|V|2|bluf|tr=bluf|ex.tr=ze bluf al tifkhad
+s:slang-sepontani-170|V|2|spontani|tr=spontani
+s:slang-pidbek-376|V|2|פ без дагеша — f|tr=fidbek|ex.tr=titni li fidbek akharei hapgisha
+s:slang-dedlayin-375|M|2|dedlayn|tr=dedlayn|ex.tr=hadedlayn makhar baboker
+s:slang-gobnik-362|V|2|ג׳ — j|tr=jobnik|ex.tr=hu haya jobnik babasis
+s:slang-zerok-li-141|V|2|Повелительное זְרֹק — zrok|tr=zrok li|ex.tr=zrok li et haktovet
+s:slang-nu-shon-251|M|4|שוין — shoyn|tr=nu shoyn
+i:slang-akhalta-ota-348|K|1+4|אכלת אותה — «попал, влип, провалился»; значения «справился на ура» нет|en=you're screwed; you got burned|ru=ты попал; ты влип|uk=ти влип; ти попався|es=la has liado, te ha tocado|fr=tu t'es fait avoir, tu es mal parti|usage.ru=Когда кто-то влип, провалился или получил по полной.|usage.en=When someone is in trouble or got burned.
+i:slang-latset-mehakelim-119|V|3|uk — повелительное вместо инфинитива|uk=вийти з себе
+i:slang-laasot-sherir-203|V|2|В примере слова без огласовок и пустая транслитерация|ex.p=הוּא עוֹשֶׂה שְׁרִיר מוּל הָעוֹבְדִים.|ex.tr=hu ose shrir mul haovdim
+s:slang-laasot-poza-387|V|2|Пример без огласовок и транслитерации; uk «пишатися» = гордиться|ex.p=תַּפְסִיק לַעֲשׂוֹת פּוֹזָה מוּל כֻּלָּם.|ex.tr=tafsik laasot poza mul kulam|ex.uk=Годі понтуватися перед усіма.
+i:slang-al-hakis-222|V|1|«על הכיס» само по себе не говорят; нужно «כבד על הכיס» или «כואב בכיס»; lit es/fr не дословны|he=כבד על הכיס|p=כָּבֵד עַל הַכִּיס|tr=kaved al hakis|ex.p=הַדֶּלֶק כָּבֵד עַל הַכִּיס עַכְשָׁו.|lit.es=sobre el bolsillo|lit.fr=sur la poche
+i:slang-al-habirkayim-396|V|3|lit es/fr — не дословный перевод и неверный смысл|lit.es=de rodillas|lit.fr=à genoux
+i:slang-al-ketse-hammazleg-182|M|3|lit es/fr должен быть дословным|lit.es=en la punta del tenedor|lit.fr=au bout de la fourchette
+i:slang-al-habarzillim-213|V?|1+4|Выражение «על הברזלים» в этом значении сомнительно; lit es/fr не дословны
+i:slang-al-harosh-161|V?|1|«על הראש שלי, אני מסדר» неестественно; говорят «עליי» или «על אחריותי»
+i:slang-litpos-et-atsmkha-397|V?|1|Обычнее «לקחת את עצמך בידיים»
+i:slang-lakhtokh-pinnot-225|M|3|es «cortar por lo sano» — это решительные меры, не халтура|es=tomar atajos, hacer las cosas a medias
+s:slang-mammash-28|M|3|uk-пример грамматически неверен|ex.uk=Це справді смачно.
+s:slang-ma-pitom-38|V|1+3|После מה פתאום нужна реплика с отрицанием; es «cómo no» значит «конечно»|ex.p=מָה פִּתְאוֹם, אֲנִי לֹא עָסוּק.|ex.tr=ma pitom ani lo asuk|es=qué va, para nada|ex.es=¡Qué va! No estoy ocupado.|ex.uk=Та ні, я не зайнятий.|ex.ru=Да нет, я не занят.
+s:slang-sagur-58|K|3|uk — русское слово «договорились»|uk=домовилися
+s:slang-ani-mistader-61|V|3|ru обрывается на «я как-нибудь»|ru=я справлюсь|uk=я впораюся
+s:slang-ekh-haya-64|M|3|uk калька|uk=як минуло
+s:slang-leat-leat-63|M|3|«потихоньку» в просьбе про речь читается как «тихо»|ru=помедленнее|ex.ru=Говори помедленнее, пожалуйста.
+s:slang-shabat-shalom-285|V|3|Редакторская пометка в usage; ru/uk-переводы неестественны|ru=шаббат шалом; хорошей субботы|uk=шабат шалом; доброї суботи|usage.ru=Приветствие в пятницу и субботу.|ex.uk=Шабат шалом, побачимося в неділю.
+s:slang-yalla-shabat-408|M|3|Редакторская пометка «без проповеди»|usage.ru=Прощание в пятницу в конце рабочей недели.|usage.en=A Friday goodbye at the end of the work week.
+s:slang-besofo-shel-davar-224|M|3|Редакторская пометка «калька» в usage|usage.ru=Чуть более взрослый способ подвести итог.
+s:slang-yalla-bo-296|V|3|uk «давай іди» значит «уходи»|uk=ходімо, гайда|ru=давай, идём
+s:slang-en-kenisa-308|M|1|«אין כניסה לפנים» неестественно|ex.p=סְלִיחָה, אֵין כְּנִיסָה פְּנִימָה.|ex.tr=slikha en knisa pnima
+s:slang-khafif-309|K|1+4|חפיף — «халтурный, кое-как, несерьёзный», а не приятное «расслабленный»|en=careless, slapdash|ru=кое-как, спустя рукава|uk=абияк, недбало|es=chapucero, a la ligera|fr=bâclé, à la va-vite|ex.en=He's really slapdash about the plan.|ex.ru=Он очень несерьёзно относится к плану.|ex.es=Se toma el plan muy a la ligera.|ex.fr=Il prend le plan vraiment à la légère.
+s:slang-tizdarez-327|V|3|uk без апострофа|ex.uk=Поспішай, автобус від'їжджає.
+s:slang-maher-332|M|3|«есть очередь» — калька|ex.ru=Давай быстрее, тут очередь.
+s:slang-kimat-veshakhakhti-83|M|3|«כמעט ושכחתי» — разговорное; нормативно «כמעט שכחתי»
+s:slang-semukh-ala-96|K|2+1|Повелительное от לסמוך — סְמוֹךְ (smokh), не сму́х|p=סְמוֹךְ עָלַי|tr=smokh alay|ex.p=סְמוֹךְ עָלַי, אֲנִי אֲסַדֵּר.|ex.tr=smokh alay ani asader
+s:slang-semukh-254|K|2+1|То же: סְמוֹךְ (smokh)|p=סְמוֹךְ|tr=smokh|ex.p=סְמוֹךְ, אֲנִי מְטַפֵּל.|ex.tr=smokh ani metapel
+s:slang-pedikha-99|V|4+2|Сленг произносится fadikha|p=פָדִיחָה|tr=fadikha|ex.tr=ezo fadikha bayeshiva
+s:slang-perayer-113|M|2|he и p написаны по-разному (пара с «לא פראייר»)|he=פראייר
+s:slang-titkasher-145|M|3|es/fr — «связаться» вместо «позвони мне»|es=llámame|fr=appelle-moi
+s:slang-magniv-beteruf-339|K|2|הַהוֹפָעָה женского рода — מַגְנִיבָה|ex.p=הַהוֹפָעָה הָיְתָה מַגְנִיבָה בְּטֵרוּף.|ex.tr=hahofaa hayta magniva beteruf
+s:slang-halakh-alav-342|V|1|С неодушевлённым подлежащим говорят «הלך על המחשב»|ex.p=הָלַךְ עַל הַמַּחְשֵׁב.|ex.tr=halakh al hamakhshev
+s:slang-shetuot-bemits-347|M|3|usage «extra watered / ещё раздутая» — бессмыслица|usage.ru=Полная чепуха.|usage.en=Complete nonsense.
+s:slang-yofi-tofi-352|M|3|ru «красота-малёк» непонятно|ru=всё чудненько
+s:slang-da-kevar-354|V|2|В примере должно быть прошедшее שָׁמַעְנוּ|ex.p=דַּי כְּבָר, שָׁמַעְנוּ.|ex.tr=day kvar shamanu
+s:slang-katan-hafukh-360|K|1+2|Порядок слов: הפוך קטן; «והגלה» — не слово (в ru/uk «хала»)|he=הפוך קטן|p=הָפוּךְ קָטָן|tr=hafukh katan|ex.p=הָפוּךְ קָטָן וּמַאֲפֶה.|ex.tr=hafukh katan umaafe|ex.ru=Маленький хафух и выпечка.|ex.uk=Маленький гафух і випічка.
+s:slang-kharta-151|K|1+4|«חרטה» — раскаяние; сленговое слово — חַרְטָא «чушь, туфта». Значения «бардак» нет|he=חרטא|p=חַרְטָא|tr=kharta|en=bull, nonsense|ru=туфта, чушь|uk=туфта, нісенітниця|es=cuento, trola|fr=bobards|ex.p=זֶה חַרְטָא, אַל תַּאֲמִין.|ex.tr=ze kharta al taamin|ex.en=That's bull, don't believe it.|ex.ru=Это туфта, не верь.|ex.uk=Це туфта, не вір.|ex.es=Es puro cuento, no te lo creas.|ex.fr=C'est du pipeau, n'y crois pas.
+s:slang-yesh-khayim-159|K|2|Предлог בְּ перед названием города без артикля|ex.p=בְּתֵל אָבִיב יֵשׁ חַיִּים.|ex.tr=betel aviv yesh khayim
+s:slang-ekhshehu-157|M|3|«как-то так» ≠ «как-нибудь»|ru=как-нибудь|ex.ru=Как-нибудь успеем.
+s:slang-metoraf-169|M|3|ru в среднем роде|ru=сумасшедший, безумный
+s:slang-kharig-177|V|3|uk «не звичайно» — ошибка|uk=незвично
+s:slang-khenuna-361|V|4+2|Произносится khnana/khnun|p=חְנָנָה|tr=khnana|ex.tr=al tihye khnana bo lamsiba
+s:slang-pizum-363|K|4+2|Армейское פז״ם — pazam (аббревиатура), «pizum» не существует|he=פז״ם|p=פָּזָ״ם|tr=pazam|ex.p=יֵשׁ לוֹ הַרְבֵּה פָּזָ״ם בַּמִּקְצוֹעַ.|ex.tr=yesh lo harbe pazam bamiktsoa
+s:slang-hitpasti-365|V?|1|«התפסתי בעבודה» не звучит; обычно «נתקעתי»|he=נתקעתי|p=נִתְקַעְתִּי|tr=nitkati
+s:slang-poza-368|V|2|Огласовка תּוֹרִיד|ex.p=תּוֹרִיד פּוֹזָה, דַּבֵּר רָגִיל.|ex.tr=torid poza daber ragil
+s:slang-gugel-et-ze-372|K|1+2|«גוגל» — название; повелительное от לגגל — תְּגַגֵּל|he=תגגל את זה|p=תְּגַגֵּל אֶת זֶה|tr=tegagel et ze|ex.p=אַל תִּשְׁאַל אוֹתִי, תְּגַגֵּל אֶת זֶה.|ex.tr=al tishal oti tegagel et ze
+s:slang-lakakhat-et-ze-bekallut-202|K|2|«תִּלְקַח» — неверная форма|ex.p=קַח אֶת זֶה בְּקַלּוּת, זֶה רַק עֲבוֹדָה.|ex.tr=kakh et ze bekalut ze rak avoda
+s:slang-litpos-teremp-210|V|1+3|«לתפוס טרמפ עמכם» неестественно; ru-пример ломаный|ex.p=אֶפְשָׁר טְרֶמְפּ אִתְּכֶם?|ex.tr=efshar tremp itkhem|tr=litpos tremp|ex.ru=Можно с вами доехать?
+s:slang-lizrom-im-209|M|3|ru калька|ru=подстроиться, быть не против
+s:slang-tsinnun-386|V?|1|«צינון» про пару не говорят (это пауза после госслужбы); обычно «הפסקה»
+s:slang-laasot-kav-236|K|1+4|«לעשות קו» обычно значит «дорожка наркотика»; «провести черту» — למתוח קו|he=למתוח קו|p=לִמְתֹּחַ קַו|tr=limtoakh kav
+s:slang-al-hapanim-aval-sababa-241|M?|1|Не устойчивое выражение
+s:slang-tiragi-250|K|3|uk «остудь» — не то слово|uk=заспокойся (жін.)
+s:slang-sababa-hammatsav-269|V|1|Порядок слов: המצב סבבה|he=המצב סבבה|p=הַמַּצָּב סַבַּבָּה|tr=hamatsav sababa
+s:slang-yalla-sidur-263|M?|1|«יאללה סידור» звучит странно; обычно «מסודר»
+s:slang-ten-li-lishbor-401|V|1+3|«תן לי לשבור» = «дай сломать»; про задачу — לפצח; es/fr дословные и неверные|he=תן לי לפצח|p=תֵּן לִי לְפַצֵּחַ|tr=ten li lefatseakh|ex.p=תֵּן לִי לְפַצֵּחַ אֶת זֶה לְבַד.|ex.tr=ten li lefatseakh et ze levad|es=déjame resolverlo|fr=laisse-moi trouver la solution
+s:slang-bekhef-shelli-260|K|2|Инфинитив לַעֲזֹר|ex.p=בְּכֵיף שֶׁלִּי לַעֲזֹר.|ex.tr=bekhef sheli laazor
+w:katan|V|3|uk: род не согласован|ex.uk=Пес маленький.
+w:f124-khaim|M|3|Рабочая заметка «может быть и имя» в переводе|en=life|ru=жизнь|uk=життя|es=vida|fr=vie
+w:f169-lefi|V|3|«to my mouth» — примесь омонима|en=according to

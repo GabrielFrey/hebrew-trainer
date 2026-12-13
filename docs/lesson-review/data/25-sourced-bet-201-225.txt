@@ -1,0 +1,29 @@
+# Партия 25. Sourced, Бет, уроки 201–225
+B201.1|M|2|R מִכְתָּב|p=מִכְתָּב|tr=mikhtav|uk=лист
+B202.2|V|2|X Пример הן צדק «честное слово» — идиома|xhe=צדק צדק תרדוף.|xen=Justice, justice shall you pursue.|xru=К справедливости, справедливости стремись.|xuk=Справедливості, справедливості прагни.|xes=Justicia, justicia perseguirás.|xfr=La justice, la justice tu poursuivras.
+B205.4|V|2|L Добавить «рабочий; действует»|en=verb; worker (פועל)|ru=глагол; рабочий|uk=дієслово; робітник
+B206.2|V|34|X Тяжёлый пример про разложившееся тело ребёнка — заменить|xhe=המשטרה מצאה גופה.|xen=The police found a body.|xru=Полиция нашла тело.|xuk=Поліція знайшла тіло.|xes=La policía encontró un cadáver.|xfr=La police a trouvé un corps.
+B207.3|V|2|T Пример «тебе идёт»|en=to suit; to strike|ru=идти (к лицу); ударять|uk=личити; бити|es=sentar bien; golpear|fr=aller (bien) ; frapper
+B208.2|V?|23|H יְעַוֵּר «ослепит» — артефакт (עור «кожа»). Решить|
+B208.4|M|2|T Пример «вот-вот, должно»|en=future; (עתיד ל…) about to|ru=будущее; (עתיד ל…) должен
+B210.4|M|2|L en «non-infant child» — мусор|en=boy, youth|ru=мальчик, подросток|es=muchacho, joven|fr=garçon, jeune
+B211.1|K|2|T Пример שְׁמִי «моё имя»; перевод «небеса» (uk) противоречит|p=שְׁמִי|tr=shmi|en=my name|ru=моё имя|uk=моє ім’я|es=mi nombre|fr=mon nom|pos=noun
+B212.1|K|2|X Пример — «японцы» (יפנים), а не «усваивает»|p=יַפָּנִים|tr=yapanim|pos=noun|bin=—|g=m|en=Japanese (people)|ru=японцы|uk=японці|es=japoneses|fr=Japonais
+B213.2|V|2|T Пример глагол שָׁבַר «сломал»|p=שָׁבַר|tr=shavar|pos=verb|bin=paal|g=—|en=to break|ru=ломать|uk=ламати|es=romper|fr=casser
+B214.3|M|2|R|p=קָצֶה
+B215.1|M|2|L en roommate — значение «партнёр»|en=partner; (שותף לחדר) roommate|ru=партнёр; сосед по комнате
+B215.3|V|2|T אפס — «ноль»; «конец» только в идиоме|en=zero; (עד אפס מקום) to capacity|ru=ноль; (עד אפס מקום) до отказа|uk=нуль; (עד אפס מקום) вщент|es=cero|fr=zéro
+B216.2|M|2|T Пример глагол «разрушил»|en=destruction; (verb) ruined
+B216.3|M|2|R|p=עֵקֶב
+B217.1|V|2|T Основное значение «вещество, материал»|en=material, substance|ru=вещество, материал|uk=речовина, матеріал|es=material, sustancia|fr=matière, substance|p=חֹמֶר
+B217.2|M|2|R «соль» — מֶלַח; מַלָּח — «матрос»|p=מֶלַח|tr=melakh
+B217.3|V?|23|H עוֹדֶה «украшает» — артефакт от עוד. Решить|
+B218.4|V?|23|H יָכֹס «заколет» — артефакт (כוס). Решить|
+B219.1|K|2|R יָרֵעַ — не форма; «ухудшит» — יָרַע|p=יָרַע|tr=yara
+B220.2|V|2|T Пример — звание «майор» (רב־סרן), а не «ось»|en=captain (army rank); axle|ru=капитан (звание); ось|uk=капітан (звання); вісь|es=capitán; eje|fr=capitaine ; essieu|xen=Captain Anderson was ready to stop fighting.|xru=Капитан Андерсон был готов прекратить сражаться.|xuk=Капітан Андерсон був готовий припинити бій.|xes=El capitán Anderson estaba dispuesto a dejar de luchar.|xfr=Le capitaine Anderson était prêt à cesser de se battre.
+B220.4|K|34|L Мат («ебля») в базовом уровне без пометы и примера — убрать (нужно «ок»)|en=(vulgar) screwing; (formal) arming|ru=(груб.) трах; (техн.) зарядка|es=(vulg.) polvo|fr=(vulg.) baise
+B221.3|V|2|T Пример אסיר תודה «признателен»|en=prisoner; (אסיר תודה) grateful|ru=заключённый; (אסיר תודה) признателен
+B222.3|V|2|X Пример כָּתַבְתָּ «ты написал»|xhe=קראתי כתבת חדשות.|xen=I read a news report.|xru=Я прочитал репортаж.|xuk=Я прочитав репортаж.|xes=Leí un reportaje.|xfr=J’ai lu un reportage.
+B224.1|M|2|L Добавить «парковаться»|en=to park; to camp|ru=парковаться; стоять лагерем|uk=паркуватися; стояти табором|es=estacionar; acampar|fr=se garer ; camper
+B225.1|V?|23|H דּוֹשֵׁא «зеленеет» — артефакт. Решить|
+B225.3|K|2|X Пример שִׁלַּמְתָּ «ты заплатил», а не «платье»|p=שִׁלַּמְתָּ|tr=shilamta|pos=verb|bin=piel|g=—|en=to pay|ru=платить|uk=платити|es=pagar|fr=payer

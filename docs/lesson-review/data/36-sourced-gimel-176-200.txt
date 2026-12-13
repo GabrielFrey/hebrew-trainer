@@ -1,0 +1,21 @@
+# Партия 36. Sourced, Гимель, уроки 176–200
+G176.1|V|2|T Пример «сочинение»|en=connection; composition, essay|ru=соединение; сочинение|es=conexión; redacción|fr=liaison ; rédaction
+G178.3|V|2|T Пример חיית מחמד «питомец»|en=something precious; (חיית מחמד) pet|ru=прелесть; (חיית מחמד) питомец|uk=коштовність; домашній улюбленець
+G180.4|K|2|T «Рисовать» — ложный друг draw|en=to draw (water)|ru=черпать (воду)|es=sacar (agua)|fr=puiser
+G182.1|V|2|X Пример — Тель-Авив (имя собственное)|xhe=האביב הגיע.|xen=Spring has come.|xru=Пришла весна.|xuk=Прийшла весна.|xes=Llegó la primavera.|xfr=Le printemps est arrivé.
+G182.2|K|2|X Пример אֱטוֹם «зажми», не «атом»|xhe=האטום מורכב מגרעין ואלקטרונים.|xen=An atom consists of a nucleus and electrons.|xru=Атом состоит из ядра и электронов.|xuk=Атом складається з ядра та електронів.|xes=El átomo consta de un núcleo y electrones.|xfr=L’atome se compose d’un noyau et d’électrons.
+G183.2|K|2|X Пример כלי קשת «струнные» (קֶשֶׁת), не «лучник»|p=קֶשֶׁת|tr=keshet|en=bow; rainbow|ru=лук; смычок; радуга|uk=лук; смичок; веселка|es=arco; arcoíris|fr=arc ; archet ; arc-en-ciel
+G183.4|V?|23|H שׁוֹחֵף — артефакт (שחפת). Решить|
+G184.2|V|2|T Пример «контрольная» (בֹּחַן)|en=to test; quiz|ru=проверять; контрольная|uk=перевіряти; контрольна
+G186.2|K|2|T ru «спасать» — это «копить, экономить»|ru=копить, экономить|uk=заощаджувати, збирати
+G186.3|V|2|T Пример «поощряю»; «чирлидер» — сленг не к месту|en=to encourage; encouraging|ru=ободрять, поощрять|uk=підбадьорювати|es=animar|fr=encourager
+G190.4|K|2|X Пример יָרְשָׁה «унаследовала», не «позволит»|p=יָרְשָׁה|tr=yarsha|bin=paal|en=inherited (she)|ru=унаследовала|uk=успадкувала|es=heredó|fr=a hérité
+G191.4|V|2|T Пример «сходство»|en=imagination; resemblance|ru=воображение; сходство|es=imaginación; parecido|fr=imagination ; ressemblance
+G193.1|K|2|T Пример «отплатить»|en=to repay; to wean|ru=воздавать, отплачивать; отнимать от груди|es=recompensar; destetar|fr=rendre la pareille ; sevrer
+G194.2|K|2|T «Связывать» — устар.; «запрещать»|en=to forbid; to imprison|ru=запрещать|es=prohibir|fr=interdire
+G195.3|K|2|T «Не слышать» — неверно|en=will plow; will plot; will be silent|ru=будет пахать; замышлять; промолчит|uk=оратиме; замислюватиме; промовчить|es=arará|fr=labourera
+G196.1|K|2|T «Не слышать» — неверно; пример «пашет»|en=to plow|ru=пахать|uk=орати|es=arar|fr=labourer
+G197.3|V?|23|H רוֹפֶה «ослабляет» — редкое. Решить|
+G197.4|K|2|H Пример יְצִיר «творение», огласовка глагола|p=יְצִיר|tr=yetsir|pos=noun|g=m|bin=—|uk=творіння
+G198.1|M|2|E ru/uk «маляр» — это «художник»|xru=Том и Мэри так рады, что нашли честного и толкового художника.|xuk=Том і Мері дуже раді, що знайшли чесного та вмілого художника.
+G199.3|K|2|X Пример יֵעָדֵר «будет отсутствовать»|p=יֵעָדֵר|tr=yeader|bin=nifal|en=will be absent|ru=будет отсутствовать|uk=буде відсутній|es=estará ausente|fr=sera absent

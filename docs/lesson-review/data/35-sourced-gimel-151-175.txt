@@ -1,0 +1,21 @@
+# Партия 35. Sourced, Гимель, уроки 151–175
+G151.1|V|2|T Пример פושט רגל «банкрот»|en=to take off; to spread; (פושט רגל) bankrupt|ru=снимать; (פושט רגל) банкрот
+G151.2|V|2|X Пример מטבע ברייתו «по природе» и грубые оскорбления — заменить|xhe=מצאתי מטבע ברחוב.|xen=I found a coin in the street.|xru=Я нашёл монету на улице.|xuk=Я знайшов монету на вулиці.|xes=Encontré una moneda en la calle.|xfr=J’ai trouvé une pièce dans la rue.
+G151.3|V|2|X Пример מוּנָּח «лежал», не «термин»|p=מוּנָח|en=term; lying, placed|ru=термин; лежащий|uk=термін; покладений
+G156.4|K|2|X Пример דַּיּוֹ «достаточно ему»; основное значение «чернила»|p=דְּיוֹ|en=ink|ru=чернила|uk=чорнило|es=tinta|fr=encre|xhe=נגמר הדיו במדפסת.|xen=The printer is out of ink.|xru=В принтере кончились чернила.|xuk=У принтері закінчилося чорнило.|xes=Se acabó la tinta de la impresora.|xfr=Il n’y a plus d’encre dans l’imprimante.
+G157.3|M|2|T Пример «сочувствую» (משתתף בצער)|en=participant; (משתתף בצער) sympathize
+G159.1|V|2|X Пример глагол «течёт»|en=fluid; (verb) flows|ru=жидкость; течёт|uk=плинний; тече
+G159.2|K|2|X Пример לא יָכְלָה «не могла», не «закончится»|p=יָכְלָה|tr=yakhla|bin=paal|en=was able (f.), could|ru=могла|uk=могла|es=podía|fr=pouvait
+G159.4|K|2|P Имя Исаак помечено глаголом|pos=noun|g=m|bin=—|en=Isaac (name)
+G160.4|M|2|T Пример «расскажет»|en=will discover; will reveal|ru=обнаружит; раскроет
+G164.3|V|2|T en «a hit / удар» — это шлягер, успех|ru=хит, успех|uk=хіт, успіх
+G165.1|V|2|X Пример עדי יהוה «свидетели» (עֵדֵי)|xhe=היא ענדה עדי זהב.|xen=She wore a gold ornament.|xru=Она носила золотое украшение.|xuk=Вона носила золоту прикрасу.|xes=Llevaba un adorno de oro.|xfr=Elle portait un bijou en or.
+G167.1|V|2|X Пример מִסֵּדֶר היום «из повестки»|xhe=החיילים עמדו במסדר.|xen=The soldiers stood in formation.|xru=Солдаты стояли в строю.|xuk=Солдати стояли в строю.|xes=Los soldados estaban en formación.|xfr=Les soldats se tenaient en formation.
+G167.3|V|2|T Основное «повар»|en=cook; butcher|ru=повар; мясник|es=cocinero; carnicero|fr=cuisinier ; boucher
+G168.4|V|2|T «Гневать» → «злить, досаждать»|en=to anger, to upset (חורה ל־)|ru=досаждать, злить
+G170.2|V|4|X Пример קוץ בתחת — грубая идиома без пометы|xhe=נכנס לי קוץ לאצבע.|xen=I got a thorn in my finger.|xru=Мне в палец впилась колючка.|xuk=Мені в палець вп’ялася колючка.|xes=Se me clavó una espina en el dedo.|xfr=J’ai une épine dans le doigt.
+G170.3|V|2|X Пример «температура падает»|en=to go down (f.); emigrant (f.)|ru=опускаться (ж.); эмигрантка
+G172.3|V|2|T Пример «бываю, посещаю»|en=visitor; critic; (verb) visits|ru=посетитель; критик; посещает
+G173.2|M|2|T Пример «самка леопарда»|en=leopard
+G174.3|V|2|X Пример מְחַבֶּרֶת «соединяет», не «тетрадь»|xhe=קניתי מחברת חדשה.|xen=I bought a new notebook.|xru=Я купил новую тетрадь.|xuk=Я купив новий зошит.|xes=Compré un cuaderno nuevo.|xfr=J’ai acheté un nouveau cahier.
+G175.2|M|2|X Пример צבע אפר «пепельный» — ок|

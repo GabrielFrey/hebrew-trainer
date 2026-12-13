@@ -1,0 +1,10 @@
+App Store Connect locale: es-ES (and es-MX)
+
+Subtitle (27/30):
+Aprende hebreo sin conexión
+
+Keywords (96/100, comma-separated, no spaces after commas):
+ivrit,israel,alfabeto,alef bet,ulpan,nikud,vocabulario,verbos,conjugación,jerga,idioma,lecciones
+
+Promotional text (168/170, can be changed without a new build):
+Aprende hebreo sin conexión: el alfabeto, palabras cotidianas, verbos y jerga en lecciones cortas. Los repasos inteligentes traen cada palabra justo antes de olvidarla.

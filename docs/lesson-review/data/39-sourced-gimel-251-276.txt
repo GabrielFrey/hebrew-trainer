@@ -1,0 +1,11 @@
+# Партия 39. Sourced, Гимель, уроки 251–276
+G251.1|K|2|X Пример יִיצֵּר «производил»|p=יִיצֵּר|tr=yitser|bin=piel|en=produced; will produce|ru=производил; произведёт|uk=виробляв; виробить|es=producía|fr=produisait
+G251.2|K|2|E uk пример обрезан|xuk=Том — власник єдиного в місті басейну з вишкою для стрибків.
+G252.2|K|2|X Пример יִיחֲסָה «приписала»|p=יִיחֲסָה|tr=yikhasa|bin=piel|en=she attributed|ru=приписала|uk=приписала|es=atribuyó|fr=a attribué
+G255.4|K|2|X Пример יִצְפֶּה «будет смотреть»|p=יִצְפֶּה|tr=yitspe|bin=paal|en=will watch|ru=будет смотреть|uk=дивитиметься|es=verá|fr=regardera
+G257.1|V|2|T «Исполнять» — неточно|en=will present, will show|ru=представит, покажет|uk=представить, покаже
+G267.2|K|2|T Основное значение — «доказать»|en=to prove; to rebuke|ru=доказывать; укорять|uk=доводити; дорікати|es=demostrar; reprender|fr=prouver ; réprimander
+G267.4|K|2|X Пример יִפְנֶה «повернёт»|p=יִפְנֶה|tr=yifne|bin=paal|en=will turn|ru=повернёт|uk=поверне|es=girará|fr=tournera
+G268.2|V|23|H יְאַסְפֵּן — «коллекционировать», не «док»|en=to collect (as a hobby)|ru=коллекционировать|uk=колекціонувати|es=coleccionar|fr=collectionner
+G269.1|V|2|X Пример יִמַּס «растает»|p=יִמַּס|tr=yimas|bin=nifal|en=will melt|ru=растает|uk=розтане|es=se derretirá|fr=fondra
+G274.4|V?|23|H צוֹעֵן «щиплет/кочует» — артефакт. Решить|

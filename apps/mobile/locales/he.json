@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Biti",
+    "CFBundleName": "Biti",
+    "NSMicrophoneUsageDescription": "Biti משמיעה הקלטות. המיקרופון אינו בשימוש."
+  },
+  "android": {
+    "app_name": "Biti"
+  }
+}

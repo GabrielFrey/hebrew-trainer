@@ -1,0 +1,21 @@
+# Партия 44. Sourced, Далет, уроки 101–125
+D101.2|V|2|T Пример חומד לצון «шутит»|en=to covet; (לצון) to joke|ru=вожделеть; (לצון) шутить
+D101.3|K|2|X Пример קוֹמֶץ «горстка» (сущ.)|p=קוֹמֶץ|tr=komets|pos=noun|g=m|bin=—|en=handful|ru=горстка, пригоршня|es=puñado|fr=poignée
+D102.2|K|2|P «Гольф» помечен глаголом|p=גּוֹלְף|tr=golf|pos=noun|g=m|bin=—|en=golf|uk=гольф|es=golf|fr=golf
+D103.1|K|2|X Пример עוֹמֶס «нагрузка» (сущ.)|p=עוֹמֶס|tr=omes|pos=noun|g=m|bin=—|en=load, burden|ru=нагрузка, тяжесть|es=carga|fr=charge
+D103.2|V|2|T «Тренироваться»|ru=тренироваться
+D104.2|V|2|X Пример — песенные строки и другой глагол (זהר «сиять»)|xhe=כדאי שתום ייזהר.|xen=Tom had better be careful.|xru=Тому лучше быть осторожным.|xuk=Томові краще бути обережним.|xes=Más vale que Tom tenga cuidado.|xfr=Tom ferait mieux de faire attention.
+D107.1|V|2|T Обычно «сокращать»|en=to reduce, to narrow|ru=сокращать
+D108.2|K|2|T סרבל сегодня — «усложнять, делать громоздким»|en=to make cumbersome|ru=усложнять, делать громоздким|uk=ускладнювати|es=complicar|fr=alourdir
+D110.4|K|2|X Пример «млекопитающее»|en=mammal; suckles|ru=млекопитающее; сосёт|es=mamífero|fr=mammifère
+D111.3|K|4|X Пример — туалетная поговорка «חרבון יומי»|xhe=תפוח ביום ירחיק את הרופא.|xen=An apple a day keeps the doctor away.|xru=Кто яблоко в день съедает, у того врач не бывает.|xuk=Одне яблуко на день — і лікар не потрібен.|xes=Una manzana al día mantiene alejado al médico.|xfr=Une pomme par jour éloigne le médecin.
+D112.3|K|2|T התעלם — «игнорировать», не «прятаться»|en=to ignore|ru=игнорировать|es=ignorar|fr=ignorer
+D115.2|V|2|T Обычно «потрясать»|en=to shock, to shake|ru=потрясать, шокировать
+D116.2|V|2|T Переходный: «подбрасывать»|en=to bounce (something), to toss|ru=подбрасывать; поднимать
+D117.3|V|2|E «Почковаться» неверно|ru=пускать почки, распускаться
+D118.1|K|2|P «Палатка» помечена глаголом|p=אוֹהֶל|tr=ohel|pos=noun|g=m|bin=—|en=tent|ru=палатка|uk=намет|es=tienda de campaña
+D118.2|K|2|X Пример «подмигиваешь»|en=to wink; to cut out|ru=подмигивать; вырезать|es=guiñar el ojo|fr=faire un clin d’œil
+D118.3|K|2|X Пример יָרְדָה «спустилась»|xhe=המלך ירדה בעם ביד קשה.|xen=The king will rule the people with a heavy hand.|xru=Царь будет властвовать над народом жестокой рукой.|xuk=Цар пануватиме над народом жорсткою рукою.|xes=El rey dominará al pueblo con mano dura.|xfr=Le roi dominera le peuple d’une main de fer.
+D121.3|V|2|T Основное — «забить гол»|en=to score (a goal); to break through|ru=забить гол; прорваться
+D124.2|K|2|T התחמק — «уклоняться», не «бродить»|en=to evade, to slip away|ru=уклоняться, ускользать|es=escabullirse, evadir|fr=esquiver
+D125.4|K|2|E «Снимать» (take off) — это «взлетать»|ru=взлетать

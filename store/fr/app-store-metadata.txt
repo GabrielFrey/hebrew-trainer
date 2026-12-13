@@ -1,0 +1,10 @@
+App Store Connect locale: fr-FR
+
+Subtitle (29/30):
+Apprendre l’hébreu hors ligne
+
+Keywords (95/100, comma-separated, no spaces after commas):
+ivrit,israël,alphabet,alef bet,oulpan,nikoud,vocabulaire,verbes,conjugaison,argot,langue,leçons
+
+Promotional text (169/170, can be changed without a new build):
+Apprenez l’hébreu hors ligne : l’alphabet, les mots du quotidien, les verbes et l’argot en leçons courtes. Les révisions intelligentes ramènent chaque mot avant l’oubli.

@@ -1,0 +1,40 @@
+# Партия 23. Sourced, Бет, уроки 151–175
+B151.1|V|2|R «направит» — יְכַוֵּן (по норме יכוון)|p=יְכַוֵּן
+B151.3|K|2|H שֶׁמֶן «масло»; в примере שָׁמֵן «толстый»|p=שָׁמֵן|tr=shamen|pos=adj|en=fat|ru=толстый|uk=товстий, гладкий|es=gordo|fr=gros|g=—|xuk=Джон надто товстий, щоб швидко бігати.
+B152.3|V|2|R זֵר — «венок»; «чужой» — זָר|p=זָר|tr=zar|pos=adj
+B152.4|M|2|R בַּלָּשׁ|p=בַּלָּשׁ
+B153.1|V?|2|T «старуха» vs «старость» без примера. Решить|p=זִקְנַת|en=old age of; old woman of
+B153.2|V|2|T Пример בונה על «рассчитываю»|en=to build; (בונה על) to count on|ru=строить; (בונה על) рассчитывать|uk=будувати; (בונה על) розраховувати|es=construir; contar (con)|fr=construire ; compter (sur)
+B153.3|V|2|R Прилагательное|p=צָעִיר|tr=tsa’ir|pos=adj|g=—
+B154.3|K|2|H «Течь как вода» — неверно; в примере יִירֶה «выстрелит»|p=יִירֶה|tr=yire|pos=verb|en=to shoot|ru=стрелять|uk=стріляти|es=disparar|fr=tirer (au fusil)|bin=paal
+B154.4|K|2|H Пример — שער המניה (שַׁעַר «курс»), не «волосы»|p=שֵׂעָר|tr=se’ar|pos=noun|en=hair|ru=волосы|uk=волосся|es=pelo, cabello|fr=cheveux|g=m|xhe=יש לה שיער ארוך.|xen=She has long hair.|xru=У неё длинные волосы.|xuk=У неї довге волосся.|xes=Tiene el pelo largo.|xfr=Elle a les cheveux longs.
+B155.4|M|2|L|en=to vacation; vacation spot
+B156.1|V|2|X Пример יוצא דופן «необычный»|en=to create; (יוצא דופן) unusual|xhe=האמן יוצר פסל.|xen=The artist is creating a sculpture.|xru=Художник создаёт скульптуру.|xuk=Митець створює скульптуру.|xes=El artista está creando una escultura.|xfr=L’artiste crée une sculpture.
+B156.2|V|2|R Глагол חָשַׁב|p=חָשַׁב|tr=khashav|pos=verb|bin=paal|g=—|en=to think|ru=думать|uk=думати|es=pensar|fr=penser
+B156.3|V|2|X Пример מֶטֶר «метр», а не «дождь»|p=מֶטֶר|tr=meter|en=meter|ru=метр|uk=метр|es=metro|fr=mètre
+B156.4|M|2|L en ray; добавить «фонд»|en=ray; fund
+B157.3|V|2|T Глагол שָׁמַע|p=שָׁמַע|tr=shama|pos=verb|bin=paal|g=—|en=to hear|ru=слышать|uk=чути|es=oír|fr=entendre
+B158.1|V|2|X Пример גַּרְתָּ «ты жил», не «обращённая»|p=גַּרְתָּ|tr=garta|pos=verb|bin=paal|g=—|en=to live, to reside|ru=жить|uk=жити|es=vivir|fr=habiter
+B158.2|V|2|R Глагол כָּתַב|p=כָּתַב|tr=katav|pos=verb|bin=paal|g=—|en=to write|ru=писать|uk=писати|es=escribir|fr=écrire
+B159.1|M|2|R Нет огласовки|p=חֹדֶשׁ|tr=khodesh
+B159.2|V|2|X Пример — имя Иосиф|xhe=שום דבר לא יִוָּסֵף.|xen=Nothing will be added.|xru=Ничего не будет добавлено.|xuk=Нічого не буде додано.|xes=No se añadirá nada.|xfr=Rien ne sera ajouté.
+B162.2|V|2|R Прилагательное רָעֵב|p=רָעֵב|tr=ra’ev|pos=adj|g=—|es=hambriento|fr=affamé
+B162.3|V|2|R Глагол קָנָה|p=קָנָה|tr=kana|pos=verb|bin=paal|g=—|en=to buy|ru=покупать|uk=купувати|es=comprar|fr=acheter
+B162.4|M|2|R חָלָב|p=חָלָב|tr=khalav
+B163.2|V|2|T «работать в» — странно; «войти, попасть»|en=will enter, go into|ru=войдёт, попадёт|uk=увійде, потрапить
+B165.2|M|2|R קְרָב «бой»|en=battle, combat
+B166.2|V|2|X Пример חוֹזֶה «контракт», es/fr «ver, profetizar»|p=חוֹזֶה|tr=khoze|pos=noun|g=m|bin=—|en=contract|ru=контракт, договор|uk=контракт, договір|es=contrato|fr=contrat
+B166.4|V|2|T Пример «занимает место»|en=to catch; to take up (space)|ru=ловить; занимать (место)|uk=ловити; займати (місце)|es=atrapar; ocupar|fr=attraper ; prendre (de la place)
+B167.4|V|2|X Пример צוֹפֶה «смотрит (ТВ)»|p=צוֹפֶה|en=to watch; lookout|ru=смотреть; дозорный|uk=дивитися; дозорний|es=mirar, ver; vigía|fr=regarder ; guetteur
+B168.2|V|2|X Пример תּוֹקֶף «сила, действительность»|p=תֹּקֶף|tr=tokef|pos=noun|g=m|bin=—|en=validity|es=validez|fr=validité
+B168.4|M|2|R|p=אֶקְדָּח
+B170.1|V|2|R אִבְּן — не существительное «камень»|p=אֶבֶן|tr=even|g=f|uk=камінь
+B171.1|V?|34|L Будущее «принудит/изнасилует» без примера — убрать из базового уровня. Решить|
+B171.3|V?|23|H קָמֵי «враг» — библейская форма; uk с технической пометкой «значення не підтверджується» попала в приложение. Убрать|uk=ворог
+B172.1|V|2|X Пример דּוֹפֵק «стучит»|en=pulse; (verb) to knock|ru=пульс; стучать|uk=пульс; стукати|es=pulso; llamar (a la puerta)|fr=pouls ; frapper
+B172.2|V|2|X Пример מֻתָּר «разрешено»|p=מֻתָּר|tr=mutar|pos=adj|g=—|en=allowed, permitted|ru=разрешено, можно|uk=дозволено, можна|es=permitido|fr=permis
+B173.1|V|2|X Пример глагол מָסַר «сообщила»|en=message; (verb) reported, passed on|xhe=קיבלתי מסר ממנו.|xen=I received a message from him.|xru=Я получил от него сообщение.|xuk=Я отримав від нього повідомлення.|xes=Recibí un mensaje suyo.|xfr=J’ai reçu un message de sa part.
+B174.1|M|2|R Нет огласовки|p=נְיָר|tr=niyar
+B174.4|M|3|X Политика в примере (Трамп). Заменить|xhe=הוא שקרן גדול.|xen=He is a big liar.|xru=Он большой лжец.|xuk=Він великий брехун.|xes=Es un gran mentiroso.|xfr=C’est un grand menteur.
+B175.3|V|2|X Пример יְבַלֶּה «повеселится», а не «износит»|p=יְבַלֶּה|bin=piel|en=will spend time, have fun|ru=проведёт время, повеселится|uk=проведе час, розважиться|es=lo pasará bien|fr=s’amusera
+B175.4|K|2|H Имя Яков помечено глаголом|p=יַעֲקֹב|tr=ya’akov|pos=noun|en=Jacob (name)|ru=Яков|uk=Яків|es=Jacob|fr=Jacob|g=m|bin=—

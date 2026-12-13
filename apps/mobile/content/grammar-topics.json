@@ -1,0 +1,578 @@
+{
+ "root": {
+  "title": {
+   "ru": "Корень: три буквы, общий смысл",
+   "uk": "Корінь: три літери, спільний зміст",
+   "en": "The root: three letters, one idea",
+   "es": "La raíz: tres letras, una idea",
+   "fr": "La racine : trois lettres, une idée"
+  },
+  "body": {
+   "ru": "Почти каждое слово иврита строится вокруг корня, обычно из трёх согласных. Корень несёт общий смысл, а гласные, приставки и окончания делают из него конкретное слово.\nКорень כ־ת־ב связан с письмом: כָּתַב «писал», מִכְתָּב «письмо», כְּתֹבֶת «адрес», הַכְתָּבָה «диктант».\nЗачем это новичку: увидев знакомые три буквы в новом слове, вы часто угадаете смысл. Ищите корень, мысленно убирая приставки (מ, ה, ל, ת) и окончания (ים, ות, ה).",
+   "uk": "Майже кожне слово івриту будується навколо кореня, зазвичай із трьох приголосних. Корінь несе спільний зміст, а голосні, префікси та закінчення роблять із нього конкретне слово.\nКорінь כ־ת־ב пов’язаний із письмом: כָּתַב «писав», מִכְתָּב «лист», כְּתֹבֶת «адреса», הַכְתָּבָה «диктант».\nНавіщо це початківцю: побачивши знайомі три літери в новому слові, ви часто вгадаєте зміст. Шукайте корінь, подумки прибираючи префікси (מ, ה, ל, ת) та закінчення (ים, ות, ה).",
+   "en": "Almost every Hebrew word is built around a root, usually three consonants. The root carries the general idea; vowels, prefixes and endings turn it into a particular word.\nThe root כ־ת־ב is about writing: כָּתַב “wrote”, מִכְתָּב “letter”, כְּתֹבֶת “address”, הַכְתָּבָה “dictation”.\nWhy it helps: when you meet a new word with three familiar letters, you can often guess it. To find the root, set aside prefixes (מ, ה, ל, ת) and endings (ים, ות, ה).",
+   "es": "Casi cada palabra hebrea se construye sobre una raíz, normalmente de tres consonantes. La raíz lleva la idea general; las vocales, los prefijos y las terminaciones forman la palabra concreta.\nLa raíz כ־ת־ב tiene que ver con escribir: כָּתַב «escribió», מִכְתָּב «carta», כְּתֹבֶת «dirección», הַכְתָּבָה «dictado».\nPor qué ayuda: al ver tres letras conocidas en una palabra nueva, a menudo adivinarás el sentido. Para hallar la raíz, quita prefijos (מ, ה, ל, ת) y terminaciones (ים, ות, ה).",
+   "fr": "Presque chaque mot hébreu est construit sur une racine, souvent de trois consonnes. La racine porte l’idée générale ; voyelles, préfixes et terminaisons en font un mot précis.\nLa racine כ־ת־ב concerne l’écriture : כָּתַב « il a écrit », מִכְתָּב « lettre », כְּתֹבֶת « adresse », הַכְתָּבָה « dictée ».\nPourquoi c’est utile : trois lettres connues dans un mot nouveau permettent souvent d’en deviner le sens. Pour trouver la racine, écartez les préfixes (מ, ה, ל, ת) et les terminaisons (ים, ות, ה)."
+  }
+ },
+ "paal": {
+  "title": {
+   "ru": "Биньян пааль: простое действие",
+   "uk": "Біньян пааль: проста дія",
+   "en": "Pa’al: the basic verb pattern",
+   "es": "Pa’al: el modelo básico",
+   "fr": "Pa’al : le schème de base"
+  },
+  "body": {
+   "ru": "Глаголы иврита делятся на семь моделей, биньянов. Пааль самый частый: обычно это простое действие, которое делает подлежащее.\nИнфинитив часто звучит «ли‑…‑о‑…»: לִכְתּוֹב «писать», לִסְגּוֹר «закрывать». В настоящем времени после первой согласной корня слышно «о»: כּוֹתֵב, סוֹגֵר.\nПример: אֲנִי לוֹמֵד עִבְרִית — «я учу иврит».\nЗапоминайте глагол сразу двумя формами: инфинитив и мужской род настоящего времени.",
+   "uk": "Дієслова івриту поділяються на сім моделей, біньянів. Пааль найчастіший: зазвичай це проста дія, яку виконує підмет.\nІнфінітив часто звучить «лі‑…‑о‑…»: לִכְתּוֹב «писати», לִסְגּוֹר «зачиняти». У теперішньому часі після першої приголосної кореня чути «о»: כּוֹתֵב, סוֹגֵר.\nПриклад: אֲנִי לוֹמֵד עִבְרִית — «я вчу іврит».\nЗапам’ятовуйте дієслово одразу двома формами: інфінітив і чоловічий рід теперішнього часу.",
+   "en": "Hebrew verbs follow seven patterns, called binyanim. Pa’al is the most common one: usually a simple action done by the subject.\nThe infinitive often sounds like “li-…-o-…”: לִכְתּוֹב “to write”, לִסְגּוֹר “to close”. In the present tense you hear “o” after the first root consonant: כּוֹתֵב, סוֹגֵר.\nExample: אֲנִי לוֹמֵד עִבְרִית “I am studying Hebrew”.\nLearn each verb as two forms together: the infinitive and the masculine present.",
+   "es": "Los verbos hebreos siguen siete modelos, los binyanim. Pa’al es el más frecuente: suele ser una acción simple que hace el sujeto.\nEl infinitivo suele sonar «li-…-o-…»: לִכְתּוֹב «escribir», לִסְגּוֹר «cerrar». En presente se oye «o» tras la primera consonante de la raíz: כּוֹתֵב, סוֹגֵר.\nEjemplo: אֲנִי לוֹמֵד עִבְרִית «estudio hebreo».\nAprende cada verbo con dos formas: el infinitivo y el presente masculino.",
+   "fr": "Les verbes hébreux suivent sept schèmes, les binyanim. Pa’al est le plus courant : en général une action simple faite par le sujet.\nL’infinitif sonne souvent « li-…-o-… » : לִכְתּוֹב « écrire », לִסְגּוֹר « fermer ». Au présent, on entend « o » après la première consonne de la racine : כּוֹתֵב, סוֹגֵר.\nExemple : אֲנִי לוֹמֵד עִבְרִית « j’étudie l’hébreu ».\nApprenez chaque verbe avec deux formes : l’infinitif et le présent masculin."
+  }
+ },
+ "piel": {
+  "title": {
+   "ru": "Биньян пиэль",
+   "uk": "Біньян піель",
+   "en": "Pi’el",
+   "es": "Pi’el",
+   "fr": "Pi’el"
+  },
+  "body": {
+   "ru": "Пиэль — вторая по частоте модель. Это активные, часто «насыщенные» действия: говорить, платить, получать.\nУзнать легко: инфинитив «ле‑…а…е…», а настоящее начинается на מְ.\nלְדַבֵּר «говорить» — מְדַבֵּר; לְשַׁלֵּם «платить» — מְשַׁלֵּם; לְקַבֵּל «получать» — מְקַבֵּל.\nСредняя буква корня здесь «усиленная»: в бет, каф и пе появляется дагеш и звук становится твёрдым.\nПример: אַתְּ מְדַבֶּרֶת עִבְרִית? — «ты говоришь на иврите?» (женщине).",
+   "uk": "Піель — друга за частотою модель. Це активні, часто «насичені» дії: говорити, платити, отримувати.\nВпізнати легко: інфінітив «ле‑…а…е…», а теперішній час починається на מְ.\nלְדַבֵּר «говорити» — מְדַבֵּר; לְשַׁלֵּם «платити» — מְשַׁלֵּם; לְקַבֵּל «отримувати» — מְקַבֵּל.\nСередня літера кореня тут «посилена»: у бет, каф і пе з’являється дагеш і звук стає твердим.\nПриклад: אַתְּ מְדַבֶּרֶת עִבְרִית? — «ти говориш івритом?» (до жінки).",
+   "en": "Pi’el is the second most common pattern: active, often intensive actions such as speaking, paying, receiving.\nIt is easy to spot: the infinitive sounds “le-…a…e…”, and the present begins with מְ.\nלְדַבֵּר “to speak” — מְדַבֵּר; לְשַׁלֵּם “to pay” — מְשַׁלֵּם; לְקַבֵּל “to receive” — מְקַבֵּל.\nThe middle root letter is doubled here: bet, kaf and pe take a dagesh and sound hard.\nExample: אַתְּ מְדַבֶּרֶת עִבְרִית? “Do you speak Hebrew?” (to a woman).",
+   "es": "Pi’el es el segundo modelo más común: acciones activas, a menudo intensivas, como hablar, pagar, recibir.\nSe reconoce fácil: el infinitivo suena «le-…a…e…» y el presente empieza por מְ.\nלְדַבֵּר «hablar» — מְדַבֵּר; לְשַׁלֵּם «pagar» — מְשַׁלֵּם; לְקַבֵּל «recibir» — מְקַבֵּל.\nLa letra central de la raíz se refuerza: bet, kaf y pe llevan dagesh y suenan fuertes.\nEjemplo: אַתְּ מְדַבֶּרֶת עִבְרִית? «¿Hablas hebreo?» (a una mujer).",
+   "fr": "Pi’el est le deuxième schème le plus courant : des actions actives, souvent intensives, comme parler, payer, recevoir.\nOn le reconnaît : l’infinitif sonne « le-…a…e… » et le présent commence par מְ.\nלְדַבֵּר « parler » — מְדַבֵּר ; לְשַׁלֵּם « payer » — מְשַׁלֵּם ; לְקַבֵּל « recevoir » — מְקַבֵּל.\nLa lettre centrale de la racine est renforcée : bet, kaf et pé prennent un daguech et se prononcent durs.\nExemple : אַתְּ מְדַבֶּרֶת עִבְרִית? « Tu parles hébreu ? » (à une femme)."
+  }
+ },
+ "hifil": {
+  "title": {
+   "ru": "Биньян hифиль: заставить или дать",
+   "uk": "Біньян гіфіль: спричинити дію",
+   "en": "Hif’il: causing an action",
+   "es": "Hif’il: causar una acción",
+   "fr": "Hif’il : faire faire"
+  },
+  "body": {
+   "ru": "Hифиль часто означает «сделать так, чтобы что-то произошло»: не входить, а вносить; не понимать, а объяснять.\nИнфинитив начинается на לְהַ, настоящее — на מַ, в середине обычно слышно «и».\nלְהַסְבִּיר «объяснять» — מַסְבִּיר; לְהַזְמִין «приглашать, заказывать» — מַזְמִין; לְהַרְגִּישׁ «чувствовать» — מַרְגִּישׁ.\nСравните: כָּנַס-корень даёт לְהִכָּנֵס «войти» и לְהַכְנִיס «внести».\nПример: אֲנִי מַזְמִין קָפֶה — «я заказываю кофе».",
+   "uk": "Гіфіль часто означає «зробити так, щоб щось сталося»: не входити, а вносити; не розуміти, а пояснювати.\nІнфінітив починається на לְהַ, теперішній час — на מַ, посередині зазвичай чути «і».\nלְהַסְבִּיר «пояснювати» — מַסְבִּיר; לְהַזְמִין «запрошувати, замовляти» — מַזְמִין; לְהַרְגִּישׁ «відчувати» — מַרְגִּישׁ.\nПорівняйте: корінь כ־נ־ס дає לְהִכָּנֵס «увійти» і לְהַכְנִיס «внести».\nПриклад: אֲנִי מַזְמִין קָפֶה — «я замовляю каву».",
+   "en": "Hif’il often means “make something happen”: not to enter but to bring in; not to understand but to explain.\nThe infinitive starts with לְהַ, the present with מַ, and you usually hear “i” inside.\nלְהַסְבִּיר “to explain” — מַסְבִּיר; לְהַזְמִין “to invite, to order” — מַזְמִין; לְהַרְגִּישׁ “to feel” — מַרְגִּישׁ.\nCompare the root כ־נ־ס: לְהִכָּנֵס “to go in”, לְהַכְנִיס “to put in”.\nExample: אֲנִי מַזְמִין קָפֶה “I’m ordering a coffee”.",
+   "es": "Hif’il suele significar «hacer que algo ocurra»: no entrar, sino meter; no entender, sino explicar.\nEl infinitivo empieza por לְהַ, el presente por מַ, y dentro suele oírse «i».\nלְהַסְבִּיר «explicar» — מַסְבִּיר; לְהַזְמִין «invitar, pedir» — מַזְמִין; לְהַרְגִּישׁ «sentir» — מַרְגִּישׁ.\nCompara la raíz כ־נ־ס: לְהִכָּנֵס «entrar», לְהַכְנִיס «meter».\nEjemplo: אֲנִי מַזְמִין קָפֶה «pido un café».",
+   "fr": "Hif’il signifie souvent « faire que quelque chose arrive » : non pas entrer, mais faire entrer ; non pas comprendre, mais expliquer.\nL’infinitif commence par לְהַ, le présent par מַ, et l’on entend souvent « i » au milieu.\nלְהַסְבִּיר « expliquer » — מַסְבִּיר ; לְהַזְמִין « inviter, commander » — מַזְמִין ; לְהַרְגִּישׁ « sentir » — מַרְגִּישׁ.\nComparez la racine כ־נ־ס : לְהִכָּנֵס « entrer », לְהַכְנִיס « faire entrer ».\nExemple : אֲנִי מַזְמִין קָפֶה « je commande un café »."
+  }
+ },
+ "hitpael": {
+  "title": {
+   "ru": "Биньян hитпаэль: действие на себя",
+   "uk": "Біньян гітпаель: дія на себе",
+   "en": "Hitpa’el: acting on oneself",
+   "es": "Hitpa’el: sobre uno mismo",
+   "fr": "Hitpa’el : sur soi-même"
+  },
+  "body": {
+   "ru": "Это «возвратная» модель, похожая на русское «‑ся»: одеваться, умываться, а также делать что-то взаимно.\nИнфинитив начинается на לְהִתְ, настоящее — на מִתְ.\nלְהִתְלַבֵּשׁ «одеваться» — מִתְלַבֵּשׁ; לְהִתְקַשֵּׁר «звонить, связываться» — מִתְקַשֵּׁר; לְהִתְרַגֵּל «привыкать».\nЕсли корень начинается на ס, ש, ז или צ, буква ת меняется с ней местами: לְהִסְתַּכֵּל «смотреть», לְהִשְׁתַּמֵּשׁ «пользоваться».\nПример: אֲנִי מִתְרַגֵּל לָאָרֶץ — «я привыкаю к стране».",
+   "uk": "Це «зворотна» модель, схожа на українське «‑ся»: одягатися, вмиватися, а також робити щось взаємно.\nІнфінітив починається на לְהִתְ, теперішній час — на מִתְ.\nלְהִתְלַבֵּשׁ «одягатися» — מִתְלַבֵּשׁ; לְהִתְקַשֵּׁר «телефонувати, зв’язуватися» — מִתְקַשֵּׁר; לְהִתְרַגֵּל «звикати».\nЯкщо корінь починається на ס, ש, ז або צ, літера ת міняється з нею місцями: לְהִסְתַּכֵּל «дивитися», לְהִשְׁתַּמֵּשׁ «користуватися».\nПриклад: אֲנִי מִתְרַגֵּל לָאָרֶץ — «я звикаю до країни».",
+   "en": "This is the reflexive pattern: dressing oneself, washing, and also doing things to each other.\nThe infinitive starts with לְהִתְ, the present with מִתְ.\nלְהִתְלַבֵּשׁ “to get dressed” — מִתְלַבֵּשׁ; לְהִתְקַשֵּׁר “to phone, get in touch” — מִתְקַשֵּׁר; לְהִתְרַגֵּל “to get used to”.\nWhen the root begins with ס, ש, ז or צ, the ת swaps places with it: לְהִסְתַּכֵּל “to look”, לְהִשְׁתַּמֵּשׁ “to use”.\nExample: אֲנִי מִתְרַגֵּל לָאָרֶץ “I’m getting used to the country”.",
+   "es": "Es el modelo reflexivo: vestirse, lavarse y también hacer algo mutuamente.\nEl infinitivo empieza por לְהִתְ, el presente por מִתְ.\nלְהִתְלַבֵּשׁ «vestirse» — מִתְלַבֵּשׁ; לְהִתְקַשֵּׁר «llamar, ponerse en contacto» — מִתְקַשֵּׁר; לְהִתְרַגֵּל «acostumbrarse».\nSi la raíz empieza por ס, ש, ז o צ, la ת cambia de sitio con ella: לְהִסְתַּכֵּל «mirar», לְהִשְׁתַּמֵּשׁ «usar».\nEjemplo: אֲנִי מִתְרַגֵּל לָאָרֶץ «me acostumbro al país».",
+   "fr": "C’est le schème réfléchi : s’habiller, se laver, et aussi agir l’un envers l’autre.\nL’infinitif commence par לְהִתְ, le présent par מִתְ.\nלְהִתְלַבֵּשׁ « s’habiller » — מִתְלַבֵּשׁ ; לְהִתְקַשֵּׁר « téléphoner, contacter » — מִתְקַשֵּׁר ; לְהִתְרַגֵּל « s’habituer ».\nSi la racine commence par ס, ש, ז ou צ, le ת change de place avec elle : לְהִסְתַּכֵּל « regarder », לְהִשְׁתַּמֵּשׁ « utiliser ».\nExemple : אֲנִי מִתְרַגֵּל לָאָרֶץ « je m’habitue au pays »."
+  }
+ },
+ "nifal": {
+  "title": {
+   "ru": "Биньян нифъаль",
+   "uk": "Біньян ніфʼаль",
+   "en": "Nif’al",
+   "es": "Nif’al",
+   "fr": "Nif’al"
+  },
+  "body": {
+   "ru": "Нифъаль часто передаёт, что действие происходит само или направлено на подлежащее: открылось, закончилось. Есть и обычные активные глаголы: войти, остаться.\nВ настоящем и прошедшем слышна приставка «ни»: נִכְנָס «входит», נִשְׁאָר «остаётся», נִגְמַר «заканчивается».\nИнфинитив — לְהִ…: לְהִכָּנֵס «войти», לְהִשָּׁאֵר «остаться».\nСравните: אֲנִי סוֹגֵר אֶת הַדֶּלֶת «я закрываю дверь» — הַדֶּלֶת נִסְגֶּרֶת «дверь закрывается».",
+   "uk": "Ніфʼаль часто передає, що дія відбувається сама або спрямована на підмет: відчинилося, закінчилося. Є й звичайні активні дієслова: увійти, залишитися.\nУ теперішньому й минулому часі чути префікс «ні»: נִכְנָס «заходить», נִשְׁאָר «залишається», נִגְמַר «закінчується».\nІнфінітив — לְהִ…: לְהִכָּנֵס «увійти», לְהִשָּׁאֵר «залишитися».\nПорівняйте: אֲנִי סוֹגֵר אֶת הַדֶּלֶת «я зачиняю двері» — הַדֶּלֶת נִסְגֶּרֶת «двері зачиняються».",
+   "en": "Nif’al often shows that something happens by itself or to the subject: it opened, it ended. Some everyday active verbs use it too: to go in, to stay.\nIn the present and past you hear the prefix “ni”: נִכְנָס “goes in”, נִשְׁאָר “stays”, נִגְמַר “ends, runs out”.\nThe infinitive is לְהִ…: לְהִכָּנֵס “to go in”, לְהִשָּׁאֵר “to stay”.\nCompare: אֲנִי סוֹגֵר אֶת הַדֶּלֶת “I close the door” — הַדֶּלֶת נִסְגֶּרֶת “the door closes”.",
+   "es": "Nif’al suele indicar que algo ocurre solo o le ocurre al sujeto: se abrió, se acabó. También hay verbos activos comunes: entrar, quedarse.\nEn presente y pasado se oye el prefijo «ni»: נִכְנָס «entra», נִשְׁאָר «se queda», נִגְמַר «se acaba».\nEl infinitivo es לְהִ…: לְהִכָּנֵס «entrar», לְהִשָּׁאֵר «quedarse».\nCompara: אֲנִי סוֹגֵר אֶת הַדֶּלֶת «cierro la puerta» — הַדֶּלֶת נִסְגֶּרֶת «la puerta se cierra».",
+   "fr": "Nif’al indique souvent qu’une chose arrive d’elle-même ou arrive au sujet : ça s’est ouvert, c’est fini. Il a aussi des verbes actifs courants : entrer, rester.\nAu présent et au passé on entend le préfixe « ni » : נִכְנָס « entre », נִשְׁאָר « reste », נִגְמַר « se termine ».\nL’infinitif est לְהִ… : לְהִכָּנֵס « entrer », לְהִשָּׁאֵר « rester ».\nComparez : אֲנִי סוֹגֵר אֶת הַדֶּלֶת « je ferme la porte » — הַדֶּלֶת נִסְגֶּרֶת « la porte se ferme »."
+  }
+ },
+ "passive": {
+  "title": {
+   "ru": "Пассивные модели пуаль и hуфаль",
+   "uk": "Пасивні моделі пуаль і гуфаль",
+   "en": "Passive patterns: pu’al and huf’al",
+   "es": "Modelos pasivos: pu’al y huf’al",
+   "fr": "Les passifs : pu’al et houf’al"
+  },
+  "body": {
+   "ru": "Две модели полностью пассивны. Пуаль — пассив пиэля, hуфаль — пассив hифиля. Инфинитива у них нет.\nВ них слышно «у» или «о» после первой части слова: מְבֻשָּׁל «приготовленный», מְקֻבָּל «принятый», מֻזְמָן «приглашённый».\nВ разговоре вы чаще всего встретите их настоящее время как прилагательное: הָאֹכֶל מוּכָן «еда готова».\nПара для запоминания: מַזְמִין «приглашает» — מֻזְמָן «приглашён».",
+   "uk": "Дві моделі повністю пасивні. Пуаль — пасив піеля, гуфаль — пасив гіфіля. Інфінітива в них немає.\nУ них чути «у» або «о» після першої частини слова: מְבֻשָּׁל «приготований», מְקֻבָּל «прийнятий», מֻזְמָן «запрошений».\nУ розмові ви найчастіше зустрінете їхній теперішній час як прикметник: הָאֹכֶל מוּכָן «їжа готова».\nПара для запам’ятовування: מַזְמִין «запрошує» — מֻזְמָן «запрошений».",
+   "en": "Two patterns are purely passive: pu’al is the passive of pi’el, huf’al of hif’il. They have no infinitive.\nYou hear “u” or “o” early in the word: מְבֻשָּׁל “cooked”, מְקֻבָּל “accepted”, מֻזְמָן “invited”.\nIn speech you mostly meet their present form used as an adjective: הָאֹכֶל מוּכָן “the food is ready”.\nA pair to remember: מַזְמִין “invites” — מֻזְמָן “is invited”.",
+   "es": "Dos modelos son solo pasivos: pu’al es la pasiva de pi’el y huf’al de hif’il. No tienen infinitivo.\nSe oye «u» u «o» al principio: מְבֻשָּׁל «cocinado», מְקֻבָּל «aceptado», מֻזְמָן «invitado».\nAl hablar aparecen sobre todo en presente, como adjetivo: הָאֹכֶל מוּכָן «la comida está lista».\nPareja para recordar: מַזְמִין «invita» — מֻזְמָן «está invitado».",
+   "fr": "Deux schèmes sont purement passifs : pu’al est le passif de pi’el, houf’al celui de hif’il. Ils n’ont pas d’infinitif.\nOn entend « ou » ou « o » au début : מְבֻשָּׁל « cuisiné », מְקֻבָּל « accepté », מֻזְמָן « invité ».\nÀ l’oral, on les rencontre surtout au présent, comme adjectifs : הָאֹכֶל מוּכָן « le repas est prêt ».\nUne paire à retenir : מַזְמִין « invite » — מֻזְמָן « est invité »."
+  }
+ },
+ "infinitive": {
+  "title": {
+   "ru": "Инфинитив: что делать после «хочу»",
+   "uk": "Інфінітив: що ставити після «хочу»",
+   "en": "The infinitive after “I want”",
+   "es": "El infinitivo tras «quiero»",
+   "fr": "L’infinitif après « je veux »"
+  },
+  "body": {
+   "ru": "Инфинитив начинается на ל. Он нужен после «хочу», «могу», «надо», «люблю».\nאֲנִי רוֹצֶה לִשְׁתּוֹת «я хочу пить»; אֶפְשָׁר לְשַׁלֵּם? «можно заплатить?»; צָרִיךְ לָלֶכֶת «надо идти».\nОгласовка под ל меняется по биньяну: לִ (пааль), לְ (пиэль), לְהַ (hифиль), לְהִתְ (hитпаэль).\nС такими конструкциями можно говорить почти обо всём, не зная времён: одно слово «хочу / надо / можно» плюс инфинитив.",
+   "uk": "Інфінітив починається на ל. Він потрібен після «хочу», «можу», «треба», «люблю».\nאֲנִי רוֹצֶה לִשְׁתּוֹת «я хочу пити»; אֶפְשָׁר לְשַׁלֵּם? «можна заплатити?»; צָרִיךְ לָלֶכֶת «треба йти».\nОголосовка під ל змінюється за біньяном: לִ (пааль), לְ (піель), לְהַ (гіфіль), לְהִתְ (гітпаель).\nІз такими конструкціями можна говорити майже про все, не знаючи часів: одне слово «хочу / треба / можна» плюс інфінітив.",
+   "en": "The infinitive begins with ל. You need it after “want”, “can”, “have to”, “like”.\nאֲנִי רוֹצֶה לִשְׁתּוֹת “I want to drink”; אֶפְשָׁר לְשַׁלֵּם? “can I pay?”; צָרִיךְ לָלֶכֶת “one has to go”.\nThe vowel under ל depends on the binyan: לִ (pa’al), לְ (pi’el), לְהַ (hif’il), לְהִתְ (hitpa’el).\nThese phrases let you say a lot before you know the tenses: “want / need / possible” plus an infinitive.",
+   "es": "El infinitivo empieza por ל. Se usa tras «quiero», «puedo», «hay que», «me gusta».\nאֲנִי רוֹצֶה לִשְׁתּוֹת «quiero beber»; אֶפְשָׁר לְשַׁלֵּם? «¿se puede pagar?»; צָרִיךְ לָלֶכֶת «hay que irse».\nLa vocal bajo la ל depende del binyan: לִ (pa’al), לְ (pi’el), לְהַ (hif’il), לְהִתְ (hitpa’el).\nCon estas frases dices mucho sin saber los tiempos: «quiero / hay que / se puede» más infinitivo.",
+   "fr": "L’infinitif commence par ל. Il suit « je veux », « je peux », « il faut », « j’aime ».\nאֲנִי רוֹצֶה לִשְׁתּוֹת « je veux boire » ; אֶפְשָׁר לְשַׁלֵּם? « peut-on payer ? » ; צָרִיךְ לָלֶכֶת « il faut partir ».\nLa voyelle sous le ל dépend du binyan : לִ (pa’al), לְ (pi’el), לְהַ (hif’il), לְהִתְ (hitpa’el).\nAvec ces tournures on dit beaucoup avant de connaître les temps : « je veux / il faut / on peut » plus un infinitif."
+  }
+ },
+ "present": {
+  "title": {
+   "ru": "Настоящее время: четыре формы",
+   "uk": "Теперішній час: чотири форми",
+   "en": "Present tense: four forms",
+   "es": "Presente: cuatro formas",
+   "fr": "Le présent : quatre formes"
+  },
+  "body": {
+   "ru": "В настоящем времени глагол изменяется по роду и числу, а не по лицу. Форм всего четыре:\nכּוֹתֵב (он, я, ты — мужчина), כּוֹתֶבֶת (женщина), כּוֹתְבִים (они, мы), כּוֹתְבוֹת (только женщины).\nЛицо показывает местоимение: אֲנִי כּוֹתֵב, אַתָּה כּוֹתֵב, הוּא כּוֹתֵב.\nСлова «есть» между подлежащим и глаголом нет.\nСовет: сразу говорите о себе в своём роде.",
+   "uk": "У теперішньому часі дієслово змінюється за родом і числом, а не за особою. Форм лише чотири:\nכּוֹתֵב (він, я, ти — чоловік), כּוֹתֶבֶת (жінка), כּוֹתְבִים (вони, ми), כּוֹתְבוֹת (лише жінки).\nОсобу показує займенник: אֲנִי כּוֹתֵב, אַתָּה כּוֹתֵב, הוּא כּוֹתֵב.\nСлова «є» між підметом і дієсловом немає.\nПорада: одразу говоріть про себе у своєму роді.",
+   "en": "In the present a verb changes for gender and number, not for person. There are only four forms:\nכּוֹתֵב (masculine: I, you, he), כּוֹתֶבֶת (feminine), כּוֹתְבִים (plural), כּוֹתְבוֹת (all-female plural).\nThe pronoun shows the person: אֲנִי כּוֹתֵב, אַתָּה כּוֹתֵב, הוּא כּוֹתֵב.\nThere is no word for “am/is/are”.\nTip: practise talking about yourself in your own gender from the start.",
+   "es": "En presente el verbo cambia por género y número, no por persona. Solo hay cuatro formas:\nכּוֹתֵב (masculino: yo, tú, él), כּוֹתֶבֶת (femenino), כּוֹתְבִים (plural), כּוֹתְבוֹת (plural femenino).\nLa persona la marca el pronombre: אֲנִי כּוֹתֵב, אַתָּה כּוֹתֵב, הוּא כּוֹתֵב.\nNo hay palabra para «soy/estoy».\nConsejo: habla de ti en tu género desde el principio.",
+   "fr": "Au présent, le verbe change selon le genre et le nombre, pas selon la personne. Quatre formes seulement :\nכּוֹתֵב (masculin : je, tu, il), כּוֹתֶבֶת (féminin), כּוֹתְבִים (pluriel), כּוֹתְבוֹת (pluriel féminin).\nLe pronom indique la personne : אֲנִי כּוֹתֵב, אַתָּה כּוֹתֵב, הוּא כּוֹתֵב.\nIl n’y a pas de verbe « être » au présent.\nConseil : parlez de vous à votre genre dès le début."
+  }
+ },
+ "past": {
+  "title": {
+   "ru": "Прошедшее время: окончания",
+   "uk": "Минулий час: закінчення",
+   "en": "Past tense: the endings",
+   "es": "Pasado: las terminaciones",
+   "fr": "Le passé : les terminaisons"
+  },
+  "body": {
+   "ru": "В прошедшем времени лицо видно по окончанию:\nכָּתַבְתִּי (я), כָּתַבְתָּ (ты, м.), כָּתַבְתְּ (ты, ж.), כָּתַב (он), כָּתְבָה (она), כָּתַבְנוּ (мы), כְּתַבְתֶּם (вы), כָּתְבוּ (они).\nПоэтому «я» и «ты» часто опускают: הָיִיתִי בַּבַּיִת «я был дома».\nОснова (форма «он») — это словарный вид глагола в прошедшем. Выучите сначала «я» и «он»: остальные окончания для всех глаголов одинаковы.",
+   "uk": "У минулому часі особу видно із закінчення:\nכָּתַבְתִּי (я), כָּתַבְתָּ (ти, ч.), כָּתַבְתְּ (ти, ж.), כָּתַב (він), כָּתְבָה (вона), כָּתַבְנוּ (ми), כְּתַבְתֶּם (ви), כָּתְבוּ (вони).\nТому «я» і «ти» часто опускають: הָיִיתִי בַּבַּיִת «я був удома».\nОснова (форма «він») — це словниковий вигляд дієслова в минулому. Вивчіть спершу «я» та «він»: решта закінчень однакові для всіх дієслів.",
+   "en": "In the past tense the ending shows who acted:\nכָּתַבְתִּי (I), כָּתַבְתָּ (you, m.), כָּתַבְתְּ (you, f.), כָּתַב (he), כָּתְבָה (she), כָּתַבְנוּ (we), כְּתַבְתֶּם (you all), כָּתְבוּ (they).\nSo “I” and “you” are often left out: הָיִיתִי בַּבַּיִת “I was at home”.\nThe “he” form is how a past verb appears in dictionaries. Learn “I” and “he” first: the endings are the same for every verb.",
+   "es": "En pasado la terminación indica quién actuó:\nכָּתַבְתִּי (yo), כָּתַבְתָּ (tú, m.), כָּתַבְתְּ (tú, f.), כָּתַב (él), כָּתְבָה (ella), כָּתַבְנוּ (nosotros), כְּתַבְתֶּם (vosotros), כָּתְבוּ (ellos).\nPor eso «yo» y «tú» suelen omitirse: הָיִיתִי בַּבַּיִת «estuve en casa».\nLa forma de «él» es la del diccionario. Aprende primero «yo» y «él»: las terminaciones son iguales en todos los verbos.",
+   "fr": "Au passé, la terminaison dit qui a agi :\nכָּתַבְתִּי (je), כָּתַבְתָּ (tu, m.), כָּתַבְתְּ (tu, f.), כָּתַב (il), כָּתְבָה (elle), כָּתַבְנוּ (nous), כְּתַבְתֶּם (vous), כָּתְבוּ (ils).\nOn omet donc souvent « je » et « tu » : הָיִיתִי בַּבַּיִת « j’étais à la maison ».\nLa forme « il » est celle du dictionnaire. Apprenez d’abord « je » et « il » : les terminaisons sont les mêmes pour tous les verbes."
+  }
+ },
+ "future": {
+  "title": {
+   "ru": "Будущее время: приставки",
+   "uk": "Майбутній час: префікси",
+   "en": "Future tense: the prefixes",
+   "es": "Futuro: los prefijos",
+   "fr": "Le futur : les préfixes"
+  },
+  "body": {
+   "ru": "Будущее узнаётся по первой букве:\nאֶכְתֹּב (я напишу), תִּכְתֹּב (ты напишешь, она напишет), יִכְתֹּב (он напишет), נִכְתֹּב (мы напишем).\nЖенскому «ты» и множественному числу добавляются окончания: תִּכְתְּבִי, יִכְתְּבוּ.\nЭтой формой также вежливо просят: תָּבִיא לִי מַיִם, בְּבַקָּשָׁה «принеси мне воды». А запрет — אַל плюс будущее: אַל תִּדְאַג «не волнуйся».",
+   "uk": "Майбутній час впізнають за першою літерою:\nאֶכְתֹּב (я напишу), תִּכְתֹּב (ти напишеш, вона напише), יִכְתֹּב (він напише), נִכְתֹּב (ми напишемо).\nЖіночому «ти» та множині додаються закінчення: תִּכְתְּבִי, יִכְתְּבוּ.\nЦією формою також ввічливо просять: תָּבִיא לִי מַיִם, בְּבַקָּשָׁה «принеси мені води». А заборона — אַל плюс майбутній: אַל תִּדְאַג «не хвилюйся».",
+   "en": "The future is recognised by its first letter:\nאֶכְתֹּב (I will write), תִּכְתֹּב (you will, she will), יִכְתֹּב (he will), נִכְתֹּב (we will).\nFeminine “you” and the plurals add endings: תִּכְתְּבִי, יִכְתְּבוּ.\nThe same form makes polite requests: תָּבִיא לִי מַיִם, בְּבַקָּשָׁה “bring me some water, please”. “Don’t” is אַל plus the future: אַל תִּדְאַג “don’t worry”.",
+   "es": "El futuro se reconoce por la primera letra:\nאֶכְתֹּב (escribiré), תִּכְתֹּב (escribirás, ella escribirá), יִכְתֹּב (él escribirá), נִכְתֹּב (escribiremos).\nEl «tú» femenino y el plural añaden terminaciones: תִּכְתְּבִי, יִכְתְּבוּ.\nCon esta forma se pide con cortesía: תָּבִיא לִי מַיִם, בְּבַקָּשָׁה «tráeme agua, por favor». La prohibición es אַל más futuro: אַל תִּדְאַג «no te preocupes».",
+   "fr": "Le futur se reconnaît à sa première lettre :\nאֶכְתֹּב (j’écrirai), תִּכְתֹּב (tu écriras, elle écrira), יִכְתֹּב (il écrira), נִכְתֹּב (nous écrirons).\nLe « tu » féminin et le pluriel ajoutent des terminaisons : תִּכְתְּבִי, יִכְתְּבוּ.\nLa même forme sert aux demandes polies : תָּבִיא לִי מַיִם, בְּבַקָּשָׁה « apporte-moi de l’eau, s’il te plaît ». La défense : אַל plus futur, אַל תִּדְאַג « ne t’inquiète pas »."
+  }
+ },
+ "masculine": {
+  "title": {
+   "ru": "Род: мужские существительные",
+   "uk": "Рід: чоловічі іменники",
+   "en": "Gender: masculine nouns",
+   "es": "Género: nombres masculinos",
+   "fr": "Genre : les noms masculins"
+  },
+  "body": {
+   "ru": "У каждого существительного есть род, и он управляет соседними словами: числом, прилагательным, глаголом.\nМужские слова обычно не имеют особого окончания: בַּיִת «дом», סֵפֶר «книга», יוֹם «день».\nСогласование: סֵפֶר טוֹב «хорошая книга», הַיּוֹם עָבַר «день прошёл».\nМножественное чаще на ‑ים, но есть исключения: שֻׁלְחָן — שֻׁלְחָנוֹת «столы». Слово остаётся мужским: שֻׁלְחָנוֹת גְּדוֹלִים.",
+   "uk": "Кожен іменник має рід, і він керує сусідніми словами: числівником, прикметником, дієсловом.\nЧоловічі слова зазвичай не мають особливого закінчення: בַּיִת «дім», סֵפֶר «книга», יוֹם «день».\nУзгодження: סֵפֶר טוֹב «добра книжка», הַיּוֹם עָבַר «день минув».\nМножина частіше на ‑ים, але є винятки: שֻׁלְחָן — שֻׁלְחָנוֹת «столи». Слово лишається чоловічим: שֻׁלְחָנוֹת גְּדוֹלִים.",
+   "en": "Every noun has a gender, and it controls the words around it: numbers, adjectives, verbs.\nMasculine nouns usually have no special ending: בַּיִת “house”, סֵפֶר “book”, יוֹם “day”.\nAgreement: סֵפֶר טוֹב “a good book”, הַיּוֹם עָבַר “the day passed”.\nThe plural is mostly ‑ים, with exceptions: שֻׁלְחָן — שֻׁלְחָנוֹת “tables”. The word stays masculine: שֻׁלְחָנוֹת גְּדוֹלִים.",
+   "es": "Cada sustantivo tiene género, y este rige las palabras cercanas: números, adjetivos, verbos.\nLos masculinos no suelen tener terminación especial: בַּיִת «casa», סֵפֶר «libro», יוֹם «día».\nConcordancia: סֵפֶר טוֹב «un buen libro», הַיּוֹם עָבַר «pasó el día».\nEl plural suele ser ‑ים, con excepciones: שֻׁלְחָן — שֻׁלְחָנוֹת «mesas». La palabra sigue siendo masculina: שֻׁלְחָנוֹת גְּדוֹלִים.",
+   "fr": "Chaque nom a un genre, qui commande les mots voisins : nombres, adjectifs, verbes.\nLes noms masculins n’ont en général pas de terminaison particulière : בַּיִת « maison », סֵפֶר « livre », יוֹם « jour ».\nAccord : סֵפֶר טוֹב « un bon livre », הַיּוֹם עָבַר « la journée est passée ».\nLe pluriel est souvent en ‑ים, avec des exceptions : שֻׁלְחָן — שֻׁלְחָנוֹת « tables ». Le mot reste masculin : שֻׁלְחָנוֹת גְּדוֹלִים."
+  }
+ },
+ "feminine": {
+  "title": {
+   "ru": "Род: женские существительные",
+   "uk": "Рід: жіночі іменники",
+   "en": "Gender: feminine nouns",
+   "es": "Género: nombres femeninos",
+   "fr": "Genre : les noms féminins"
+  },
+  "body": {
+   "ru": "Женские слова часто оканчиваются на ‑ה или ‑ת: מִשְׁפָּחָה «семья», דֶּלֶת «дверь».\nНо не только: города, страны и парные части тела обычно женские — יָד «рука», רֶגֶל «нога», עַיִן «глаз».\nСогласование: מִשְׁפָּחָה גְּדוֹלָה «большая семья», הַדֶּלֶת נִסְגְּרָה «дверь закрылась».\nЗапоминайте слово вместе с прилагательным: так род усваивается сам.",
+   "uk": "Жіночі слова часто закінчуються на ‑ה або ‑ת: מִשְׁפָּחָה «родина», דֶּלֶת «двері».\nАле не тільки: міста, країни й парні частини тіла зазвичай жіночі — יָד «рука», רֶגֶל «нога», עַיִן «око».\nУзгодження: מִשְׁפָּחָה גְּדוֹלָה «велика родина», הַדֶּלֶת נִסְגְּרָה «двері зачинилися».\nЗапам’ятовуйте слово разом із прикметником: так рід засвоюється сам.",
+   "en": "Feminine nouns often end in ‑ה or ‑ת: מִשְׁפָּחָה “family”, דֶּלֶת “door”.\nNot only those: cities, countries and paired body parts are usually feminine — יָד “hand”, רֶגֶל “leg”, עַיִן “eye”.\nAgreement: מִשְׁפָּחָה גְּדוֹלָה “a big family”, הַדֶּלֶת נִסְגְּרָה “the door closed”.\nMemorise a noun with an adjective and the gender comes along by itself.",
+   "es": "Los femeninos suelen acabar en ‑ה o ‑ת: מִשְׁפָּחָה «familia», דֶּלֶת «puerta».\nNo solo esos: ciudades, países y partes dobles del cuerpo suelen ser femeninos — יָד «mano», רֶגֶל «pierna», עַיִן «ojo».\nConcordancia: מִשְׁפָּחָה גְּדוֹלָה «una familia grande», הַדֶּלֶת נִסְגְּרָה «la puerta se cerró».\nMemoriza el nombre con un adjetivo y el género se aprende solo.",
+   "fr": "Les noms féminins finissent souvent par ‑ה ou ‑ת : מִשְׁפָּחָה « famille », דֶּלֶת « porte ».\nPas seulement : villes, pays et parties doubles du corps sont en général féminins — יָד « main », רֶגֶל « jambe », עַיִן « œil ».\nAccord : מִשְׁפָּחָה גְּדוֹלָה « une grande famille », הַדֶּלֶת נִסְגְּרָה « la porte s’est fermée ».\nApprenez le nom avec un adjectif : le genre vient avec."
+  }
+ },
+ "smichut": {
+  "title": {
+   "ru": "Смихут: сцепка двух слов",
+   "uk": "Сміхут: зчеплення двох слів",
+   "en": "Smichut: two nouns joined",
+   "es": "Smijut: dos nombres unidos",
+   "fr": "Smikhout : deux noms liés"
+  },
+  "body": {
+   "ru": "Чтобы сказать «школа» или «шоколадный торт», иврит ставит два существительных подряд: בֵּית סֵפֶר «дом книги» — школа; עוּגַת שׁוֹקוֹלָד «торт из шоколада».\nГлавное слово первое, оно может измениться: בַּיִת → בֵּית, עוּגָה → עוּגַת, בָּתִּים → בָּתֵּי.\nАртикль ставится только перед вторым словом: בֵּית הַסֵּפֶר «эта школа».\nМножественное число получает первое слово: בָּתֵּי סֵפֶר «школы».",
+   "uk": "Щоб сказати «школа» чи «шоколадний торт», іврит ставить два іменники поспіль: בֵּית סֵפֶר «дім книги» — школа; עוּגַת שׁוֹקוֹלָד «торт із шоколаду».\nГоловне слово перше, воно може змінитися: בַּיִת → בֵּית, עוּגָה → עוּגַת, בָּתִּים → בָּתֵּי.\nАртикль ставиться лише перед другим словом: בֵּית הַסֵּפֶר «ця школа».\nМножину отримує перше слово: בָּתֵּי סֵפֶר «школи».",
+   "en": "To say “school” or “chocolate cake”, Hebrew puts two nouns side by side: בֵּית סֵפֶר “house of book”, a school; עוּגַת שׁוֹקוֹלָד “cake of chocolate”.\nThe first noun is the main one and may change shape: בַּיִת → בֵּית, עוּגָה → עוּגַת, בָּתִּים → בָּתֵּי.\n“The” goes only before the second word: בֵּית הַסֵּפֶר “the school”.\nThe plural goes on the first word: בָּתֵּי סֵפֶר “schools”.",
+   "es": "Para decir «escuela» o «tarta de chocolate», el hebreo junta dos nombres: בֵּית סֵפֶר «casa de libro», escuela; עוּגַת שׁוֹקוֹלָד «tarta de chocolate».\nEl primero es el principal y puede cambiar: בַּיִת → בֵּית, עוּגָה → עוּגַת, בָּתִּים → בָּתֵּי.\nEl artículo va solo delante del segundo: בֵּית הַסֵּפֶר «la escuela».\nEl plural va en el primero: בָּתֵּי סֵפֶר «escuelas».",
+   "fr": "Pour dire « école » ou « gâteau au chocolat », l’hébreu met deux noms côte à côte : בֵּית סֵפֶר « maison du livre », l’école ; עוּגַת שׁוֹקוֹלָד « gâteau de chocolat ».\nLe premier est le principal et peut changer : בַּיִת → בֵּית, עוּגָה → עוּגַת, בָּתִּים → בָּתֵּי.\nL’article se met seulement devant le second : בֵּית הַסֵּפֶר « l’école ».\nLe pluriel porte sur le premier : בָּתֵּי סֵפֶר « des écoles »."
+  }
+ },
+ "adjective": {
+  "title": {
+   "ru": "Прилагательное идёт после слова",
+   "uk": "Прикметник стоїть після слова",
+   "en": "Adjectives follow the noun",
+   "es": "El adjetivo va detrás",
+   "fr": "L’adjectif suit le nom"
+  },
+  "body": {
+   "ru": "Прилагательное ставится после существительного и повторяет его род, число и артикль.\nאִישׁ טוֹב «хороший человек», אִשָּׁה טוֹבָה, אֲנָשִׁים טוֹבִים, נָשִׁים טוֹבוֹת.\nС артиклем: הַבַּיִת הַגָּדוֹל «большой дом» — ה стоит дважды.\nЕсли артикль только у существительного, получается предложение: הַבַּיִת גָּדוֹל «дом большой».",
+   "uk": "Прикметник ставиться після іменника й повторює його рід, число та артикль.\nאִישׁ טוֹב «добра людина», אִשָּׁה טוֹבָה, אֲנָשִׁים טוֹבִים, נָשִׁים טוֹבוֹת.\nЗ артиклем: הַבַּיִת הַגָּדוֹל «великий дім» — ה стоїть двічі.\nЯкщо артикль лише в іменника, виходить речення: הַבַּיִת גָּדוֹל «дім великий».",
+   "en": "An adjective comes after its noun and copies its gender, number and article.\nאִישׁ טוֹב “a good man”, אִשָּׁה טוֹבָה, אֲנָשִׁים טוֹבִים, נָשִׁים טוֹבוֹת.\nWith “the”: הַבַּיִת הַגָּדוֹל “the big house” — ה appears twice.\nWith ה on the noun only you get a sentence: הַבַּיִת גָּדוֹל “the house is big”.",
+   "es": "El adjetivo va después del nombre y copia su género, número y artículo.\nאִישׁ טוֹב «un buen hombre», אִשָּׁה טוֹבָה, אֲנָשִׁים טוֹבִים, נָשִׁים טוֹבוֹת.\nCon artículo: הַבַּיִת הַגָּדוֹל «la casa grande», la ה se repite.\nCon ה solo en el nombre es una frase: הַבַּיִת גָּדוֹל «la casa es grande».",
+   "fr": "L’adjectif suit le nom et en reprend le genre, le nombre et l’article.\nאִישׁ טוֹב « un homme bon », אִשָּׁה טוֹבָה, אֲנָשִׁים טוֹבִים, נָשִׁים טוֹבוֹת.\nAvec l’article : הַבַּיִת הַגָּדוֹל « la grande maison », le ה est répété.\nAvec ה sur le nom seul, on obtient une phrase : הַבַּיִת גָּדוֹל « la maison est grande »."
+  }
+ },
+ "adverb": {
+  "title": {
+   "ru": "Наречия: когда, как, где",
+   "uk": "Прислівники: коли, як, де",
+   "en": "Adverbs: when, how, where",
+   "es": "Adverbios: cuándo, cómo, dónde",
+   "fr": "Adverbes : quand, comment, où"
+  },
+  "body": {
+   "ru": "Наречие не изменяется ни по роду, ни по числу, поэтому учить его легко: одна форма на все случаи.\nהַיּוֹם «сегодня», מָחָר «завтра», עַכְשָׁו «сейчас», מַהֵר «быстро», לְאַט «медленно», פֹּה «здесь», שָׁם «там».\nОбычно стоит после глагола: דַּבֵּר לְאַט, בְּבַקָּשָׁה «говори медленно, пожалуйста». Эта фраза очень пригодится в первые месяцы.",
+   "uk": "Прислівник не змінюється ні за родом, ні за числом, тож вчити його легко: одна форма на всі випадки.\nהַיּוֹם «сьогодні», מָחָר «завтра», עַכְשָׁו «зараз», מַהֵר «швидко», לְאַט «повільно», פֹּה «тут», שָׁם «там».\nЗазвичай стоїть після дієслова: דַּבֵּר לְאַט, בְּבַקָּשָׁה «говори повільно, будь ласка». Ця фраза дуже знадобиться в перші місяці.",
+   "en": "Adverbs never change for gender or number: one form does everything.\nהַיּוֹם “today”, מָחָר “tomorrow”, עַכְשָׁו “now”, מַהֵר “fast”, לְאַט “slowly”, פֹּה “here”, שָׁם “there”.\nThey usually follow the verb: דַּבֵּר לְאַט, בְּבַקָּשָׁה “speak slowly, please” — a very useful sentence in the first months.",
+   "es": "Los adverbios no cambian de género ni número: una sola forma.\nהַיּוֹם «hoy», מָחָר «mañana», עַכְשָׁו «ahora», מַהֵר «rápido», לְאַט «despacio», פֹּה «aquí», שָׁם «allí».\nSuelen ir tras el verbo: דַּבֵּר לְאַט, בְּבַקָּשָׁה «habla despacio, por favor», frase muy útil los primeros meses.",
+   "fr": "Les adverbes ne changent ni en genre ni en nombre : une seule forme.\nהַיּוֹם « aujourd’hui », מָחָר « demain », עַכְשָׁו « maintenant », מַהֵר « vite », לְאַט « lentement », פֹּה « ici », שָׁם « là-bas ».\nIls suivent souvent le verbe : דַּבֵּר לְאַט, בְּבַקָּשָׁה « parle lentement, s’il te plaît », très utile les premiers mois."
+  }
+ },
+ "preposition": {
+  "title": {
+   "ru": "Предлоги и их окончания",
+   "uk": "Прийменники та їхні закінчення",
+   "en": "Prepositions with endings",
+   "es": "Preposiciones con terminaciones",
+   "fr": "Prépositions à suffixes"
+  },
+  "body": {
+   "ru": "Три предлога пишутся слитно со словом: בְּ «в», לְ «к, для», מִ «из, от». Остальные отдельно: עַל «на, о», עִם «с», אֵצֶל «у».\nМестоимение приклеивается к предлогу окончанием: לִי «мне», לְךָ «тебе», לוֹ «ему», לָהּ «ей», לָנוּ «нам»; אִתִּי «со мной».\nПредлог после глагола часто не тот, что в русском: учите его вместе с глаголом, например לַעֲזוֹר לְ־ «помогать кому-то».",
+   "uk": "Три прийменники пишуться разом зі словом: בְּ «у», לְ «до, для», מִ «з, від». Решта окремо: עַל «на, про», עִם «з», אֵצֶל «у (когось)».\nЗайменник приклеюється до прийменника закінченням: לִי «мені», לְךָ «тобі», לוֹ «йому», לָהּ «їй», לָנוּ «нам»; אִתִּי «зі мною».\nПрийменник після дієслова часто не той, що в українській: учіть його разом із дієсловом, наприклад לַעֲזוֹר לְ־ «допомагати комусь».",
+   "en": "Three prepositions are written as part of the word: בְּ “in”, לְ “to, for”, מִ “from”. Others stand alone: עַל “on, about”, עִם “with”, אֵצֶל “at someone’s”.\nPronouns attach to a preposition as endings: לִי “to me”, לְךָ “to you”, לוֹ “to him”, לָהּ “to her”, לָנוּ “to us”; אִתִּי “with me”.\nA verb often takes a different preposition than in English, so learn them together: לַעֲזוֹר לְ־ “to help someone”.",
+   "es": "Tres preposiciones se escriben unidas: בְּ «en», לְ «a, para», מִ «de, desde». Las demás van sueltas: עַל «sobre», עִם «con», אֵצֶל «en casa de».\nEl pronombre se añade como terminación: לִי «a mí», לְךָ «a ti», לוֹ «a él», לָהּ «a ella», לָנוּ «a nosotros»; אִתִּי «conmigo».\nEl verbo suele pedir otra preposición que en español: apréndelos juntos, por ejemplo לַעֲזוֹר לְ־ «ayudar a alguien».",
+   "fr": "Trois prépositions s’écrivent collées au mot : בְּ « dans », לְ « à, pour », מִ « de, depuis ». Les autres sont séparées : עַל « sur », עִם « avec », אֵצֶל « chez ».\nLe pronom s’ajoute en suffixe : לִי « à moi », לְךָ « à toi », לוֹ « à lui », לָהּ « à elle », לָנוּ « à nous » ; אִתִּי « avec moi ».\nLe verbe demande souvent une autre préposition qu’en français : apprenez-les ensemble, comme לַעֲזוֹר לְ־ « aider quelqu’un »."
+  }
+ },
+ "pronoun": {
+  "title": {
+   "ru": "Местоимения",
+   "uk": "Займенники",
+   "en": "Pronouns",
+   "es": "Pronombres",
+   "fr": "Les pronoms"
+  },
+  "body": {
+   "ru": "אֲנִי я; אַתָּה ты (м.), אַתְּ ты (ж.); הוּא он, הִיא она; אֲנַחְנוּ мы; אַתֶּם/אַתֶּן вы; הֵם/הֵן они.\nУказательные: זֶה «это, этот», זֹאת «эта», אֵלֶּה «эти».\nОсторожно с тремя похожими словами: הוּא «он», הִיא «она», מִי «кто» — и מָה «что».\nПример: זֶה הַבַּיִת שֶׁלִּי «это мой дом».",
+   "uk": "אֲנִי я; אַתָּה ти (ч.), אַתְּ ти (ж.); הוּא він, הִיא вона; אֲנַחְנוּ ми; אַתֶּם/אַתֶּן ви; הֵם/הֵן вони.\nВказівні: זֶה «це, цей», זֹאת «ця», אֵלֶּה «ці».\nОбережно зі схожими словами: הוּא «він», הִיא «вона», מִי «хто» — і מָה «що».\nПриклад: זֶה הַבַּיִת שֶׁלִּי «це мій дім».",
+   "en": "אֲנִי I; אַתָּה you (m.), אַתְּ you (f.); הוּא he, הִיא she; אֲנַחְנוּ we; אַתֶּם/אַתֶּן you all; הֵם/הֵן they.\nPointing words: זֶה “this” (m.), זֹאת “this” (f.), אֵלֶּה “these”.\nWatch the famous trap: הוּא is “he”, הִיא is “she”, מִי is “who” and מָה is “what”.\nExample: זֶה הַבַּיִת שֶׁלִּי “this is my house”.",
+   "es": "אֲנִי yo; אַתָּה tú (m.), אַתְּ tú (f.); הוּא él, הִיא ella; אֲנַחְנוּ nosotros; אַתֶּם/אַתֶּן vosotros; הֵם/הֵן ellos.\nDemostrativos: זֶה «este», זֹאת «esta», אֵלֶּה «estos».\nOjo con la trampa: הוּא es «él», הִיא «ella», מִי «quién» y מָה «qué».\nEjemplo: זֶה הַבַּיִת שֶׁלִּי «esta es mi casa».",
+   "fr": "אֲנִי je ; אַתָּה tu (m.), אַתְּ tu (f.) ; הוּא il, הִיא elle ; אֲנַחְנוּ nous ; אַתֶּם/אַתֶּן vous ; הֵם/הֵן ils.\nDémonstratifs : זֶה « ce, celui-ci », זֹאת « cette », אֵלֶּה « ces ».\nAttention au piège : הוּא « il », הִיא « elle », מִי « qui » et מָה « quoi ».\nExemple : זֶה הַבַּיִת שֶׁלִּי « c’est ma maison »."
+  }
+ },
+ "conjunction": {
+  "title": {
+   "ru": "Союзы: как связать фразы",
+   "uk": "Сполучники: як поєднати фрази",
+   "en": "Linking words",
+   "es": "Conectores",
+   "fr": "Les mots de liaison"
+  },
+  "body": {
+   "ru": "Короткие связки превращают отдельные слова в речь.\nוְ «и» пишется слитно; אֲבָל «но»; אוֹ «или»; כִּי «потому что»; אִם «если»; שֶׁ «что, который» — тоже слитно; כְּשֶׁ «когда».\nПример: אֲנִי לוֹמֵד כִּי אֲנִי גָּר פֹּה «я учусь, потому что живу здесь».\nДобавляйте одну связку к знакомой фразе: так вы быстро начнёте говорить длиннее.",
+   "uk": "Короткі зв’язки перетворюють окремі слова на мовлення.\nוְ «і» пишеться разом; אֲבָל «але»; אוֹ «або»; כִּי «тому що»; אִם «якщо»; שֶׁ «що, який» — теж разом; כְּשֶׁ «коли».\nПриклад: אֲנִי לוֹמֵד כִּי אֲנִי גָּר פֹּה «я вчуся, бо живу тут».\nДодавайте одну зв’язку до знайомої фрази: так ви швидко почнете говорити довше.",
+   "en": "Small linking words turn single words into speech.\nוְ “and” is written attached; אֲבָל “but”; אוֹ “or”; כִּי “because”; אִם “if”; שֶׁ “that, which”, also attached; כְּשֶׁ “when”.\nExample: אֲנִי לוֹמֵד כִּי אֲנִי גָּר פֹּה “I study because I live here”.\nAdd one linker to a phrase you know and your sentences grow quickly.",
+   "es": "Los conectores convierten palabras sueltas en discurso.\nוְ «y» va unido; אֲבָל «pero»; אוֹ «o»; כִּי «porque»; אִם «si»; שֶׁ «que», también unido; כְּשֶׁ «cuando».\nEjemplo: אֲנִי לוֹמֵד כִּי אֲנִי גָּר פֹּה «estudio porque vivo aquí».\nAñade un conector a una frase conocida y tus frases crecerán pronto.",
+   "fr": "Les petits mots de liaison transforment des mots isolés en discours.\nוְ « et » est collé ; אֲבָל « mais » ; אוֹ « ou » ; כִּי « parce que » ; אִם « si » ; שֶׁ « que, qui », collé aussi ; כְּשֶׁ « quand ».\nExemple : אֲנִי לוֹמֵד כִּי אֲנִי גָּר פֹּה « j’étudie parce que j’habite ici ».\nAjoutez un lien à une phrase connue et vos phrases s’allongent vite."
+  }
+ },
+ "phrase": {
+  "title": {
+   "ru": "Устойчивые выражения",
+   "uk": "Сталі вирази",
+   "en": "Set phrases",
+   "es": "Frases hechas",
+   "fr": "Les expressions figées"
+  },
+  "body": {
+   "ru": "В этом уроке есть выражения из нескольких слов. Учите их целиком, как одно слово: так их и произносят.\nПеревод по частям часто обманывает: מָה נִשְׁמָע «что слышно» значит «как дела»; עַל לֹא דָּבָר «не за что».\nПроизнесите выражение вслух три раза подряд и придумайте ситуацию, где вы бы его сказали: в магазине, на работе, соседу.",
+   "uk": "У цьому уроці є вирази з кількох слів. Учіть їх цілими, як одне слово: так їх і вимовляють.\nПереклад частинами часто обманює: מָה נִשְׁמָע «що чути» означає «як справи»; עַל לֹא דָּבָר «нема за що».\nВимовте вираз уголос три рази поспіль і придумайте ситуацію, де ви б його сказали: у крамниці, на роботі, сусідові.",
+   "en": "This lesson has expressions of several words. Learn each as a single unit, the way it is said.\nWord-by-word translation often misleads: מָה נִשְׁמָע, literally “what is heard”, means “how are you”; עַל לֹא דָּבָר means “you’re welcome”.\nSay the expression aloud three times and picture where you would use it: in a shop, at work, with a neighbour.",
+   "es": "Esta lección tiene expresiones de varias palabras. Apréndelas enteras, como una sola.\nTraducir palabra por palabra engaña: מָה נִשְׁמָע, «qué se oye», significa «¿qué tal?»; עַל לֹא דָּבָר, «de nada».\nDi la expresión en voz alta tres veces e imagina dónde la usarías: en una tienda, en el trabajo, con un vecino.",
+   "fr": "Cette leçon contient des expressions de plusieurs mots. Apprenez-les d’un bloc, comme on les dit.\nLa traduction mot à mot trompe souvent : מָה נִשְׁמָע, « qu’entend-on », veut dire « comment ça va » ; עַל לֹא דָּבָר, « de rien ».\nDites l’expression à voix haute trois fois et imaginez où l’employer : au magasin, au travail, avec un voisin."
+  }
+ },
+ "slang": {
+  "title": {
+   "ru": "Сленг: где уместно",
+   "uk": "Сленг: де доречно",
+   "en": "Slang: where it fits",
+   "es": "Jerga: dónde encaja",
+   "fr": "L’argot : où l’employer"
+  },
+  "body": {
+   "ru": "Разговорный иврит впитал слова из арабского, идиша, русского и английского. Их слышно на улице, в армии, в офисе среди своих.\nСленг звучит живо, но не подходит для письма в банк или разговора с чиновником.\nСначала научитесь узнавать выражение на слух. Говорить его самому стоит тогда, когда вы услышали, кто и кому так говорит.",
+   "uk": "Розмовний іврит увібрав слова з арабської, їдишу, російської та англійської. Їх чути на вулиці, в армії, в офісі серед своїх.\nСленг звучить жваво, але не годиться для листа в банк чи розмови з чиновником.\nСпершу навчіться впізнавати вираз на слух. Казати його самому варто тоді, коли ви почули, хто і кому так говорить.",
+   "en": "Spoken Hebrew has absorbed words from Arabic, Yiddish, Russian and English. You hear them in the street, in the army, among colleagues.\nSlang sounds lively but does not suit a letter to the bank or a talk with an official.\nFirst learn to recognise an expression. Use it yourself once you have heard who says it to whom.",
+   "es": "El hebreo hablado ha absorbido palabras del árabe, el yidis, el ruso y el inglés. Se oyen en la calle, en el ejército, entre compañeros.\nLa jerga suena viva, pero no sirve para escribir al banco ni para hablar con un funcionario.\nAprende primero a reconocerla. Úsala cuando hayas oído quién se la dice a quién.",
+   "fr": "L’hébreu parlé a absorbé des mots de l’arabe, du yiddish, du russe et de l’anglais. On les entend dans la rue, à l’armée, entre collègues.\nL’argot est vivant, mais ne convient ni à une lettre à la banque ni à un fonctionnaire.\nApprenez d’abord à le reconnaître. Employez-le quand vous aurez entendu qui le dit à qui."
+  }
+ },
+ "idiom": {
+  "title": {
+   "ru": "Идиомы: дословно и по смыслу",
+   "uk": "Ідіоми: дослівно і за змістом",
+   "en": "Idioms: literal and real meaning",
+   "es": "Modismos: literal y real",
+   "fr": "Idiomes : sens littéral et réel"
+  },
+  "body": {
+   "ru": "Идиома означает не то, что говорят её слова по отдельности. Полезно знать обе стороны: дословный образ помогает запомнить, а настоящий смысл — понять собеседника.\nПредставьте картинку буквально, даже смешную, и свяжите с ней значение.\nМногие обороты пришли из Танаха и Талмуда и звучат в новостях и в речи образованных людей.",
+   "uk": "Ідіома означає не те, що кажуть її слова окремо. Корисно знати обидва боки: дослівний образ допомагає запам’ятати, а справжній зміст — зрозуміти співрозмовника.\nУявіть картинку буквально, навіть смішну, і пов’яжіть із нею значення.\nБагато зворотів прийшли з Танаху й Талмуду та звучать у новинах і в мовленні освічених людей.",
+   "en": "An idiom does not mean what its words say one by one. Both sides help: the literal picture makes it stick, the real meaning lets you follow a conversation.\nImagine the literal image, even a funny one, and tie the meaning to it.\nMany expressions come from the Bible and the Talmud and turn up in the news and in educated speech.",
+   "es": "Un modismo no significa lo que dicen sus palabras por separado. Ayudan las dos caras: la imagen literal lo fija y el sentido real te permite seguir la conversación.\nImagina la escena literal, aunque sea cómica, y une a ella el significado.\nMuchas expresiones vienen de la Biblia y el Talmud y aparecen en las noticias y en el habla culta.",
+   "fr": "Une expression idiomatique ne veut pas dire ce que disent ses mots un à un. Les deux faces servent : l’image littérale aide à retenir, le sens réel à suivre la conversation.\nImaginez la scène au pied de la lettre, même drôle, et attachez-y le sens.\nBeaucoup viennent de la Bible et du Talmud et reviennent dans les actualités et la langue soignée."
+  }
+ },
+ "bible": {
+  "title": {
+   "ru": "Язык Танаха",
+   "uk": "Мова Танаху",
+   "en": "Biblical Hebrew",
+   "es": "El hebreo bíblico",
+   "fr": "L’hébreu biblique"
+  },
+  "body": {
+   "ru": "Буквы и корни те же, что в современном иврите, но есть отличия.\nГлагол часто стоит первым: וַיֹּאמֶר אֱלֹהִים «и сказал Бог». Приставка וַ перед будущей формой даёт здесь прошедшее время.\nМного пассивных и редких форм, порядок слов свободнее.\nЧитайте стих дважды: сначала найдите знакомые корни, потом сверьтесь с переводом.",
+   "uk": "Літери й корені ті самі, що в сучасному івриті, але є відмінності.\nДієслово часто стоїть першим: וַיֹּאמֶר אֱלֹהִים «і сказав Бог». Префікс וַ перед майбутньою формою дає тут минулий час.\nБагато пасивних і рідкісних форм, порядок слів вільніший.\nЧитайте вірш двічі: спершу знайдіть знайомі корені, потім звіртеся з перекладом.",
+   "en": "The letters and roots are those of modern Hebrew, but there are differences.\nThe verb often comes first: וַיֹּאמֶר אֱלֹהִים “and God said”. Here the prefix וַ turns a future form into a past one.\nThere are more passive and rare forms, and word order is freer.\nRead a verse twice: first spot the roots you know, then check the translation.",
+   "es": "Las letras y raíces son las del hebreo moderno, pero hay diferencias.\nEl verbo suele ir primero: וַיֹּאמֶר אֱלֹהִים «y dijo Dios». Aquí el prefijo וַ convierte un futuro en pasado.\nHay más formas pasivas y raras, y el orden es más libre.\nLee el versículo dos veces: primero busca las raíces conocidas y luego mira la traducción.",
+   "fr": "Les lettres et les racines sont celles de l’hébreu moderne, mais il y a des différences.\nLe verbe vient souvent en tête : וַיֹּאמֶר אֱלֹהִים « et Dieu dit ». Ici le préfixe וַ fait d’un futur un passé.\nLes formes passives et rares sont plus nombreuses, l’ordre des mots plus libre.\nLisez le verset deux fois : repérez les racines connues, puis vérifiez la traduction."
+  }
+ },
+ "vowels": {
+  "title": {
+   "ru": "Как читать огласовки",
+   "uk": "Як читати огласовки",
+   "en": "Reading the vowel marks",
+   "es": "Leer las vocales",
+   "fr": "Lire les voyelles"
+  },
+  "body": {
+   "ru": "Буквы — в основном согласные, гласные показывают значки.\nПод буквой: בַ בָ «а», בֵ בֶ «э», בִ «и», בְ краткое «э» или без звука.\nС буквой вав: וֹ «о», וּ «у».\nЧитайте по слогам: согласная, потом значок под ней: מַ‑יִם «ма-им», вода.\nВ газетах и на вывесках значков нет, поэтому запоминайте слово и его вид без огласовок.",
+   "uk": "Літери — здебільшого приголосні, голосні показують значки.\nПід літерою: בַ בָ «а», בֵ בֶ «е», בִ «і», בְ коротке «е» або без звука.\nЗ літерою вав: וֹ «о», וּ «у».\nЧитайте по складах: приголосна, потім значок під нею: מַ‑יִם «ма-їм», вода.\nУ газетах і на вивісках значків немає, тож запам’ятовуйте слово і його вигляд без огласовок.",
+   "en": "Letters are mostly consonants; small marks give the vowels.\nUnder the letter: בַ בָ “a”, בֵ בֶ “e”, בִ “i”, בְ a short “e” or nothing.\nWith the letter vav: וֹ “o”, וּ “u”.\nRead syllable by syllable, consonant then mark: מַ‑יִם “ma-yim”, water.\nNewspapers and signs have no marks, so remember how a word looks without them too.",
+   "es": "Las letras son sobre todo consonantes; los signos marcan las vocales.\nBajo la letra: בַ בָ «a», בֵ בֶ «e», בִ «i», בְ una «e» breve o nada.\nCon la letra vav: וֹ «o», וּ «u».\nLee por sílabas, consonante y luego signo: מַ‑יִם «ma-yim», agua.\nPeriódicos y carteles no llevan signos: recuerda también la palabra sin ellos.",
+   "fr": "Les lettres sont surtout des consonnes ; des signes donnent les voyelles.\nSous la lettre : בַ בָ « a », בֵ בֶ « é/è », בִ « i », בְ un « e » bref ou rien.\nAvec la lettre vav : וֹ « o », וּ « ou ».\nLisez syllabe par syllabe, consonne puis signe : מַ‑יִם « ma-yim », eau.\nJournaux et panneaux n’ont pas de signes : retenez aussi le mot sans eux."
+  }
+ },
+ "finals": {
+  "title": {
+   "ru": "Конечные буквы",
+   "uk": "Кінцеві літери",
+   "en": "Final letters",
+   "es": "Letras finales",
+   "fr": "Les lettres finales"
+  },
+  "body": {
+   "ru": "Пять букв в конце слова пишутся иначе: כ → ך, מ → ם, נ → ן, פ → ף, צ → ץ.\nЗвук тот же, меняется только вид: מַיִם «вода» — первая מ обычная, последняя ם конечная.\nЭто помогает читать: конечная форма показывает, где кончается слово.\nПишите новые слова от руки хотя бы раз, особенно слова с ך и ן.",
+   "uk": "П’ять літер у кінці слова пишуться інакше: כ → ך, מ → ם, נ → ן, פ → ף, צ → ץ.\nЗвук той самий, змінюється лише вигляд: מַיִם «вода» — перша מ звичайна, остання ם кінцева.\nЦе допомагає читати: кінцева форма показує, де закінчується слово.\nПишіть нові слова від руки хоча б раз, особливо слова з ך і ן.",
+   "en": "Five letters look different at the end of a word: כ → ך, מ → ם, נ → ן, פ → ף, צ → ץ.\nThe sound is the same, only the shape changes: in מַיִם “water” the first מ is ordinary, the last ם final.\nThis helps reading: a final shape shows where a word ends.\nWrite new words by hand at least once, especially those with ך and ן.",
+   "es": "Cinco letras cambian al final de palabra: כ → ך, מ → ם, נ → ן, פ → ף, צ → ץ.\nSuenan igual, solo cambia la forma: en מַיִם «agua» la primera מ es normal y la última ם es final.\nAyuda a leer: la forma final indica dónde acaba la palabra.\nEscribe a mano cada palabra nueva al menos una vez, sobre todo con ך y ן.",
+   "fr": "Cinq lettres changent en fin de mot : כ → ך, מ → ם, נ → ן, פ → ף, צ → ץ.\nLe son est le même, seule la forme change : dans מַיִם « eau », le premier מ est ordinaire, le dernier ם final.\nCela aide à lire : la forme finale marque la fin du mot.\nÉcrivez chaque mot nouveau à la main au moins une fois, surtout avec ך et ן."
+  }
+ },
+ "bkp": {
+  "title": {
+   "ru": "Б или в, к или х, п или ф",
+   "uk": "Б чи в, к чи х, п чи ф",
+   "en": "B or v, k or kh, p or f",
+   "es": "B o v, k o j, p o f",
+   "fr": "B ou v, k ou kh, p ou f"
+  },
+  "body": {
+   "ru": "Три буквы меняют звук из-за точки внутри (дагеша):\nבּ «б» — ב «в»; כּ «к» — כ «х»; פּ «п» — פ «ф».\nВ начале слова почти всегда твёрдый звук: בַּיִת «баит», פֹּה «по». После гласной чаще мягкий: לִכְתּוֹב — сначала «х», потом «т».\nВ тексте без точек выручает знание слова, поэтому учите его на слух.",
+   "uk": "Три літери змінюють звук через крапку всередині (дагеш):\nבּ «б» — ב «в»; כּ «к» — כ «х»; פּ «п» — פ «ф».\nНа початку слова майже завжди твердий звук: בַּיִת «баїт», פֹּה «по». Після голосної частіше м’який: לִכְתּוֹב — спершу «х», потім «т».\nУ тексті без крапок виручає знання слова, тож учіть його на слух.",
+   "en": "Three letters change sound with a dot inside (the dagesh):\nבּ “b” — ב “v”; כּ “k” — כ “kh”; פּ “p” — פ “f”.\nAt the start of a word the hard sound is normal: בַּיִת “bayit”, פֹּה “po”. After a vowel it is usually soft: לִכְתּוֹב has “kh” then “t”.\nUndotted text relies on knowing the word, so learn it by ear.",
+   "es": "Tres letras cambian de sonido con un punto dentro (dagesh):\nבּ «b» — ב «v»; כּ «k» — כ «j»; פּ «p» — פ «f».\nAl principio de palabra suena fuerte: בַּיִת «bayit», פֹּה «po». Tras vocal suele sonar suave: לִכְתּוֹב tiene «j» y luego «t».\nEn textos sin puntos hay que conocer la palabra: apréndela de oído.",
+   "fr": "Trois lettres changent de son avec un point intérieur (daguech) :\nבּ « b » — ב « v » ; כּ « k » — כ « kh » ; פּ « p » — פ « f ».\nEn début de mot le son est dur : בַּיִת « bayit », פֹּה « po ». Après une voyelle il est souvent doux : לִכְתּוֹב a « kh » puis « t ».\nSans les points, il faut connaître le mot : apprenez-le à l’oreille."
+  }
+ },
+ "article": {
+  "title": {
+   "ru": "Определённый артикль ה",
+   "uk": "Означений артикль ה",
+   "en": "The article ה",
+   "es": "El artículo ה",
+   "fr": "L’article ה"
+  },
+  "body": {
+   "ru": "Артикль один на все роды и числа: הַ, пишется слитно: סֵפֶר «книга» — הַסֵּפֶר «эта, та самая книга».\nНеопределённого артикля нет.\nС предлогами בְּ и לְ артикль «прячется»: בַּבַּיִת «в доме», לַבַּיִת «в тот дом».\nНазывая вещь впервые, говорите без ה; возвращаясь к ней — с ה.",
+   "uk": "Артикль один для всіх родів і чисел: הַ, пишеться разом: סֵפֶר «книга» — הַסֵּפֶר «ця, та сама книга».\nНеозначеного артикля немає.\nІз прийменниками בְּ та לְ артикль «ховається»: בַּבַּיִת «у домі», לַבַּיִת «до того дому».\nНазиваючи річ уперше, кажіть без ה; повертаючись до неї — з ה.",
+   "en": "There is one article for all genders and numbers, הַ, written as part of the word: סֵפֶר “a book” — הַסֵּפֶר “the book”.\nThere is no word for “a”.\nAfter בְּ and לְ the article hides inside: בַּבַּיִת “in the house”, לַבַּיִת “to the house”.\nMention something first without ה, then refer back to it with ה.",
+   "es": "Hay un solo artículo para todo género y número, הַ, unido a la palabra: סֵפֶר «un libro» — הַסֵּפֶר «el libro».\nNo existe el artículo «un».\nCon בְּ y לְ el artículo se esconde: בַּבַּיִת «en la casa», לַבַּיִת «a la casa».\nLa primera vez se nombra sin ה; después, con ה.",
+   "fr": "Un seul article pour tous les genres et nombres, הַ, collé au mot : סֵפֶר « un livre » — הַסֵּפֶר « le livre ».\nIl n’y a pas d’article indéfini.\nAprès בְּ et לְ l’article se cache : בַּבַּיִת « dans la maison », לַבַּיִת « à la maison ».\nOn nomme d’abord sans ה, puis on reprend avec ה."
+  }
+ },
+ "prefixes": {
+  "title": {
+   "ru": "Приклеенные слова",
+   "uk": "Приклеєні слова",
+   "en": "Words that stick on",
+   "es": "Palabras pegadas",
+   "fr": "Les mots collés"
+  },
+  "body": {
+   "ru": "Семь коротких слов пишутся вместе со следующим: ו «и», ה «тот», ב «в», ל «к», מ «из», ש «что», כ «как».\nОни могут складываться: וּמֵהַבַּיִת «и из дома».\nЕсли слово не находится в памяти, отрежьте первые буквы и посмотрите на остаток. Это главный приём чтения на иврите.",
+   "uk": "Сім коротких слів пишуться разом із наступним: ו «і», ה «той», ב «у», ל «до», מ «з», ש «що», כ «як».\nВони можуть складатися: וּמֵהַבַּיִת «і з дому».\nЯкщо слово не впізнається, відріжте перші літери й подивіться на залишок. Це головний прийом читання івритом.",
+   "en": "Seven small words are written onto the next one: ו “and”, ה “the”, ב “in”, ל “to”, מ “from”, ש “that”, כ “like”.\nThey can stack: וּמֵהַבַּיִת “and from the house”.\nIf a word looks unfamiliar, peel off the first letters and look at what remains. It is the key reading trick in Hebrew.",
+   "es": "Siete palabritas se escriben pegadas a la siguiente: ו «y», ה «el», ב «en», ל «a», מ «de», ש «que», כ «como».\nPueden acumularse: וּמֵהַבַּיִת «y desde la casa».\nSi no reconoces una palabra, separa las primeras letras y mira el resto. Es el gran truco para leer hebreo.",
+   "fr": "Sept petits mots s’écrivent collés au suivant : ו « et », ה « le », ב « dans », ל « à », מ « de », ש « que », כ « comme ».\nIls s’empilent : וּמֵהַבַּיִת « et de la maison ».\nSi un mot semble inconnu, détachez les premières lettres et regardez le reste. C’est le grand secret de la lecture en hébreu."
+  }
+ },
+ "et": {
+  "title": {
+   "ru": "Частица אֶת",
+   "uk": "Частка אֶת",
+   "en": "The little word אֶת",
+   "es": "La partícula אֶת",
+   "fr": "La particule אֶת"
+  },
+  "body": {
+   "ru": "אֶת не переводится. Она показывает прямое дополнение, когда оно определённое: с артиклем, имя или «мой».\nאֲנִי רוֹצֶה אֶת הַסֵּפֶר «я хочу эту книгу», но אֲנִי רוֹצֶה סֵפֶר «я хочу (какую-то) книгу».\nרָאִיתִי אֶת דָּוִד «я видел Давида».\nПроверка: если можно спросить «какую именно?» и ответ уже ясен — нужна אֶת.",
+   "uk": "אֶת не перекладається. Вона показує прямий додаток, коли він означений: з артиклем, ім’я або «мій».\nאֲנִי רוֹצֶה אֶת הַסֵּפֶר «я хочу цю книжку», але אֲנִי רוֹצֶה סֵפֶר «я хочу (якусь) книжку».\nרָאִיתִי אֶת דָּוִד «я бачив Давида».\nПеревірка: якщо вже зрозуміло, яку саме річ маємо на увазі, потрібна אֶת.",
+   "en": "אֶת has no translation. It marks a direct object that is definite: one with ה, a name, or “my …”.\nאֲנִי רוֹצֶה אֶת הַסֵּפֶר “I want the book”, but אֲנִי רוֹצֶה סֵפֶר “I want a book”.\nרָאִיתִי אֶת דָּוִד “I saw David”.\nTest: if it is already clear which one you mean, use אֶת.",
+   "es": "אֶת no se traduce. Marca el complemento directo determinado: con ה, un nombre propio o «mi …».\nאֲנִי רוֹצֶה אֶת הַסֵּפֶר «quiero el libro», pero אֲנִי רוֹצֶה סֵפֶר «quiero un libro».\nרָאִיתִי אֶת דָּוִד «vi a David».\nPrueba: si ya está claro cuál es, pon אֶת.",
+   "fr": "אֶת ne se traduit pas. Elle marque un complément direct défini : avec ה, un nom propre ou « mon … ».\nאֲנִי רוֹצֶה אֶת הַסֵּפֶר « je veux le livre », mais אֲנִי רוֹצֶה סֵפֶר « je veux un livre ».\nרָאִיתִי אֶת דָּוִד « j’ai vu David ».\nTest : si l’on sait déjà lequel, mettez אֶת."
+  }
+ },
+ "yesh": {
+  "title": {
+   "ru": "Есть и нет: יש и אין",
+   "uk": "Є і немає: יש та אין",
+   "en": "There is, I have",
+   "es": "Hay y tengo",
+   "fr": "Il y a, j’ai"
+  },
+  "body": {
+   "ru": "יֵשׁ «есть», אֵין «нет».\nГлагола «иметь» нет: говорят «есть мне» — יֵשׁ לִי זְמַן «у меня есть время», אֵין לִי כֶּסֶף «у меня нет денег».\nВ прошлом и будущем: הָיָה לִי «у меня был», יִהְיֶה לִי «у меня будет».\nВопрос — просто интонацией: יֵשׁ לְךָ עֵט? «у тебя есть ручка?»",
+   "uk": "יֵשׁ «є», אֵין «немає».\nДієслова «мати» немає: кажуть «є мені» — יֵשׁ לִי זְמַן «у мене є час», אֵין לִי כֶּסֶף «у мене немає грошей».\nУ минулому й майбутньому: הָיָה לִי «у мене був», יִהְיֶה לִי «у мене буде».\nЗапитання — просто інтонацією: יֵשׁ לְךָ עֵט? «у тебе є ручка?»",
+   "en": "יֵשׁ “there is”, אֵין “there is not”.\nThere is no verb “to have”: you say “there is to me” — יֵשׁ לִי זְמַן “I have time”, אֵין לִי כֶּסֶף “I have no money”.\nPast and future: הָיָה לִי “I had”, יִהְיֶה לִי “I will have”.\nA question is just intonation: יֵשׁ לְךָ עֵט? “do you have a pen?”",
+   "es": "יֵשׁ «hay», אֵין «no hay».\nNo existe el verbo «tener»: se dice «hay para mí» — יֵשׁ לִי זְמַן «tengo tiempo», אֵין לִי כֶּסֶף «no tengo dinero».\nPasado y futuro: הָיָה לִי «tenía», יִהְיֶה לִי «tendré».\nLa pregunta es solo entonación: יֵשׁ לְךָ עֵט? «¿tienes un bolígrafo?»",
+   "fr": "יֵשׁ « il y a », אֵין « il n’y a pas ».\nPas de verbe « avoir » : on dit « il y a à moi » — יֵשׁ לִי זְמַן « j’ai le temps », אֵין לִי כֶּסֶף « je n’ai pas d’argent ».\nPassé et futur : הָיָה לִי « j’avais », יִהְיֶה לִי « j’aurai ».\nLa question se fait par l’intonation : יֵשׁ לְךָ עֵט? « as-tu un stylo ? »"
+  }
+ },
+ "shel": {
+  "title": {
+   "ru": "Мой, твой, его: שֶׁל",
+   "uk": "Мій, твій, його: שֶׁל",
+   "en": "My, your, his: שֶׁל",
+   "es": "Mi, tu, su: שֶׁל",
+   "fr": "Mon, ton, son : שֶׁל"
+  },
+  "body": {
+   "ru": "Принадлежность выражают словом שֶׁל «принадлежащий» с окончанием, после существительного с артиклем:\nהַבַּיִת שֶׁלִּי «мой дом», שֶׁלְּךָ твой (м.), שֶׁלָּךְ твой (ж.), שֶׁלּוֹ его, שֶׁלָּהּ её, שֶׁלָּנוּ наш, שֶׁלָּהֶם их.\nОтдельно: זֶה שֶׁל מִי? «чьё это?» — שֶׁלִּי «моё».",
+   "uk": "Належність виражають словом שֶׁל із закінченням, після іменника з артиклем:\nהַבַּיִת שֶׁלִּי «мій дім», שֶׁלְּךָ твій (ч.), שֶׁלָּךְ твій (ж.), שֶׁלּוֹ його, שֶׁלָּהּ її, שֶׁלָּנוּ наш, שֶׁלָּהֶם їхній.\nОкремо: זֶה שֶׁל מִי? «чиє це?» — שֶׁלִּי «моє».",
+   "en": "Possession uses שֶׁל “of” with an ending, after a noun with ה:\nהַבַּיִת שֶׁלִּי “my house”, שֶׁלְּךָ your (m.), שֶׁלָּךְ your (f.), שֶׁלּוֹ his, שֶׁלָּהּ her, שֶׁלָּנוּ our, שֶׁלָּהֶם their.\nOn its own: זֶה שֶׁל מִי? “whose is this?” — שֶׁלִּי “mine”.",
+   "es": "La posesión usa שֶׁל «de» con terminación, tras un nombre con ה:\nהַבַּיִת שֶׁלִּי «mi casa», שֶׁלְּךָ tu (m.), שֶׁלָּךְ tu (f.), שֶׁלּוֹ su (de él), שֶׁלָּהּ su (de ella), שֶׁלָּנוּ nuestra, שֶׁלָּהֶם su (de ellos).\nSolo: זֶה שֶׁל מִי? «¿de quién es?» — שֶׁלִּי «mío».",
+   "fr": "La possession utilise שֶׁל « de » avec un suffixe, après un nom avec ה :\nהַבַּיִת שֶׁלִּי « ma maison », שֶׁלְּךָ ta (m.), שֶׁלָּךְ ta (f.), שֶׁלּוֹ sa (à lui), שֶׁלָּהּ sa (à elle), שֶׁלָּנוּ notre, שֶׁלָּהֶם leur.\nSeul : זֶה שֶׁל מִי? « à qui est-ce ? » — שֶׁלִּי « à moi »."
+  }
+ },
+ "questions": {
+  "title": {
+   "ru": "Как задать вопрос",
+   "uk": "Як поставити запитання",
+   "en": "Asking questions",
+   "es": "Cómo preguntar",
+   "fr": "Poser une question"
+  },
+  "body": {
+   "ru": "מָה что, מִי кто, אֵיפֹה где, לְאָן куда, מָתַי когда, לָמָּה почему, אֵיךְ как, כַּמָּה сколько.\nПорядок слов не меняется: אֵיפֹה הַתַּחֲנָה? «где остановка?»\nВопрос «да/нет» задают интонацией: אַתָּה בָּא? «ты идёшь?»\nДва вопроса на каждый день: כַּמָּה זֶה עוֹלֶה? «сколько это стоит?» и מָה זֶה? «что это?»",
+   "uk": "מָה що, מִי хто, אֵיפֹה де, לְאָן куди, מָתַי коли, לָמָּה чому, אֵיךְ як, כַּמָּה скільки.\nПорядок слів не змінюється: אֵיפֹה הַתַּחֲנָה? «де зупинка?»\nЗапитання «так/ні» ставлять інтонацією: אַתָּה בָּא? «ти йдеш?»\nДва запитання на щодень: כַּמָּה זֶה עוֹלֶה? «скільки це коштує?» і מָה זֶה? «що це?»",
+   "en": "מָה what, מִי who, אֵיפֹה where, לְאָן where to, מָתַי when, לָמָּה why, אֵיךְ how, כַּמָּה how much.\nWord order stays: אֵיפֹה הַתַּחֲנָה? “where is the stop?”\nYes/no questions use intonation: אַתָּה בָּא? “are you coming?”\nTwo everyday ones: כַּמָּה זֶה עוֹלֶה? “how much is it?” and מָה זֶה? “what is this?”",
+   "es": "מָה qué, מִי quién, אֵיפֹה dónde, לְאָן adónde, מָתַי cuándo, לָמָּה por qué, אֵיךְ cómo, כַּמָּה cuánto.\nEl orden no cambia: אֵיפֹה הַתַּחֲנָה? «¿dónde está la parada?»\nLas de sí/no se hacen con la entonación: אַתָּה בָּא? «¿vienes?»\nDos diarias: כַּמָּה זֶה עוֹלֶה? «¿cuánto cuesta?» y מָה זֶה? «¿qué es esto?»",
+   "fr": "מָה quoi, מִי qui, אֵיפֹה où, לְאָן vers où, מָתַי quand, לָמָּה pourquoi, אֵיךְ comment, כַּמָּה combien.\nL’ordre ne change pas : אֵיפֹה הַתַּחֲנָה? « où est l’arrêt ? »\nLes questions oui/non se font par l’intonation : אַתָּה בָּא? « tu viens ? »\nDeux au quotidien : כַּמָּה זֶה עוֹלֶה? « combien ça coûte ? » et מָה זֶה? « qu’est-ce que c’est ? »"
+  }
+ },
+ "negation": {
+  "title": {
+   "ru": "Как сказать «не»",
+   "uk": "Як сказати «не»",
+   "en": "Saying “not”",
+   "es": "Cómo negar",
+   "fr": "Dire « non, ne… pas »"
+  },
+  "body": {
+   "ru": "לֹא ставится перед тем, что отрицают: אֲנִי לֹא מֵבִין «я не понимаю», זֶה לֹא נָכוֹן «это неправильно».\nЗапрет и просьба «не делай» — אַל с будущим временем: אַל תֵּלֵךְ «не уходи».\nВ вежливой и письменной речи в настоящем времени используют אֵין: אֵין כְּנִיסָה «входа нет».",
+   "uk": "לֹא ставиться перед тим, що заперечують: אֲנִי לֹא מֵבִין «я не розумію», זֶה לֹא נָכוֹן «це неправильно».\nЗаборона й прохання «не роби» — אַל з майбутнім часом: אַל תֵּלֵךְ «не йди».\nУ ввічливому й писемному мовленні в теперішньому часі вживають אֵין: אֵין כְּנִיסָה «входу немає».",
+   "en": "לֹא goes before what you deny: אֲנִי לֹא מֵבִין “I don’t understand”, זֶה לֹא נָכוֹן “that’s not right”.\n“Don’t do it” is אַל with the future: אַל תֵּלֵךְ “don’t go”.\nIn formal and written Hebrew the present is negated with אֵין: אֵין כְּנִיסָה “no entry”.",
+   "es": "לֹא va delante de lo que se niega: אֲנִי לֹא מֵבִין «no entiendo», זֶה לֹא נָכוֹן «no es correcto».\n«No lo hagas» es אַל con futuro: אַל תֵּלֵךְ «no te vayas».\nEn lengua formal y escrita el presente se niega con אֵין: אֵין כְּנִיסָה «prohibida la entrada».",
+   "fr": "לֹא se place devant ce qu’on nie : אֲנִי לֹא מֵבִין « je ne comprends pas », זֶה לֹא נָכוֹן « ce n’est pas juste ».\n« Ne fais pas » se dit אַל avec le futur : אַל תֵּלֵךְ « ne pars pas ».\nEn style soigné et écrit, le présent se nie avec אֵין : אֵין כְּנִיסָה « entrée interdite »."
+  }
+ },
+ "plural": {
+  "title": {
+   "ru": "Множественное число",
+   "uk": "Множина",
+   "en": "Making plurals",
+   "es": "El plural",
+   "fr": "Le pluriel"
+  },
+  "body": {
+   "ru": "Два главных окончания: ‑ִים (чаще мужские) и ‑וֹת (чаще женские).\nיוֹם — יָמִים «дни», שָׁנָה — שָׁנִים «годы», מִלָּה — מִלִּים «слова», שֻׁלְחָן — שֻׁלְחָנוֹת «столы».\nОкончание не всегда выдаёт род: שָׁנָה женского рода, хотя множественное на ‑ים: שָׁנִים טוֹבוֹת «хорошие годы».\nУчите пару «один — много» вместе.",
+   "uk": "Два головні закінчення: ‑ִים (частіше чоловічі) та ‑וֹת (частіше жіночі).\nיוֹם — יָמִים «дні», שָׁנָה — שָׁנִים «роки», מִלָּה — מִלִּים «слова», שֻׁלְחָן — שֻׁלְחָנוֹת «столи».\nЗакінчення не завжди видає рід: שָׁנָה жіночого роду, хоч множина на ‑ים: שָׁנִים טוֹבוֹת «добрі роки».\nУчіть пару «один — багато» разом.",
+   "en": "There are two main endings: ‑ִים (mostly masculine) and ‑וֹת (mostly feminine).\nיוֹם — יָמִים “days”, שָׁנָה — שָׁנִים “years”, מִלָּה — מִלִּים “words”, שֻׁלְחָן — שֻׁלְחָנוֹת “tables”.\nThe ending does not always show gender: שָׁנָה is feminine despite ‑ים: שָׁנִים טוֹבוֹת “good years”.\nLearn “one — many” as a pair.",
+   "es": "Hay dos terminaciones: ‑ִים (sobre todo masculinos) y ‑וֹת (sobre todo femeninos).\nיוֹם — יָמִים «días», שָׁנָה — שָׁנִים «años», מִלָּה — מִלִּים «palabras», שֻׁלְחָן — שֻׁלְחָנוֹת «mesas».\nLa terminación no siempre indica el género: שָׁנָה es femenino pese a ‑ים: שָׁנִים טוֹבוֹת «buenos años».\nAprende «uno — muchos» en pareja.",
+   "fr": "Deux terminaisons principales : ‑ִים (surtout masculins) et ‑וֹת (surtout féminins).\nיוֹם — יָמִים « jours », שָׁנָה — שָׁנִים « années », מִלָּה — מִלִּים « mots », שֻׁלְחָן — שֻׁלְחָנוֹת « tables ».\nLa terminaison n’indique pas toujours le genre : שָׁנָה est féminin malgré ‑ים : שָׁנִים טוֹבוֹת « de bonnes années ».\nApprenez « un — plusieurs » par paires."
+  }
+ },
+ "stress": {
+  "title": {
+   "ru": "Ударение",
+   "uk": "Наголос",
+   "en": "Where the stress falls",
+   "es": "El acento",
+   "fr": "L’accent tonique"
+  },
+  "body": {
+   "ru": "В большинстве слов ударение на последнем слоге: שָׁלוֹם «шалОм», תּוֹדָה «тодА».\nЗаметное исключение — слова с двумя «э» или «а» в конце: סֵפֶר «сЭфер», לֶחֶם «лЭхем», בַּיִת «бАит».\nНеверное ударение мешает пониманию сильнее, чем акцент. Читая новое слово, сразу произносите его вслух с правильным ударением.",
+   "uk": "У більшості слів наголос на останньому складі: שָׁלוֹם «шалОм», תּוֹדָה «тодА».\nПомітний виняток — слова з двома «е» або «а» в кінці: סֵפֶר «сЕфер», לֶחֶם «лЕхем», בַּיִת «бАїт».\nНеправильний наголос заважає розумінню більше, ніж акцент. Читаючи нове слово, одразу вимовляйте його вголос із правильним наголосом.",
+   "en": "Most words are stressed on the last syllable: שָׁלוֹם “sha-LOM”, תּוֹדָה “to-DA”.\nA clear exception is words like סֵפֶר “SE-fer”, לֶחֶם “LE-khem”, בַּיִת “BA-yit”.\nWrong stress hurts understanding more than an accent does. Say every new word aloud with the right stress as you read it.",
+   "es": "La mayoría de las palabras se acentúan en la última sílaba: שָׁלוֹם «sha-LOM», תּוֹדָה «to-DA».\nExcepción clara: סֵפֶר «SE-fer», לֶחֶם «LE-jem», בַּיִת «BA-yit».\nUn acento mal puesto dificulta más que el deje extranjero. Di cada palabra nueva en voz alta con el acento correcto.",
+   "fr": "La plupart des mots sont accentués sur la dernière syllabe : שָׁלוֹם « cha-LOM », תּוֹדָה « to-DA ».\nException nette : סֵפֶר « SÉ-fer », לֶחֶם « LÉ-khem », בַּיִת « BA-yit ».\nUn mauvais accent gêne plus la compréhension qu’un accent étranger. Dites chaque mot nouveau à voix haute, bien accentué."
+  }
+ },
+ "memory": {
+  "title": {
+   "ru": "Как запомнить слова урока",
+   "uk": "Як запам’ятати слова уроку",
+   "en": "Making the words stick",
+   "es": "Cómo fijar las palabras",
+   "fr": "Ancrer les mots"
+  },
+  "body": {
+   "ru": "Не зубрите список. Для каждого слова сделайте три вещи: произнесите вслух, придумайте короткую фразу о себе и представьте картинку.\nЧерез несколько часов вспомните слова без подсказки: сам поиск в памяти и закрепляет их.\nПриложение вернёт слово в повторении, когда вы начнёте его забывать. Отвечайте честно и не расстраивайтесь из-за ошибок: после них слово держится крепче.",
+   "uk": "Не зубріть список. Для кожного слова зробіть три речі: вимовте вголос, придумайте коротку фразу про себе й уявіть картинку.\nЧерез кілька годин пригадайте слова без підказки: саме пошук у пам’яті їх і закріплює.\nЗастосунок поверне слово в повторенні, коли ви почнете його забувати. Відповідайте чесно й не засмучуйтеся через помилки: після них слово тримається міцніше.",
+   "en": "Don’t cram a list. For each word do three things: say it aloud, make a short sentence about yourself, and picture it.\nA few hours later recall the words without looking: the effort of remembering is what fixes them.\nThe app brings a word back for review when you are about to forget it. Don’t mind mistakes: a word you missed and then got right holds better.",
+   "es": "No empolles una lista. Con cada palabra haz tres cosas: dila en voz alta, crea una frase corta sobre ti e imagínala.\nHoras después recuérdalas sin mirar: el esfuerzo de recordar es lo que las fija.\nLa aplicación devuelve cada palabra cuando estás a punto de olvidarla. No te preocupen los errores: una palabra fallada y luego acertada se queda mejor.",
+   "fr": "N’apprenez pas une liste par cœur. Pour chaque mot faites trois choses : dites-le, fabriquez une courte phrase sur vous et imaginez-le.\nQuelques heures plus tard, retrouvez les mots sans regarder : l’effort de rappel les fixe.\nL’application ramène un mot quand vous allez l’oublier. Les erreurs ne sont pas graves : un mot manqué puis retrouvé tient mieux."
+  }
+ }
+}
