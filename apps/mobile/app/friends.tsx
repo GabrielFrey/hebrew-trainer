@@ -287,10 +287,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Person({ card, lang, action, rank }: { card: FriendCard; lang: UiLang; action: React.ReactNode; rank?: number }) {
   const palette = usePalette();
   return (
-    <View testID={`friend-${card.handle}`} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+    // Two buttons (accept and decline) move to their own line instead of cutting the nickname and level.
+    <View testID={`friend-${card.handle}`} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 12 }}>
       {rank ? <Text style={{ width: 24, textAlign: "center", color: palette.inkSoft, fontSize: 16, fontWeight: "800" }}>{rank}</Text> : null}
       <BitiMascot size={44} lang={lang} outfit={isOutfitId(card.avatar) ? card.avatar : null} />
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, minWidth: 110, gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 16, fontWeight: card.state === "me" ? "800" : "700" }} numberOfLines={1}>
           {card.display_name || `@${card.handle}`}
         </Text>
