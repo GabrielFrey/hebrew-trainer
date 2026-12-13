@@ -532,7 +532,7 @@ export const fr = {
       needProfile: "Choisissez d’abord un pseudo : vos amis vous trouveront grâce à lui.",
       goAccount: "Ouvrir le compte",
       addTitle: "Ajouter un ami",
-      addPlaceholder: "Pseudo ou lien d’invitation",
+      addPlaceholder: "Pseudo ou lien",
       find: "Chercher",
       notFound: "Personne n’a ce pseudo.",
       invite: "Inviter un ami",
