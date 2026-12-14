@@ -8,7 +8,7 @@ import { buildExamScript } from "../../../apps/mobile/lib/lesson-engine.ts";
 import { makePath, type PathCatalog } from "../../../apps/mobile/lib/path-core.ts";
 import { CREDITED_REPLAY_XP, replayXpShare, scaleXp } from "../../../apps/mobile/lib/replay-xp.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
-import { examBudget, examsFor } from "../../../apps/mobile/lib/section-exam.ts";
+import { examBudget, examsFor, waivedSlugs } from "../../../apps/mobile/lib/section-exam.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const published = JSON.parse(readFileSync(join(root, "apps/mobile/content/published.json"), "utf8")) as PathCatalog;
@@ -93,4 +93,16 @@ test("a section exam is 15 to 25 sourced questions and ends early after too many
   assert.equal(hebrew.includes("tts"), false);
   assert.equal(examBudget(20), Math.floor(20 * (1 - 0.8)));
   assert.ok(examBudget(25) >= 4);
+});
+
+test("an exam passed before lessons moved keeps what it had opened", () => {
+  const passed = { best: 0.9, passed: true, attempts: 1, retry_at: null };
+  // Alef had 21 section exams then; the 15th no longer exists.
+  assert.equal(examsFor(catalog.lessons).some((row) => row.slug === "exam-beginner-15"), false);
+  const opened = waivedSlugs({ "exam-beginner-15": passed }, catalog.lessons);
+  assert.ok(opened.has("src-beginner-141") && opened.has("src-beginner-150"));
+  assert.ok(waivedSlugs({ "exam-beginner": passed }, catalog.lessons).has("src-beginner-200"));
+  assert.equal(waivedSlugs({ "exam-beginner-15": { ...passed, passed: false } }, catalog.lessons).size, 0);
+  const known = new Set(catalog.lessons.map((row) => row.slug));
+  for (const slug of waivedSlugs({ "exam-elementary": passed, "exam-elementary-3": passed }, catalog.lessons)) assert.ok(known.has(slug), slug);
 });

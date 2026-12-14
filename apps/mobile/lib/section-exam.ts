@@ -3,6 +3,7 @@
  * Questions are built only from words already in those lessons. Passing opens the
  * lessons without marking them finished, and plants review cards at a normal first success.
  */
+import { openedBefore } from "../content/exam-legacy.ts";
 import { review as fsrsReview } from "./fsrs.ts";
 import { today, type SrsCard } from "./offline-content.ts";
 import { cardableRows, wordCardId, type VocabRow } from "./progress-core.ts";
@@ -207,6 +208,10 @@ export function waivedSlugs(exams: Record<string, ExamRecord> | undefined, lesso
   for (const exam of examsFor(lessons)) {
     if (!exams[exam.slug]?.passed) continue;
     for (const slug of exam.slugs) out.add(slug);
+  }
+  // Lessons have moved between sections since some exams were passed: nothing closes again.
+  for (const [id, record] of Object.entries(exams)) {
+    if (record.passed) for (const slug of openedBefore(id)) out.add(slug);
   }
   return out;
 }

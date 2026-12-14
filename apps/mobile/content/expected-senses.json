@@ -1753,19 +1753,20 @@
       "sense_source": "tatoeba"
     },
     {
-      "he": "ובכן",
-      "rank": 100,
-      "en": "well, then, in that case",
-      "ru": "итак, тогда",
-      "sense_source": "kaikki_first"
+      "he": "להיות",
+      "rank": 23,
+      "en": "to be",
+      "ru": "быть",
+      "sense_source": "kaikki_first",
+      "example_en": "He was brave."
     },
     {
       "he": "לומר",
       "rank": 165,
       "en": "to say",
       "ru": "говорить / сказать",
-      "sense_source": "tatoeba",
-      "example_en": "I'm just saying!"
+      "sense_source": "kaikki_first",
+      "example_en": "Tom said no."
     }
   ]
 }

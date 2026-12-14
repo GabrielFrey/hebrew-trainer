@@ -8,7 +8,7 @@ Run after scripts/apply_lesson_review.py, which tags every row with its review k
 The main key is the reviewed difficulty (1 Alef .. 4 Dalet, 5 rare or literary), from
 docs/lesson-review/data/level-ratings-*.tsv, corrected by level-overrides.tsv. A future-tense card counts a step
 harder and, like a construct form, never goes below Gimel. Frequency, length, example length and binyan order words inside one step.
-The easy words do not fill 300 Alef lessons, so the last 100 Alef slugs are taught at the start of Bet; no slug changes.
+The easy words do not fill 300 Alef lessons, so the last 200 Alef slugs are taught at the start of Bet; no slug changes.
 Lessons keep exactly 4 words with distinct English and Russian glosses; a spelling is taught once per level.
 Row content is never edited.
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "apps" / "mobile" / "content" / "sourced-lessons.json"
 DATA = ROOT / "docs" / "lesson-review" / "data"
 LEVELS = ["beginner", "elementary", "intermediate", "upper"]
-ALEF_LESSONS = 200
+ALEF_LESSONS = 100
 TITLES = {
     "beginner": {"en": "Alef", "ru": "Алеф", "he": "אלף", "uk": "Алеф", "es": "Álef", "fr": "Alef"},
     "elementary": {"en": "Bet", "ru": "Бет", "he": "בית", "uk": "Бет", "es": "Bet", "fr": "Bet"},

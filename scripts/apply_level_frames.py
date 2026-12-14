@@ -94,7 +94,7 @@ NOT_FOR_ALEF = [
     "שמחשבתה", "בעצם מעשיכם", "ימזאקי", "אנלוגי", "שוקקת", "משתפכים", "צ'אנס", "חנון", "צלופח", "נכחד",
     "אשם", "בבית סוהר", "איש!", "צייתן", "לטינית", "ĉ", "נמאס לי", "מגעיל", "זרק אבן", "אכזרי", "איום עתיד",
     "נשמתו לשטן", "כנופיה", "מת צעיר", "לעישון", "לסיגריה", "בקבוק בירה", "בקבוק יין", "מחזיק סכין",
-    "שובר את", "לפרוק כעס", "זרק לכלב",
+    "שובר את", "לפרוק כעס", "זרק לכלב", "פשע נגד", "חובותיו",
 ]
 
 
@@ -178,7 +178,7 @@ def patch_verbs(data: dict) -> int:
 
 
 # Step 5 pilot: the first verb block of Bet shows the infinitive instead of a past or present form.
-PILOT = [f"src-beginner-{n}" for n in range(228, 241)]
+PILOT = [f"src-beginner-{n}" for n in range(206, 219)]
 
 
 def keep_locked(word: dict, expected: dict) -> None:
