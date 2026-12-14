@@ -67,9 +67,12 @@ export function sinceParts(iso: string): { month: number; year: number } | null 
   return { month: d.getMonth() + 1, year: d.getFullYear() };
 }
 
-const FLAGS: Record<string, string> = { en: "🇬🇧", ru: "🇷🇺", uk: "🇺🇦", es: "🇪🇸", fr: "🇫🇷", he: "🇮🇱" };
+const FLAGS: Record<string, string> = { en: "🇬🇧", ru: "🏳️", uk: "🇺🇦", es: "🇪🇸", fr: "🇫🇷", he: "🇮🇱" };
 
-/** Flag of the language a learner studies from ("he-ru" → Russian flag). */
+/**
+ * Flag of the language a learner studies from ("he-fr" → French flag).
+ * Russian is spoken in many countries, so it gets a neutral white flag, not a state one.
+ */
 export function courseFlag(courseId: string | null | undefined): string {
   const from = courseId?.match(/^he-([a-z]{2})$/)?.[1];
   return (from && FLAGS[from]) || "🌐";

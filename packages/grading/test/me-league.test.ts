@@ -72,7 +72,7 @@ test("profile extras and the stage write", () => {
 test("since date, flags", () => {
   assert.deepEqual(sinceParts("2026-11-15T12:00:00Z"), { month: 11, year: 2026 });
   assert.equal(sinceParts("never"), null);
-  assert.equal(courseFlag("he-ru"), "🇷🇺");
+  assert.equal(courseFlag("he-ru"), "🏳️"); // neutral, not a state flag
   assert.equal(courseFlag("he-fr"), "🇫🇷");
   assert.equal(courseFlag(null), "🌐");
 });
