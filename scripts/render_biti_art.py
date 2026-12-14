@@ -23,9 +23,9 @@ MOBILE = ROOT / "apps/mobile/assets"
 MASCOT_WEB = WEB_PUB / "mascot"
 MASCOT_MOBILE = MOBILE / "mascot"
 
-CREAM = "#F6F0E4"
-PLATE = "#E7DCC8"
-CHEEK = "#E8C4B0"
+CREAM = "#FDF3E2"
+PLATE = "#EEE0C6"
+CHEEK = "#EFBFA9"
 NAVY = "#0A1628"
 OUTLINE = "#142033"
 INK = "#142033"
@@ -51,8 +51,8 @@ def _mood_geom(mood: str) -> dict:
         "ay2": 22 if sad else 19.5,
         "ball": (49, 21) if sad else (60, 18.8),
         "ball_r": 5.4,
-        "pupil_dx": 2.2 if think else 1.4,
-        "pupil_dy": 2.4 if think else (1.6 if sad else 1.3),
+        "pupil_dx": 2.2 if think else 0,
+        "pupil_dy": 2.4 if think else (1.6 if sad else 0.4),
         "smile": {
             "idle": ((48, 73.5), (60, 81.5), (72, 73.5)),
             "neutral": ((48, 73.5), (60, 81.5), (72, 73.5)),

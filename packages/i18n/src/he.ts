@@ -1,5 +1,5 @@
 export const he = {
-  brand: { name: "Biti", tagline: "עברית ישראלית — מהאות הראשונה ועד החיים עצמם." },
+  brand: { name: "Biti", tagline: "עברית ישראלית — מהאות הראשונה ועד החיים עצמם.", slogan: "שפות לחיים" },
   nav: {
     league: "ליגה",
     learn: "למידה",

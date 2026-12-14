@@ -12,6 +12,7 @@ import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-c
 import { AuthProvider } from "@/lib/auth";
 import { registerRecordedAudio } from "@/lib/audio-native";
 import { FpsMeter } from "@/components/FpsMeter";
+import { LaunchSplash } from "@/components/LaunchSplash";
 import { registerLocalReminders } from "@/lib/notifications";
 import { usePalette, useScheme } from "@/lib/theme";
 
@@ -88,6 +89,7 @@ export default function Layout() {
         <AuthProvider>
           <StackNav />
           <FpsMeter />
+          <LaunchSplash />
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

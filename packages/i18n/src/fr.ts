@@ -1,5 +1,5 @@
 export const fr = {
-  brand: { name: "Biti", tagline: "Hébreu moderne — de la première lettre à la vie réelle." },
+  brand: { name: "Biti", tagline: "Hébreu moderne — de la première lettre à la vie réelle.", slogan: "Des langues pour la vie" },
   nav: {
     league: "Ligue",
     learn: "Apprendre",
