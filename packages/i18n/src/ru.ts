@@ -1,5 +1,5 @@
 export const ru = {
-  brand: { name: "Biti", tagline: "Современный иврит — от первой буквы до живой речи.", slogan: "Языки для жизни" },
+  brand: { name: "Biti", tagline: "Современный иврит — от первой буквы до живой речи." },
   nav: {
     league: "Лига",
     learn: "Обучение",

@@ -1,5 +1,5 @@
 export const uk = {
-  brand: { name: "Biti", tagline: "Сучасний іврит — від першої літери до живого мовлення.", slogan: "Мови для життя" },
+  brand: { name: "Biti", tagline: "Сучасний іврит — від першої літери до живого мовлення." },
   nav: {
     league: "Ліга",
     learn: "Навчання",
