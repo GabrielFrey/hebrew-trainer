@@ -131,6 +131,22 @@ const PROMPT: Record<string, Record<string, string>> = {
     fr: "Mot nouveau",
     he: "מילה חדשה",
   },
+  newLetter: {
+    en: "New letter",
+    ru: "Новая буква",
+    uk: "Нова літера",
+    es: "Letra nueva",
+    fr: "Nouvelle lettre",
+    he: "אות חדשה",
+  },
+  letterName: {
+    en: "What is this letter called?",
+    ru: "Как называется эта буква?",
+    uk: "Як називається ця літера?",
+    es: "¿Cómo se llama esta letra?",
+    fr: "Comment s'appelle cette lettre ?",
+    he: "איך קוראים לאות הזאת?",
+  },
   mean: {
     en: "What does this mean?",
     ru: "Что это значит?",
@@ -419,6 +435,8 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
       graded: true,
       direction: hebrewOptions ? "hebrew" : "gloss",
       prompt,
+      // A syllable shown large. Passed as both forms, so its vowel stays when niqqud is switched off.
+      ...(typeof ex.show === "string" ? { hebrewClean: ex.show, hebrewNikud: ex.show } : {}),
       choices: mapped,
       accepted: (ex.accepted as string[]).map(String),
     };
@@ -644,12 +662,14 @@ function withReview(slug: string, script: LessonChallenge[], words: Vocab[], old
     const he = rowHe(row);
     // A single letter is not a word to recall, and the wrong answers must not be words this lesson has not shown yet.
     if (plain(he).length < 2 || words.some((word) => sameHe(rowHe(word), he)) || asked.some((item) => sameHe(item.lexemeId || "", he))) continue;
-    const seen = old.filter((other) => isContentWord(other) && plain(rowHe(other)).length > 1);
-    const others = pool.filter((other) => !words.some((word) => sameHe(rowHe(word), rowHe(other))));
+    // Single letters are never offered as a word's meaning.
+    const isWord = (other: Vocab) => plain(rowHe(other)).length > 1;
+    const seen = old.filter((other) => isContentWord(other) && isWord(other));
+    const others = pool.filter((other) => isWord(other) && !words.some((word) => sameHe(rowHe(word), rowHe(other))));
     // A word already recalled a few times is asked the harder way round: from the meaning to the Hebrew.
     const build = row.produce ? hebrewChoices : meaningChoices;
     // At the start of a level there may be too few met words; this lesson's words then fill in.
-    const choices = build(row, seen, others, rand) || build(row, seen, [...others, ...words], rand);
+    const choices = build(row, seen, others, rand) || build(row, seen, [...others, ...words.filter(isWord)], rand);
     if (!choices) continue;
     asked.push({
       id: `v2:${slug}:review:${asked.length + 1}`,
@@ -684,7 +704,12 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   const pool = (ctx.pool || []).filter(isContentWord);
   const out: LessonChallenge[] = [];
   const late = LATE_LEVELS.has(lesson.level || "");
-  words.slice(0, late ? 4 : 5).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
+  // A lesson of single letters is about their shapes and names: the name is never typed back.
+  const letters = words.length > 0 && words.every((row) => plain(rowHe(row)).length === 1);
+  words.slice(0, late ? 4 : 5).forEach((row, i) => {
+    const intro = newWord(lesson.slug, i + 1, row, ctx);
+    out.push(letters ? { ...intro, prompt: PROMPT.newLetter } : intro);
+  });
   words.slice(0, late ? 3 : 5).forEach((row, i) => {
     const choices = meaningChoices(row, words, pool, rand);
     if (!choices) return;
@@ -693,7 +718,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       kind: "multipleChoice",
       graded: true,
       direction: "gloss",
-      prompt: PROMPT.mean,
+      prompt: letters ? PROMPT.letterName : PROMPT.mean,
       lexemeId: rowHe(row),
       hebrewClean: rowHe(row),
       hebrewNikud: rowPointed(row),
@@ -745,7 +770,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     : ((fromContext?.context as Array<{ speaker?: string; he: string }> | undefined) || []).slice(0, 3);
   const cloze = clozeFromLines(lesson.slug, lines, words, rand);
   if (cloze) out.push(cloze);
-  words.slice(0, 3).forEach((row, i) => {
+  words.slice(0, letters ? 0 : 3).forEach((row, i) => {
     const accepted = [rowHe(row), rowPointed(row)].filter((value, index, all) => value && all.indexOf(value) === index);
     out.push({
       id: `v2:${lesson.slug}:type:${i + 1}`,
@@ -761,6 +786,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   });
   for (const ex of lesson.exercises || []) {
     if (ex.type === "speak" || ex.type === "listen_mc" || ex.type === "listen_type" || ex.requires_audio || ex.type === "trace") continue;
+    if (letters && ex.type === "type_he") continue;
     const built = fromExercise(lesson.slug, ex, rand);
     if (built) out.push(built);
   }
@@ -900,6 +926,9 @@ export function gradeChallenge(
   );
 }
 
+/** Enough words for a full exam: choices, typing, a match board and sentences. */
+const EXAM_WORDS = 24;
+
 /**
  * 15–25 graded questions drawn only from `lesson.vocabulary`.
  * Choice, typing, one match board, and sentence banks when the lesson already has an example.
@@ -917,7 +946,11 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
     words.push(row);
   }
   if (words.length < 12) return null;
-  const pool = shuffle(words, rand);
+  // Ask dictionary forms; a past or future form is used only when there are too few of those.
+  const isForm = (row: Vocab) => row.tense === "past" || row.tense === "future";
+  const basic = words.filter((row) => !isForm(row));
+  const asked = [...basic, ...words.filter(isForm).slice(0, Math.max(0, EXAM_WORDS - basic.length))];
+  const pool = shuffle(asked, rand);
   const out: LessonChallenge[] = [];
   const used = new Set<string>();
   const take = (row: Vocab) => {
@@ -930,7 +963,7 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
   for (const row of pool) {
     if (choiceN >= 8) break;
     if (!take(row)) continue;
-    const choices = meaningChoices(row, words, [], rand);
+    const choices = meaningChoices(row, asked, [], rand);
     if (!choices) {
       used.delete(plain(rowHe(row)));
       continue;
@@ -1005,7 +1038,7 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
   for (const row of pool) {
     if (out.length >= 20) break;
     if (!take(row)) continue;
-    const choices = meaningChoices(row, words, [], rand);
+    const choices = meaningChoices(row, asked, [], rand);
     if (!choices) {
       used.delete(plain(rowHe(row)));
       continue;

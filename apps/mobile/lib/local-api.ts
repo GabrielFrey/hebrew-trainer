@@ -472,6 +472,14 @@ function presentCard(card: SrsCard, all: SrsCard[]) {
   const answer = String(accepted[0] || "");
   let mode = reviewMode(card);
   let choices: Array<{ value: string; he: string }> = [];
+  // A letter is picked out among letters, never built or typed from its name.
+  if (card.kind === "word" && plainHe(answer).length === 1) {
+    const alphabet = [..."אבגדהוזחטיכלמנסעפצקרשת"].filter((ch) => ch !== plainHe(answer));
+    const at = [...card.id].reduce((hash, ch) => (hash + ch.charCodeAt(0)) % alphabet.length, 0);
+    const picked = [0, 7, 14].map((step) => alphabet[(at + step) % alphabet.length]);
+    const letterChoices = [...picked.map((ch) => ({ value: ch, he: ch })), { value: answer, he: String(card.prompt.he || answer) }];
+    return { ...rest, mode: "choose" as const, choices: letterChoices.sort((a, b) => a.value.localeCompare(b.value, "he")) };
+  }
   if (mode === "choose") {
     // The wrong answers are other words the learner has met; the order is stable for the day.
     const order = (value: string) => [...`${card.id}:${today()}:${value}`].reduce((hash, ch) => (Math.imul(hash, 31) + ch.charCodeAt(0)) | 0, 7);

@@ -1597,6 +1597,175 @@
       "ru": "не (запрет)",
       "sense_source": "tatoeba",
       "example_en": "Don't walk so fast! I can't keep up with you."
+    },
+    {
+      "he": "זה",
+      "rank": 4,
+      "en": "this",
+      "ru": "этот",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "את",
+      "rank": 2,
+      "en": "object marker",
+      "ru": "показатель дополнения",
+      "sense_source": "frequency"
+    },
+    {
+      "he": "על",
+      "rank": 8,
+      "en": "about",
+      "ru": "о, об",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "עם",
+      "rank": 18,
+      "en": "with",
+      "ru": "с",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "רק",
+      "rank": 28,
+      "en": "only, just",
+      "ru": "только",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "הם",
+      "rank": 29,
+      "en": "they",
+      "ru": "они",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "או",
+      "rank": 41,
+      "en": "or",
+      "ru": "или",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אל",
+      "rank": 47,
+      "en": "don't",
+      "ru": "не",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אותו",
+      "rank": 31,
+      "en": "him",
+      "ru": "его",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "כמו",
+      "rank": 46,
+      "en": "like, as",
+      "ru": "как, подобно",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "פשוט",
+      "rank": 64,
+      "en": "just, simply",
+      "ru": "просто",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "מר",
+      "rank": 129,
+      "en": "Mr.",
+      "ru": "мистер",
+      "sense_source": "opus"
+    },
+    {
+      "he": "היום",
+      "rank": 126,
+      "en": "today",
+      "ru": "сегодня",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "בטח",
+      "rank": 154,
+      "en": "surely, of course",
+      "ru": "конечно, наверняка",
+      "sense_source": "opus"
+    },
+    {
+      "he": "כזה",
+      "rank": 194,
+      "en": "such",
+      "ru": "такой",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "בגלל",
+      "rank": 151,
+      "en": "Because of, due to [with noun phrase]",
+      "ru": "из-за, вследствие",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "אחרי",
+      "rank": 157,
+      "en": "after",
+      "ru": "после",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "אומר",
+      "rank": 90,
+      "en": "says",
+      "ru": "говорит",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "בן",
+      "rank": 167,
+      "en": "son",
+      "ru": "сын",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "חייב",
+      "rank": 122,
+      "en": "must",
+      "ru": "должен",
+      "sense_source": "opus"
+    },
+    {
+      "he": "רואה",
+      "rank": 160,
+      "en": "see",
+      "ru": "видеть, видит",
+      "sense_source": "opus"
+    },
+    {
+      "he": "שלום",
+      "rank": 152,
+      "en": "peace; hello; goodbye",
+      "ru": "мир; привет; пока",
+      "sense_source": "tatoeba"
+    },
+    {
+      "he": "ובכן",
+      "rank": 100,
+      "en": "well, then, in that case",
+      "ru": "итак, тогда",
+      "sense_source": "kaikki_first"
+    },
+    {
+      "he": "לומר",
+      "rank": 165,
+      "en": "to say",
+      "ru": "говорить / сказать",
+      "sense_source": "tatoeba",
+      "example_en": "I'm just saying!"
     }
   ]
 }
