@@ -91,6 +91,7 @@ def main():
     ap.add_argument("--per-lesson", type=int, default=5)
     ap.add_argument("--gloss-dir", help="directory of JSON files {lemma: {en, uk, es, fr}} that replace Ollama glosses")
     ap.add_argument("--fixes", help="content/review/translation-fixes.json from the native review")
+    ap.add_argument("--fixes2", help="second review round: {lemma: {pointed, tr, pos?}}")
     ap.add_argument("--regen-dir", help="directory with JSON {naive lemma: {plain, en, uk, es, fr}} for reviewed words")
     ap.add_argument("--export-todo", help="write lemmas without a gloss to this JSON file and stop")
     a = ap.parse_args()
@@ -148,6 +149,23 @@ def main():
             pick[lemma] = cur
             fixed[lemma] = {k: f.get(k) or g.get(k) for k in ("en", "uk", "es", "fr")}
         print("review fixes applied:", len(fx), "dropped (already taught):", dropped)
+    if a.fixes2:
+        core = lambda s: re.sub("[יוה\u05f3'\"״ ]", "", s)
+        fx2 = json.load(open(a.fixes2, encoding="utf-8"))
+        gone = 0
+        for lemma, f in fx2.items():
+            cur = pick.get(lemma)
+            if cur is None:
+                continue
+            skeleton = NIKUD.sub("", f["pointed"])
+            if skeleton != lemma and core(skeleton) != core(lemma):
+                pick.pop(lemma)  # the review says this is another word (infinitive, other form): leave it out
+                gone += 1
+                continue
+            cur.update(pointed=f["pointed"], tr=f["tr"])
+            if f.get("pos"):
+                cur["pos"] = f["pos"]
+        print("second review applied:", len(fx2), "left out (other word):", gone)
     print("skipped:", skipped, "| new lemmas:", len(pick))
     CACHE.mkdir(parents=True, exist_ok=True)
     gloss = {}
