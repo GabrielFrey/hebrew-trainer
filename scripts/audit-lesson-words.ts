@@ -19,7 +19,8 @@ const read = (name: string) => JSON.parse(readFileSync(join(root, name), "utf8")
 const published = read("published.json") as Catalog;
 const data = read("curriculum.json") as Curriculum;
 const sourced = read("sourced-lessons.json");
-const merged = mergeCatalog(published, data, sourced);
+const topic = read("topic-lessons.json");
+const merged = mergeCatalog(published, data, { ...sourced, lessons: [...sourced.lessons, ...(topic.lessons || [])] });
 const { catalog } = merged;
 
 type Row = Record<string, any>;

@@ -3,6 +3,7 @@ import { translitOf, translitVariants } from "./translit";
 import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import sourcedLessons from "@/content/sourced-lessons.json";
+import topicLessons from "@/content/topic-lessons.json";
 import verbsData from "@/content/verbs.json";
 import alphabetData from "@/content/alphabet.json";
 import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
@@ -67,7 +68,7 @@ import {
 } from "./progress-core";
 
 type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels: Record<string, string>; passRatio: number; maxLevel: string };
-const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, sourcedLessons as unknown as { lessons: Catalog["lessons"] });
+const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, { lessons: [...(sourcedLessons.lessons as unknown as Catalog["lessons"]), ...(topicLessons.lessons as unknown as Catalog["lessons"])] });
 const catalog = merged.catalog;
 const core = makePath(catalog as unknown as PathCatalog);
 const { PASS, isGate, unlocked, stageOpen } = core;
