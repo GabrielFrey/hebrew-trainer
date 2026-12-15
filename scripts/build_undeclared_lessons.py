@@ -90,6 +90,8 @@ def main():
     ap.add_argument("--model", default="qwen3:32b")
     ap.add_argument("--per-lesson", type=int, default=5)
     ap.add_argument("--gloss-dir", help="directory of JSON files {lemma: {en, uk, es, fr}} that replace Ollama glosses")
+    ap.add_argument("--fixes", help="content/review/translation-fixes.json from the native review")
+    ap.add_argument("--regen-dir", help="directory with JSON {naive lemma: {plain, en, uk, es, fr}} for reviewed words")
     ap.add_argument("--export-todo", help="write lemmas without a gloss to this JSON file and stop")
     a = ap.parse_args()
     verdict = {r["Слово"]: r for r in csv.DictReader(open(SRC, encoding="utf-8-sig"))}
@@ -109,6 +111,8 @@ def main():
             skipped["pos" if len(lemma) >= 2 else "short"] += 1; continue
         if known(lemma, have):
             skipped["known"] += 1; continue
+        if not re.search("[\u05b0-\u05c7]", r["Огласовки"]):
+            skipped["pos"] += 1; continue
         level = r["Уровень"]
         if r["Решение"].startswith("книжн"):
             level = "upper"
@@ -121,6 +125,29 @@ def main():
         else:
             pick[lemma] = dict(lemma=lemma, pointed=r["Огласовки"], tr=r["Транскрипция"], ru=r["Перевод леммы (RU)"],
                                pos=r["Часть речи"], topic=r["Тема"], level=level, score=score)
+    fixed = {}
+    if a.fixes:
+        fx = json.load(open(a.fixes, encoding="utf-8"))
+        regen = {}
+        for f in sorted(pathlib.Path(a.regen_dir).glob("*.json")) if a.regen_dir else []:
+            regen.update(json.loads(f.read_text(encoding="utf-8")))
+        dropped = 0
+        for old, f in fx.items():
+            cur = pick.pop(old, None)
+            if cur is None:
+                continue
+            g = regen.get(f["lemma"], {})
+            lemma = plain(g.get("plain") or f["lemma"])
+            if len(lemma) < 2 or known(lemma, have) or lemma in pick:
+                dropped += 1
+                continue
+            if not re.search("[\u05b0-\u05c7]", f["pointed"]):
+                dropped += 1  # the reviewer gave no vowel marks: do not ship it unpointed
+                continue
+            cur.update(lemma=lemma, pointed=f["pointed"], tr=f["tr"], ru=f["ru"])
+            pick[lemma] = cur
+            fixed[lemma] = {k: f.get(k) or g.get(k) for k in ("en", "uk", "es", "fr")}
+        print("review fixes applied:", len(fx), "dropped (already taught):", dropped)
     print("skipped:", skipped, "| new lemmas:", len(pick))
     CACHE.mkdir(parents=True, exist_ok=True)
     gloss = {}
@@ -131,6 +158,10 @@ def main():
         for x in json.loads(f.read_text(encoding="utf-8")):
             if isinstance(x, dict) and x.get("w") and x["w"] not in gloss and all(x.get(k) for k in ("en", "uk", "es", "fr")):
                 gloss[x["w"]] = x
+
+    for lemma, v in fixed.items():
+        if all(v.values()):
+            gloss[lemma] = dict(v, w=lemma)
 
     def gloss_of(p):
         return gloss.get(p["lemma"], {})
@@ -174,7 +205,7 @@ def main():
                         break
             if ch:
                 made.append(["other", ch])
-        for m in [m for m in made if len(m[1]) < 3]:
+        for m in [m for m in made if len(m[1]) < 4]:
             for dest in made:
                 if dest is not m and len(dest[1]) + len(m[1]) <= a.per_lesson + 3 and not any(keys_of(w) & keys_of(x) for w in m[1] for x in dest[1]):
                     dest[1] += m[1]
