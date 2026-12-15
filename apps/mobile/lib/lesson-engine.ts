@@ -599,6 +599,80 @@ function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
   return capped.slice(0, ENGINE_MAX);
 }
 
+/** One word may be the subject of at most this many challenges in a lesson. */
+export const WORD_REPEAT_MAX = 4;
+/** Function words. They hold a phrase together and are never counted as a repeated word. */
+const SERVICE_WORDS = new Set(
+  ("אני אתה את אתם אתן הוא היא אנחנו הם הן זה זאת זו אלה אלו מה מי איפה למה מתי איך לא כן אין יש של עם על אל מן מ ב ל כ ו ה ש כי אם או גם רק עוד כבר מאוד כל אבל לי לך לו לה לנו לכם להם בי בך בו בה בנו אותי אותך אותו אותה אותנו הנה פה שם כאן עכשיו היה הייתי היינו יהיה").split(" "),
+);
+
+/** The words a challenge is about: its prompt word, answer or sentence. Wrong options do not count. */
+export function challengeWords(c: LessonChallenge): string[] {
+  const raw: unknown[] = [c.hebrewClean, c.lexemeId, ...(c.accepted || []), ...(c.solution || []), c.example?.he, ...(c.left || []), ...(c.lines || []).map((x) => x.he), c.cloze?.before, c.cloze?.after];
+  const out = new Set<string>();
+  for (const value of raw) {
+    if (typeof value !== "string") continue;
+    for (const piece of value.replace(/\u05BE/g, " ").split(/\s+/)) {
+      const bare = plain(piece.replace(EDGE, ""));
+      if (bare.length > 1 && /[\u05D0-\u05EA]/.test(bare) && !SERVICE_WORDS.has(bare)) out.add(bare);
+    }
+  }
+  return [...out];
+}
+
+/** Lower number is dropped first when a word is over the limit. Introductions and review are never dropped. */
+function dropOrder(c: LessonChallenge): number {
+  if (c.kind === "newWord" || c.review || c.kind === "describe_picture") return -1;
+  if (c.id.includes(":again:")) return 0;
+  if (c.kind === "freeInput") return 1;
+  if (c.kind === "matchPairs") return 2;
+  if (c.kind === "wordBank") return 3;
+  if (c.kind === "clozeDialogue") return 4;
+  return 5;
+}
+
+/**
+ * Keep every word to WORD_REPEAT_MAX challenges and never ask about the same word in two challenges in a row.
+ * A lesson is never cut below ENGINE_MIN. Introductions stay before the questions that use them.
+ */
+export function limitRepeats(list: LessonChallenge[], cap = WORD_REPEAT_MAX): LessonChallenge[] {
+  let out = [...list];
+  const count = () => {
+    const map = new Map<string, number[]>();
+    out.forEach((c, i) => challengeWords(c).forEach((w) => (map.get(w) || map.set(w, []).get(w)!).push(i)));
+    return map;
+  };
+  for (let guard = 0; guard < 40 && out.length > ENGINE_MIN; guard++) {
+    const over = [...count()].filter(([, at]) => at.length > cap);
+    if (!over.length) break;
+    let pick = -1;
+    let best = 99;
+    for (const [, at] of over) {
+      for (const i of at) {
+        const rank = dropOrder(out[i]);
+        if (rank >= 0 && (rank < best || (rank === best && i > pick))) { best = rank; pick = i; }
+      }
+    }
+    if (pick < 0) break;
+    out = out.filter((_, i) => i !== pick);
+  }
+  // Pull a later challenge forward when two neighbours share a word, unless it asks about a word not yet introduced.
+  for (let i = 1; i < out.length; i++) {
+    const prev = new Set(challengeWords(out[i - 1]));
+    if (!challengeWords(out[i]).some((w) => prev.has(w))) continue;
+    const pending = new Set(out.slice(i).filter((c) => c.kind === "newWord").flatMap(challengeWords));
+    for (let j = i + 1; j < out.length; j++) {
+      const words = challengeWords(out[j]);
+      if (words.some((w) => prev.has(w))) continue;
+      if (out[j].kind !== "newWord" && words.some((w) => pending.has(w))) continue;
+      const [moved] = out.splice(j, 1);
+      out.splice(i, 0, moved);
+      break;
+    }
+  }
+  return out;
+}
+
 export type EngineLesson = {
   slug: string;
   level?: string;
@@ -792,7 +866,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   }
   const sized = fit(lesson.slug, out);
   if (sized.length < ENGINE_MIN) return null;
-  const fitted = withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool);
+  const fitted = limitRepeats(withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool));
   const soft = SOFT_LEVELS.has(lesson.level || "");
   if (soft) {
     for (let i = 0; i < fitted.length; i++) {

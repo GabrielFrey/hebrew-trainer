@@ -60,9 +60,10 @@ test("earlier words open the lesson without making it longer", () => {
   assert.deepEqual(script.slice(0, 3).map((item) => [item.id, item.review]), [1, 2, 3].map((n) => [`v2:src-beginner-5:review:${n}`, true]));
   assert.ok(script.length >= ENGINE_MIN && script.length <= ENGINE_MAX);
   assert.equal(new Set(script.map((item) => item.id)).size, script.length);
-  // Only repeated filler gives way: every original task is still there.
+  assert.ok(script.length <= plainScript.length + 3);
+  // Only repeated filler gives way, and every introduction is still there.
   const ids = new Set(script.map((item) => item.id));
-  for (const item of plainScript) if (!item.id.includes(":again:")) assert.ok(ids.has(item.id), item.id);
+  for (const item of plainScript) if (item.kind === "newWord") assert.ok(ids.has(item.id), item.id);
 });
 
 test("the vowel lessons are offered to a newcomer and do not send a later learner back", () => {
