@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeCatalog, type Catalog, type Curriculum } from "../apps/mobile/lib/curriculum.ts";
 import { buildLessonScript, type LessonChallenge } from "../apps/mobile/lib/lesson-engine.ts";
+import { makeWordGate } from "../apps/mobile/lib/lesson-words.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../apps/mobile/content");
 const read = (name: string) => JSON.parse(readFileSync(join(root, name), "utf8"));
@@ -40,14 +41,21 @@ const rowHe = (r: Row) => plain(String(r.unpointed || r.lemma || ""));
 const args = process.argv.slice(2);
 const only = args.includes("--level") ? args[args.indexOf("--level") + 1] : null;
 const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+/** --strict: build scripts as with the lessonStrictWords flag on. */
+const strict = args.includes("--strict");
 
 // curriculum levels are stubs in catalog.lessons; the words come from merged.lesson(slug), as in local-api.ts
 const lessons = (catalog.lessons as Array<Row>).map((l) => (merged.lesson(l.slug) as Row | undefined) || l);
 const bySlug = new Map(lessons.map((l) => [l.slug, l]));
 const lessonBySlug = (slug: string) => bySlug.get(slug);
 const levelOrder = (catalog.levels as Array<{ id: string }>).map((l) => l.id);
-const ordered = lessons.filter((l) => !isGate(l.kind) && l.kind !== "exam");
-const declaredOf = (l: Row) => new Set((l.vocabulary || []).flatMap((r: Row) => toks(r.lemma).concat(toks(r.unpointed))));
+const ordered = lessons
+  .map((l, at) => ({ l, at }))
+  .filter(({ l }) => !isGate(l.kind) && l.kind !== "exam")
+  .sort((a, b) => levelOrder.indexOf(a.l.level) - levelOrder.indexOf(b.l.level) || a.at - b.at)
+  .map(({ l }) => l);
+const gate = makeWordGate(lessons as never, levelOrder, isGate);
+const declaredOf = (l: Row) => new Set((l.vocabulary || []).flatMap((r: Row) => toks(r.lemma).concat(toks(r.unpointed), toks(r.pointed))));
 
 // pool and review as in local-api.ts
 const stageData = data as any;
@@ -106,15 +114,17 @@ for (const spec of ordered) {
   if (only && spec.level !== only) { for (const t of declared) priorSet.add(t); continue; }
   const script = buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary: spec.vocabulary, exercises: spec.exercises },
-    { pool: poolFor(spec.level, spec.slug), slang: slang as any, family, review: reviewWords(spec) as any },
+    { pool: poolFor(spec.level, spec.slug), slang: slang as any, family, review: reviewWords(spec) as any, allowed: strict ? gate(spec.slug) || undefined : undefined },
   );
   if (script && process.env.DUMP === spec.slug) script.forEach((c, i) => console.log(i, c.id, c.kind, c.direction || "", (targets(c) as string[]).slice(0, 4).join("|")));
+  // A form with a short prefix of a known word (בבית for בית) counts as known, as in the app.
+  const okHere = gate(spec.slug);
   if (script) {
     const foreign = new Map<string, number>();
     const perWord = new Map<string, number[]>(); // declared word -> challenge indexes where it is the target
     script.forEach((c, i) => {
       const here = new Set(targets(c));
-      for (const t of new Set(visible(c).flatMap(toks))) if (!declared.has(t) && !priorSet.has(t) && t.length > 1) foreign.set(t, (foreign.get(t) || 0) + 1);
+      for (const t of new Set(visible(c).flatMap(toks))) if (!declared.has(t) && !priorSet.has(t) && t.length > 1 && !(okHere && okHere(t))) foreign.set(t, (foreign.get(t) || 0) + 1);
       for (const t of here) {
         if (declared.has(t) && !SERVICE.has(t)) (perWord.get(t) || perWord.set(t, []).get(t)!).push(i);
       }

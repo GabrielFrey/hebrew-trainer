@@ -22,6 +22,7 @@ import { assignTopics, buildGuide, familyIndex, type Guide, type GuideLesson, ty
 import { crossedWordMilestone } from "./word-milestones";
 import { recordStudyHour, usualStudyHour } from "./reminders-core";
 import { flag } from "./flags";
+import { makeWordGate } from "./lesson-words";
 import { REVIEW_MAX, letterTiles,
   buildExamScript,
   buildLessonScript,
@@ -188,6 +189,20 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, RelatedWo
 }
 
 let cachedExtras: ReturnType<typeof engineExtras> | null = null;
+let cachedGate: ReturnType<typeof makeWordGate> | null = null;
+
+/** Words a lesson's tasks may show: its own, those of earlier lessons on the path, and function words. */
+function allowedWords(slug: string): ((token: string) => boolean) | undefined {
+  if (!flag("lessonStrictWords")) return undefined;
+  const gate =
+    cachedGate ||
+    (cachedGate = makeWordGate(
+      catalog.lessons.map((item) => lessonBySlug(item.slug) || item) as never,
+      catalog.levels.map((row) => row.id),
+      isGate,
+    ));
+  return gate(slug) || undefined;
+}
 
 /**
  * One word from the lesson before this one and one from three lessons back. Taken from the course order,
@@ -282,7 +297,7 @@ function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? []
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug) },
   );
 }
 

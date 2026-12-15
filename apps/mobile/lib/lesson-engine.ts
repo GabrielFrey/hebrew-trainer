@@ -8,6 +8,7 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
+import { SERVICE_WORDS, hebrewTokens } from "./lesson-words.ts";
 import { sceneForTheme, type DescribeStep } from "../content/describe-scenes.ts";
 
 export const ENGINE_MIN = 14;
@@ -103,6 +104,8 @@ export type EngineContext = {
   audioOk?: (ref: string) => boolean;
   /** Words from earlier lessons of the same level, to be asked again. */
   review?: Vocab[];
+  /** When set, tasks show only Hebrew words this accepts: the lesson's own, earlier ones, and function words. */
+  allowed?: (token: string) => boolean;
 };
 
 export type EngineState = {
@@ -601,10 +604,6 @@ function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
 
 /** One word may be the subject of at most this many challenges in a lesson. */
 export const WORD_REPEAT_MAX = 4;
-/** Function words. They hold a phrase together and are never counted as a repeated word. */
-const SERVICE_WORDS = new Set(
-  ("אני אתה את אתם אתן הוא היא אנחנו הם הן זה זאת זו אלה אלו מה מי איפה למה מתי איך לא כן אין יש של עם על אל מן מ ב ל כ ו ה ש כי אם או גם רק עוד כבר מאוד כל אבל לי לך לו לה לנו לכם להם בי בך בו בה בנו אותי אותך אותו אותה אותנו הנה פה שם כאן עכשיו היה הייתי היינו יהיה").split(" "),
-);
 
 /** The words a challenge is about: its prompt word, answer or sentence. Wrong options do not count. */
 export function challengeWords(c: LessonChallenge): string[] {
@@ -767,15 +766,64 @@ function withReview(slug: string, script: LessonChallenge[], words: Vocab[], old
   return out.slice(0, ENGINE_MAX);
 }
 
+/** Every Hebrew string a learner can see in a challenge. */
+function shownHebrew(c: LessonChallenge): string[] {
+  const out: unknown[] = [c.hebrewClean, c.hebrewNikud, c.example?.he, c.shoresh, c.slang?.he, c.cloze?.before, c.cloze?.after, c.reveal?.he, ...(c.bank || []), ...(c.solution || []), ...(c.left || []), ...(c.right || []), ...(c.choices || []).map((x) => x.he), ...(c.lines || []).map((x) => x.he)];
+  return out.filter((v): v is string => typeof v === "string");
+}
+
+function textAllowed(text: unknown, ok: (token: string) => boolean): boolean {
+  return hebrewTokens(text).every(ok);
+}
+
+function sceneStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(sceneStrings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(sceneStrings);
+  return [];
+}
+
+function exerciseAllowed(ex: Record<string, unknown>, ok: (token: string) => boolean): boolean {
+  const strings: unknown[] = [];
+  for (const key of ["accepted", "tokens"]) if (Array.isArray(ex[key])) strings.push(...(ex[key] as unknown[]));
+  for (const choice of (Array.isArray(ex.choices) ? ex.choices : []) as Array<Record<string, unknown>>) strings.push(choice?.he);
+  for (const line of (Array.isArray(ex.context) ? ex.context : []) as Array<Record<string, unknown>>) strings.push(line?.he);
+  if (ex.pairs && typeof ex.pairs === "object") strings.push(...Object.keys(ex.pairs as object));
+  return strings.every((text) => textAllowed(text, ok));
+}
+
+/** Take foreign words out of the optional parts of a challenge, and report whether the rest is clean. */
+function cleanChallenge(c: LessonChallenge, ok: (token: string) => boolean): LessonChallenge | null {
+  if (c.review) return c;
+  const copy: LessonChallenge = { ...c };
+  if (copy.example && !textAllowed(copy.example.he, ok)) copy.example = null;
+  if (copy.shoreshFamily) copy.shoreshFamily = copy.shoreshFamily.filter((item) => textAllowed(item.he, ok));
+  if (copy.related) copy.related = copy.related.filter((item) => textAllowed(item.he, ok));
+  if (copy.slang && !textAllowed(copy.slang.he, ok)) copy.slang = null;
+  return shownHebrew(copy).every((text) => textAllowed(text, ok)) ? copy : null;
+}
+
 /**
  * 14–20 challenges, or null when the lesson does not contain enough verified material.
  * Callers then keep the existing player.
  */
 export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {}): LessonChallenge[] | null {
   const rand = rng(lesson.slug);
-  const vocab = lesson.vocabulary || [];
+  const ok = ctx.allowed;
+  // Only words the learner may see: other words' examples, wrong answers, chips and exercises are left out.
+  const vocab = ok
+    ? (lesson.vocabulary || []).map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row))
+    : lesson.vocabulary || [];
+  if (ok) {
+    ctx = {
+      ...ctx,
+      family: ctx.family && Object.fromEntries(Object.entries(ctx.family).map(([root, list]) => [root, list.filter((item) => textAllowed(item.he, ok))])),
+      related: ctx.related && ((row: Vocab) => ctx.related!(row).filter((item) => textAllowed(item.he, ok))),
+      slang: ctx.slang?.filter((item) => textAllowed(item.he, ok)),
+    };
+  }
   const words = vocab.filter(isContentWord);
-  const pool = (ctx.pool || []).filter(isContentWord);
+  const pool = (ctx.pool || []).filter(isContentWord).filter((row) => !ok || textAllowed(rowHe(row), ok));
   const out: LessonChallenge[] = [];
   const late = LATE_LEVELS.has(lesson.level || "");
   // A lesson of single letters is about their shapes and names: the name is never typed back.
@@ -859,12 +907,14 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     });
   });
   for (const ex of lesson.exercises || []) {
+    if (ok && !exerciseAllowed(ex, ok)) continue;
     if (ex.type === "speak" || ex.type === "listen_mc" || ex.type === "listen_type" || ex.requires_audio || ex.type === "trace") continue;
     if (letters && ex.type === "type_he") continue;
     const built = fromExercise(lesson.slug, ex, rand);
     if (built) out.push(built);
   }
-  const sized = fit(lesson.slug, out);
+  const clean = ok ? out.flatMap((item) => cleanChallenge(item, ok) || []) : out;
+  const sized = fit(lesson.slug, clean);
   if (sized.length < ENGINE_MIN) return null;
   const fitted = limitRepeats(withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool));
   const soft = SOFT_LEVELS.has(lesson.level || "");
@@ -876,7 +926,9 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     }
   }
   // A picture only where it shows the lesson's own theme, and not before the learner can write sentences.
-  const scene = lesson.kind === "exam" || soft ? null : sceneForTheme(lesson.theme);
+  const themed = lesson.kind === "exam" || soft ? null : sceneForTheme(lesson.theme);
+  // A picture whose sample answer or keywords use words the learner has not met is left out.
+  const scene = themed && ok && !sceneStrings(themed).every((text) => textAllowed(text, ok)) ? null : themed;
   if (scene) {
     if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 14–20
     fitted.push({
