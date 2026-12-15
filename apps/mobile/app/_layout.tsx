@@ -1,8 +1,9 @@
 import { NotoSansHebrew_400Regular, NotoSansHebrew_700Bold, useFonts } from "@expo-google-fonts/noto-sans-hebrew";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { Appearance, I18nManager, Pressable, Text, View } from "react-native";
+import { useEffect, useLayoutEffect } from "react";
+import { Appearance, I18nManager, Platform, Pressable, Text, View } from "react-native";
+import * as SystemUI from "expo-system-ui";
 import { usePrefs } from "@/lib/prefs";
 import { BitiMascot } from "@/components/BitiMascot";
 import { deviceUiLang } from "@/lib/device-lang";
@@ -76,14 +77,17 @@ export default function Layout() {
   const scheme = useScheme();
   const palette = usePalette();
   const { theme } = usePrefs();
-  // Keyboard, alerts and sheets follow the in-app choice too.
-  useEffect(() => {
+  // Before paint, so the native splash (a dynamic colour) and the root view match the app theme
+  // while they are still covered. A later fade from the system colour is the light flash.
+  useLayoutEffect(() => {
     Appearance.setColorScheme?.(theme === "system" ? "unspecified" : theme);
-  }, [theme]);
+    if (Platform.OS === "web") return;
+    void SystemUI.setBackgroundColorAsync(palette.sand).catch(() => undefined);
+  }, [theme, palette.sand]);
   const [loaded] = useFonts({ NotoSansHebrew_400Regular, NotoSansHebrew_700Bold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: palette.sand }} />;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.sand }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
