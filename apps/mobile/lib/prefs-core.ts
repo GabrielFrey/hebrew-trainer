@@ -1,7 +1,24 @@
 /** Pure part of the preference store (no React Native imports) so it can run under node:test. */
+import { DEFAULT_LOOK, parseLook, type BitiLook } from "./biti-look.ts";
+
 export type AnswerMode = "he" | "latin";
 export type ThemePref = "system" | "light" | "dark";
-import { DEFAULT_LOOK, parseLook, type BitiLook } from "./biti-look.ts";
+
+/**
+ * NSUserDefaults key. SceneDelegate reads it before the splash view exists, and JS writes it
+ * whenever the saved theme changes. Keep the string identical in both places.
+ */
+export const THEME_DEFAULTS_KEY = "biti_theme";
+
+export function parseThemePref(value: unknown): ThemePref | null {
+  return value === "light" || value === "dark" || value === "system" ? value : null;
+}
+
+/** The saved choice wins. "system" follows the device, so a dark app on a light phone stays dark. */
+export function resolvedScheme(theme: ThemePref, systemIsDark: boolean): "light" | "dark" {
+  if (theme === "light" || theme === "dark") return theme;
+  return systemIsDark ? "dark" : "light";
+}
 
 export type Prefs = {
   /** null until the learner has picked; typing exercises then use Hebrew and show a hint. */
@@ -52,7 +69,7 @@ export function parsePrefs(raw: string | null): Prefs {
       reminderAsked: p.reminderAsked === true,
       reminderHour: clockHour(p.reminderHour),
       reminderMinute: clockMinute(p.reminderMinute),
-      theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
+      theme: parseThemePref(p.theme) ?? "system",
       outfit: typeof p.outfit === "string" ? p.outfit : null,
       look: parseLook(p.look),
     };

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { formatDay, isolateHebrew } from "../../../apps/mobile/lib/bidi.ts";
+import { parseThemePref, resolvedScheme, THEME_DEFAULTS_KEY } from "../../../apps/mobile/lib/prefs-core.ts";
 import { DROP_LEAD, DROP_LENS_SCALE, DROP_TRAIL, dropEdges, dropLensScale, dropNearestIndex, dropScaleY } from "../../../apps/mobile/lib/tab-drop.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -83,4 +84,33 @@ test("graded answers show the mascot, a new word only offers Next, and a choice 
   assert.match(reaction, /BitiMascot/);
   assert.match(reaction, /biti-cheer/);
   assert.match(reaction, /biti-sorry/);
+});
+
+test("a dark app on a light phone does not paint the system splash colour first", () => {
+  assert.equal(resolvedScheme("dark", false), "dark");
+  assert.equal(resolvedScheme("light", true), "light");
+  assert.equal(resolvedScheme("system", true), "dark");
+  assert.equal(resolvedScheme("system", false), "light");
+  assert.equal(parseThemePref("dark"), "dark");
+  assert.equal(parseThemePref("neon"), null);
+  assert.equal(THEME_DEFAULTS_KEY, "biti_theme");
+
+  const splash = src("components/LaunchSplash.tsx");
+  assert.equal(splash.includes("Appearance.getColorScheme"), false);
+  assert.equal(splash.includes("NATIVE_BACKGROUND"), false);
+  assert.match(splash, /backgroundColor: palette\.sand/);
+  assert.match(splash, /prefsLoaded/);
+  assert.match(splash, /reduceMotion \? 800 : 3400/);
+
+  const layout = src("app/_layout.tsx");
+  assert.match(layout, /useLayoutEffect/);
+  assert.match(layout, /setColorScheme/);
+  assert.match(layout, /setBackgroundColorAsync\(palette\.sand\)/);
+
+  const scene = src("ios/Biti/SceneDelegate.swift");
+  assert.match(scene, /biti_theme/);
+  assert.match(scene, /traitOverrides\.userInterfaceStyle/);
+  assert.match(scene, /overrideUserInterfaceStyle/);
+  assert.match(src("lib/theme-cache.ios.ts"), /THEME_DEFAULTS_KEY/);
+  assert.match(src("lib/prefs.ts"), /writeCachedTheme/);
 });
