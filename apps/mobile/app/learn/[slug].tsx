@@ -1,6 +1,6 @@
 import { goTab } from "@/lib/tab-switch";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { BitiMascot } from "@/components/BitiMascot";
@@ -22,7 +22,10 @@ import { isolateHebrew } from "@/lib/bidi";
 import { glossText, loc, t, type UiLang } from "@/lib/i18n";
 import { glyphForChar, recognise, type Stroke } from "@/lib/handwriting";
 import { enqueueSubmit } from "@/lib/offline";
-import { askTutor, tutorAvailable } from "@/lib/tutor";
+import { askTutor, explainMistake, tutorAvailable } from "@/lib/tutor";
+import { patternForExercise } from "@/lib/mistake-pattern";
+import { logMistake } from "@/lib/mistake-log";
+import type { ErrorPattern } from "@/lib/progress-core";
 import { flag } from "@/lib/flags";
 import { peekSession } from "@/lib/session";
 import { LessonEngine } from "@/components/LessonEngine";
@@ -132,6 +135,9 @@ function Player() {
     [lesson],
   );
   const current = exercises[idx];
+  // The exercise on screen, so a late local explanation never lands on the next one.
+  const shownId = useRef<string | null>(null);
+  shownId.current = current?.id ?? null;
   const courseLang = COURSE_LANG[user?.course_id || ""] || "en";
   const glossFallback = Boolean(lesson?.l10n_fallback?.includes(courseLang));
 
@@ -160,6 +166,7 @@ function Player() {
       setCombo(res.combo || 0);
       setExpected(res.expected || null);
       setQueued(false);
+      if (res.grade.result === "incorrect" || res.grade.result === "almost") void noteMistake(current, res.grade, res.expected || null, typeof payload.value === "string" ? payload.value : "", String(payload.answer_mode));
     } catch {
       await enqueueSubmit(attempt, payload);
       setQueued(true);
@@ -195,6 +202,20 @@ function Player() {
     setShownAt(Date.now());
   }
 
+  function mistakePattern(exercise: Exercise, graded: Grade, expectedHe: string | null, typed: string, answerMode: string): ErrorPattern | null {
+    return patternForExercise({ type: exercise.type, value: typed, answerMode, expected: expectedHe, ruleIds: graded.rule_ids });
+  }
+
+  /** After a mistake: log it on the device and show the local explanation when the type is known. */
+  async function noteMistake(exercise: Exercise, graded: Grade, expectedHe: string | null, typed: string, answerMode: string) {
+    const pattern = mistakePattern(exercise, graded, expectedHe, typed, answerMode);
+    void logMistake({ id: exercise.id, kind: exercise.type, pattern });
+    if (!pattern) return;
+    const reply = await explainMistake({ ui_language: lang, exercise_type: exercise.type, pattern });
+    const text = reply.summary.trim();
+    if (text && shownId.current === exercise.id) setExplain((prev) => prev ?? text);
+  }
+
   async function askExplain() {
     if (!current || !grade) return;
     const reply = await askTutor({
@@ -205,7 +226,15 @@ function Player() {
       answer: current.type === "order_rtl" || current.type === "tiles" ? order.join(" ") : value,
       result: grade.result === "correct" || grade.result === "almost" ? grade.result : "incorrect",
     });
-    setExplain(reply ? [reply.summary, reply.next_step].filter(Boolean).join("\n") : t(lang, "states.unavailable"));
+    if (reply) {
+      setExplain([reply.summary, reply.next_step].filter(Boolean).join("\n"));
+      return;
+    }
+    // No server answer: the local explanation instead of "unavailable", and nothing when the type is unknown.
+    const pattern = mistakePattern(current, grade, expected, current.type === "order_rtl" || current.type === "tiles" ? "" : value, prefs.answerMode ?? "he");
+    if (!pattern) return;
+    const local = await explainMistake({ ui_language: lang, exercise_type: current.type, pattern });
+    if (local.summary.trim() && shownId.current === current.id) setExplain(local.summary);
   }
 
   const close = () => (router.canGoBack() ? router.back() : goTab("/learn"));
