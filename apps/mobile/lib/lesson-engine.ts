@@ -496,13 +496,16 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
   return null;
 }
 
+/** Pronouns and particles fit almost any sentence, so as a distractor they can make a second valid answer. */
+const BANK_FILLER = new Set(["את", "אתה", "אתם", "אתן", "אני", "הוא", "היא", "אנחנו", "הם", "הן", "זה", "זו", "זאת", "לא", "גם", "כן", "של", "עם", "על", "אל", "מה", "מי", "כי", "אם"]);
+
 function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () => number): LessonChallenge | null {
   if (!row.example_he) return null;
   const solution = tokensOf(String(row.example_he));
   if (!solution) return null;
   const extras = words
     .map(rowHe)
-    .filter((he) => he && !he.includes(" ") && !solution.some((tok) => sameHe(tok, he)))
+    .filter((he) => he && !he.includes(" ") && !solution.some((tok) => sameHe(tok, he)) && !BANK_FILLER.has(plain(he)))
     .slice(0, 2);
   return {
     id: `v2:${slug}:bank:ex`,

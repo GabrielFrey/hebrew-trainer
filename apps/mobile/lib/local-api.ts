@@ -750,7 +750,9 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       if (grade.result !== "correct" && challenge.graded && spec.kind !== "exam") setHearts(session, loseHeart(heartState(session)));
       attempt.results[reviewId] = grade;
       await saveSession(session);
-      const lang = sourceLang(session.user.course_id);
+      // The options are drawn in the interface language, so the expected answer must be in it too (the course language can differ).
+      const uiRaw = session.user.ui_language;
+      const lang = uiRaw === "ru" || uiRaw === "uk" || uiRaw === "en" || uiRaw === "es" || uiRaw === "fr" ? uiRaw : sourceLang(session.user.course_id);
       return { grade, replayed: false, hearts: session.user.hearts, combo: attempt.combo, bonus: scored.bonus, expected: grade.result === "correct" ? null : expectedText(challenge, lang) } as T;
     }
     const exercise = (spec.exercises as Record<string, unknown>[]).find((e) => e.id === body.exercise_id);
