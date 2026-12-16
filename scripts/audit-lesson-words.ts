@@ -55,7 +55,7 @@ const ordered = lessons
   .filter(({ l }) => !isGate(l.kind) && l.kind !== "exam")
   .sort((a, b) => levelOrder.indexOf(a.l.level) - levelOrder.indexOf(b.l.level) || a.at - b.at)
   .map(({ l }) => l);
-const gate = makeWordGate(lessons as never, levelOrder, isGate);
+const gate = makeWordGate(lessons as never, levelOrder, isGate, read("spelling-variants.json"));
 const declaredOf = (l: Row) => new Set((l.vocabulary || []).flatMap((r: Row) => toks(r.lemma).concat(toks(r.unpointed), toks(r.pointed))));
 
 // pool and review as in local-api.ts

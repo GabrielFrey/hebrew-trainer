@@ -4,6 +4,7 @@ import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import sourcedLessons from "@/content/sourced-lessons.json";
 import topicLessons from "@/content/topic-lessons.json";
+import spellingVariants from "@/content/spelling-variants.json";
 import verbsData from "@/content/verbs.json";
 import alphabetData from "@/content/alphabet.json";
 import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
@@ -201,6 +202,7 @@ function allowedWords(slug: string): ((token: string) => boolean) | undefined {
       catalog.lessons.map((item) => lessonBySlug(item.slug) || item) as never,
       catalog.levels.map((row) => row.id),
       isGate,
+      spellingVariants as Record<string, string>,
     ));
   return gate(slug) || undefined;
 }

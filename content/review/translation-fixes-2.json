@@ -762,8 +762,9 @@
   "pos": "noun"
  },
  "אינטראקציה": {
-  "pointed": "אִינְטֶרַקְצְיָה",
-  "tr": "interáktsya"
+  "pointed": "אִינְטֶרַאקְצְיָה",
+  "tr": "interáktsya",
+  "keep": true
  },
  "ירחון": {
   "pointed": "יַרְחוֹן",
@@ -880,7 +881,8 @@
  },
  "טטארית": {
   "pointed": "טָטָרִית",
-  "tr": "tatárit"
+  "tr": "tatárit",
+  "keep": true
  },
  "טכס": {
   "pointed": "טֶכֶס",
@@ -1518,11 +1520,13 @@
  },
  "הרווארד": {
   "pointed": "הַרְוַרְד",
-  "tr": "hárvard"
+  "tr": "hárvard",
+  "keep": true
  },
  "וואקום": {
-  "pointed": "וַקּוּם",
-  "tr": "vákum"
+  "pointed": "וַאקוּם",
+  "tr": "vákum",
+  "keep": true
  },
  "סטודיו": {
   "pointed": "סְטוּדְיוֹ",
@@ -1633,8 +1637,9 @@
   "tr": "mitnadév"
  },
  "נוקאאוט": {
-  "pointed": "נוֹקָאוּט",
-  "tr": "nokáut"
+  "pointed": "נוֹקָאאוּט",
+  "tr": "nokáut",
+  "keep": true
  },
  "סוויט": {
   "pointed": "סְוִיט",

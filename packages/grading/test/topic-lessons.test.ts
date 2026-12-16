@@ -45,3 +45,17 @@ test("topic lesson words are complete, new, and without a repeated gloss in a le
     }
   }
 });
+
+test("a defective spelling counts as the full spelling in the word gate", async () => {
+  const { makeWordGate } = await import("../../../apps/mobile/lib/lesson-words.ts");
+  const lessons = [
+    { slug: "a", level: "one", kind: "lesson", vocabulary: [{ lemma: "שולחן", pointed: "שׁוּלְחָן", unpointed: "שולחן" }] },
+    { slug: "b", level: "one", kind: "lesson", vocabulary: [] },
+  ];
+  const plain = makeWordGate(lessons, ["one"], () => false)("b")!;
+  const mapped = makeWordGate(lessons, ["one"], () => false, { שלחן: "שולחן" })("b")!;
+  assert.equal(plain("שלחן"), false);
+  assert.equal(mapped("שלחן"), true);
+  assert.equal(mapped("בשלחן"), true);
+  assert.equal(mapped("חלון"), false);
+});

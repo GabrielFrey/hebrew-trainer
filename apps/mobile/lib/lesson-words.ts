@@ -29,7 +29,14 @@ type Row = Record<string, unknown>;
 type CourseLesson = { slug: string; level?: string; kind?: string; vocabulary?: Row[] };
 
 /** For each lesson, a test that says whether a Hebrew word may appear in its tasks. */
-export function makeWordGate(lessons: CourseLesson[], levelOrder: string[], skip: (kind?: string) => boolean) {
+export function makeWordGate(
+  lessons: CourseLesson[],
+  levelOrder: string[],
+  skip: (kind?: string) => boolean,
+  /** Defective spelling -> full spelling. Pointed text loses its vowels as "שלחן"; the word list holds "שולחן". */
+  variants: Readonly<Record<string, string>> = {},
+) {
+  const norm = (token: string) => (Object.prototype.hasOwnProperty.call(variants, token) ? variants[token] : token);
   const path = lessons
     .map((lesson, at) => ({ lesson, at }))
     .filter(({ lesson }) => !skip(lesson.kind) && lesson.kind !== "exam")
@@ -42,7 +49,8 @@ export function makeWordGate(lessons: CourseLesson[], levelOrder: string[], skip
     for (const row of lesson.vocabulary || []) {
       // The pointed form drops letters the plain spelling keeps (שְׁתַּיִם / שתיים), so both count.
       for (const token of [...hebrewTokens(row.lemma), ...hebrewTokens(row.unpointed), ...hebrewTokens(row.pointed)]) {
-        if (!firstSeen.has(token)) firstSeen.set(token, index);
+        const key = norm(token);
+        if (!firstSeen.has(key)) firstSeen.set(key, index);
       }
     }
   });
@@ -50,7 +58,7 @@ export function makeWordGate(lessons: CourseLesson[], levelOrder: string[], skip
     const at = position.get(slug);
     if (at === undefined) return null;
     const known = (token: string) => {
-      const seen = firstSeen.get(token);
+      const seen = firstSeen.get(norm(token));
       return seen !== undefined && seen <= at;
     };
     return (token: string) => {
