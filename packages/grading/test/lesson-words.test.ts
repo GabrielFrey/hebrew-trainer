@@ -93,3 +93,28 @@ test("with the strict word rule every lesson task shows only allowed Hebrew, and
   }
   assert.ok(built > 1600, String(built));
 });
+
+test("the strict word rule works together with the related words, family and slang the app passes in", () => {
+  // The app always passes these; without them in a test, a filter that called itself broke every lesson in build 41.
+  const spec = {
+    slug: "strict-with-extras",
+    level: "beginner",
+    vocabulary: ["בית", "ספר", "ילד", "שולחן", "חלון", "כלב"].map((he, i) => ({ lemma: he, pointed: he, unpointed: he, en: `word ${i}`, ru: `слово ${i}`, pos: "noun" })),
+  };
+  const known = new Set(spec.vocabulary.map((row) => row.lemma));
+  let asked = 0;
+  const script = buildLessonScript(spec as never, {
+    allowed: (token: string) => known.has(token),
+    family: {},
+    slang: [],
+    related: () => {
+      asked += 1;
+      return [{ he: "ספר", translit: "sefer", en: "book", ru: "книга", uk: "книга" }, { he: "מטוס", translit: "matos", en: "plane", ru: "самолёт", uk: "літак" }] as never;
+    },
+  });
+  assert.ok(script && script.length > 0, "the lesson is built");
+  assert.ok(asked > 0, "the app's own function is asked");
+  const shown = script.flatMap((c) => (c.related || []).map((item) => item.he));
+  assert.ok(shown.includes("ספר"), "an allowed related word stays");
+  assert.ok(!shown.includes("מטוס"), "a word not met yet is left out");
+});

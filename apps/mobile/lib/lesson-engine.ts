@@ -818,10 +818,12 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     ? (lesson.vocabulary || []).map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row))
     : lesson.vocabulary || [];
   if (ok) {
+    // Kept apart: `ctx` is replaced below, so a call through it would reach the new function, that is, itself.
+    const related = ctx.related;
     ctx = {
       ...ctx,
       family: ctx.family && Object.fromEntries(Object.entries(ctx.family).map(([root, list]) => [root, list.filter((item) => textAllowed(item.he, ok))])),
-      related: ctx.related && ((row: Vocab) => ctx.related!(row).filter((item) => textAllowed(item.he, ok))),
+      related: related && ((row: Vocab) => related(row).filter((item) => textAllowed(item.he, ok))),
       slang: ctx.slang?.filter((item) => textAllowed(item.he, ok)),
     };
   }
