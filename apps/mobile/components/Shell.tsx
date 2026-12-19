@@ -362,6 +362,7 @@ header,
       key={`${width}x${height}:${insets.left}:${insets.right}`}
       axis={vertical ? "vertical" : "horizontal"}
       index={routeIndex}
+      own={TAB_SCREENS.has(ownRoute) ? TABS.findIndex((tab) => tab.key === ownRoute) : routeIndex}
       count={TABS.length}
       reduceMotion={reduceMotion}
       selectRef={selectRef}
