@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { t } from "@biti/i18n";
+import { LegalPage } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy policy · Biti",
-  description: "Biti stores progress on the device and does not track learners.",
+  description: "What Biti stores, who can see it, and how to delete it.",
 };
+
+const KEYS = ["intro", "device", "network", "account", "visible", "delete", "analytics", "children", "contact"] as const;
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-6 py-12">
-      <h1 className="text-3xl font-bold">Privacy policy</h1>
-      <p className="text-sm text-ink-soft">Last updated: 2026-11-28</p>
-      <p>Biti works offline. There are no accounts, ads or tracking.</p>
-      <p>
-        Stored only on your device: the name you type, interface language, course, progress, XP, streak and review cards.
-        Signing out or deleting the app erases them.
-      </p>
-      <p>The App Store build sends nothing over the network. Lessons, grading and progress run on the device.</p>
-      <p>No analytics, crash reporting, advertising or third-party SDKs that collect data.</p>
-      <p>Suitable for all ages. We collect no personal data from anyone, including children.</p>
-      <p>Questions? Use the support link on the App Store page.</p>
-      <p className="text-sm text-ink-soft">The app shows this policy in the interface language.</p>
-      <Link href="/" className="text-indigo underline">
-        Back
-      </Link>
-    </main>
+    <LegalPage title={t("en", "privacy.title")}>
+      {KEYS.map((key) => (
+        <p key={key}>{t("en", `privacy.${key}`)}</p>
+      ))}
+      <p className="text-sm text-ink-soft">The app shows this policy in the interface language you pick.</p>
+    </LegalPage>
   );
 }
