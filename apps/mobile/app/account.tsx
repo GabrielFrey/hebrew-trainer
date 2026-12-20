@@ -52,8 +52,9 @@ export default function Account() {
         style: "destructive",
         onPress: () => {
           void (async () => {
-            if (!(await deleteAccount())) {
-              setNote({ key: "social.delete.failed", bad: true });
+            const result = await deleteAccount();
+            if (result !== "deleted") {
+              setNote({ key: result === "apple_cancelled" ? "social.delete.appleNeeded" : "social.delete.failed", bad: true });
               return;
             }
             // Local progress goes too: the account it belonged to no longer exists.

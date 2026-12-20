@@ -4,11 +4,14 @@
  */
 import { Platform } from "react-native";
 import { parseCloudSession } from "./cloud-api";
-import { adoptCloudSession, cloudCall, cloudPaused, cloudRegistered, cloudSyncAvailable, forgetCloud, setCloudPaused, socialCloud, syncProgressNow } from "./progress-cloud";
+import { adoptCloudSession, cloudCall, cloudConfig, cloudPaused, cloudRegistered, cloudSyncAvailable, forgetCloud, setCloudPaused, socialCloud, syncProgressNow } from "./progress-cloud";
 import { loadSession } from "./session";
 import { kvGet, kvSet } from "./storage";
 import {
   appleAlreadyLinked,
+  appleCodeSaveRequest,
+  appleRevokeRequest,
+  appleRevokeResult,
   appleTokenRequest,
   deleteAccountRequest,
   handleAvailableRequest,
@@ -78,14 +81,28 @@ export async function saveProfile(draft: ProfileDraft, exists: boolean): Promise
   return { problem: saveProblem(res.status, res.body) };
 }
 
-export async function deleteAccount(): Promise<boolean> {
+export type DeleteResult = "deleted" | "apple_cancelled" | "failed";
+
+/**
+ * Deletes the registered account. An Apple account first has its Sign in with Apple token revoked; when
+ * the server has no token for it yet, Apple is asked once more. A guest deletes the cloud copy instead
+ * (deleteCloudCopy).
+ */
+export async function deleteAccount(): Promise<DeleteResult> {
   const ctx = await socialCloud();
-  if (!ctx) return false;
+  if (!ctx) return "failed";
+  const first = await cloudCall(appleRevokeRequest(ctx.config, ctx.cloud));
+  if (first.status === 0) return "failed";
+  if (appleRevokeResult(first.status, first.body) === "needs_apple") {
+    const code = await appleCode();
+    if (!code) return "apple_cancelled";
+    await cloudCall(appleRevokeRequest(ctx.config, ctx.cloud, code));
+  }
   const res = await cloudCall(deleteAccountRequest(ctx.config, ctx.cloud));
-  if (!ok(res.status)) return false;
+  if (!ok(res.status)) return "failed";
   await forgetCloud();
   known = null;
-  return true;
+  return "deleted";
 }
 
 /** A guest's progress copy on the server goes, and the phone stops copying. Lessons on the phone stay. */
@@ -103,6 +120,17 @@ export async function deleteCloudCopy(): Promise<boolean> {
 export async function resumeCloud(): Promise<void> {
   await setCloudPaused(false);
   await syncProgressNow();
+}
+
+/** A fresh one-time code from Apple, for an account that signed in before codes were kept. Null when cancelled. */
+async function appleCode(): Promise<string | null> {
+  try {
+    const Apple = await import("expo-apple-authentication");
+    const credential = await Apple.signInAsync({ requestedScopes: [] });
+    return credential.authorizationCode ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function deviceTimeZone(): string | undefined {
@@ -144,12 +172,14 @@ export async function signInWithApple(): Promise<AppleResult> {
   const raw = Crypto.randomUUID() + Crypto.randomUUID();
   const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
   let token: string | null = null;
+  let code: string | null = null;
   try {
     const credential = await Apple.signInAsync({
       requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL],
       nonce: hashed,
     });
     token = credential.identityToken;
+    code = credential.authorizationCode;
   } catch (err) {
     const code = (err as { code?: string })?.code;
     return code === "ERR_REQUEST_CANCELED" ? "cancelled" : "failed";
@@ -160,6 +190,7 @@ export async function signInWithApple(): Promise<AppleResult> {
     const linked = await cloudCall(appleTokenRequest(ctx.config, token, raw, ctx.cloud));
     const session = ok(linked.status) ? parseCloudSession(linked.body, now) : null;
     if (session) {
+      keepAppleCode(session, code);
       return (await adoptCloudSession({ ...session, anonymous: false })) ? "linked" : "failed";
     }
     if (!appleAlreadyLinked(linked.status, linked.body)) return "failed";
@@ -167,7 +198,15 @@ export async function signInWithApple(): Promise<AppleResult> {
   const signed = await cloudCall(appleTokenRequest(ctx.config, token, raw, null));
   const session = ok(signed.status) ? parseCloudSession(signed.body, now) : null;
   if (!session) return "failed";
+  keepAppleCode(session, code);
   return (await adoptCloudSession({ ...session, anonymous: false })) ? "restored" : "failed";
+}
+
+/** In the background: the code is single-use and short-lived, and a failure only means Apple is asked again at deletion. */
+function keepAppleCode(session: ReturnType<typeof parseCloudSession>, code: string | null): void {
+  const config = cloudConfig();
+  if (!session || !code || !config) return;
+  void cloudCall(appleCodeSaveRequest(config, session, code));
 }
 
 const OFFERED_KEY = "biti_signup_offered_v1";

@@ -168,3 +168,27 @@ export function parseProfile(body: unknown): SocialProfile | null {
     time_zone: typeof row.time_zone === "string" ? row.time_zone : "Asia/Jerusalem",
   };
 }
+
+/** The server function that keeps and revokes the Sign in with Apple token (App Store guideline 5.1.1(v)). */
+function appleFunction(config: CloudConfig, cloud: CloudSession, body: Record<string, unknown>): HttpCall {
+  return { url: `${config.url}/functions/v1/apple-token`, method: "POST", headers: headers(config, cloud.access_token), body };
+}
+
+/** Right after a Sign in with Apple: the one-time code becomes a refresh token kept on the server only. */
+export const appleCodeSaveRequest = (config: CloudConfig, cloud: CloudSession, code: string) => appleFunction(config, cloud, { action: "save", code });
+
+/** Before deleting the account. `code` is sent only when the server has no token for an Apple account yet. */
+export const appleRevokeRequest = (config: CloudConfig, cloud: CloudSession, code?: string) => appleFunction(config, cloud, code ? { action: "revoke", code } : { action: "revoke" });
+
+/**
+ * "done": revoked, or there was nothing to revoke. "needs_apple": an Apple account whose token the server
+ * does not have (it signed in before the token was kept): ask Apple once more. "unavailable": the function
+ * did not answer; the account is still deleted, as the learner asked.
+ */
+export type AppleRevoke = "done" | "needs_apple" | "unavailable";
+
+export function appleRevokeResult(status: number, body: unknown): AppleRevoke {
+  const row = asRecord(body);
+  if (status >= 200 && status < 300) return row?.needs_apple === true ? "needs_apple" : "done";
+  return "unavailable";
+}
