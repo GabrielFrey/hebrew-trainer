@@ -429,3 +429,15 @@ test("the picture task does not record: no recorder, and the privacy manifest li
   const plist = read("apps/mobile/ios/Biti/PrivacyInfo.xcprivacy");
   for (const t of types) assert.ok(plist.includes(`<string>${t}</string>`), `${t} is in the native manifest too`);
 });
+
+test("sign-out ends the session on the server, also when there is nothing to upload", async () => {
+  const { logoutRequest } = await import("../../../apps/mobile/lib/cloud-api.ts");
+  const call = logoutRequest({ url: "https://example.supabase.co", key: "k" }, "acc");
+  assert.equal(call.url, "https://example.supabase.co/auth/v1/logout?scope=local");
+  assert.equal(call.method, "POST");
+  assert.equal(call.headers.Authorization, "Bearer acc");
+  const cloud = read("apps/mobile/lib/progress-cloud.ts");
+  assert.match(cloud, /logoutRequest\(config, cloud\.access_token\)/);
+  assert.match(cloud, /if \(!last\?\.user\) \{\s*void endSession\(config, cloud\);/);
+  assert.match(cloud, /await endSession\(config, live \?\? cloud\)/);
+});

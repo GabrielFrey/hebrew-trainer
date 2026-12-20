@@ -59,6 +59,11 @@ export function anonymousSignupRequest(config: CloudConfig): HttpCall {
   return { url: `${config.url}/auth/v1/signup`, method: "POST", headers: authHeaders(config), body: {} };
 }
 
+/** Ends this session on the server. `scope=local` leaves the account's other phones signed in. */
+export function logoutRequest(config: CloudConfig, access: string): HttpCall {
+  return { url: `${config.url}/auth/v1/logout?scope=local`, method: "POST", headers: authHeaders(config, access), body: {} };
+}
+
 export function refreshRequest(config: CloudConfig, refreshToken: string): HttpCall {
   return {
     url: `${config.url}/auth/v1/token?grant_type=refresh_token`,

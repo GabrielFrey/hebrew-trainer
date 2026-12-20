@@ -5,7 +5,7 @@
 import { Platform } from "react-native";
 import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
-import { readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
+import { logoutRequest, readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
 import { confirmProgressEmail, currentCloud, farewellSync, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
 import type { ProgressSnapshot } from "./progress-sync.ts";
@@ -200,7 +200,7 @@ export async function adoptCloudSession(session: CloudSession): Promise<boolean>
 /**
  * Sign-out: this phone stops being signed in to the cloud account, so the next person starts clean.
  * The last progress is still uploaded to the old account in the background; `after` then runs with
- * that account's session (to take this phone's push token off it).
+ * that account's session (to take this phone's push token off it), and the session is ended on the server.
  */
 export function leaveCloud(last: LocalSession | null, after?: (config: CloudConfig, cloud: CloudSession) => Promise<void>): void {
   if (!cloudSyncAvailable()) return;
@@ -211,11 +211,23 @@ export function leaveCloud(last: LocalSession | null, after?: (config: CloudConf
     await writeSecret(CLOUD_KEY, null);
     await kvSet(CLOCK_KEY, null);
     const config = readCloudConfig(env());
-    if (!config || !cloud || !last?.user) return;
+    if (!config || !cloud) return;
+    if (!last?.user) {
+      void endSession(config, cloud);
+      return;
+    }
     void farewellSync(deps(), last, cloud, baseline)
-      .then((live) => (live && after ? after(config, live) : undefined))
+      .then(async (live) => {
+        if (live && after) await after(config, live).catch(() => undefined);
+        await endSession(config, live ?? cloud);
+      })
       .catch(() => undefined);
   })().catch(() => undefined);
+}
+
+/** Offline or already expired: the phone has forgotten the session anyway, so a failure here changes nothing. */
+async function endSession(config: CloudConfig, cloud: CloudSession): Promise<void> {
+  await sendCall(logoutRequest(config, cloud.access_token), deps().fetch).catch(() => undefined);
 }
 
 /** After the account is deleted: forget the cloud session and the sync baseline on this phone. */
