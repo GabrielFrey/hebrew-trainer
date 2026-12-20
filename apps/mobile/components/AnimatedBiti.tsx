@@ -20,6 +20,7 @@ export function AnimatedBiti({
   state = "idle",
   nudge = 0,
   grounded = true,
+  still = false,
 }: {
   mood?: BitiMood;
   size?: number;
@@ -29,10 +30,12 @@ export function AnimatedBiti({
   nudge?: number;
   /** Soft contact shadow under the feet. */
   grounded?: boolean;
+  /** Hold the pose, e.g. while scrolled off screen. */
+  still?: boolean;
 }) {
   const { reduceMotion } = useA11y();
   // A tab screen that is not on top holds its pose: six mascots breathing at once cost frames on the visible one.
-  const onScreen = useIsFocused();
+  const onScreen = useIsFocused() && !still;
   const y = useSharedValue(0);
   const x = useSharedValue(0);
   const sx = useSharedValue(1);

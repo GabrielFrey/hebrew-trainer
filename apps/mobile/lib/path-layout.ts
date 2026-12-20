@@ -195,3 +195,71 @@ export function nodeBox(n: PathNodeLayout): Box {
 export function labelBox(n: PathNodeLayout): Box {
   return { x: n.x - n.labelWidth / 2, y: n.labelTop, w: n.labelWidth, h: n.labelHeight };
 }
+
+export type MascotMood = "idle" | "happy" | "think" | "streak";
+
+export type PathMascotSlot = {
+  /** The lesson the mascot stands beside. */
+  id: string;
+  /** Centre of the mascot's square, in trail coordinates (already flipped for Hebrew). */
+  x: number;
+  y: number;
+  size: number;
+  mood: MascotMood;
+  /** Mirror the drawing so Biti faces the lesson it stands beside. */
+  faceLeft: boolean;
+};
+
+const MASCOT_MOODS: MascotMood[] = ["happy", "think", "idle", "streak"];
+export const MASCOT_EVERY = 3;
+const MASCOT_MAX = 76;
+const MASCOT_MIN = 52;
+
+/** Circle and label of a lesson, the area the mascot must keep clear of. */
+export function pathNodeBoxes(node: PathNodeLayout): Box[] {
+  return [
+    { x: node.x - node.r, y: node.y - node.r - node.mascot, w: node.r * 2, h: node.r * 2 + node.mascot },
+    { x: node.x - node.labelWidth / 2, y: node.labelTop, w: node.labelWidth, h: node.labelHeight },
+  ];
+}
+
+export function mascotBox(slot: PathMascotSlot): Box {
+  return { x: slot.x - slot.size / 2, y: slot.y - slot.size / 2, w: slot.size, h: slot.size };
+}
+
+/**
+ * Decorative Biti mascots on the free side of the trail, about one per `every` lessons (like the
+ * characters beside a Duolingo path). A slot is dropped when it would touch a lesson, a label or the
+ * line between lessons, so the trail stays readable at any width and font size.
+ */
+export function mascotSlots(layout: PathLayout, every = MASCOT_EVERY, skip: ReadonlySet<string> = new Set()): PathMascotSlot[] {
+  const out: PathMascotSlot[] = [];
+  const blocked = layout.nodes.flatMap(pathNodeBoxes);
+  const line = connectorSegments(layout).flat();
+  for (let i = every - 1; i < layout.nodes.length; i += every) {
+    const node = layout.nodes[i];
+    if (skip.has(node.id)) continue;
+    const onLeft = node.x < layout.width / 2;
+    const edge = onLeft ? node.x + node.labelWidth / 2 : node.x - node.labelWidth / 2;
+    const free = onLeft ? layout.width - edge - 8 : edge - 8;
+    const size = Math.min(MASCOT_MAX, free - 8);
+    if (size < MASCOT_MIN) continue;
+    const mirror = layout.width - node.x;
+    const lo = onLeft ? edge + 8 + size / 2 : size / 2 + 4;
+    const hi = onLeft ? layout.width - size / 2 - 4 : edge - 8 - size / 2;
+    const slot: PathMascotSlot = {
+      id: node.id,
+      x: Math.round(Math.min(hi, Math.max(lo, mirror))),
+      y: Math.round(node.y + node.r * 0.25),
+      size: Math.round(size),
+      mood: MASCOT_MOODS[Math.floor(i / every) % MASCOT_MOODS.length],
+      faceLeft: !onLeft,
+    };
+    const box = mascotBox(slot);
+    if (box.y < 0 || box.y + box.h > layout.height) continue;
+    if (blocked.some((b) => boxesOverlap(box, b, 6))) continue;
+    if (line.some(([x, y]) => x > box.x - 8 && x < box.x + box.w + 8 && y > box.y - 8 && y < box.y + box.h + 8)) continue;
+    out.push(slot);
+  }
+  return out;
+}
