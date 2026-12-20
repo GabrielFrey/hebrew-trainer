@@ -362,7 +362,7 @@ export const fr = {
     network: "Quand vous êtes en ligne, Biti copie votre progression sur le serveur : XP, leçons et tests, série, cœurs, cartes, erreurs, badges et réglages d’étude. C’est aussi le cas sans inscription : la copie est alors liée à un identifiant aléatoire, et non à un nom ou à un e-mail.",
     account: "Si vous créez un compte (avec Apple ou par e-mail), nous enregistrons votre e-mail (ou l’adresse privée d’Apple), pseudo, nom, image, langue, cours, niveau et fuseau horaire, ainsi que vos amis, demandes, blocages, défis, XP de la semaine, ligue et badges. Si vous activez les notifications, nous enregistrons aussi un identifiant d’appareil pour les envoyer. Si tu signales un joueur, nous gardons le signalement : qui l’a envoyé, sur qui et pourquoi.",
     visible: "Les membres de votre groupe de ligue voient votre pseudo, nom, image, drapeau du cours, niveau et XP de la semaine. Une personne qui vous trouve par votre pseudo voit votre nom, image, ligue et série. Les autres joueurs ne voient jamais votre e-mail. Vous pouvez bloquer n’importe quel joueur.",
-    delete: "Vous pouvez supprimer votre compte sur l’écran Compte. Cela supprime aussi votre profil, la copie de la progression sur le serveur, vos amis, vos résultats de ligue et la progression sur ce téléphone.",
+    delete: "Vous pouvez supprimer votre compte sur l’écran Compte. Cela supprime aussi votre profil, la copie de la progression sur le serveur, vos amis, vos résultats de ligue et la progression sur ce téléphone. Sans compte, utilisez « Supprimer mes données du cloud » sur le même écran : la copie sur le serveur est supprimée et Biti cesse de l'enregistrer, tandis que les leçons sur ce téléphone restent. Pour un compte créé avec Apple, la connexion est aussi révoquée chez Apple.",
     analytics: "Ni publicité, ni analyse d’audience, ni traceurs tiers. Le serveur fonctionne avec Supabase, la connexion et les notifications passent par Apple, et les e-mails contenant le code sont envoyés par un service de messagerie. Les journaux du serveur peuvent contenir votre adresse IP.",
     children: "Les leçons conviennent à tous les âges et ne demandent pas de compte. Les comptes, les amis et les ligues utilisent des données personnelles : un enfant ne devrait créer un compte qu’avec l’accord de ses parents.",
     contact: "Des questions ? Utilisez le lien d’assistance sur la page App Store.",
@@ -534,6 +534,7 @@ export const fr = {
       cancel: "Annuler",
       failed: "Impossible de supprimer le compte. Vérifiez la connexion et réessayez.",
       done: "Votre compte a été supprimé.",
+      appleNeeded: "Pour supprimer un compte créé avec Apple, confirmez encore une fois avec Apple. Rien n'a été supprimé.",
     },
     email: {
       subject: "Votre code Biti",
@@ -819,6 +820,16 @@ export const fr = {
       moderation: "Tu peux signaler ou bloquer n’importe quel joueur. Nous vérifions les signalements et pouvons changer un nom, retirer un joueur des ligues ou supprimer un compte qui enfreint ces règles.",
       account: "Tu es responsable de ce qui se passe sur ton compte. Tu peux le supprimer à tout moment sur l’écran du compte.",
       content: "Les leçons sont destinées à l’étude personnelle. Nous les vérifions, mais les traductions peuvent contenir des erreurs, et l’application est fournie telle quelle.",
+    },
+    cloudDelete: {
+      button: "Supprimer mes données du cloud",
+      title: "Supprimer votre copie dans le cloud ?",
+      body: "La copie de vos progrès enregistrée en ligne sera supprimée et Biti cessera de l'enregistrer. Vos leçons sur ce téléphone restent.",
+      confirm: "Supprimer",
+      failed: "Impossible de supprimer la copie dans le cloud. Vérifiez la connexion et réessayez.",
+      done: "Votre copie dans le cloud a été supprimée.",
+      paused: "Vos progrès restent uniquement sur ce téléphone. Rien n'est copié en ligne.",
+      resume: "Enregistrer à nouveau mes progrès en ligne",
     },
   },
 } as const;

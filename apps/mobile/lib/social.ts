@@ -4,7 +4,7 @@
  */
 import { Platform } from "react-native";
 import { parseCloudSession } from "./cloud-api";
-import { adoptCloudSession, cloudCall, cloudRegistered, cloudSyncAvailable, forgetCloud, socialCloud } from "./progress-cloud";
+import { adoptCloudSession, cloudCall, cloudPaused, cloudRegistered, cloudSyncAvailable, forgetCloud, setCloudPaused, socialCloud, syncProgressNow } from "./progress-cloud";
 import { loadSession } from "./session";
 import { kvGet, kvSet } from "./storage";
 import {
@@ -34,6 +34,8 @@ export function forgetKnownHandle(): void {
 
 export type AccountState =
   | { kind: "off" }
+  /** A guest deleted the cloud copy; nothing is copied until they turn it back on. */
+  | { kind: "paused" }
   | { kind: "offline" }
   | { kind: "guest" }
   | { kind: "member"; email: string | null; profile: SocialProfile | null };
@@ -42,6 +44,7 @@ const ok = (status: number) => status >= 200 && status < 300;
 
 /** Who this phone is in the cloud, and the profile if one was made. */
 export async function loadAccount(): Promise<AccountState> {
+  if (await cloudPaused()) return { kind: "paused" };
   const ctx = await socialCloud();
   if (!ctx) return { kind: "off" };
   if (ctx.cloud.anonymous) return { kind: "guest" };
@@ -83,6 +86,23 @@ export async function deleteAccount(): Promise<boolean> {
   await forgetCloud();
   known = null;
   return true;
+}
+
+/** A guest's progress copy on the server goes, and the phone stops copying. Lessons on the phone stay. */
+export async function deleteCloudCopy(): Promise<boolean> {
+  const ctx = await socialCloud();
+  if (!ctx || !ctx.cloud.anonymous) return false;
+  const res = await cloudCall(deleteAccountRequest(ctx.config, ctx.cloud));
+  if (!ok(res.status)) return false;
+  await setCloudPaused(true);
+  await forgetCloud();
+  return true;
+}
+
+/** Copying starts again: a new guest copy is made from this phone's progress. */
+export async function resumeCloud(): Promise<void> {
+  await setCloudPaused(false);
+  await syncProgressNow();
 }
 
 export function deviceTimeZone(): string | undefined {

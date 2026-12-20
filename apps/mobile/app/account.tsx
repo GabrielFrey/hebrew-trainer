@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
 import { nameBlocked } from "@/lib/name-filter";
 import { isOutfitId } from "@/lib/outfits";
-import { deleteAccount, isHandleFree, loadAccount, saveProfile, type AccountState } from "@/lib/social";
+import { deleteAccount, deleteCloudCopy, isHandleFree, loadAccount, resumeCloud, saveProfile, type AccountState } from "@/lib/social";
 import { AVATARS, handleProblem, NAME_MAX, type AvatarId, type SocialProfile } from "@/lib/social-api";
 import { usePalette } from "@/lib/theme";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
@@ -65,6 +65,23 @@ export default function Account() {
     ]);
   }
 
+  function askDeleteCloud() {
+    Alert.alert(t(lang, "social.cloudDelete.title"), t(lang, "social.cloudDelete.body"), [
+      { text: t(lang, "social.delete.cancel"), style: "cancel" },
+      {
+        text: t(lang, "social.cloudDelete.confirm"),
+        style: "destructive",
+        onPress: () => {
+          void (async () => {
+            if (!(await deleteCloudCopy())) return setNote({ key: "social.cloudDelete.failed", bad: true });
+            setNote({ key: "social.cloudDelete.done" });
+            void load();
+          })();
+        },
+      },
+    ]);
+  }
+
   const body = { color: palette.inkSoft, fontSize: 15, lineHeight: 22 };
 
   return (
@@ -89,6 +106,18 @@ export default function Account() {
       ) : state.kind === "off" ? (
         <Card>
           <Text style={body}>{t(lang, "social.account.off")}</Text>
+        </Card>
+      ) : state.kind === "paused" ? (
+        <Card gap={12}>
+          <Text testID="account-paused" style={body}>{t(lang, "social.cloudDelete.paused")}</Text>
+          <PrimaryButton
+            testID="account-resume"
+            label={t(lang, "social.cloudDelete.resume")}
+            onPress={() => {
+              setNote(null);
+              void resumeCloud().then(load);
+            }}
+          />
         </Card>
       ) : state.kind === "offline" ? (
         <Card gap={12}>
@@ -118,6 +147,11 @@ export default function Account() {
           ) : null}
         </>
       )}
+      {state && state.kind === "guest" ? (
+        <Pressable testID="account-delete-cloud" accessibilityRole="button" onPress={askDeleteCloud} style={{ minHeight: 48, justifyContent: "center" }}>
+          <Text style={{ color: palette.pomegranate, fontSize: 16, fontWeight: "600" }}>{t(lang, "social.cloudDelete.button")}</Text>
+        </Pressable>
+      ) : null}
       {state && state.kind === "member" ? (
         <Pressable testID="account-delete" accessibilityRole="button" onPress={askDelete} style={{ minHeight: 48, justifyContent: "center" }}>
           <Text style={{ color: palette.pomegranate, fontSize: 16, fontWeight: "600" }}>{t(lang, "social.delete.button")}</Text>

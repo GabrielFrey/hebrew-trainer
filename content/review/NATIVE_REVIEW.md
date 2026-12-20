@@ -197,3 +197,12 @@ Written without a native speaker. The full texts are in `content/l10n/ui/social.
 | he | Words in `apps/mobile/lib/name-filter.ts` (Hebrew part) | Check that each is really offensive, that no ordinary name or word is caught, and what is missing. כוס ("cup") alone is deliberately not listed. |
 | he | `report.*`, `terms.*`, `profile.offensive` | Wording, gender-neutral address and "XP" inside RTL text. |
 | uk, es, fr | `report.*`, `terms.*`, `profile.offensive` | Plain translations of the terms; confirm tone. |
+
+## Cloud copy deletion and Apple sign-in (App Store readiness, block 2)
+
+Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`, keys `cloudDelete.*` and `delete.appleNeeded`; one sentence added to `privacy.delete` in `packages/i18n/src/<lang>.ts`.
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `cloudDelete.*`, `delete.appleNeeded`, `privacy.delete` | Wording, gender-neutral address (plural imperatives), "Biti" and "Apple" inside RTL text. |
+| uk, es, fr | same keys | Plain translations; confirm tone. |

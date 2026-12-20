@@ -66,7 +66,7 @@ export default function MeScreen() {
       .catch(() => undefined);
     const account: AccountState = await loadAccount();
     let next: View_;
-    if (account.kind === "guest" || account.kind === "off") next = { kind: "guest" };
+    if (account.kind === "guest" || account.kind === "off" || account.kind === "paused") next = { kind: "guest" };
     else if (account.kind === "offline") next = cache?.kind === "member" ? cache : { kind: "offline" };
     else if (!account.profile) next = { kind: "noProfile" };
     else {

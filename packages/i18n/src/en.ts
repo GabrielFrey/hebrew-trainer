@@ -362,7 +362,7 @@ export const en = {
     network: "When you are online, Biti copies your progress to the server: XP, lessons and tests, streak, hearts, review cards, mistakes, badges and study settings. This happens without signing up too: the copy is then tied to a random identifier, not to a name or email.",
     account: "If you create an account (with Apple or by email), we store your email (or Apple's private address), nickname, name, picture, language, course, level and time zone, and your friends, requests, blocks, challenges, weekly XP, league and badges. If you turn on notifications, we also store a device token to deliver them. If you report a player, we keep the report: who sent it, about whom and why.",
     visible: "People in your league group see your nickname, name, picture, course flag, level and weekly XP. Someone who finds you by nickname sees your name, picture, league and streak. Other players never see your email. You can block any player.",
-    delete: "You can delete your account on the Account screen. This also deletes your profile, the progress copy on the server, your friends, your league results and the progress on this phone.",
+    delete: "You can delete your account on the Account screen. This also deletes your profile, the progress copy on the server, your friends, your league results and the progress on this phone. Without an account, use “Delete my data from the cloud” on the same screen: the copy on the server is deleted and Biti stops copying, while lessons on this phone stay. For an account made with Apple, the sign-in is also revoked at Apple.",
     analytics: "No ads, analytics or third-party trackers. The server runs on Supabase, sign-in and notifications go through Apple, and code emails are sent by an email service. Server logs may include your IP address.",
     children: "Lessons are suitable for all ages and need no account. Accounts, friends and leagues use personal data, so children should create an account only with a parent's permission.",
     contact: "Questions? Use the support link on the App Store page.",
@@ -534,6 +534,7 @@ export const en = {
       cancel: "Cancel",
       failed: "Could not delete the account. Check the connection and try again.",
       done: "Your account has been deleted.",
+      appleNeeded: "To delete an account made with Apple, confirm with Apple once more. Nothing was deleted.",
     },
     email: {
       subject: "Your Biti code",
@@ -819,6 +820,16 @@ export const en = {
       moderation: "You can report or block any player. We check reports and may change a name, remove a player from leagues or delete an account that breaks these rules.",
       account: "You are responsible for what happens in your account. You can delete it at any time on the Account screen.",
       content: "The lessons are for personal study. We check them, but translations may contain mistakes, and the app is provided as is.",
+    },
+    cloudDelete: {
+      button: "Delete my data from the cloud",
+      title: "Delete your cloud copy?",
+      body: "The copy of your progress saved online will be deleted, and Biti will stop copying it. Your lessons on this phone stay.",
+      confirm: "Delete",
+      failed: "Could not delete the cloud copy. Check the connection and try again.",
+      done: "Your cloud copy has been deleted.",
+      paused: "Your progress stays on this phone only. Nothing is copied online.",
+      resume: "Save my progress online again",
     },
   },
 } as const;

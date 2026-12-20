@@ -57,7 +57,8 @@
     "confirm": "Delete for good",
     "cancel": "Cancel",
     "failed": "Could not delete the account. Check the connection and try again.",
-    "done": "Your account has been deleted."
+    "done": "Your account has been deleted.",
+    "appleNeeded": "To delete an account made with Apple, confirm with Apple once more. Nothing was deleted."
   },
   "email": {
     "subject": "Your Biti code",
@@ -343,5 +344,15 @@
     "moderation": "You can report or block any player. We check reports and may change a name, remove a player from leagues or delete an account that breaks these rules.",
     "account": "You are responsible for what happens in your account. You can delete it at any time on the Account screen.",
     "content": "The lessons are for personal study. We check them, but translations may contain mistakes, and the app is provided as is."
+  },
+  "cloudDelete": {
+    "button": "Delete my data from the cloud",
+    "title": "Delete your cloud copy?",
+    "body": "The copy of your progress saved online will be deleted, and Biti will stop copying it. Your lessons on this phone stay.",
+    "confirm": "Delete",
+    "failed": "Could not delete the cloud copy. Check the connection and try again.",
+    "done": "Your cloud copy has been deleted.",
+    "paused": "Your progress stays on this phone only. Nothing is copied online.",
+    "resume": "Save my progress online again"
   }
 }

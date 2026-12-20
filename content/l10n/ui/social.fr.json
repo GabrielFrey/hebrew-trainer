@@ -57,7 +57,8 @@
     "confirm": "Supprimer définitivement",
     "cancel": "Annuler",
     "failed": "Impossible de supprimer le compte. Vérifiez la connexion et réessayez.",
-    "done": "Votre compte a été supprimé."
+    "done": "Votre compte a été supprimé.",
+    "appleNeeded": "Pour supprimer un compte créé avec Apple, confirmez encore une fois avec Apple. Rien n'a été supprimé."
   },
   "email": {
     "subject": "Votre code Biti",
@@ -343,5 +344,15 @@
     "moderation": "Tu peux signaler ou bloquer n’importe quel joueur. Nous vérifions les signalements et pouvons changer un nom, retirer un joueur des ligues ou supprimer un compte qui enfreint ces règles.",
     "account": "Tu es responsable de ce qui se passe sur ton compte. Tu peux le supprimer à tout moment sur l’écran du compte.",
     "content": "Les leçons sont destinées à l’étude personnelle. Nous les vérifions, mais les traductions peuvent contenir des erreurs, et l’application est fournie telle quelle."
+  },
+  "cloudDelete": {
+    "button": "Supprimer mes données du cloud",
+    "title": "Supprimer votre copie dans le cloud ?",
+    "body": "La copie de vos progrès enregistrée en ligne sera supprimée et Biti cessera de l'enregistrer. Vos leçons sur ce téléphone restent.",
+    "confirm": "Supprimer",
+    "failed": "Impossible de supprimer la copie dans le cloud. Vérifiez la connexion et réessayez.",
+    "done": "Votre copie dans le cloud a été supprimée.",
+    "paused": "Vos progrès restent uniquement sur ce téléphone. Rien n'est copié en ligne.",
+    "resume": "Enregistrer à nouveau mes progrès en ligne"
   }
 }

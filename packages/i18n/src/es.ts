@@ -362,7 +362,7 @@ export const es = {
     network: "Cuando hay conexión, Biti copia tu progreso en el servidor: XP, lecciones y pruebas, racha, corazones, tarjetas, errores, insignias y ajustes de estudio. Ocurre también sin registrarse: en ese caso la copia va unida a un identificador aleatorio, no a un nombre ni a un correo.",
     account: "Si creas una cuenta (con Apple o por correo), guardamos tu correo (o la dirección privada de Apple), apodo, nombre, imagen, idioma, curso, nivel y zona horaria, además de tus amigos, solicitudes, bloqueos, retos, XP semanales, liga e insignias. Si activas las notificaciones, guardamos también un identificador del dispositivo para enviarlas. Si denuncias a un jugador, guardamos la denuncia: quién la envió, sobre quién y por qué.",
     visible: "Las personas de tu grupo de liga ven tu apodo, nombre, imagen, bandera del curso, nivel y XP semanales. Quien te encuentre por tu apodo ve tu nombre, imagen, liga y racha. Los demás jugadores nunca ven tu correo. Puedes bloquear a cualquier jugador.",
-    delete: "Puedes eliminar tu cuenta en la pantalla Cuenta. Con ella se eliminan tu perfil, la copia del progreso en el servidor, tus amigos, tus resultados de liga y el progreso de este teléfono.",
+    delete: "Puedes eliminar tu cuenta en la pantalla Cuenta. Con ella se eliminan tu perfil, la copia del progreso en el servidor, tus amigos, tus resultados de liga y el progreso de este teléfono. Sin cuenta, en la misma pantalla está «Eliminar mis datos de la nube»: se elimina la copia del servidor y Biti deja de guardarla, mientras las lecciones en este teléfono se quedan. En una cuenta creada con Apple, también se revoca el inicio de sesión en Apple.",
     analytics: "Sin anuncios, analíticas ni rastreadores de terceros. El servidor funciona con Supabase, el inicio de sesión y las notificaciones pasan por Apple, y los correos con el código los envía un servicio de correo. Los registros del servidor pueden incluir tu dirección IP.",
     children: "Las lecciones son aptas para todas las edades y no necesitan cuenta. La cuenta, los amigos y las ligas usan datos personales, así que los menores solo deberían crear una cuenta con permiso de sus padres.",
     contact: "¿Preguntas? Usa el enlace de soporte en la página de la App Store.",
@@ -534,6 +534,7 @@ export const es = {
       cancel: "Cancelar",
       failed: "No se pudo eliminar la cuenta. Verifica la conexión e inténtalo de nuevo.",
       done: "Tu cuenta ha sido eliminada.",
+      appleNeeded: "Para eliminar una cuenta creada con Apple, confírmalo una vez más con Apple. No se ha eliminado nada.",
     },
     email: {
       subject: "Tu código de Biti",
@@ -819,6 +820,16 @@ export const es = {
       moderation: "Puedes denunciar o bloquear a cualquier jugador. Revisamos las denuncias y podemos cambiar un nombre, sacar a un jugador de las ligas o eliminar una cuenta que incumpla estas reglas.",
       account: "Eres responsable de lo que ocurre en tu cuenta. Puedes eliminarla en cualquier momento en la pantalla de la cuenta.",
       content: "Las lecciones son para el estudio personal. Las revisamos, pero puede haber errores en las traducciones, y la aplicación se ofrece tal como es.",
+    },
+    cloudDelete: {
+      button: "Eliminar mis datos de la nube",
+      title: "¿Eliminar tu copia en la nube?",
+      body: "Se eliminará la copia de tu progreso guardada en línea y Biti dejará de guardarla. Tus lecciones en este teléfono se quedan.",
+      confirm: "Eliminar",
+      failed: "No se pudo eliminar la copia en la nube. Verifica la conexión e inténtalo de nuevo.",
+      done: "Tu copia en la nube ha sido eliminada.",
+      paused: "Tu progreso se guarda solo en este teléfono. No se copia nada en línea.",
+      resume: "Volver a guardar mi progreso en línea",
     },
   },
 } as const;

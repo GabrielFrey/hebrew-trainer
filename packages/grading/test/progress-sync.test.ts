@@ -441,3 +441,11 @@ test("sign-out ends the session on the server, also when there is nothing to upl
   assert.match(cloud, /if \(!last\?\.user\) \{\s*void endSession\(config, cloud\);/);
   assert.match(cloud, /await endSession\(config, live \?\? cloud\)/);
 });
+
+test("a guest who deleted the cloud copy is not copied again until they turn it back on", () => {
+  const cloud = read("apps/mobile/lib/progress-cloud.ts");
+  assert.match(cloud, /return Boolean\(!paused && flag\("progressSync"\)/);
+  const social = read("apps/mobile/lib/social.ts");
+  assert.match(social, /export async function deleteCloudCopy[\s\S]*?if \(!ctx \|\| !ctx\.cloud\.anonymous\) return false;[\s\S]*?await setCloudPaused\(true\);\s*await forgetCloud\(\);/);
+  assert.match(social, /export async function resumeCloud[\s\S]*?await setCloudPaused\(false\);/);
+});

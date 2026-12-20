@@ -15,6 +15,26 @@ import { kvGet, kvSet } from "./storage";
 
 const CLOUD_KEY = "biti_cloud_session_v1";
 const CLOCK_KEY = "biti_progress_clocks_v1";
+/** Set when a guest deletes the cloud copy: nothing is copied again until they turn it back on. */
+const PAUSED_KEY = "biti_cloud_paused_v1";
+
+let paused = false;
+const pausedRead: Promise<void> = kvGet(PAUSED_KEY)
+  .then((value) => {
+    paused = value === "1";
+  })
+  .catch(() => undefined);
+
+export async function cloudPaused(): Promise<boolean> {
+  await pausedRead;
+  return paused;
+}
+
+export async function setCloudPaused(value: boolean): Promise<void> {
+  await pausedRead;
+  paused = value;
+  await kvSet(PAUSED_KEY, value ? "1" : null);
+}
 
 function webStore(): Storage | null {
   if (Platform.OS !== "web") return null;
@@ -50,6 +70,11 @@ async function writeSecret(key: string, value: string | null): Promise<void> {
   }
 }
 
+/** Supabase address and key, or null when sync is off in this build. */
+export function cloudConfig(): CloudConfig | null {
+  return readCloudConfig(env());
+}
+
 function env(): Record<string, string | undefined> {
   return {
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
@@ -60,7 +85,7 @@ function env(): Record<string, string | undefined> {
 export function cloudSyncAvailable(): boolean {
   const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || "").trim();
   const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
-  return Boolean(flag("progressSync") && secureCloudUrl(url.replace(/\/$/, "")) && key);
+  return Boolean(!paused && flag("progressSync") && secureCloudUrl(url.replace(/\/$/, "")) && key);
 }
 
 async function parseJson<T>(raw: string | null): Promise<T | null> {
@@ -127,6 +152,7 @@ function deps(): SyncDeps {
 }
 
 async function runDeviceSync(): Promise<void> {
+  await pausedRead;
   if (!cloudSyncAvailable()) return;
   try {
     await runSync(deps());
@@ -169,6 +195,7 @@ export async function cloudRegistered(): Promise<boolean> {
 }
 
 export async function socialCloud(): Promise<{ config: CloudConfig; cloud: CloudSession } | null> {
+  await pausedRead;
   if (!cloudSyncAvailable()) return null;
   try {
     return await currentCloud(deps());
