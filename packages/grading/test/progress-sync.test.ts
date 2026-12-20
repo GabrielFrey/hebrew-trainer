@@ -416,3 +416,16 @@ test("sign-out disconnects the cloud account on this phone", () => {
   assert.match(cloud, /await writeSecret\(CLOUD_KEY, null\)/);
   assert.match(cloud, /if \(stale\(\)\) return;/);
 });
+
+test("the picture task does not record: no recorder, and the privacy manifest lists what the server keeps", () => {
+  const describe = read("apps/mobile/components/DescribePicture.tsx");
+  assert.doesNotMatch(describe, /useAudioRecorder|requestRecordingPermissionsAsync|RecordingPresets/);
+  const app = JSON.parse(read("apps/mobile/app.json")) as { expo: { ios: { privacyManifests: { NSPrivacyTracking: boolean; NSPrivacyCollectedDataTypes: { NSPrivacyCollectedDataType: string; NSPrivacyCollectedDataTypeTracking: boolean }[] } } } };
+  const manifest = app.expo.ios.privacyManifests;
+  assert.equal(manifest.NSPrivacyTracking, false);
+  const types = manifest.NSPrivacyCollectedDataTypes.map((row) => row.NSPrivacyCollectedDataType);
+  for (const t of ["EmailAddress", "Name", "UserID", "ProductInteraction", "DeviceID", "OtherUserContent"]) assert.ok(types.includes(`NSPrivacyCollectedDataType${t}`), t);
+  assert.ok(manifest.NSPrivacyCollectedDataTypes.every((row) => row.NSPrivacyCollectedDataTypeTracking === false));
+  const plist = read("apps/mobile/ios/Biti/PrivacyInfo.xcprivacy");
+  for (const t of types) assert.ok(plist.includes(`<string>${t}</string>`), `${t} is in the native manifest too`);
+});
