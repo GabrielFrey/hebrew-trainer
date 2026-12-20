@@ -7,7 +7,7 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { usePalette } from "@/lib/theme";
 import { useSideInsets } from "@/lib/from-left";
 
-const UPDATED = "2026-12-13";
+const UPDATED = "2026-12-20";
 
 export default function Privacy() {
   const palette = usePalette();

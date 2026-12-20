@@ -6,6 +6,7 @@ import { BitiMascot } from "@/components/BitiMascot";
 import { PushCard } from "@/components/PushCard";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { SignUpPanel } from "@/components/SignUpPanel";
+import { TermsLine } from "@/components/TermsLine";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
@@ -246,6 +247,7 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
         </View>
       </View>
       {note ? <Text style={{ color: note.bad ? palette.pomegranate : palette.olive, fontSize: 15 }}>{t(lang, note.key)}</Text> : null}
+      <TermsLine lang={lang} />
       <PrimaryButton testID="profile-save" label={t(lang, "social.profile.save")} disabled={busy || Boolean(problem) || !handle} onPress={() => void save()} />
     </Card>
   );
