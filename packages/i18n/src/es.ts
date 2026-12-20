@@ -365,7 +365,7 @@ export const es = {
     delete: "Puedes eliminar tu cuenta en la pantalla Cuenta. Con ella se eliminan tu perfil, la copia del progreso en el servidor, tus amigos, tus resultados de liga y el progreso de este teléfono. Sin cuenta, en la misma pantalla está «Eliminar mis datos de la nube»: se elimina la copia del servidor y Biti deja de guardarla, mientras las lecciones en este teléfono se quedan. En una cuenta creada con Apple, también se revoca el inicio de sesión en Apple.",
     analytics: "Sin anuncios, analíticas ni rastreadores de terceros. El servidor funciona con Supabase, el inicio de sesión y las notificaciones pasan por Apple, y los correos con el código los envía un servicio de correo. Los registros del servidor pueden incluir tu dirección IP.",
     children: "Las lecciones son aptas para todas las edades y no necesitan cuenta. La cuenta, los amigos y las ligas usan datos personales, así que los menores solo deberían crear una cuenta con permiso de sus padres.",
-    contact: "¿Preguntas? Usa el enlace de soporte en la página de la App Store.",
+    contact: "¿Preguntas, un problema o un error en una lección? Escríbenos y te responderemos por correo.",
     back: "Atrás",
   },
   reminders: {
@@ -830,6 +830,9 @@ export const es = {
       done: "Tu copia en la nube ha sido eliminada.",
       paused: "Tu progreso se guarda solo en este teléfono. No se copia nada en línea.",
       resume: "Volver a guardar mi progreso en línea",
+    },
+    support: {
+      write: "Escribir a soporte",
     },
   },
 } as const;

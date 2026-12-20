@@ -4,6 +4,7 @@ import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { SupportLink } from "@/components/SupportLink";
 import { usePalette } from "@/lib/theme";
 import { useSideInsets } from "@/lib/from-left";
 
@@ -39,6 +40,7 @@ export default function Terms() {
       <Text style={block}>{t(lang, "social.terms.account")}</Text>
       <Text style={block}>{t(lang, "social.terms.content")}</Text>
       <Text style={block}>{t(lang, "privacy.contact")}</Text>
+      <SupportLink lang={lang} />
       <Pressable
         testID="terms-back"
         accessibilityRole="button"

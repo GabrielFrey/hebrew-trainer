@@ -365,7 +365,7 @@ export const fr = {
     delete: "Vous pouvez supprimer votre compte sur l’écran Compte. Cela supprime aussi votre profil, la copie de la progression sur le serveur, vos amis, vos résultats de ligue et la progression sur ce téléphone. Sans compte, utilisez « Supprimer mes données du cloud » sur le même écran : la copie sur le serveur est supprimée et Biti cesse de l'enregistrer, tandis que les leçons sur ce téléphone restent. Pour un compte créé avec Apple, la connexion est aussi révoquée chez Apple.",
     analytics: "Ni publicité, ni analyse d’audience, ni traceurs tiers. Le serveur fonctionne avec Supabase, la connexion et les notifications passent par Apple, et les e-mails contenant le code sont envoyés par un service de messagerie. Les journaux du serveur peuvent contenir votre adresse IP.",
     children: "Les leçons conviennent à tous les âges et ne demandent pas de compte. Les comptes, les amis et les ligues utilisent des données personnelles : un enfant ne devrait créer un compte qu’avec l’accord de ses parents.",
-    contact: "Des questions ? Utilisez le lien d’assistance sur la page App Store.",
+    contact: "Une question, un problème ou une erreur dans une leçon ? Écrivez-nous, nous répondrons par e-mail.",
     back: "Retour",
   },
   reminders: {
@@ -830,6 +830,9 @@ export const fr = {
       done: "Votre copie dans le cloud a été supprimée.",
       paused: "Vos progrès restent uniquement sur ce téléphone. Rien n'est copié en ligne.",
       resume: "Enregistrer à nouveau mes progrès en ligne",
+    },
+    support: {
+      write: "Écrire au support",
     },
   },
 } as const;

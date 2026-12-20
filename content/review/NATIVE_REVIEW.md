@@ -206,3 +206,10 @@ Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`,
 | --- | --- | --- |
 | he | `cloudDelete.*`, `delete.appleNeeded`, `privacy.delete` | Wording, gender-neutral address (plural imperatives), "Biti" and "Apple" inside RTL text. |
 | uk, es, fr | same keys | Plain translations; confirm tone. |
+
+## Support link and store texts (App Store readiness, block 3)
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `support.write` in `social.he.json`, `privacy.contact` in `packages/i18n/src/he.ts` | Wording and plural address. |
+| ru, uk, es, fr | `store/<lang>/app-store.txt`, `play-store.txt`: the account and online-copy sentences | Rewritten without a native speaker; confirm tone. |

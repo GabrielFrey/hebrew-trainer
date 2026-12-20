@@ -354,5 +354,8 @@
     "done": "Your cloud copy has been deleted.",
     "paused": "Your progress stays on this phone only. Nothing is copied online.",
     "resume": "Save my progress online again"
+  },
+  "support": {
+    "write": "Write to support"
   }
 }

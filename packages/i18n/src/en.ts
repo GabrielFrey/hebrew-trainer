@@ -365,7 +365,7 @@ export const en = {
     delete: "You can delete your account on the Account screen. This also deletes your profile, the progress copy on the server, your friends, your league results and the progress on this phone. Without an account, use “Delete my data from the cloud” on the same screen: the copy on the server is deleted and Biti stops copying, while lessons on this phone stay. For an account made with Apple, the sign-in is also revoked at Apple.",
     analytics: "No ads, analytics or third-party trackers. The server runs on Supabase, sign-in and notifications go through Apple, and code emails are sent by an email service. Server logs may include your IP address.",
     children: "Lessons are suitable for all ages and need no account. Accounts, friends and leagues use personal data, so children should create an account only with a parent's permission.",
-    contact: "Questions? Use the support link on the App Store page.",
+    contact: "Questions, a problem, or a mistake in a lesson? Write to us, and we will answer by email.",
     back: "Back",
   },
   reminders: {
@@ -830,6 +830,9 @@ export const en = {
       done: "Your cloud copy has been deleted.",
       paused: "Your progress stays on this phone only. Nothing is copied online.",
       resume: "Save my progress online again",
+    },
+    support: {
+      write: "Write to support",
     },
   },
 } as const;

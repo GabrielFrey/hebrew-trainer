@@ -354,5 +354,8 @@
     "done": "Tu copia en la nube ha sido eliminada.",
     "paused": "Tu progreso se guarda solo en este teléfono. No se copia nada en línea.",
     "resume": "Volver a guardar mi progreso en línea"
+  },
+  "support": {
+    "write": "Escribir a soporte"
   }
 }

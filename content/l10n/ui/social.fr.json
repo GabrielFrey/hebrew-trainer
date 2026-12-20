@@ -354,5 +354,8 @@
     "done": "Votre copie dans le cloud a été supprimée.",
     "paused": "Vos progrès restent uniquement sur ce téléphone. Rien n'est copié en ligne.",
     "resume": "Enregistrer à nouveau mes progrès en ligne"
+  },
+  "support": {
+    "write": "Écrire au support"
   }
 }
