@@ -2,10 +2,10 @@ Title: Biti
 Short description: Hébreu moderne, de la première lettre à la vie quotidienne en Israël.
 
 Full description:
-Biti est un cours d’hébreu israélien moderne : leçons courtes, sentier visuel et porte à la fin de chaque étape. Fonctionne entièrement hors ligne.
+Biti est un cours d’hébreu israélien moderne : leçons courtes, sentier visuel et porte à la fin de chaque étape. Les leçons fonctionnent hors ligne.
 
 • Cours hébreu–anglais et hébreu–russe, et en bêta hébreu–ukrainien, hébreu–espagnol et hébreu–français
-• Réponses corrigées sur votre appareil par des règles fixes, sans compte et sans suivi
+• Réponses corrigées sur votre appareil par des règles fixes, sans suivi, et le compte est facultatif
 • Répétition espacée intelligente (FSRS) : chaque mot revient juste avant que vous l’oubliiez
 • Portes d’étape pour ouvrir le niveau d’oulpan suivant
 • Sentiers latéraux : argot, expressions et versets de la Bible hébraïque

@@ -2,10 +2,10 @@ Title: Biti
 Short description: Modern Hebrew from the first letter to everyday Israeli life.
 
 Full description:
-Biti is a Modern Israeli Hebrew course with short lessons, a visual learning path, and a checkpoint at the end of every stage. It runs fully offline.
+Biti is a Modern Israeli Hebrew course with short lessons, a visual learning path, and a checkpoint at the end of every stage. Lessons work offline.
 
 • Hebrew–English and Hebrew–Russian courses, plus Hebrew–Ukrainian, Hebrew–Spanish and Hebrew–French in beta
-• Answers checked on your device by fixed rules, no account and no tracking
+• Answers checked on your device by fixed rules, no tracking, and an account is optional
 • Smart spaced repetition (FSRS) that brings each word back right before you would forget it
 • Stage gates you can pass to unlock the next ulpan level
 • Side tracks for slang, idioms and verses from the Hebrew Bible
