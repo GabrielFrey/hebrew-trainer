@@ -68,6 +68,7 @@ test("Apple links to the anonymous user, and signs in plainly otherwise", () => 
 });
 
 test("save errors map to the messages the form shows", () => {
+  assert.equal(saveProblem(400, { code: "23514", message: "name_not_allowed" }), "offensive");
   assert.equal(saveProblem(409, { code: "23505", message: "duplicate key value" }), "taken");
   assert.equal(saveProblem(400, { code: "23514", message: "handle_reserved" }), "reserved");
   assert.equal(saveProblem(400, { code: "23514", message: "new row violates check constraint" }), "invalid");

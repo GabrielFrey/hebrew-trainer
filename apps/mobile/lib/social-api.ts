@@ -138,11 +138,12 @@ export function appleAlreadyLinked(status: number, body: unknown): boolean {
   );
 }
 
-export type SaveProblem = "taken" | "reserved" | "invalid" | "anonymous" | "failed";
+export type SaveProblem = "taken" | "reserved" | "offensive" | "invalid" | "anonymous" | "failed";
 
 export function saveProblem(status: number, body: unknown): SaveProblem {
   const text = JSON.stringify(body || "").toLowerCase();
   if (text.includes("handle_reserved")) return "reserved";
+  if (text.includes("name_not_allowed")) return "offensive";
   if (status === 409 || text.includes("23505") || text.includes("duplicate")) return "taken";
   if (text.includes("23514") || text.includes("check constraint")) return "invalid";
   if (status === 401 || status === 403 || text.includes("42501") || text.includes("row-level security")) return "anonymous";

@@ -4,7 +4,7 @@
  */
 import { api } from "./api";
 import { callFriends, type FriendResult } from "./friends";
-import { leagueBoardRequest, parseBoard, parseProfileMore, profileMoreRequest, stageSaveRequest, type Board } from "./me-api";
+import { boardPlaces, hiddenPlacesRequest, leagueBoardRequest, parseBoard, parseHiddenPlaces, parseProfileMore, profileMoreRequest, stageSaveRequest, type Board } from "./me-api";
 import { cloudCall, socialCloud } from "./progress-cloud";
 import { kvGet, kvSet } from "./storage";
 import { leagueZone } from "./league-api";
@@ -19,13 +19,18 @@ export function cachedBoard(): Board | null {
 }
 
 export async function loadBoard(): Promise<FriendResult<Board | null>> {
-  const res = await callFriends((c) => leagueBoardRequest(c.config, c.cloud), parseBoard);
+  const [res, hidden] = await Promise.all([
+    callFriends((c) => leagueBoardRequest(c.config, c.cloud), parseBoard),
+    callFriends((c) => hiddenPlacesRequest(c.config, c.cloud), parseHiddenPlaces),
+  ]);
   if (res.ok && res.value) {
+    if (hidden.ok) res.value.hidden = hidden.value;
     boardCache = res.value;
     setLeagueTier(res.value.tier);
     const { members, up, down, joined } = res.value;
-    const rank = members.findIndex((m) => m.me) + 1;
-    const zone = joined && rank ? leagueZone(rank, members.length, up, down, members[rank - 1].xp) : "stay";
+    const { ranks, total } = boardPlaces(members.length, res.value.hidden);
+    const mine = members.findIndex((m) => m.me);
+    const zone = joined && mine >= 0 ? leagueZone(ranks[mine], total, up, down, members[mine].xp) : "stay";
     setLeagueZone(zone === "stay" ? null : zone);
   }
   return res;

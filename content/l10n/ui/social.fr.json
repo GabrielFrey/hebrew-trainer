@@ -47,7 +47,8 @@
     "saved": "Sauvegardé.",
     "failed": "Impossible de sauvegarder. Vérifiez la connexion et réessayez.",
     "invalid": "Vérifiez les champs et réessayez.",
-    "needAccount": "Terminez d'abord la création de votre compte."
+    "needAccount": "Terminez d'abord la création de votre compte.",
+    "offensive": "Choisis autre chose : ce nom ou ce pseudo peut blesser les autres."
   },
   "delete": {
     "button": "Supprimer le compte",
@@ -320,5 +321,27 @@
     "resultBody": "La semaine dernière, vous avez fini à la place {rank}. Votre ligue maintenant : {league}.",
     "resultOk": "Continuer",
     "memberActions": "Actions pour @{handle}"
+  },
+  "report": {
+    "button": "Signaler",
+    "title": "Signaler @{handle} ?",
+    "body": "Quel est le problème ? Nous allons vérifier. Le joueur n’en saura rien.",
+    "reasonName": "Nom ou pseudo offensant",
+    "reasonAbuse": "Insultes ou harcèlement",
+    "reasonCheating": "Triche aux XP",
+    "reasonOther": "Autre raison",
+    "sent": "Merci. Nous avons reçu le signalement et nous allons le vérifier.",
+    "tooMany": "Cela fait beaucoup de signalements en une journée. Réessaie demain.",
+    "blockBody": "Tu ne verras plus ce joueur dans la ligue. Il ne pourra plus te trouver ni t’envoyer de demande, et il ne saura rien du blocage."
+  },
+  "terms": {
+    "title": "Conditions d’utilisation",
+    "accept": "En continuant, tu acceptes les conditions d’utilisation.",
+    "intro": "Biti est une application pour apprendre l’hébreu. Ces conditions s’appliquent quand tu utilises l’application, et surtout quand tu crées un compte et utilises les amis et les ligues.",
+    "conduct": "Les autres joueurs voient ton pseudo et ton nom. Sont interdits les insultes, la haine, les menaces, le contenu sexuel, les données personnelles d’autrui et l’usurpation d’identité. Nous ne tolérons ni les contenus offensants ni le harcèlement des joueurs.",
+    "fair": "Les XP se gagnent en étudiant. Il est interdit de falsifier des XP ou d’utiliser plusieurs comptes pour gagner dans une ligue.",
+    "moderation": "Tu peux signaler ou bloquer n’importe quel joueur. Nous vérifions les signalements et pouvons changer un nom, retirer un joueur des ligues ou supprimer un compte qui enfreint ces règles.",
+    "account": "Tu es responsable de ce qui se passe sur ton compte. Tu peux le supprimer à tout moment sur l’écran du compte.",
+    "content": "Les leçons sont destinées à l’étude personnelle. Nous les vérifions, mais les traductions peuvent contenir des erreurs, et l’application est fournie telle quelle."
   }
 }

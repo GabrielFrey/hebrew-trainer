@@ -3,9 +3,11 @@ import test from "node:test";
 import type { CloudSession } from "../../../apps/mobile/lib/cloud-api.ts";
 import { LEAGUE_BOTS, LEAGUE_HEBREW, LEAGUES, leagueBot } from "../../../apps/mobile/lib/leagues.ts";
 import {
+  boardPlaces,
   courseFlag,
   leagueBoardRequest,
   parseBoard,
+  parseHiddenPlaces,
   parseProfileMore,
   profileMoreRequest,
   resultToShow,
@@ -15,6 +17,7 @@ import {
   tierAfter,
   xpGain,
   zoneLines,
+  zoneRows,
 } from "../../../apps/mobile/lib/me-api.ts";
 
 const config = { url: "https://example.supabase.co", key: "k" };
@@ -98,4 +101,20 @@ test("ribbon, XP gain, week result", () => {
   assert.equal(tierAfter(last), 3);
   assert.equal(tierAfter({ ...last, tier: 1, result: "down" }), 1);
   assert.equal(tierAfter({ ...last, tier: 8, result: "up" }), 8);
+});
+
+test("a blocked player leaves the table, and everyone else keeps their place and zone", () => {
+  assert.deepEqual(parseHiddenPlaces([3, 1, "x", 0, 2.5]), [1, 3]);
+  assert.deepEqual(parseHiddenPlaces({ message: "no such function" }), []);
+  assert.deepEqual(boardPlaces(3, []), { ranks: [1, 2, 3], total: 3 });
+  assert.deepEqual(boardPlaces(4, [1, 3]), { ranks: [2, 4, 5, 6], total: 6 });
+  assert.deepEqual(boardPlaces(2, [9]), { ranks: [1, 2], total: 3 }, "a stale place never breaks the list");
+  const lines = (hidden: number[], count: number, up: number, down: number) => {
+    const { ranks, total } = boardPlaces(count - hidden.length, hidden);
+    return zoneRows(ranks, total, up, down);
+  };
+  assert.deepEqual(lines([], 10, 3, 2), zoneLines(10, 3, 2), "nobody hidden: the same lines");
+  assert.deepEqual(lines([2], 10, 3, 2), { afterUp: 1, beforeDown: 7 });
+  assert.deepEqual(lines([9], 10, 3, 2), { afterUp: 2, beforeDown: 8 });
+  assert.deepEqual(lines([1], 10, 1, 1), { afterUp: null, beforeDown: 8 }, "the only promotion place is hidden");
 });

@@ -9,6 +9,7 @@ import { SignUpPanel } from "@/components/SignUpPanel";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
+import { nameBlocked } from "@/lib/name-filter";
 import { isOutfitId } from "@/lib/outfits";
 import { deleteAccount, isHandleFree, loadAccount, saveProfile, type AccountState } from "@/lib/social";
 import { AVATARS, handleProblem, NAME_MAX, type AvatarId, type SocialProfile } from "@/lib/social-api";
@@ -139,15 +140,19 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
   const problem = handle ? handleProblem(handle) : null;
+  // A name saved before the filter existed does not stop the other fields from being saved.
+  const badHandle = handle.trim() !== (initial?.handle ?? "") && nameBlocked(handle);
+  const badName = name.trim() !== (initial?.display_name ?? "") && nameBlocked(name);
   const changedHandle = handle.trim().toLowerCase() !== (initial?.handle ?? "").toLowerCase();
 
   async function checkHandle() {
-    if (!handle || problem || !changedHandle) return setFree(null);
+    if (!handle || problem || badHandle || !changedHandle) return setFree(null);
     setFree(await isHandleFree(handle));
   }
 
   async function save() {
     if (handleProblem(handle)) return setNote({ key: "social.profile.invalid", bad: true });
+    if (badHandle || badName) return setNote({ key: "social.profile.offensive", bad: true });
     setBusy(true);
     setNote(null);
     const result = await saveProfile({ handle, display_name: name, avatar, ui_lang: lang, course_id: course }, Boolean(initial));
@@ -158,7 +163,7 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
       setNote({ key: "social.profile.saved" });
       return;
     }
-    const map = { taken: "social.profile.handleTaken", reserved: "social.profile.handleReserved", invalid: "social.profile.invalid", anonymous: "social.profile.needAccount", failed: "social.profile.failed" } as const;
+    const map = { taken: "social.profile.handleTaken", reserved: "social.profile.handleReserved", offensive: "social.profile.offensive", invalid: "social.profile.invalid", anonymous: "social.profile.needAccount", failed: "social.profile.failed" } as const;
     setNote({ key: map[result.problem], bad: true });
   }
 
@@ -166,6 +171,8 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
   const label = { color: palette.ink, fontSize: 15, fontWeight: "600" as const };
   const hint = problem
     ? { key: problem === "short" ? "social.profile.handleShort" : problem === "long" ? "social.profile.handleLong" : "social.profile.handleChars", bad: true }
+    : badHandle
+      ? { key: "social.profile.offensive", bad: true }
     : free === false
       ? { key: "social.profile.handleTaken", bad: true }
       : free === true
@@ -206,6 +213,11 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
           accessibilityLabel={t(lang, "social.profile.name")}
           style={field}
         />
+        {badName ? (
+          <Text testID="profile-name-bad" accessibilityLiveRegion="polite" style={{ color: palette.pomegranate, fontSize: 13, lineHeight: 18 }}>
+            {t(lang, "social.profile.offensive")}
+          </Text>
+        ) : null}
       </View>
       <View style={{ gap: 8 }}>
         <Text style={label}>{t(lang, "social.profile.avatar")}</Text>

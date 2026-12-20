@@ -7,9 +7,26 @@ import { rpc } from "./friends-api.ts";
 import { parseLeague, type League, type LeagueMember } from "./league-api.ts";
 
 export type BoardMember = LeagueMember & { course_id: string | null; stage: string | null };
-export type Board = Omit<League, "members"> & { members: BoardMember[] };
+/** `hidden`: places held by players this learner blocked. They are not in `members`, but they still count. */
+export type Board = Omit<League, "members"> & { members: BoardMember[]; hidden: number[] };
 
 export const leagueBoardRequest = (c: CloudConfig, s: CloudSession) => rpc(c, s, "league_board");
+export const hiddenPlacesRequest = (c: CloudConfig, s: CloudSession) => rpc(c, s, "league_hidden_places");
+
+export function parseHiddenPlaces(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((v): v is number => Number.isInteger(v) && v > 0).sort((a, b) => a - b) : [];
+}
+
+/** The place of every listed member and the size of the whole group, with hidden players counted. */
+export function boardPlaces(visible: number, hidden: number[]): { ranks: number[]; total: number } {
+  const total = visible + hidden.length;
+  const taken = new Set(hidden);
+  const ranks: number[] = [];
+  for (let place = 1; place <= total && ranks.length < visible; place++) if (!taken.has(place)) ranks.push(place);
+  // Places past the end (the two calls a moment apart): number the rest on.
+  while (ranks.length < visible) ranks.push((ranks[ranks.length - 1] ?? 0) + 1);
+  return { ranks, total };
+}
 
 const STAGE = /^[a-z0-9_-]{1,24}$/;
 
@@ -29,7 +46,7 @@ export function parseBoard(value: unknown): Board | null {
       stage: typeof row.stage === "string" && STAGE.test(row.stage) ? row.stage : null,
     });
   }
-  return { ...league, members: league.members.map((m) => ({ ...m, ...(extra.get(m.handle) ?? { course_id: null, stage: null }) })) };
+  return { ...league, hidden: [], members: league.members.map((m) => ({ ...m, ...(extra.get(m.handle) ?? { course_id: null, stage: null }) })) };
 }
 
 /** When the profile was made and the stage the server last heard about. Separate from the profile call it extends. */
@@ -84,6 +101,14 @@ export function zoneLines(count: number, up: number, down: number): { afterUp: n
   const first = count - down;
   const beforeDown = down > 0 && first > 0 && first > (afterUp ?? -1) ? first : null;
   return { afterUp, beforeDown };
+}
+
+/** The same lines as indexes in a list with hidden players left out. */
+export function zoneRows(ranks: number[], total: number, up: number, down: number): { afterUp: number | null; beforeDown: number | null } {
+  const { afterUp, beforeDown } = zoneLines(total, up, down);
+  const lastUp = afterUp === null ? -1 : ranks.filter((r) => r <= afterUp + 1).length - 1;
+  const firstDown = beforeDown === null ? -1 : ranks.findIndex((r) => r > beforeDown);
+  return { afterUp: lastUp < 0 ? null : lastUp, beforeDown: firstDown < 0 ? null : firstDown };
 }
 
 export type RibbonState = "done" | "current" | "locked";

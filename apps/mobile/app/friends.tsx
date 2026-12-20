@@ -17,6 +17,7 @@ import { timeLeft } from "@/lib/league-api";
 import { leagueKey } from "@/lib/leagues";
 import { isOutfitId } from "@/lib/outfits";
 import { knownHandle, loadAccount } from "@/lib/social";
+import { askBlock, askReport } from "@/lib/player-actions";
 import { usePalette } from "@/lib/theme";
 import { useSideInsets } from "@/lib/from-left";
 
@@ -108,9 +109,14 @@ export default function Friends() {
 
   function openActions(card: FriendCard) {
     Alert.alert(t(lang, "social.friends.actions", { handle: card.handle }), undefined, [
-      { text: t(lang, "social.challenge.send"), onPress: () => pickDays(card.handle) },
-      { text: t(lang, "social.friends.remove"), onPress: () => void plain(() => removeFriend(card.handle)) },
-      { text: t(lang, "social.friends.block"), style: "destructive", onPress: () => confirmBlock(card.handle) },
+      ...(card.state === "friend"
+        ? [
+            { text: t(lang, "social.challenge.send"), onPress: () => pickDays(card.handle) },
+            { text: t(lang, "social.friends.remove"), onPress: () => void plain(() => removeFriend(card.handle)) },
+          ]
+        : []),
+      { text: t(lang, "social.report.button"), onPress: () => askReport(lang, card.handle, setNote) },
+      { text: t(lang, "social.friends.block"), style: "destructive", onPress: () => askBlock(lang, card.handle, () => void plain(() => blockPerson(card.handle))) },
       { text: t(lang, "social.friends.close"), style: "cancel" },
     ]);
   }
@@ -131,13 +137,6 @@ export default function Friends() {
     await refresh();
   }
 
-  function confirmBlock(handle: string) {
-    Alert.alert(t(lang, "social.friends.blockTitle", { handle }), t(lang, "social.friends.blockBody"), [
-      { text: t(lang, "social.friends.close"), style: "cancel" },
-      { text: t(lang, "social.friends.block"), style: "destructive", onPress: () => void plain(() => blockPerson(handle)) },
-    ]);
-  }
-
   async function invite() {
     if (!me) return;
     await Share.share({ message: t(lang, "social.friends.inviteMessage", { handle: me, link: friendInviteLink(me) }) });
@@ -151,18 +150,28 @@ export default function Friends() {
   const rating = load.kind === "ready" && load.rating.length ? load.rating : friends;
   const outgoing = list?.people.filter((p) => p.state === "outgoing") ?? [];
 
+  const more = (card: FriendCard) => (
+    <Chip testID={`friend-more-${card.handle}`} label="⋯" accessibilityLabel={t(lang, "social.friends.actions", { handle: card.handle })} onPress={() => openActions(card)} />
+  );
   const actionsFor = (card: FriendCard) =>
     card.state === "me" ? null : card.state === "incoming" ? (
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Chip testID={`friend-accept-${card.handle}`} label={t(lang, "social.friends.accept")} on onPress={() => void act(() => answerFriend(card.handle, true))} />
         <Chip testID={`friend-decline-${card.handle}`} label={t(lang, "social.friends.decline")} onPress={() => void act(() => answerFriend(card.handle, false))} />
+        {more(card)}
       </View>
     ) : card.state === "outgoing" ? (
-      <Chip testID={`friend-cancel-${card.handle}`} label={t(lang, "social.friends.cancel")} onPress={() => void plain(() => removeFriend(card.handle))} />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Chip testID={`friend-cancel-${card.handle}`} label={t(lang, "social.friends.cancel")} onPress={() => void plain(() => removeFriend(card.handle))} />
+        {more(card)}
+      </View>
     ) : card.state === "friend" ? (
-      <Chip testID={`friend-more-${card.handle}`} label="⋯" accessibilityLabel={t(lang, "social.friends.actions", { handle: card.handle })} onPress={() => openActions(card)} />
+      more(card)
     ) : (
-      <Chip testID={`friend-add-${card.handle}`} label={t(lang, "social.friends.add")} on onPress={() => void act(() => askFriend(card.handle))} />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Chip testID={`friend-add-${card.handle}`} label={t(lang, "social.friends.add")} on onPress={() => void act(() => askFriend(card.handle))} />
+        {more(card)}
+      </View>
     );
 
   return (

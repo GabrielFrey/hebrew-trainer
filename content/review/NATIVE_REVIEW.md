@@ -186,3 +186,14 @@ New UI strings `lessonComplete.noXp` / `lessonComplete.noXpCaption` shown when a
 | --- | --- | --- |
 | he | `ללא XP` / `הפעם` | Written without a native speaker; check wording and the mixed Hebrew/Latin "XP" in RTL. |
 | es, fr | `Sin XP` / `esta vez`; `Sans XP` / `cette fois` | Short phrases; confirm tone. |
+
+
+## Name filter, reports and terms (App Store readiness)
+
+Written without a native speaker. The full texts are in `content/l10n/ui/social.<lang>.json`, keys `report.*`, `terms.*` and `profile.offensive`.
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | Words in `apps/mobile/lib/name-filter.ts` (Hebrew part) | Check that each is really offensive, that no ordinary name or word is caught, and what is missing. כוס ("cup") alone is deliberately not listed. |
+| he | `report.*`, `terms.*`, `profile.offensive` | Wording, gender-neutral address and "XP" inside RTL text. |
+| uk, es, fr | `report.*`, `terms.*`, `profile.offensive` | Plain translations of the terms; confirm tone. |
