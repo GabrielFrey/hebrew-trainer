@@ -63,6 +63,7 @@ test("friend list parses people and blocked, skipping junk", () => {
 
 test("database errors map to screen messages", () => {
   assert.equal(friendProblem(400, { message: "friends_not_found" }), "not_found");
+  assert.equal(friendProblem(400, { message: "friends_slow_down" }), "slow_down", "searching too often");
   assert.equal(friendProblem(400, { message: "friends_need_profile" }), "need_profile");
   assert.equal(friendProblem(403, { message: "friends_need_account" }), "need_account");
   assert.equal(friendProblem(400, { message: "friends_too_many_requests" }), "too_many_requests");

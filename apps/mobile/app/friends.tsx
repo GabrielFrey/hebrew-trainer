@@ -29,6 +29,7 @@ const PROBLEM_KEY: Record<string, string> = {
   not_found: "social.friends.notFound",
   too_many: "social.friends.tooMany",
   too_many_requests: "social.friends.tooManyRequests",
+  slow_down: "social.friends.slowDown",
   offline: "social.account.offline",
   failed: "social.friends.failed",
 };

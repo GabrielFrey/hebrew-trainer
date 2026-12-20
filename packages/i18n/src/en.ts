@@ -585,6 +585,7 @@ export const en = {
       tooMany: "You have reached the limit of friends.",
       tooManyRequests: "Too many requests are waiting. Wait for answers first.",
       failed: "Something went wrong. Check the connection and try again.",
+      slowDown: "Too many searches in a row. Wait a minute and try again.",
     },
     league: {
       copper: "Bolt",

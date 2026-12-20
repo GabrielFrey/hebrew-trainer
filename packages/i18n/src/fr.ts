@@ -585,6 +585,7 @@ export const fr = {
       tooMany: "Vous avez atteint la limite d’amis.",
       tooManyRequests: "Trop de demandes sont en attente. Attendez d’abord les réponses.",
       failed: "Un problème est survenu. Vérifiez la connexion et réessayez.",
+      slowDown: "Trop de recherches d'affilée. Attendez une minute et réessayez.",
     },
     league: {
       copper: "Boulon",
