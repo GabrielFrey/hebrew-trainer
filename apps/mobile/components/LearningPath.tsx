@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFromLeft } from "@/lib/from-left";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
+import { PathBiti } from "@/components/PathBiti";
 import { GlassProgress } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
 import { useShellScroll } from "@/components/Shell";
@@ -11,7 +12,7 @@ import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
-import { layoutPath, type PathLayoutItem } from "@/lib/path-layout";
+import { layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
 import { useGlassTokens, usePalette } from "@/lib/theme";
@@ -77,11 +78,13 @@ export function LearningPath({
       measured: measured[node.slug],
     }));
     const trail = layoutPath(specs, trailWidth, rtl);
+    // The current lesson already has Biti above it.
+    const mascots = mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : []));
     const extra = stage.planned_count ? 28 : 0;
     const height = items.length ? trail.height + extra : 0;
     const y0 = offset;
     offset += height + 24;
-    return { stage, items, height, y0, trail };
+    return { stage, items, height, y0, trail, mascots };
   });
   const currentY = useMemo(() => {
     for (const block of layout) {
@@ -101,7 +104,7 @@ export function LearningPath({
 
   return (
     <View testID="path-trail" style={{ gap: 18 }}>
-      {layout.map(({ stage, items, height, trail }) => {
+      {layout.map(({ stage, items, height, trail, mascots }) => {
         const done = stage.progress.completed;
         const total = Math.max(1, stage.progress.published);
         const pct = Math.round((done / total) * 100);
@@ -187,6 +190,9 @@ export function LearningPath({
                   </View>
                 );
               })}
+              {mascots.map((slot) => (
+                <PathBiti key={`biti-${slot.id}`} slot={slot} lang={lang} side={fromLeft} />
+              ))}
               {stage.planned_count > 0 ? (
                 <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 13 }}>
                   ··· {tp(lang, "path.morePlanned", stage.planned_count)}

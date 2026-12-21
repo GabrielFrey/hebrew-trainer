@@ -7,6 +7,7 @@ import { DailyGoal } from "@/components/DailyGoal";
 import { PrimaryButton } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
 import { LearningPath } from "@/components/LearningPath";
+import { pathScrolled } from "@/lib/path-viewport";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
@@ -30,7 +31,7 @@ let pathCache: PathResponse | null = null;
 
 export default function Learn() {
   return (
-    <Shell>
+    <Shell onScrollY={pathScrolled}>
       <LearnInner />
     </Shell>
   );
