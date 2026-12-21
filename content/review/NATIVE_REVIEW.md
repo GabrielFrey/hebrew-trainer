@@ -233,3 +233,10 @@ Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`,
 | he, en, ru, uk | `sourced-lessons.json`: the owner's corrected list applied (transliteration of 2363 words, vowel points of 6, en/ru/uk glosses) | Done by the project owner; spot-check the new future-tense glosses. |
 | he | `src-elementary-100` הוֹדֵק «to fasten»: the corrected list proposed מְהַדֵּק (a different word), not applied | Decide which word the lesson should teach. |
 | he, en, ru, uk | `src-upper-227` יִמְהַל «to circumcise»: the root מהל means «dilute, mix»; circumcise is מול. Not changed | Fix the gloss or the word. |
+
+## Words of support on the path gifts
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `path.cheer1` … `path.cheer12` in `packages/i18n/src/he.ts` | Written to avoid gender (no מאמין/מאמינה, no second-person verbs); check that they still sound warm and natural. |
+| ru, uk, es, fr | same keys | Informal «ты/tu» on purpose: Biti speaks as a friend. Confirm tone. |

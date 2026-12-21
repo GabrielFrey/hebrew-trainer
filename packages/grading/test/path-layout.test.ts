@@ -165,3 +165,65 @@ test("path mascots move only on screen and stay out of VoiceOver", async () => {
   assert.match(read("components/AnimatedBiti.tsx"), /const onScreen = useIsFocused\(\) && !still;/);
   assert.match(read("app/(tabs)/learn.tsx"), /<Shell onScrollY=\{pathScrolled\}>/);
 });
+
+test("path mascots wear the learner's unlocked outfits, never a locked one, and every second holds a gift", async () => {
+  const { dressMascots, nextCheer, CHEER_COUNT } = await import("../../../apps/mobile/lib/path-dress.ts");
+  const { unlockedOutfits } = await import("../../../apps/mobile/lib/outfits.ts");
+  const slots = Array.from({ length: 8 }, (_, i) => ({ id: `n${i}`, x: 40, y: 100 * i, size: 64, mood: "idle" as const, faceLeft: false }));
+  assert.ok(dressMascots(slots, []).every((m) => m.outfit === null), "nothing unlocked: plain Biti");
+  const few = unlockedOutfits(120);
+  const dressed = dressMascots(slots, few);
+  assert.ok(dressed.every((m) => m.outfit === null || few.includes(m.outfit)), "only unlocked outfits");
+  assert.ok(dressed.some((m) => m.outfit === null), "few unlocked: some go without a main outfit");
+  assert.deepEqual(new Set(dressed.flatMap((m) => [m.outfit, ...m.extras]).filter(Boolean)), new Set(few), "few unlocked: every one appears");
+  for (let i = 1; i < dressed.length; i++) assert.notEqual(dressed[i].outfit, dressed[i - 1].outfit, "neighbours differ");
+  const gifts = dressMascots(slots, []).map((m) => m.gift);
+  assert.deepEqual(gifts, [false, true, false, true, false, true, false, true], "plain Biti: every second holds a gift");
+  assert.ok(dressed.every((m, i) => !m.gift || i % 2 === 1), "never two gifts side by side");
+  const chest = dressMascots(slots, ["scarf", "medal", "bowtie"]);
+  assert.ok(chest.every((m) => !(m.gift && m.outfit)), "a chest outfit keeps the hands free");
+  for (const set of [few, ["scarf", "medal", "bowtie"] as const, unlockedOutfits(5000)]) {
+    assert.deepEqual(dressMascots(slots, [...set]).map((m) => m.gift), [false, true, false, true, false, true, false, true], "every second holds a gift, whatever is unlocked");
+  }
+  assert.deepEqual(dressMascots(slots.slice(0, 2), few, 3).map((m) => m.outfit), dressMascots(slots, few).slice(3, 5).map((m) => m.outfit), "order continues across stages");
+  const many = unlockedOutfits(5000);
+  const combos = dressMascots(Array.from({ length: 24 }, (_, i) => ({ ...slots[0], id: `m${i}` })), many);
+  const { wornItems } = await import("../../../apps/mobile/lib/path-dress.ts");
+  const place = (id: string) => (["glasses", "shades"].includes(id) ? "face" : ["scarf", "medal", "bowtie"].includes(id) ? "chest" : id === "stars" ? "aura" : "head");
+  for (const m of [...dressed, ...combos]) {
+    const items = wornItems(m);
+    assert.ok(items.every((id) => many.includes(id)), "extras are outfits too");
+    assert.equal(new Set(items.map(place)).size, items.length, "one outfit per place");
+    if (m.gift) assert.ok(!items.some((id) => place(id) === "chest"), "a gift Biti wears nothing on the chest");
+  }
+  assert.ok(dressMascots(slots, few).every((m) => wornItems(m).every((id) => few.includes(id))), "extras only from unlocked outfits");
+  assert.ok(dressMascots(slots, []).every((m) => m.extras.length === 0), "nothing unlocked: no extras");
+  assert.ok(combos.some((m) => wornItems(m).length >= 2), "some wear a combination");
+  assert.ok(new Set(combos.map((m) => wornItems(m).join("+"))).size >= 12, "combinations vary");
+  for (let i = 1; i < combos.length; i++) assert.notDeepEqual(combos[i].look, combos[i - 1].look, "neighbouring looks differ");
+  assert.ok(new Set(combos.map((m) => m.look.sex)).size === 2 && new Set(combos.map((m) => m.look.hair)).size >= 4, "looks vary, whatever the learner picked");
+  assert.ok(combos.every((m) => m.look.sex === "boy" || m.look.face === "none"), "no facial hair on girls");
+  assert.deepEqual(dressMascots(slots, few), dressMascots(slots, few), "the same trail every visit");
+  let prev: number | null = null;
+  const seen = new Set<number>();
+  for (let i = 0; i < 400; i++) {
+    const c = nextCheer(prev);
+    assert.ok(c >= 1 && c <= CHEER_COUNT && c !== prev);
+    seen.add(c);
+    prev = c;
+  }
+  assert.equal(seen.size, CHEER_COUNT, "every phrase comes up");
+});
+
+test("every word of support exists in all six languages", async () => {
+  const { CHEER_COUNT } = await import("../../../apps/mobile/lib/path-dress.ts");
+  const dicts: Record<string, { path: Record<string, string> }> = {};
+  for (const lang of ["en", "ru", "uk", "he", "es", "fr"]) dicts[lang] = (await import(`../../i18n/src/${lang}.ts`))[lang];
+  for (const [lang, dict] of Object.entries(dicts)) {
+    for (let i = 1; i <= CHEER_COUNT; i++) {
+      const text = dict.path[`cheer${i}`];
+      assert.ok(text, `${lang} path.cheer${i}`);
+      if (lang !== "en") assert.notEqual(text, dicts.en.path[`cheer${i}`], `${lang} path.cheer${i} is translated`);
+    }
+  }
+});
