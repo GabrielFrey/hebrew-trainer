@@ -3,13 +3,14 @@
  * only its container moves. Reduce Motion holds a still pose (sparks stay visible, static).
  */
 import { useIsFocused } from "expo-router";
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Platform, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { BitiMascot, type BitiMood } from "@/components/BitiMascot";
 import { Sparkle } from "@/components/ui";
 import { useA11y } from "@/lib/a11y";
 import type { UiLang } from "@/lib/i18n";
+import type { OutfitId } from "@/lib/outfits";
 
 export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone";
 
@@ -21,6 +22,8 @@ export function AnimatedBiti({
   nudge = 0,
   grounded = true,
   still = false,
+  outfit,
+  held,
 }: {
   mood?: BitiMood;
   size?: number;
@@ -32,6 +35,10 @@ export function AnimatedBiti({
   grounded?: boolean;
   /** Hold the pose, e.g. while scrolled off screen. */
   still?: boolean;
+  /** Defaults to the outfit the learner wears; pass null for none or an id to dress this Biti. */
+  outfit?: OutfitId | null;
+  /** Something Biti holds (a gift box), drawn in the same square and moving with the mascot. */
+  held?: ReactNode;
 }) {
   const { reduceMotion } = useA11y();
   // A tab screen that is not on top holds its pose: six mascots breathing at once cost frames on the visible one.
@@ -170,8 +177,9 @@ export function AnimatedBiti({
           inner layer, the bob and squash animate a bitmap instead of re-rendering the shadow off-screen every frame. */}
       <Animated.View style={[{ width: size, height: size }, animated]}>
         <View shouldRasterizeIOS={Platform.OS === "ios"} style={[{ width: size, height: size }, shadowStyle]}>
-          <BitiMascot mood={mood} size={size} lang={lang} />
+          <BitiMascot mood={mood} size={size} lang={lang} outfit={outfit} />
         </View>
+        {held}
       </Animated.View>
       {sparks ? (
         <>

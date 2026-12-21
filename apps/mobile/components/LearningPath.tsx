@@ -12,7 +12,10 @@ import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
+import { unlockedOutfits } from "@/lib/outfits";
+import { dressMascots } from "@/lib/path-dress";
 import { layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
+import { useWordsInMemory } from "@/lib/words-in-memory";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
 import { useGlassTokens, usePalette } from "@/lib/theme";
@@ -64,6 +67,10 @@ export function LearningPath({
   const containsCurrent = (stage: PathStage) =>
     Boolean(currentSlug && (stage.nodes.some((n) => n.slug === currentSlug) || stage.checkpoint?.slug === currentSlug));
   const expanded = (stage: PathStage) => forced[stage.id] ?? containsCurrent(stage);
+  // Trail mascots wear outfits the learner has unlocked; the count is read again after each finished lesson.
+  const words = useWordsInMemory(currentSlug);
+  const outfits = useMemo(() => unlockedOutfits(words), [words]);
+  let dressed = 0;
   let offset = 0;
   const layout = stages.map((stage) => {
     const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
@@ -79,7 +86,8 @@ export function LearningPath({
     }));
     const trail = layoutPath(specs, trailWidth, rtl);
     // The current lesson already has Biti above it.
-    const mascots = mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : []));
+    const mascots = dressMascots(mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : [])), outfits, dressed);
+    dressed += mascots.length;
     const extra = stage.planned_count ? 28 : 0;
     const height = items.length ? trail.height + extra : 0;
     const y0 = offset;
@@ -191,7 +199,7 @@ export function LearningPath({
                 );
               })}
               {mascots.map((slot) => (
-                <PathBiti key={`biti-${slot.id}`} slot={slot} lang={lang} side={fromLeft} />
+                <PathBiti key={`biti-${slot.id}`} slot={slot} lang={lang} side={fromLeft} trailWidth={trail.width} />
               ))}
               {stage.planned_count > 0 ? (
                 <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 13 }}>
