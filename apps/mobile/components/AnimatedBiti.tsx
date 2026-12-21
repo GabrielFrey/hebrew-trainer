@@ -10,6 +10,7 @@ import { BitiMascot, type BitiMood } from "@/components/BitiMascot";
 import { Sparkle } from "@/components/ui";
 import { useA11y } from "@/lib/a11y";
 import type { UiLang } from "@/lib/i18n";
+import type { BitiLook } from "@/lib/biti-look";
 import type { OutfitId } from "@/lib/outfits";
 
 export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone";
@@ -23,6 +24,8 @@ export function AnimatedBiti({
   grounded = true,
   still = false,
   outfit,
+  extras,
+  look,
   held,
 }: {
   mood?: BitiMood;
@@ -37,6 +40,10 @@ export function AnimatedBiti({
   still?: boolean;
   /** Defaults to the outfit the learner wears; pass null for none or an id to dress this Biti. */
   outfit?: OutfitId | null;
+  /** More outfits worn with `outfit`, in drawing order. */
+  extras?: readonly OutfitId[];
+  /** Defaults to the look the learner chose; pass one to give this Biti its own. */
+  look?: BitiLook;
   /** Something Biti holds (a gift box), drawn in the same square and moving with the mascot. */
   held?: ReactNode;
 }) {
@@ -177,7 +184,7 @@ export function AnimatedBiti({
           inner layer, the bob and squash animate a bitmap instead of re-rendering the shadow off-screen every frame. */}
       <Animated.View style={[{ width: size, height: size }, animated]}>
         <View shouldRasterizeIOS={Platform.OS === "ios"} style={[{ width: size, height: size }, shadowStyle]}>
-          <BitiMascot mood={mood} size={size} lang={lang} outfit={outfit} />
+          <BitiMascot mood={mood} size={size} lang={lang} outfit={outfit} extras={extras} look={look} />
         </View>
         {held}
       </Animated.View>

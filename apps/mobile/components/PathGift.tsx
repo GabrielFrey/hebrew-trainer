@@ -4,12 +4,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import Svg, { Circle, Path, Rect } from "@/components/svg";
 import { useA11y } from "@/lib/a11y";
 import { t, type UiLang } from "@/lib/i18n";
-import { usePalette } from "@/lib/theme";
 
 const NAVY = "#0A1628";
 const OUTLINE = "#142033";
 const TERRACOTTA = "#B45309";
 const GOLD = "#FCD34D";
+const CARD = "#FFF8E1";
 
 /** A gift box in Biti's hands, in the mascot's 120×120 square. The lid flies up while `open`. */
 export function GiftBox({ size, open }: { size: number; open: boolean }) {
@@ -46,14 +46,12 @@ export function GiftBox({ size, open }: { size: number; open: boolean }) {
  * inside the trail (measured from the mascot square's edge on the same side as `side`).
  */
 export function CheerCard({ cheer, lang, width, offset, side, mascot }: { cheer: number; lang: UiLang; width: number; offset: number; side: "left" | "right"; mascot: number }) {
-  const palette = usePalette();
   const { reduceMotion } = useA11y();
   const show = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) show.value = withSpring(1, { damping: 12, stiffness: 170 });
   }, [reduceMotion, show]);
   const style = useAnimatedStyle(() => ({
-    opacity: Math.min(1, show.value * 1.4),
     transform: [{ translateY: (1 - show.value) * mascot * 0.3 }, { scale: 0.7 + show.value * 0.3 }],
   }));
   return (
@@ -69,15 +67,21 @@ export function CheerCard({ cheer, lang, width, offset, side, mascot }: { cheer:
           paddingHorizontal: 12,
           paddingVertical: 9,
           borderRadius: 16,
-          backgroundColor: palette.paper,
-          borderWidth: 1.5,
-          borderColor: palette.gold,
+          // Always light and fully opaque, in both themes, so the word stands out over the trail.
+          backgroundColor: CARD,
+          borderWidth: 2,
+          borderColor: GOLD,
           zIndex: 20,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 8,
+          elevation: 6,
         },
         style,
       ]}
     >
-      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: "700", textAlign: "center" }}>{t(lang, `path.cheer${cheer}`)}</Text>
+      <Text style={{ color: NAVY, fontSize: 15, fontWeight: "700", textAlign: "center" }}>{t(lang, `path.cheer${cheer}`)}</Text>
     </Animated.View>
   );
 }

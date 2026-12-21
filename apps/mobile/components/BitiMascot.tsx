@@ -203,6 +203,7 @@ export function BitiMascot({
   size = 88,
   lang = "en",
   outfit,
+  extras,
   look,
 }: {
   mood?: BitiMood;
@@ -210,6 +211,8 @@ export function BitiMascot({
   lang?: UiLang;
   /** Defaults to the outfit the learner wears; pass null for none or an id to preview one. */
   outfit?: OutfitId | null;
+  /** More outfits worn together, in drawing order (path mascots); the learner's own Biti wears one. */
+  extras?: readonly OutfitId[];
   /** Defaults to the look the learner chose; pass one to preview it. */
   look?: BitiLook;
 }) {
@@ -310,6 +313,7 @@ export function BitiMascot({
           />
         ) : null}
         {dressed ? <Outfit id={dressed} /> : null}
+        {extras?.map((id) => <Outfit key={id} id={id} />)}
       </Svg>
     </View>
   );

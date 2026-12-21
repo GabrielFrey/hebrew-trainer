@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { CheerCard, GiftBox } from "@/components/PathGift";
 import type { UiLang } from "@/lib/i18n";
-import { type DressedMascot, nextCheer } from "@/lib/path-dress";
+import { type DressedMascot, nextCheer, wornItems } from "@/lib/path-dress";
 import { inView, onPathScroll } from "@/lib/path-viewport";
 
 /** How long an opened gift shows its word of support before the lid closes again. */
@@ -78,7 +78,9 @@ export function PathBiti({ slot, lang, side, trailWidth }: { slot: DressedMascot
           state={cheer === null ? "idle" : "cheer"}
           nudge={nudge}
           still={!visible}
-          outfit={slot.outfit}
+          outfit={null}
+          extras={wornItems(slot)}
+          look={slot.look}
           held={slot.gift ? <GiftBox size={slot.size} open={cheer !== null} /> : undefined}
         />
       </Pressable>
