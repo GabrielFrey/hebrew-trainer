@@ -213,3 +213,23 @@ Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`,
 | --- | --- | --- |
 | he | `support.write` in `social.he.json`, `privacy.contact` in `packages/i18n/src/he.ts` | Wording and plural address. |
 | ru, uk, es, fr | `store/<lang>/app-store.txt`, `play-store.txt`: the account and online-copy sentences | Rewritten without a native speaker; confirm tone. |
+
+## League limit message (App Store readiness, block 4)
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `friends.slowDown` in `social.he.json` | Wording and plural address. |
+| uk, es, fr | same key | Plain translations; confirm tone. |
+
+## Lesson content (App Store readiness, block 5)
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | Lesson titles and goals: phrases in `content/l10n/he-titles.json` (status `machine`), applied by `scripts/fill_he_titles.py` to 498 curriculum titles and 19 Bet/Gimel lessons in `published.json` | Written by local Ollama models; for each phrase the reading most models agreed on was kept. Check terms: «מילים בסיסיות», «ניבים», «סלנג», «שער הבית», «משפטי בית», «דיאלוגים בגימל». |
+| he | `content/review/translit-review.md`: 628 words in sourced lessons with no transliteration | The vowel-point rules could not decide a sheva (read «e» or silent); the field stays empty until checked. |
+| he | `content/review/pointing-gender-review.md`: 166 words without vowel points, 678 topic nouns without gender | Not guessed: pointing, reading and gender need a speaker. |
+| he | `convo-emergency`, card «I am lost»: base form changed from אבדתי to הלכתי לאיבוד to match the phrase shown | Confirm; אבדתי is still accepted as an answer in the exercise. |
+| uk, es, fr | `verbs.json`: verb glosses now marked `l10n_status: machine` (were `missing` although present) | Machine translations; confirm. |
+| he, en, ru, uk | `sourced-lessons.json`: the owner's corrected list applied (transliteration of 2363 words, vowel points of 6, en/ru/uk glosses) | Done by the project owner; spot-check the new future-tense glosses. |
+| he | `src-elementary-100` הוֹדֵק «to fasten»: the corrected list proposed מְהַדֵּק (a different word), not applied | Decide which word the lesson should teach. |
+| he, en, ru, uk | `src-upper-227` יִמְהַל «to circumcise»: the root מהל means «dilute, mix»; circumcise is מול. Not changed | Fix the gloss or the word. |

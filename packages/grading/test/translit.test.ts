@@ -172,3 +172,13 @@ test("Hebrew letters are never required for the Latin path (smoke on real catalo
   assert.ok(published.placement.items.length >= 15);
   assert.ok(HEB.test("א"));
 });
+
+test("every lesson title and goal has Hebrew, so a Hebrew interface never falls back to English", () => {
+  const content = join(root, "apps/mobile/content");
+  const cur = JSON.parse(readFileSync(join(content, "curriculum.json"), "utf8"));
+  const pub = JSON.parse(readFileSync(join(content, "published.json"), "utf8"));
+  const missing: string[] = [];
+  for (const stage of cur.stages) for (const lesson of stage.lessons) if (!lesson.title.he) missing.push(`${lesson.id || lesson.slug}#title`);
+  for (const lesson of pub.lessons) for (const key of ["title", "objective", "explanation"]) if (!lesson[key].he) missing.push(`${lesson.slug}#${key}`);
+  assert.deepEqual(missing, []);
+});
