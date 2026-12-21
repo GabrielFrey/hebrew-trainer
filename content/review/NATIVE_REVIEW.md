@@ -186,3 +186,10 @@ New UI strings `lessonComplete.noXp` / `lessonComplete.noXpCaption` shown when a
 | --- | --- | --- |
 | he | `ללא XP` / `הפעם` | Written without a native speaker; check wording and the mixed Hebrew/Latin "XP" in RTL. |
 | es, fr | `Sin XP` / `esta vez`; `Sans XP` / `cette fois` | Short phrases; confirm tone. |
+
+## Words of support on the path gifts
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `path.cheer1` … `path.cheer12` in `packages/i18n/src/he.ts` | Written to avoid gender (no מאמין/מאמינה, no second-person verbs); check that they still sound warm and natural. |
+| ru, uk, es, fr | same keys | Informal «ты/tu» on purpose: Biti speaks as a friend. Confirm tone. |
