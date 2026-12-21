@@ -52,3 +52,10 @@ test("a verb from the tables gets its forms", () => {
   const guide = buildGuide({ slug: "x", level: "elementary", vocabulary: [{ lemma: "לכתוב", unpointed: "לכתוב", pos: "verb", binyan: "paal" }] }, [], families, paradigms);
   assert.deepEqual(guide.words[0].forms.map((form) => form.key), ["infinitive", "present", "past", "future"]);
 });
+
+test("a passive verb shows no dash where pu'al and huf'al have no infinitive", () => {
+  const guide = buildGuide({ slug: "x", level: "elementary", vocabulary: [{ lemma: "מדובר", unpointed: "מדבר", pos: "verb", binyan: "pual" }] }, [], families, paradigms);
+  const forms = guide.words[0].forms;
+  assert.deepEqual(forms.map((form) => form.key), ["present", "past", "future"]);
+  assert.ok(forms.every((form) => !form.he.includes("—")));
+});
