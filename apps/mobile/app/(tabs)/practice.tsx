@@ -8,7 +8,9 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { loc, t, type UiLang } from "@/lib/i18n";
+import { glossText, loc, t, type UiLang } from "@/lib/i18n";
+import { hardWords } from "@/lib/hard-words";
+import { peekSession } from "@/lib/session";
 import { usePalette } from "@/lib/theme";
 import { isolateHebrew } from "@/lib/bidi";
 
@@ -86,6 +88,8 @@ function PracticeInner() {
   );
   if (error) return <Text testID="screen-unavailable" style={{ color: palette.inkSoft }}>{t(lang, "states.unavailable")}</Text>;
   if (!data) return slow ? <Text style={{ color: palette.ink }}>{t(lang, "states.loading")}</Text> : <View style={{ minHeight: 200 }} />;
+  // Read-only view of the FSRS state on this device; cards without FSRS are skipped (lib/hard-words.ts).
+  const hard = hardWords(peekSession()?.srs);
   const max = data.max_hearts ?? 5;
   return (
     <View testID="practice" style={{ gap: 16 }}>
@@ -119,6 +123,21 @@ function PracticeInner() {
               {p.pattern === "word_order" || p.pattern === "meaning" ? null : (
                 <Chip testID={`drill-${p.pattern}`} label={t(lang, "practice.drill")} height={44} fontSize={15} onPress={() => router.push(`/review?focus=${p.pattern}`)} />
               )}
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
+      {hard.length ? (
+        <Card testID="practice-hard-words">
+          <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "practice.hardWordsTitle")}</Text>
+          {hard.map((w) => (
+            <View key={w.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "space-between" }}>
+              <Text style={{ color: palette.ink, fontSize: 16, flex: 1 }}>
+                {isolateHebrew(w.he)}
+                {glossText(w.prompt as Record<string, string>, lang) ? ` · ${glossText(w.prompt as Record<string, string>, lang)}` : ""}
+              </Text>
+              <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "practice.hardWordsLapses", { count: w.lapses })}</Text>
             </View>
           ))}
         </Card>

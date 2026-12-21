@@ -47,7 +47,8 @@
     "saved": "Guardado.",
     "failed": "No se pudo guardar. Verifica la conexión e inténtalo de nuevo.",
     "invalid": "Verifica los campos e inténtalo de nuevo.",
-    "needAccount": "Primero termina de crear tu cuenta."
+    "needAccount": "Primero termina de crear tu cuenta.",
+    "offensive": "Elige otro: este nombre o apodo puede ofender a los demás."
   },
   "delete": {
     "button": "Eliminar cuenta",
@@ -56,7 +57,8 @@
     "confirm": "Eliminar para siempre",
     "cancel": "Cancelar",
     "failed": "No se pudo eliminar la cuenta. Verifica la conexión e inténtalo de nuevo.",
-    "done": "Tu cuenta ha sido eliminada."
+    "done": "Tu cuenta ha sido eliminada.",
+    "appleNeeded": "Para eliminar una cuenta creada con Apple, confírmalo una vez más con Apple. No se ha eliminado nada."
   },
   "email": {
     "subject": "Tu código de Biti",
@@ -106,7 +108,8 @@
     "close": "Cerrar",
     "tooMany": "Has alcanzado el límite de amigos.",
     "tooManyRequests": "Hay demasiadas solicitudes pendientes. Espera primero las respuestas.",
-    "failed": "Algo salió mal. Comprueba la conexión e inténtalo de nuevo."
+    "failed": "Algo salió mal. Comprueba la conexión e inténtalo de nuevo.",
+    "slowDown": "Demasiadas búsquedas seguidas. Espera un minuto e inténtalo de nuevo."
   },
   "league": {
     "copper": "Tornillo",
@@ -320,5 +323,40 @@
     "resultBody": "La semana pasada terminaste en el puesto {rank}. Tu liga ahora: {league}.",
     "resultOk": "Continuar",
     "memberActions": "Acciones para @{handle}"
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "¿Denunciar a @{handle}?",
+    "body": "¿Qué ocurre? Lo revisaremos. El jugador no lo sabrá.",
+    "reasonName": "Nombre o apodo ofensivo",
+    "reasonAbuse": "Insultos o acoso",
+    "reasonCheating": "Trampas con los XP",
+    "reasonOther": "Otro motivo",
+    "sent": "Gracias. Hemos recibido la denuncia y la revisaremos.",
+    "tooMany": "Son muchas denuncias para un solo día. Inténtalo mañana.",
+    "blockBody": "Ya no verás a este jugador en la liga. No podrá encontrarte ni enviarte solicitudes, y no sabrá que lo has bloqueado."
+  },
+  "terms": {
+    "title": "Condiciones de uso",
+    "accept": "Al continuar, aceptas las condiciones de uso.",
+    "intro": "Biti es una aplicación para aprender hebreo. Estas condiciones se aplican cuando usas la aplicación y, sobre todo, cuando creas una cuenta y usas los amigos y las ligas.",
+    "conduct": "Los demás jugadores ven tu apodo y tu nombre. Se prohíben los insultos, el odio, las amenazas, el contenido sexual, los datos personales de otras personas y hacerse pasar por alguien. No toleramos el contenido ofensivo ni el acoso a otros jugadores.",
+    "fair": "Los XP se ganan estudiando. No se permite falsificar XP ni usar varias cuentas para ganar en una liga.",
+    "moderation": "Puedes denunciar o bloquear a cualquier jugador. Revisamos las denuncias y podemos cambiar un nombre, sacar a un jugador de las ligas o eliminar una cuenta que incumpla estas reglas.",
+    "account": "Eres responsable de lo que ocurre en tu cuenta. Puedes eliminarla en cualquier momento en la pantalla de la cuenta.",
+    "content": "Las lecciones son para el estudio personal. Las revisamos, pero puede haber errores en las traducciones, y la aplicación se ofrece tal como es."
+  },
+  "cloudDelete": {
+    "button": "Eliminar mis datos de la nube",
+    "title": "¿Eliminar tu copia en la nube?",
+    "body": "Se eliminará la copia de tu progreso guardada en línea y Biti dejará de guardarla. Tus lecciones en este teléfono se quedan.",
+    "confirm": "Eliminar",
+    "failed": "No se pudo eliminar la copia en la nube. Verifica la conexión e inténtalo de nuevo.",
+    "done": "Tu copia en la nube ha sido eliminada.",
+    "paused": "Tu progreso se guarda solo en este teléfono. No se copia nada en línea.",
+    "resume": "Volver a guardar mi progreso en línea"
+  },
+  "support": {
+    "write": "Escribir a soporte"
   }
 }

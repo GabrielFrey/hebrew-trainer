@@ -1,0 +1,47 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web"
+      ],
+      "port": 43182
+    },
+    {
+      "name": "mobile-metro",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "start",
+        "--",
+        "--port",
+        "8081"
+      ],
+      "port": 8081
+    },
+    {
+      "name": "mobile-web-offline",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:9",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY=dummy",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=dummy",
+        "npm",
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web",
+        "--",
+        "--clear"
+      ],
+      "port": 43182
+    }
+  ]
+}

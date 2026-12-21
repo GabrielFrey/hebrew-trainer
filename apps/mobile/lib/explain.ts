@@ -118,8 +118,10 @@ function formsOf(paradigm: Paradigm | undefined): GuideWord["forms"] {
   if (!paradigm) return [];
   const list = (cells: Array<{ pointed: string } | undefined>) => cells.map((cell) => cell?.pointed).filter(Boolean).join(" · ");
   const { present, past, future } = paradigm;
+  // Pu'al and huf'al have no infinitive; the table marks that with a dash, which is not a form to show.
+  const infinitive = [paradigm.infinitive_pointed, paradigm.infinitive].find((form) => form && form !== "—") || "";
   return [
-    { key: "infinitive" as const, he: paradigm.infinitive_pointed || paradigm.infinitive },
+    { key: "infinitive" as const, he: infinitive },
     { key: "present" as const, he: list([present?.ms, present?.fs, present?.mp, present?.fp]) },
     { key: "past" as const, he: list([past?.["1sg"], past?.["3ms"], past?.["3fs"], past?.["3pl"]]) },
     { key: "future" as const, he: list([future?.["1sg"], future?.["3ms"], future?.["3fs"], future?.["3pl"]]) },

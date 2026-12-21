@@ -22,7 +22,11 @@ export type FriendCard = {
 export type BlockedPerson = { handle: string; avatar: AvatarId };
 export type FriendList = { people: FriendCard[]; blocked: BlockedPerson[] };
 
-export type FriendProblem = "need_account" | "need_profile" | "not_found" | "too_many" | "too_many_requests" | "failed";
+/** Why a player is reported. The server accepts only these. */
+export const REPORT_REASONS = ["name", "abuse", "cheating", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export type FriendProblem = "too_many_reports" | "need_account" | "need_profile" | "not_found" | "too_many" | "too_many_requests" | "slow_down" | "failed";
 
 export function rpc(config: CloudConfig, cloud: CloudSession, name: string, body: Record<string, unknown> = {}): HttpCall {
   return {
@@ -49,6 +53,7 @@ export function looksLikeHandle(input: string): boolean {
   return HANDLE_RULE.test(cleanHandle(input));
 }
 
+export const reportUserRequest = (c: CloudConfig, s: CloudSession, handle: string, reason: ReportReason) => rpc(c, s, "report_user", { target: cleanHandle(handle), reason });
 export const friendFindRequest = (c: CloudConfig, s: CloudSession, handle: string) => rpc(c, s, "friend_find", { p_handle: cleanHandle(handle) });
 export const friendAskRequest = (c: CloudConfig, s: CloudSession, handle: string) => rpc(c, s, "friend_request", { p_handle: cleanHandle(handle) });
 export const friendRespondRequest = (c: CloudConfig, s: CloudSession, handle: string, accept: boolean) =>
@@ -104,6 +109,8 @@ export function friendProblem(status: number, body: unknown): FriendProblem {
   if (text.includes("friends_need_account")) return "need_account";
   if (text.includes("friends_need_profile")) return "need_profile";
   if (text.includes("friends_not_found")) return "not_found";
+  if (text.includes("reports_too_many")) return "too_many_reports";
+  if (text.includes("friends_slow_down")) return "slow_down";
   if (text.includes("friends_too_many_requests")) return "too_many_requests";
   if (text.includes("friends_too_many")) return "too_many";
   if (status === 401 || status === 403) return "need_account";

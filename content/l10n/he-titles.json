@@ -1,0 +1,125 @@
+{
+  "phrases": {
+    "Abstract ideas": {
+      "he": "רעיונות מופשטים",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Bet gate": {
+      "he": "שער הבית",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Bet sentences": {
+      "he": "משפטי בית",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Core words": {
+      "he": "מילים בסיסיות",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Daily life": {
+      "he": "חיי היומיום",
+      "status": "machine",
+      "model": "qwen3.6:latest"
+    },
+    "Dialogues": {
+      "he": "דיאלוגים",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Family": {
+      "he": "משפחה",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Food": {
+      "he": "אוכל",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Gimel dialogues": {
+      "he": "דיאלוגים בגימל",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Gimel gate": {
+      "he": "שער הגימל",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Greetings": {
+      "he": "ברכות",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Idioms": {
+      "he": "ניבים",
+      "status": "machine",
+      "model": "qwen3.6:latest"
+    },
+    "Learn {n} words": {
+      "he": "ללמוד {n} מילים",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Mixed review of Bet vocabulary and verbs.": {
+      "he": "חזרה מעורבת על אוצר מילים ופעלים של בית.",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Mixed review of Gimel vocabulary and verbs.": {
+      "he": "חזרה מעורבת על אוצר מילים ופעלים של גימל.",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "News": {
+      "he": "חדשות",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Numbers": {
+      "he": "מספרים",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Pass at 80% to open Dalet.": {
+      "he": "להצליח ב-80% כדי לפתוח את דלת.",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Pass at 80% to open Gimel.": {
+      "he": "להצליח ב-80% כדי לפתוח את גימל.",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Put whole sentences together.": {
+      "he": "להרכיב משפטים שלמים.",
+      "status": "machine",
+      "model": "gemma4:latest"
+    },
+    "Slang": {
+      "he": "סלנג",
+      "status": "machine",
+      "model": "qwen4:35b-a3b"
+    },
+    "Verbs: future": {
+      "he": "פעלים: עתיד",
+      "status": "machine",
+      "model": "qwen3.6:latest"
+    },
+    "Verbs: past": {
+      "he": "פעלים: עבר",
+      "status": "machine",
+      "model": "qwen3.6:latest"
+    },
+    "Verbs: present": {
+      "he": "פעלים: הווה",
+      "status": "machine",
+      "model": "gemma4:latest"
+    }
+  },
+  "note": "Hebrew for lesson-title phrases, written by scripts/fill_he_titles.py --generate with local Ollama models (qwen3:32b, qwen4:35b-a3b, gemma4, qwen3.6); for each phrase the reading most models agreed on was kept. status machine = not yet signed by a native speaker."
+}

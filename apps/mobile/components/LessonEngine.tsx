@@ -40,6 +40,9 @@ import { useGlassTokens, usePalette } from "@/lib/theme";
 import { translitOf } from "@/lib/translit";
 import { adaptTranslit } from "@/lib/translit-lang";
 import { useFoldPosture } from "@/lib/use-fold";
+import { patternForChallenge } from "@/lib/mistake-pattern";
+import { logMistake } from "@/lib/mistake-log";
+import { explainMistake } from "@/lib/tutor";
 
 type Grade = { result: string; rule_ids?: string[] };
 type Done = LessonRewardsData & { accuracy: number; xp_awarded: number; words_total?: number };
@@ -104,6 +107,8 @@ export function LessonEngine({
   const [street, setStreet] = useState(false);
   const [grade, setGrade] = useState<Grade | null>(null);
   const [expected, setExpected] = useState<string | null>(null);
+  // A local explanation after a mistake, only when its type is known. Never an AI call while the core is off.
+  const [hint, setHint] = useState<{ id: string; text: string } | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -185,6 +190,8 @@ export function LessonEngine({
       const correct = res.grade.result === "correct";
       setGrade(res.grade);
       setExpected(res.expected || null);
+      setHint(null);
+      if (res.grade.result === "incorrect" || res.grade.result === "almost") void noteMistake(current, res.grade, res.expected || null, typeof payload.value === "string" ? payload.value : "");
       Vibration.vibrate(correct ? 12 : [0, 28, 40, 28]);
       playTone(correct);
       setState((prev) => {
@@ -199,8 +206,25 @@ export function LessonEngine({
     }
   }
 
+  async function noteMistake(challenge: LessonChallenge, graded: Grade, expectedHe: string | null, typedAnswer: string) {
+    const pattern = patternForChallenge({
+      kind: challenge.kind,
+      typed: typedAnswer,
+      expected: expectedHe,
+      hebrewNikud: challenge.hebrewNikud,
+      hebrewClean: challenge.hebrewClean,
+      ruleIds: graded.rule_ids,
+    });
+    void logMistake({ id: challenge.id, kind: challenge.kind, pattern });
+    if (!pattern) return;
+    const reply = await explainMistake({ ui_language: lang, exercise_type: challenge.kind, pattern });
+    const text = reply.summary.trim();
+    if (text) setHint({ id: challenge.id, text });
+  }
+
   async function continueOn() {
     if (state.phase !== "feedbackShown") return;
+    setHint(null);
     const next = advance(state, { type: "continue" });
     setState(next);
     resetAnswer();
@@ -284,6 +308,16 @@ export function LessonEngine({
                     {item.he}{translit && (item.translit || translitOf(item.he)) ? ` (${adaptTranslit(lang, item.translit || translitOf(item.he))})` : ""} · {glossText(item.label, lang)}
                   </Text>
                 ))}
+              </View>
+            ) : null}
+            {!sheetOk && hint && hint.id === current.id ? (
+              <View testID="engine-mistake-hint" style={{ gap: 4 }}>
+                <Text style={{ color: glass.onSheet, fontSize: 15 }}>{hint.text}</Text>
+                {lesson.guide ? (
+                  <Pressable testID="engine-mistake-more" accessibilityRole="link" onPress={() => setGuideOpen(true)} style={{ minHeight: 44, justifyContent: "center" }}>
+                    <Text style={{ color: glass.onSheet, fontSize: 15, fontWeight: "700", textDecorationLine: "underline" }}>{t(lang, "mistake.more")}</Text>
+                  </Pressable>
+                ) : null}
               </View>
             ) : null}
             <Pressable

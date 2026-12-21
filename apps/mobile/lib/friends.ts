@@ -13,9 +13,11 @@ import {
   friendUnblockRequest,
   parseFriendCard,
   parseFriendList,
+  reportUserRequest,
   type FriendCard,
   type FriendList,
   type FriendProblem,
+  type ReportReason,
 } from "./friends-api";
 import type { HttpCall } from "./cloud-api";
 import { cloudCall, socialCloud } from "./progress-cloud";
@@ -40,3 +42,4 @@ export const answerFriend = (handle: string, accept: boolean): Promise<FriendRes
 export const removeFriend = (handle: string): Promise<FriendResult<null>> => callFriends((c) => friendRemoveRequest(c.config, c.cloud, handle), () => null);
 export const blockPerson = (handle: string): Promise<FriendResult<null>> => callFriends((c) => friendBlockRequest(c.config, c.cloud, handle), () => null);
 export const unblockPerson = (handle: string): Promise<FriendResult<null>> => callFriends((c) => friendUnblockRequest(c.config, c.cloud, handle), () => null);
+export const reportPerson = (handle: string, reason: ReportReason): Promise<FriendResult<null>> => callFriends((c) => reportUserRequest(c.config, c.cloud, handle, reason), () => null);

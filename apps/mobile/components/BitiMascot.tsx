@@ -10,9 +10,9 @@ export type BitiMood = "idle" | "happy" | "think" | "sad" | "streak";
 
 const NAVY = "#0A1628";
 const OUTLINE = "#142033";
-const CREAM = "#F6F0E4";
-const PLATE = "#E7DCC8";
-const CHEEK = "#E8C4B0";
+const CREAM = "#FDF3E2";
+const PLATE = "#EEE0C6";
+const CHEEK = "#EFBFA9";
 const INK = "#142033";
 
 const GOLD = "#FCD34D";
@@ -226,8 +226,8 @@ export function BitiMascot({
       : mood === "think"
         ? "M50 76 Q63 80 73 75"
         : "M48 73.5 Q60 81.5 72 73.5";
-  const pupilDx = mood === "think" ? 2.2 : 1.4;
-  const pupilDy = mood === "think" ? 2.4 : sad ? 1.6 : 1.3;
+  const pupilDx = mood === "think" ? 2.2 : 0;
+  const pupilDy = mood === "think" ? 2.4 : sad ? 1.6 : 0.4;
   const ball = sad ? { cx: 49, cy: 21 } : { cx: 60, cy: 18.8 };
   const mouthW = happy ? 4.6 : 4.2;
   return (

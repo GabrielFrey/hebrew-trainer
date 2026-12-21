@@ -1,0 +1,78 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.turbo/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Expo / native
+.expo/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+/ios
+/android
+
+# env and secrets
+.env
+.env.*
+!.env.example
+!.env*.example
+*.pem
+
+# local data
+data/local/
+*.sqlite
+*.sqlite3
+.redis/
+.minio/
+
+# caches
+.tts-cache/
+.celery/
+scripts/cache/
+playwright-report/
+test-results/
+blob-report/
+e2e/playwright-report/
+e2e/test-results/
+
+# OS / editor
+.DS_Store
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# generated SDK snapshots (committed OpenAPI is source of truth)
+apps/api/.openapi-tmp.json
+
+# External lexicon downloads. Raw dumps stay out of git; the curated lesson file is committed.
+content/review/imports/out/
+content/review/imports/cache/
+
+# build caches
+.cache/
+apps/mobile/biti-build/
+
+# EAS upload extras (temporary, untracked)
+apps/mobile/ios/
+apps/mobile/biti-build/
+biti-build/
+ios/

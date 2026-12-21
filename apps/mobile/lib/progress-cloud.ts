@@ -5,7 +5,7 @@
 import { Platform } from "react-native";
 import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
-import { readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
+import { logoutRequest, readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
 import { confirmProgressEmail, currentCloud, farewellSync, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
 import type { ProgressSnapshot } from "./progress-sync.ts";
@@ -15,6 +15,26 @@ import { kvGet, kvSet } from "./storage";
 
 const CLOUD_KEY = "biti_cloud_session_v1";
 const CLOCK_KEY = "biti_progress_clocks_v1";
+/** Set when a guest deletes the cloud copy: nothing is copied again until they turn it back on. */
+const PAUSED_KEY = "biti_cloud_paused_v1";
+
+let paused = false;
+const pausedRead: Promise<void> = kvGet(PAUSED_KEY)
+  .then((value) => {
+    paused = value === "1";
+  })
+  .catch(() => undefined);
+
+export async function cloudPaused(): Promise<boolean> {
+  await pausedRead;
+  return paused;
+}
+
+export async function setCloudPaused(value: boolean): Promise<void> {
+  await pausedRead;
+  paused = value;
+  await kvSet(PAUSED_KEY, value ? "1" : null);
+}
 
 function webStore(): Storage | null {
   if (Platform.OS !== "web") return null;
@@ -50,6 +70,11 @@ async function writeSecret(key: string, value: string | null): Promise<void> {
   }
 }
 
+/** Supabase address and key, or null when sync is off in this build. */
+export function cloudConfig(): CloudConfig | null {
+  return readCloudConfig(env());
+}
+
 function env(): Record<string, string | undefined> {
   return {
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
@@ -60,7 +85,7 @@ function env(): Record<string, string | undefined> {
 export function cloudSyncAvailable(): boolean {
   const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || "").trim();
   const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
-  return Boolean(flag("progressSync") && secureCloudUrl(url.replace(/\/$/, "")) && key);
+  return Boolean(!paused && flag("progressSync") && secureCloudUrl(url.replace(/\/$/, "")) && key);
 }
 
 async function parseJson<T>(raw: string | null): Promise<T | null> {
@@ -127,6 +152,7 @@ function deps(): SyncDeps {
 }
 
 async function runDeviceSync(): Promise<void> {
+  await pausedRead;
   if (!cloudSyncAvailable()) return;
   try {
     await runSync(deps());
@@ -169,6 +195,7 @@ export async function cloudRegistered(): Promise<boolean> {
 }
 
 export async function socialCloud(): Promise<{ config: CloudConfig; cloud: CloudSession } | null> {
+  await pausedRead;
   if (!cloudSyncAvailable()) return null;
   try {
     return await currentCloud(deps());
@@ -200,7 +227,7 @@ export async function adoptCloudSession(session: CloudSession): Promise<boolean>
 /**
  * Sign-out: this phone stops being signed in to the cloud account, so the next person starts clean.
  * The last progress is still uploaded to the old account in the background; `after` then runs with
- * that account's session (to take this phone's push token off it).
+ * that account's session (to take this phone's push token off it), and the session is ended on the server.
  */
 export function leaveCloud(last: LocalSession | null, after?: (config: CloudConfig, cloud: CloudSession) => Promise<void>): void {
   if (!cloudSyncAvailable()) return;
@@ -211,11 +238,23 @@ export function leaveCloud(last: LocalSession | null, after?: (config: CloudConf
     await writeSecret(CLOUD_KEY, null);
     await kvSet(CLOCK_KEY, null);
     const config = readCloudConfig(env());
-    if (!config || !cloud || !last?.user) return;
+    if (!config || !cloud) return;
+    if (!last?.user) {
+      void endSession(config, cloud);
+      return;
+    }
     void farewellSync(deps(), last, cloud, baseline)
-      .then((live) => (live && after ? after(config, live) : undefined))
+      .then(async (live) => {
+        if (live && after) await after(config, live).catch(() => undefined);
+        await endSession(config, live ?? cloud);
+      })
       .catch(() => undefined);
   })().catch(() => undefined);
+}
+
+/** Offline or already expired: the phone has forgotten the session anyway, so a failure here changes nothing. */
+async function endSession(config: CloudConfig, cloud: CloudSession): Promise<void> {
+  await sendCall(logoutRequest(config, cloud.access_token), deps().fetch).catch(() => undefined);
 }
 
 /** After the account is deleted: forget the cloud session and the sync baseline on this phone. */

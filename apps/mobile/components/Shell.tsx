@@ -27,7 +27,7 @@ const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }>
   { key: "practice", href: "/practice", label: "nav.practice", match: ["/practice", "/review"] },
   { key: "alphabet", href: "/alphabet", label: "nav.alphabet", match: ["/alphabet"] },
   { key: "verbs", href: "/verbs", label: "nav.verbs", match: ["/verbs"] },
-  { key: "profile", href: "/profile", label: "nav.profile", match: ["/profile", "/privacy", "/biti"] },
+  { key: "profile", href: "/profile", label: "nav.profile", match: ["/profile", "/privacy", "/terms", "/biti"] },
   { key: "leagues", href: "/leagues", label: "nav.league", match: ["/leagues"] },
 ];
 
@@ -362,6 +362,7 @@ header,
       key={`${width}x${height}:${insets.left}:${insets.right}`}
       axis={vertical ? "vertical" : "horizontal"}
       index={routeIndex}
+      own={TAB_SCREENS.has(ownRoute) ? TABS.findIndex((tab) => tab.key === ownRoute) : routeIndex}
       count={TABS.length}
       reduceMotion={reduceMotion}
       selectRef={selectRef}

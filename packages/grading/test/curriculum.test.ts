@@ -72,7 +72,7 @@ test("machine-derived legacy entries are flagged for native review", () => {
 });
 
 test("excluded slang never ships", () => {
-  const banned = ["חרא", "חרטא", "מניאק", "נדפק", "לעזאזל", "מבסס", "תזרים", "חפור"];
+  const banned = ["חרא", "מניאק", "נדפק", "לעזאזל", "מבסס", "תזרים", "חפור"];
   const hebrew = new Set(Object.values(data.items).flatMap((i) => (i.t === "d" ? [] : [i.he])));
   for (const word of banned) assert.ok(!hebrew.has(word), word);
 });

@@ -15,7 +15,7 @@ import { sendChallenge } from "@/lib/challenges";
 import { CHALLENGE_DAYS } from "@/lib/challenges-api";
 import { loadBadges, loadEvents } from "@/lib/events";
 import type { Badge, BitiEvent } from "@/lib/events-api";
-import { answerFriend, askFriend, findFriend } from "@/lib/friends";
+import { answerFriend, askFriend, blockPerson, findFriend } from "@/lib/friends";
 import type { FriendCard } from "@/lib/friends-api";
 import { t, tp, type UiLang } from "@/lib/i18n";
 import { leagueZone, timeLeft } from "@/lib/league-api";
@@ -23,8 +23,9 @@ import { useLeagueTier } from "@/lib/league-tier";
 import { LEAGUE_HEBREW, LEAGUES, leagueId, leagueKey } from "@/lib/leagues";
 import { leftText } from "@/lib/left-text";
 import { cachedBoard, loadBoard, rememberResult, rememberXp, seenResult, seenXp, syncStage, loadProfileMore } from "@/lib/me";
-import { courseFlag, resultToShow, ribbonState, tierAfter, xpGain, zoneLines, type Board, type BoardMember } from "@/lib/me-api";
+import { boardPlaces, courseFlag, resultToShow, ribbonState, tierAfter, xpGain, zoneRows, type Board, type BoardMember } from "@/lib/me-api";
 import { isOutfitId } from "@/lib/outfits";
+import { askBlock, askReport } from "@/lib/player-actions";
 import { sameData } from "@/lib/same";
 import { afterDrop } from "@/lib/tab-switch";
 import { uiDirection } from "@/lib/ui-language";
@@ -117,12 +118,13 @@ export default function LeaguesTab() {
   const board = load.kind === "ready" ? load.board : null;
   const tier = board?.tier ?? localTier;
   const me = board?.members.find((m) => m.me) ?? null;
-  const meRank = me && board ? board.members.indexOf(me) + 1 : 0;
+  const places = board ? boardPlaces(board.members.length, board.hidden) : null;
+  const meRank = me && board && places ? places.ranks[board.members.indexOf(me)] : 0;
 
   const overlay =
     board?.joined && me && pinned ? (
       <View testID="league-pinned" style={{ borderRadius: 18, backgroundColor: palette.paper, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
-        <Row m={me} rank={meRank} count={board.members.length} up={board.up} down={board.down} lang={lang} gain={gain} onPress={() => undefined} pinned />
+        <Row m={me} rank={meRank} count={places?.total ?? 0} up={board.up} down={board.down} lang={lang} gain={gain} onPress={() => undefined} pinned />
       </View>
     ) : null;
 
@@ -201,7 +203,16 @@ export default function LeaguesTab() {
       {board ? <LeagueEvents events={extra.events} badges={extra.badges} /> : null}
 
       <Sheet visible={!!member} onClose={() => setMember(null)} closeLabel={t(lang, "social.friends.close")} testID="league-member">
-        {member ? <MemberInfo m={member} lang={lang} /> : null}
+        {member ? (
+          <MemberInfo
+            m={member}
+            lang={lang}
+            onBlocked={() => {
+              setMember(null);
+              void refresh();
+            }}
+          />
+        ) : null}
       </Sheet>
       <WeekResult result={result} lang={lang} onClose={() => {
         if (result) rememberResult(result.week_start);
@@ -286,8 +297,8 @@ const Ribbon = memo(function Ribbon({ tier, lang }: { tier: number; lang: UiLang
 });
 
 function Table({ board, lang, gain, onMember, onMyRow }: { board: Board; lang: UiLang; gain: { xp: number; at: number } | null; onMember: (m: BoardMember) => void; onMyRow: (y: number, h: number) => void }) {
-  const count = board.members.length;
-  const lines = zoneLines(count, board.up, board.down);
+  const { ranks, total } = boardPlaces(board.members.length, board.hidden);
+  const lines = zoneRows(ranks, total, board.up, board.down);
   return (
     <>
       {board.members.map((m, i) => (
@@ -296,7 +307,7 @@ function Table({ board, lang, gain, onMember, onMyRow }: { board: Board; lang: U
           onLayout={m.me ? (e: LayoutChangeEvent) => onMyRow(e.nativeEvent.layout.y, e.nativeEvent.layout.height) : undefined}
         >
           {lines.beforeDown === i ? <ZoneLine kind="down" lang={lang} /> : null}
-          <Row m={m} rank={i + 1} count={count} up={board.up} down={board.down} lang={lang} gain={m.me ? gain : null} onPress={() => (m.me ? undefined : onMember(m))} />
+          <Row m={m} rank={ranks[i]} count={total} up={board.up} down={board.down} lang={lang} gain={m.me ? gain : null} onPress={() => (m.me ? undefined : onMember(m))} />
           {lines.afterUp === i ? <ZoneLine kind="up" lang={lang} /> : null}
         </View>
       ))}
@@ -391,7 +402,7 @@ function GainBadge({ xp, lang }: { xp: number; lang: UiLang }) {
   );
 }
 
-function MemberInfo({ m, lang }: { m: BoardMember; lang: UiLang }) {
+function MemberInfo({ m, lang, onBlocked }: { m: BoardMember; lang: UiLang; onBlocked: () => void }) {
   const palette = usePalette();
   const [card, setCard] = useState<FriendCard | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -417,6 +428,14 @@ function MemberInfo({ m, lang }: { m: BoardMember; lang: UiLang }) {
       setCard(res.value ?? (card ? { ...card, state: state === "incoming" ? "friend" : "outgoing" } : null));
       setNote(null);
     } else setNote(t(lang, res.problem === "offline" ? "social.account.offline" : "social.friends.failed"));
+  }
+
+  async function block() {
+    setBusy(true);
+    const res = await blockPerson(m.handle);
+    setBusy(false);
+    if (res.ok) onBlocked();
+    else setNote(t(lang, res.problem === "offline" ? "social.account.offline" : "social.friends.failed"));
   }
 
   function challenge() {
@@ -463,6 +482,14 @@ function MemberInfo({ m, lang }: { m: BoardMember; lang: UiLang }) {
           {note}
         </Text>
       ) : null}
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 24 }}>
+        <Pressable testID="member-report" accessibilityRole="button" disabled={busy} onPress={() => askReport(lang, m.handle, (n) => setNote(t(lang, n.key)))} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
+          <Text style={{ color: palette.inkSoft, fontSize: 15, fontWeight: "600" }}>{t(lang, "social.report.button")}</Text>
+        </Pressable>
+        <Pressable testID="member-block" accessibilityRole="button" disabled={busy} onPress={() => askBlock(lang, m.handle, () => void block())} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
+          <Text style={{ color: palette.pomegranate, fontSize: 15, fontWeight: "600" }}>{t(lang, "social.friends.block")}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

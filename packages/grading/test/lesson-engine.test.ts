@@ -161,7 +161,8 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     lessons: Array<{ slug: string; level: string; vocabulary: Array<Record<string, string | null>> }>;
   };
   for (const level of ["beginner", "elementary", "intermediate", "upper"]) {
-    assert.ok(sourced.counts[level] >= 200, `${level} ${sourced.counts[level]}`);
+    // Alef holds only the easy words, which fill 100 lessons.
+    assert.ok(sourced.counts[level] >= (level === "beginner" ? 100 : 200), `${level} ${sourced.counts[level]}`);
   }
   const expectedSenses = JSON.parse(readFileSync(join(root, "expected-senses.json"), "utf8")) as {
     words: Array<{ he: string; en: string; ru: string; sense_source: string; example_en?: string }>;
@@ -180,13 +181,15 @@ test("sourced lessons trace to Kaikki and Tatoeba and fill each level", () => {
     const glosses = new Set<string>();
     const translations = new Set<string>();
     for (const word of row.vocabulary) {
-      assert.ok(String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
+      // Words the project owner wrote by hand say so; every other word must trace to Kaikki.
+      const owner = word.source === "editorial:owner-review";
+      assert.ok(owner || String(word.source || "").startsWith("kaikki:"), `${row.slug} ${word.unpointed}`);
       assert.ok(word.en && word.pointed && word.unpointed, row.slug);
       assert.ok(word.ru && String(word.ru_source || "").length > 0, `${row.slug} ${word.unpointed} has no Russian gloss`);
-      assert.match(String(word.ru_source), /^(llm|dictionary:[a-z0-9-]+|opus:[a-z0-9-]+)$/, `${row.slug} ${word.unpointed} ru_source`);
+      assert.match(String(word.ru_source), owner ? /^editorial:owner-review$/ : /^(llm|dictionary:[a-z0-9-]+|opus:[a-z0-9-]+)$/, `${row.slug} ${word.unpointed} ru_source`);
       assert.equal(/[\u0400-\u04FF]/.test(String(word.ru)), true, `${row.slug} ${word.unpointed}`);
       assert.equal(/[\u0590-\u05FF]/.test(String(word.ru)), false, `${row.slug} ${word.unpointed}`);
-      assert.ok(SENSE_SOURCES.has(String(word.sense_source)), `${row.slug} ${word.unpointed} sense_source`);
+      assert.ok(owner ? word.sense_source === "editorial" : SENSE_SOURCES.has(String(word.sense_source)), `${row.slug} ${word.unpointed} sense_source`);
       const enKey = String(word.en).trim().toLowerCase();
       const ruKey = String(word.ru).trim().toLowerCase();
       assert.equal(glosses.has(enKey), false, `${row.slug} duplicate gloss ${word.en}`);

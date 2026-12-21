@@ -8,6 +8,7 @@
  */
 import { gradeExercise, type GradeResult } from "@biti/grading";
 import { examBudget } from "./section-exam.ts";
+import { SERVICE_WORDS, hebrewTokens } from "./lesson-words.ts";
 import { sceneForTheme, type DescribeStep } from "../content/describe-scenes.ts";
 
 export const ENGINE_MIN = 14;
@@ -103,6 +104,8 @@ export type EngineContext = {
   audioOk?: (ref: string) => boolean;
   /** Words from earlier lessons of the same level, to be asked again. */
   review?: Vocab[];
+  /** When set, tasks show only Hebrew words this accepts: the lesson's own, earlier ones, and function words. */
+  allowed?: (token: string) => boolean;
 };
 
 export type EngineState = {
@@ -130,6 +133,22 @@ const PROMPT: Record<string, Record<string, string>> = {
     es: "Palabra nueva",
     fr: "Mot nouveau",
     he: "מילה חדשה",
+  },
+  newLetter: {
+    en: "New letter",
+    ru: "Новая буква",
+    uk: "Нова літера",
+    es: "Letra nueva",
+    fr: "Nouvelle lettre",
+    he: "אות חדשה",
+  },
+  letterName: {
+    en: "What is this letter called?",
+    ru: "Как называется эта буква?",
+    uk: "Як називається ця літера?",
+    es: "¿Cómo se llama esta letra?",
+    fr: "Comment s'appelle cette lettre ?",
+    he: "איך קוראים לאות הזאת?",
   },
   mean: {
     en: "What does this mean?",
@@ -419,6 +438,8 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
       graded: true,
       direction: hebrewOptions ? "hebrew" : "gloss",
       prompt,
+      // A syllable shown large. Passed as both forms, so its vowel stays when niqqud is switched off.
+      ...(typeof ex.show === "string" ? { hebrewClean: ex.show, hebrewNikud: ex.show } : {}),
       choices: mapped,
       accepted: (ex.accepted as string[]).map(String),
     };
@@ -475,13 +496,16 @@ function fromExercise(slug: string, ex: Record<string, unknown>, rand: () => num
   return null;
 }
 
+/** Pronouns and particles fit almost any sentence, so as a distractor they can make a second valid answer. */
+const BANK_FILLER = new Set(["את", "אתה", "אתם", "אתן", "אני", "הוא", "היא", "אנחנו", "הם", "הן", "זה", "זו", "זאת", "לא", "גם", "כן", "של", "עם", "על", "אל", "מה", "מי", "כי", "אם"]);
+
 function wordBankFromExample(slug: string, row: Vocab, words: Vocab[], rand: () => number): LessonChallenge | null {
   if (!row.example_he) return null;
   const solution = tokensOf(String(row.example_he));
   if (!solution) return null;
   const extras = words
     .map(rowHe)
-    .filter((he) => he && !he.includes(" ") && !solution.some((tok) => sameHe(tok, he)))
+    .filter((he) => he && !he.includes(" ") && !solution.some((tok) => sameHe(tok, he)) && !BANK_FILLER.has(plain(he)))
     .slice(0, 2);
   return {
     id: `v2:${slug}:bank:ex`,
@@ -581,6 +605,76 @@ function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
   return capped.slice(0, ENGINE_MAX);
 }
 
+/** One word may be the subject of at most this many challenges in a lesson. */
+export const WORD_REPEAT_MAX = 4;
+
+/** The words a challenge is about: its prompt word, answer or sentence. Wrong options do not count. */
+export function challengeWords(c: LessonChallenge): string[] {
+  const raw: unknown[] = [c.hebrewClean, c.lexemeId, ...(c.accepted || []), ...(c.solution || []), c.example?.he, ...(c.left || []), ...(c.lines || []).map((x) => x.he), c.cloze?.before, c.cloze?.after];
+  const out = new Set<string>();
+  for (const value of raw) {
+    if (typeof value !== "string") continue;
+    for (const piece of value.replace(/\u05BE/g, " ").split(/\s+/)) {
+      const bare = plain(piece.replace(EDGE, ""));
+      if (bare.length > 1 && /[\u05D0-\u05EA]/.test(bare) && !SERVICE_WORDS.has(bare)) out.add(bare);
+    }
+  }
+  return [...out];
+}
+
+/** Lower number is dropped first when a word is over the limit. Introductions and review are never dropped. */
+function dropOrder(c: LessonChallenge): number {
+  if (c.kind === "newWord" || c.review || c.kind === "describe_picture") return -1;
+  if (c.id.includes(":again:")) return 0;
+  if (c.kind === "freeInput") return 1;
+  if (c.kind === "matchPairs") return 2;
+  if (c.kind === "wordBank") return 3;
+  if (c.kind === "clozeDialogue") return 4;
+  return 5;
+}
+
+/**
+ * Keep every word to WORD_REPEAT_MAX challenges and never ask about the same word in two challenges in a row.
+ * A lesson is never cut below ENGINE_MIN. Introductions stay before the questions that use them.
+ */
+export function limitRepeats(list: LessonChallenge[], cap = WORD_REPEAT_MAX): LessonChallenge[] {
+  let out = [...list];
+  const count = () => {
+    const map = new Map<string, number[]>();
+    out.forEach((c, i) => challengeWords(c).forEach((w) => (map.get(w) || map.set(w, []).get(w)!).push(i)));
+    return map;
+  };
+  for (let guard = 0; guard < 40 && out.length > ENGINE_MIN; guard++) {
+    const over = [...count()].filter(([, at]) => at.length > cap);
+    if (!over.length) break;
+    let pick = -1;
+    let best = 99;
+    for (const [, at] of over) {
+      for (const i of at) {
+        const rank = dropOrder(out[i]);
+        if (rank >= 0 && (rank < best || (rank === best && i > pick))) { best = rank; pick = i; }
+      }
+    }
+    if (pick < 0) break;
+    out = out.filter((_, i) => i !== pick);
+  }
+  // Pull a later challenge forward when two neighbours share a word, unless it asks about a word not yet introduced.
+  for (let i = 1; i < out.length; i++) {
+    const prev = new Set(challengeWords(out[i - 1]));
+    if (!challengeWords(out[i]).some((w) => prev.has(w))) continue;
+    const pending = new Set(out.slice(i).filter((c) => c.kind === "newWord").flatMap(challengeWords));
+    for (let j = i + 1; j < out.length; j++) {
+      const words = challengeWords(out[j]);
+      if (words.some((w) => prev.has(w))) continue;
+      if (out[j].kind !== "newWord" && words.some((w) => pending.has(w))) continue;
+      const [moved] = out.splice(j, 1);
+      out.splice(i, 0, moved);
+      break;
+    }
+  }
+  return out;
+}
+
 export type EngineLesson = {
   slug: string;
   level?: string;
@@ -644,12 +738,14 @@ function withReview(slug: string, script: LessonChallenge[], words: Vocab[], old
     const he = rowHe(row);
     // A single letter is not a word to recall, and the wrong answers must not be words this lesson has not shown yet.
     if (plain(he).length < 2 || words.some((word) => sameHe(rowHe(word), he)) || asked.some((item) => sameHe(item.lexemeId || "", he))) continue;
-    const seen = old.filter((other) => isContentWord(other) && plain(rowHe(other)).length > 1);
-    const others = pool.filter((other) => !words.some((word) => sameHe(rowHe(word), rowHe(other))));
+    // Single letters are never offered as a word's meaning.
+    const isWord = (other: Vocab) => plain(rowHe(other)).length > 1;
+    const seen = old.filter((other) => isContentWord(other) && isWord(other));
+    const others = pool.filter((other) => isWord(other) && !words.some((word) => sameHe(rowHe(word), rowHe(other))));
     // A word already recalled a few times is asked the harder way round: from the meaning to the Hebrew.
     const build = row.produce ? hebrewChoices : meaningChoices;
     // At the start of a level there may be too few met words; this lesson's words then fill in.
-    const choices = build(row, seen, others, rand) || build(row, seen, [...others, ...words], rand);
+    const choices = build(row, seen, others, rand) || build(row, seen, [...others, ...words.filter(isWord)], rand);
     if (!choices) continue;
     asked.push({
       id: `v2:${slug}:review:${asked.length + 1}`,
@@ -673,18 +769,74 @@ function withReview(slug: string, script: LessonChallenge[], words: Vocab[], old
   return out.slice(0, ENGINE_MAX);
 }
 
+/** Every Hebrew string a learner can see in a challenge. */
+function shownHebrew(c: LessonChallenge): string[] {
+  const out: unknown[] = [c.hebrewClean, c.hebrewNikud, c.example?.he, c.shoresh, c.slang?.he, c.cloze?.before, c.cloze?.after, c.reveal?.he, ...(c.bank || []), ...(c.solution || []), ...(c.left || []), ...(c.right || []), ...(c.choices || []).map((x) => x.he), ...(c.lines || []).map((x) => x.he)];
+  return out.filter((v): v is string => typeof v === "string");
+}
+
+function textAllowed(text: unknown, ok: (token: string) => boolean): boolean {
+  return hebrewTokens(text).every(ok);
+}
+
+function sceneStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(sceneStrings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(sceneStrings);
+  return [];
+}
+
+function exerciseAllowed(ex: Record<string, unknown>, ok: (token: string) => boolean): boolean {
+  const strings: unknown[] = [];
+  for (const key of ["accepted", "tokens"]) if (Array.isArray(ex[key])) strings.push(...(ex[key] as unknown[]));
+  for (const choice of (Array.isArray(ex.choices) ? ex.choices : []) as Array<Record<string, unknown>>) strings.push(choice?.he);
+  for (const line of (Array.isArray(ex.context) ? ex.context : []) as Array<Record<string, unknown>>) strings.push(line?.he);
+  if (ex.pairs && typeof ex.pairs === "object") strings.push(...Object.keys(ex.pairs as object));
+  return strings.every((text) => textAllowed(text, ok));
+}
+
+/** Take foreign words out of the optional parts of a challenge, and report whether the rest is clean. */
+function cleanChallenge(c: LessonChallenge, ok: (token: string) => boolean): LessonChallenge | null {
+  if (c.review) return c;
+  const copy: LessonChallenge = { ...c };
+  if (copy.example && !textAllowed(copy.example.he, ok)) copy.example = null;
+  if (copy.shoreshFamily) copy.shoreshFamily = copy.shoreshFamily.filter((item) => textAllowed(item.he, ok));
+  if (copy.related) copy.related = copy.related.filter((item) => textAllowed(item.he, ok));
+  if (copy.slang && !textAllowed(copy.slang.he, ok)) copy.slang = null;
+  return shownHebrew(copy).every((text) => textAllowed(text, ok)) ? copy : null;
+}
+
 /**
  * 14–20 challenges, or null when the lesson does not contain enough verified material.
  * Callers then keep the existing player.
  */
 export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {}): LessonChallenge[] | null {
   const rand = rng(lesson.slug);
-  const vocab = lesson.vocabulary || [];
+  const ok = ctx.allowed;
+  // Only words the learner may see: other words' examples, wrong answers, chips and exercises are left out.
+  const vocab = ok
+    ? (lesson.vocabulary || []).map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row))
+    : lesson.vocabulary || [];
+  if (ok) {
+    // Kept apart: `ctx` is replaced below, so a call through it would reach the new function, that is, itself.
+    const related = ctx.related;
+    ctx = {
+      ...ctx,
+      family: ctx.family && Object.fromEntries(Object.entries(ctx.family).map(([root, list]) => [root, list.filter((item) => textAllowed(item.he, ok))])),
+      related: related && ((row: Vocab) => related(row).filter((item) => textAllowed(item.he, ok))),
+      slang: ctx.slang?.filter((item) => textAllowed(item.he, ok)),
+    };
+  }
   const words = vocab.filter(isContentWord);
-  const pool = (ctx.pool || []).filter(isContentWord);
+  const pool = (ctx.pool || []).filter(isContentWord).filter((row) => !ok || textAllowed(rowHe(row), ok));
   const out: LessonChallenge[] = [];
   const late = LATE_LEVELS.has(lesson.level || "");
-  words.slice(0, late ? 4 : 5).forEach((row, i) => out.push(newWord(lesson.slug, i + 1, row, ctx)));
+  // A lesson of single letters is about their shapes and names: the name is never typed back.
+  const letters = words.length > 0 && words.every((row) => plain(rowHe(row)).length === 1);
+  words.slice(0, late ? 4 : 5).forEach((row, i) => {
+    const intro = newWord(lesson.slug, i + 1, row, ctx);
+    out.push(letters ? { ...intro, prompt: PROMPT.newLetter } : intro);
+  });
   words.slice(0, late ? 3 : 5).forEach((row, i) => {
     const choices = meaningChoices(row, words, pool, rand);
     if (!choices) return;
@@ -693,7 +845,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       kind: "multipleChoice",
       graded: true,
       direction: "gloss",
-      prompt: PROMPT.mean,
+      prompt: letters ? PROMPT.letterName : PROMPT.mean,
       lexemeId: rowHe(row),
       hebrewClean: rowHe(row),
       hebrewNikud: rowPointed(row),
@@ -745,7 +897,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     : ((fromContext?.context as Array<{ speaker?: string; he: string }> | undefined) || []).slice(0, 3);
   const cloze = clozeFromLines(lesson.slug, lines, words, rand);
   if (cloze) out.push(cloze);
-  words.slice(0, 3).forEach((row, i) => {
+  words.slice(0, letters ? 0 : 3).forEach((row, i) => {
     const accepted = [rowHe(row), rowPointed(row)].filter((value, index, all) => value && all.indexOf(value) === index);
     out.push({
       id: `v2:${lesson.slug}:type:${i + 1}`,
@@ -760,13 +912,16 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     });
   });
   for (const ex of lesson.exercises || []) {
+    if (ok && !exerciseAllowed(ex, ok)) continue;
     if (ex.type === "speak" || ex.type === "listen_mc" || ex.type === "listen_type" || ex.requires_audio || ex.type === "trace") continue;
+    if (letters && ex.type === "type_he") continue;
     const built = fromExercise(lesson.slug, ex, rand);
     if (built) out.push(built);
   }
-  const sized = fit(lesson.slug, out);
+  const clean = ok ? out.flatMap((item) => cleanChallenge(item, ok) || []) : out;
+  const sized = fit(lesson.slug, clean);
   if (sized.length < ENGINE_MIN) return null;
-  const fitted = withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool);
+  const fitted = limitRepeats(withReview(lesson.slug, interleave(sized), words, ctx.review || [], pool));
   const soft = SOFT_LEVELS.has(lesson.level || "");
   if (soft) {
     for (let i = 0; i < fitted.length; i++) {
@@ -776,7 +931,9 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
     }
   }
   // A picture only where it shows the lesson's own theme, and not before the learner can write sentences.
-  const scene = lesson.kind === "exam" || soft ? null : sceneForTheme(lesson.theme);
+  const themed = lesson.kind === "exam" || soft ? null : sceneForTheme(lesson.theme);
+  // A picture whose sample answer or keywords use words the learner has not met is left out.
+  const scene = themed && ok && !sceneStrings(themed).every((text) => textAllowed(text, ok)) ? null : themed;
   if (scene) {
     if (fitted.length >= ENGINE_MAX) fitted.pop(); // stay inside 14–20
     fitted.push({
@@ -900,6 +1057,9 @@ export function gradeChallenge(
   );
 }
 
+/** Enough words for a full exam: choices, typing, a match board and sentences. */
+const EXAM_WORDS = 24;
+
 /**
  * 15–25 graded questions drawn only from `lesson.vocabulary`.
  * Choice, typing, one match board, and sentence banks when the lesson already has an example.
@@ -917,7 +1077,11 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
     words.push(row);
   }
   if (words.length < 12) return null;
-  const pool = shuffle(words, rand);
+  // Ask dictionary forms; a past or future form is used only when there are too few of those.
+  const isForm = (row: Vocab) => row.tense === "past" || row.tense === "future";
+  const basic = words.filter((row) => !isForm(row));
+  const asked = [...basic, ...words.filter(isForm).slice(0, Math.max(0, EXAM_WORDS - basic.length))];
+  const pool = shuffle(asked, rand);
   const out: LessonChallenge[] = [];
   const used = new Set<string>();
   const take = (row: Vocab) => {
@@ -930,7 +1094,7 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
   for (const row of pool) {
     if (choiceN >= 8) break;
     if (!take(row)) continue;
-    const choices = meaningChoices(row, words, [], rand);
+    const choices = meaningChoices(row, asked, [], rand);
     if (!choices) {
       used.delete(plain(rowHe(row)));
       continue;
@@ -1005,7 +1169,7 @@ export function buildExamScript(lesson: EngineLesson): LessonChallenge[] | null 
   for (const row of pool) {
     if (out.length >= 20) break;
     if (!take(row)) continue;
-    const choices = meaningChoices(row, words, [], rand);
+    const choices = meaningChoices(row, asked, [], rand);
     if (!choices) {
       used.delete(plain(rowHe(row)));
       continue;

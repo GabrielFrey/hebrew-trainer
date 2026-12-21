@@ -416,3 +416,36 @@ test("sign-out disconnects the cloud account on this phone", () => {
   assert.match(cloud, /await writeSecret\(CLOUD_KEY, null\)/);
   assert.match(cloud, /if \(stale\(\)\) return;/);
 });
+
+test("the picture task does not record: no recorder, and the privacy manifest lists what the server keeps", () => {
+  const describe = read("apps/mobile/components/DescribePicture.tsx");
+  assert.doesNotMatch(describe, /useAudioRecorder|requestRecordingPermissionsAsync|RecordingPresets/);
+  const app = JSON.parse(read("apps/mobile/app.json")) as { expo: { ios: { privacyManifests: { NSPrivacyTracking: boolean; NSPrivacyCollectedDataTypes: { NSPrivacyCollectedDataType: string; NSPrivacyCollectedDataTypeTracking: boolean }[] } } } };
+  const manifest = app.expo.ios.privacyManifests;
+  assert.equal(manifest.NSPrivacyTracking, false);
+  const types = manifest.NSPrivacyCollectedDataTypes.map((row) => row.NSPrivacyCollectedDataType);
+  for (const t of ["EmailAddress", "Name", "UserID", "ProductInteraction", "DeviceID", "OtherUserContent"]) assert.ok(types.includes(`NSPrivacyCollectedDataType${t}`), t);
+  assert.ok(manifest.NSPrivacyCollectedDataTypes.every((row) => row.NSPrivacyCollectedDataTypeTracking === false));
+  const plist = read("apps/mobile/ios/Biti/PrivacyInfo.xcprivacy");
+  for (const t of types) assert.ok(plist.includes(`<string>${t}</string>`), `${t} is in the native manifest too`);
+});
+
+test("sign-out ends the session on the server, also when there is nothing to upload", async () => {
+  const { logoutRequest } = await import("../../../apps/mobile/lib/cloud-api.ts");
+  const call = logoutRequest({ url: "https://example.supabase.co", key: "k" }, "acc");
+  assert.equal(call.url, "https://example.supabase.co/auth/v1/logout?scope=local");
+  assert.equal(call.method, "POST");
+  assert.equal(call.headers.Authorization, "Bearer acc");
+  const cloud = read("apps/mobile/lib/progress-cloud.ts");
+  assert.match(cloud, /logoutRequest\(config, cloud\.access_token\)/);
+  assert.match(cloud, /if \(!last\?\.user\) \{\s*void endSession\(config, cloud\);/);
+  assert.match(cloud, /await endSession\(config, live \?\? cloud\)/);
+});
+
+test("a guest who deleted the cloud copy is not copied again until they turn it back on", () => {
+  const cloud = read("apps/mobile/lib/progress-cloud.ts");
+  assert.match(cloud, /return Boolean\(!paused && flag\("progressSync"\)/);
+  const social = read("apps/mobile/lib/social.ts");
+  assert.match(social, /export async function deleteCloudCopy[\s\S]*?if \(!ctx \|\| !ctx\.cloud\.anonymous\) return false;[\s\S]*?await setCloudPaused\(true\);\s*await forgetCloud\(\);/);
+  assert.match(social, /export async function resumeCloud[\s\S]*?await setCloudPaused\(false\);/);
+});

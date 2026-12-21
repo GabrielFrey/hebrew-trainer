@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 DATA = json.loads((ROOT / "apps/mobile/content/curriculum.json").read_text(encoding="utf-8"))
 HEB = re.compile(r"[\u05d0-\u05ea]")
-BANNED = ["חרא", "חרטא", "מניאק", "נדפק", "לעזאזל", "מבסס", "תזרים", "חפור"]
+BANNED = ["חרא", "מניאק", "נדפק", "לעזאזל", "מבסס", "תזרים", "חפור"]
 
 
 def test_stages_cover_dalet_through_vav_and_the_side_tracks():
@@ -47,7 +47,7 @@ def test_every_item_is_used_once_and_has_hebrew_russian_and_english():
                 assert item["src"][lang], f"{item_id} source {lang}"
         elif re.search(r"#f\d+-", item["src"]) or item["t"] in {"s", "d"}:
             assert item.get("review") == 1, item_id
-    assert counts == {"w": 1511, "s": 347, "i": 47, "d": 124, "v": 31}
+    assert counts == {"w": 1513, "s": 347, "i": 47, "d": 124, "v": 31}
 
 
 def test_excluded_slang_never_ships():

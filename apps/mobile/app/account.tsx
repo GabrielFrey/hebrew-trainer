@@ -6,11 +6,13 @@ import { BitiMascot } from "@/components/BitiMascot";
 import { PushCard } from "@/components/PushCard";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { SignUpPanel } from "@/components/SignUpPanel";
+import { TermsLine } from "@/components/TermsLine";
 import { Card, Chip, PrimaryButton } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
+import { nameBlocked } from "@/lib/name-filter";
 import { isOutfitId } from "@/lib/outfits";
-import { deleteAccount, isHandleFree, loadAccount, saveProfile, type AccountState } from "@/lib/social";
+import { deleteAccount, deleteCloudCopy, isHandleFree, loadAccount, resumeCloud, saveProfile, type AccountState } from "@/lib/social";
 import { AVATARS, handleProblem, NAME_MAX, type AvatarId, type SocialProfile } from "@/lib/social-api";
 import { usePalette } from "@/lib/theme";
 import { UI_LANGUAGE_OPTIONS } from "@/lib/ui-language";
@@ -50,13 +52,31 @@ export default function Account() {
         style: "destructive",
         onPress: () => {
           void (async () => {
-            if (!(await deleteAccount())) {
-              setNote({ key: "social.delete.failed", bad: true });
+            const result = await deleteAccount();
+            if (result !== "deleted") {
+              setNote({ key: result === "apple_cancelled" ? "social.delete.appleNeeded" : "social.delete.failed", bad: true });
               return;
             }
             // Local progress goes too: the account it belonged to no longer exists.
             signOut();
             router.replace("/");
+          })();
+        },
+      },
+    ]);
+  }
+
+  function askDeleteCloud() {
+    Alert.alert(t(lang, "social.cloudDelete.title"), t(lang, "social.cloudDelete.body"), [
+      { text: t(lang, "social.delete.cancel"), style: "cancel" },
+      {
+        text: t(lang, "social.cloudDelete.confirm"),
+        style: "destructive",
+        onPress: () => {
+          void (async () => {
+            if (!(await deleteCloudCopy())) return setNote({ key: "social.cloudDelete.failed", bad: true });
+            setNote({ key: "social.cloudDelete.done" });
+            void load();
           })();
         },
       },
@@ -88,6 +108,18 @@ export default function Account() {
         <Card>
           <Text style={body}>{t(lang, "social.account.off")}</Text>
         </Card>
+      ) : state.kind === "paused" ? (
+        <Card gap={12}>
+          <Text testID="account-paused" style={body}>{t(lang, "social.cloudDelete.paused")}</Text>
+          <PrimaryButton
+            testID="account-resume"
+            label={t(lang, "social.cloudDelete.resume")}
+            onPress={() => {
+              setNote(null);
+              void resumeCloud().then(load);
+            }}
+          />
+        </Card>
       ) : state.kind === "offline" ? (
         <Card gap={12}>
           <Text style={body}>{t(lang, "social.account.offline")}</Text>
@@ -116,6 +148,11 @@ export default function Account() {
           ) : null}
         </>
       )}
+      {state && state.kind === "guest" ? (
+        <Pressable testID="account-delete-cloud" accessibilityRole="button" onPress={askDeleteCloud} style={{ minHeight: 48, justifyContent: "center" }}>
+          <Text style={{ color: palette.pomegranate, fontSize: 16, fontWeight: "600" }}>{t(lang, "social.cloudDelete.button")}</Text>
+        </Pressable>
+      ) : null}
       {state && state.kind === "member" ? (
         <Pressable testID="account-delete" accessibilityRole="button" onPress={askDelete} style={{ minHeight: 48, justifyContent: "center" }}>
           <Text style={{ color: palette.pomegranate, fontSize: 16, fontWeight: "600" }}>{t(lang, "social.delete.button")}</Text>
@@ -139,15 +176,19 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
   const problem = handle ? handleProblem(handle) : null;
+  // A name saved before the filter existed does not stop the other fields from being saved.
+  const badHandle = handle.trim() !== (initial?.handle ?? "") && nameBlocked(handle);
+  const badName = name.trim() !== (initial?.display_name ?? "") && nameBlocked(name);
   const changedHandle = handle.trim().toLowerCase() !== (initial?.handle ?? "").toLowerCase();
 
   async function checkHandle() {
-    if (!handle || problem || !changedHandle) return setFree(null);
+    if (!handle || problem || badHandle || !changedHandle) return setFree(null);
     setFree(await isHandleFree(handle));
   }
 
   async function save() {
     if (handleProblem(handle)) return setNote({ key: "social.profile.invalid", bad: true });
+    if (badHandle || badName) return setNote({ key: "social.profile.offensive", bad: true });
     setBusy(true);
     setNote(null);
     const result = await saveProfile({ handle, display_name: name, avatar, ui_lang: lang, course_id: course }, Boolean(initial));
@@ -158,7 +199,7 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
       setNote({ key: "social.profile.saved" });
       return;
     }
-    const map = { taken: "social.profile.handleTaken", reserved: "social.profile.handleReserved", invalid: "social.profile.invalid", anonymous: "social.profile.needAccount", failed: "social.profile.failed" } as const;
+    const map = { taken: "social.profile.handleTaken", reserved: "social.profile.handleReserved", offensive: "social.profile.offensive", invalid: "social.profile.invalid", anonymous: "social.profile.needAccount", failed: "social.profile.failed" } as const;
     setNote({ key: map[result.problem], bad: true });
   }
 
@@ -166,6 +207,8 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
   const label = { color: palette.ink, fontSize: 15, fontWeight: "600" as const };
   const hint = problem
     ? { key: problem === "short" ? "social.profile.handleShort" : problem === "long" ? "social.profile.handleLong" : "social.profile.handleChars", bad: true }
+    : badHandle
+      ? { key: "social.profile.offensive", bad: true }
     : free === false
       ? { key: "social.profile.handleTaken", bad: true }
       : free === true
@@ -206,6 +249,11 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
           accessibilityLabel={t(lang, "social.profile.name")}
           style={field}
         />
+        {badName ? (
+          <Text testID="profile-name-bad" accessibilityLiveRegion="polite" style={{ color: palette.pomegranate, fontSize: 13, lineHeight: 18 }}>
+            {t(lang, "social.profile.offensive")}
+          </Text>
+        ) : null}
       </View>
       <View style={{ gap: 8 }}>
         <Text style={label}>{t(lang, "social.profile.avatar")}</Text>
@@ -234,6 +282,7 @@ function ProfileForm({ lang, initial, fallbackCourse, onSaved }: { lang: UiLang;
         </View>
       </View>
       {note ? <Text style={{ color: note.bad ? palette.pomegranate : palette.olive, fontSize: 15 }}>{t(lang, note.key)}</Text> : null}
+      <TermsLine lang={lang} />
       <PrimaryButton testID="profile-save" label={t(lang, "social.profile.save")} disabled={busy || Boolean(problem) || !handle} onPress={() => void save()} />
     </Card>
   );

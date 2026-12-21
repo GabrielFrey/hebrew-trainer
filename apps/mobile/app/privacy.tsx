@@ -4,10 +4,11 @@ import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { ScreenTitle } from "@/components/ScreenTitle";
+import { SupportLink } from "@/components/SupportLink";
 import { usePalette } from "@/lib/theme";
 import { useSideInsets } from "@/lib/from-left";
 
-const UPDATED = "2026-12-13";
+const UPDATED = "2026-12-20";
 
 export default function Privacy() {
   const palette = usePalette();
@@ -41,6 +42,7 @@ export default function Privacy() {
       <Text style={block}>{t(lang, "privacy.analytics")}</Text>
       <Text style={block}>{t(lang, "privacy.children")}</Text>
       <Text style={block}>{t(lang, "privacy.contact")}</Text>
+      <SupportLink lang={lang} />
       <Pressable
         testID="privacy-back"
         accessibilityRole="button"

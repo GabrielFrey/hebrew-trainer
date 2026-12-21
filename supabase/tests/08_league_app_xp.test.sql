@@ -34,7 +34,7 @@ select throws_ok($$ insert into public.progress_xp (user_id, gain_id, xp) values
 select throws_ok($$ insert into public.progress_xp (user_id, gain_id, xp) values ('22222222-2222-2222-2222-222222222222', 'x', 5) $$,
   '42501', null, 'nobody adds XP for another learner');
 insert into public.progress_xp (user_id, gain_id, xp) select auth.uid(), 'many' || n, 2000 from generate_series(1, 8) n;
-select is(pg_temp.xp('week'), 10000, 'a day is bounded');
+select is(pg_temp.xp('week'), 101, 'a day is bounded: lessons claimed all at once count nothing');
 reset role;
 set local role authenticated;
 select pg_temp.act_as('22222222-2222-2222-2222-222222222222');

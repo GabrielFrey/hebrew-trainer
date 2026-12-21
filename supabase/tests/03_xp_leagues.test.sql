@@ -75,7 +75,7 @@ select is((select count(*)::int from public.xp_events), 1, 'B sees only his own 
 select throws_ok($$ select public.league_mine() $$, 'P0002', 'friends_need_profile', 'league needs a profile');
 select pg_temp.act_as('44444444-4444-4444-4444-444444444444', true);
 insert into public.progress_lessons (user_id, slug, score) values (auth.uid(), 'l1', 1);
-select is(pg_temp.xp('total'), 20, 'anonymous learners still earn XP');
+select is((select coalesce(sum(amount), 0)::int from public.xp_events where user_id = auth.uid()), 20, 'anonymous learners still earn XP');
 
 -- Friends see weekly XP; strangers do not.
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');

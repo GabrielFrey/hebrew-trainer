@@ -319,6 +319,21 @@
   },
   "s:slang-perayer-113": {
    "he": "פראייר"
+  },
+  "B171.3": {
+   "uk": "ворог"
+  },
+  "A231.1": {
+   "ru": "внимать, смотреть"
+  },
+  "d:intermediate-numbers-d0": {
+   "replies.0.p": "סַבַּבָּה, אֲנִי אַעֲבִיר לְךָ בְּבִּיט.",
+   "replies.0.tr": "sababa ani aavir lekha bebit",
+   "replies.0.en": "Cool, I'll send it to you on Bit.",
+   "replies.0.ru": "Окей, переведу тебе через Bit.",
+   "replies.0.uk": "Окей, я переведу тобі через Bit.",
+   "replies.0.es": "Genial, te lo envío por Bit.",
+   "replies.0.fr": "Super, je te l’envoie par Bit."
   }
  },
  "delete": [

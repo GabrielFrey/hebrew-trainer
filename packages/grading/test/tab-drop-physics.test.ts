@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { TAB_DROP_SKSL } from "../../../apps/mobile/lib/tab-drop-shader.ts";
 import {
+  dropView,
   DROP_DAMPING,
   DROP_FACE_SCALE,
   DROP_HEIGHT_RATIO,
@@ -216,4 +217,16 @@ test("the shader source carries the glass spec, and the bar no longer wears a co
   assert.match(native, /makeImageFromView/);
   assert.match(native, /RuntimeEffect/);
   assert.match(native, /useDerivedValue/);
+});
+
+test("only the bars in play follow the moving drop, hidden ones rest on their own tab", () => {
+  const centers = [30, 90, 150, 210, 270, 330];
+  const moving = { min: 100, max: 160, lift: 1.12 };
+  const view = (own: number, shown: number, target: number, prev: number, c = centers) => dropView(own, shown, target, prev, c, 60, moving.min, moving.max, moving.lift);
+  assert.deepEqual(view(1, 1, 4, -1), moving, "the bar on screen follows");
+  assert.deepEqual(view(4, 1, 4, -1), moving, "the bar being opened follows before it is shown");
+  assert.deepEqual(view(1, 4, 4, 1), moving, "the bar just left follows while it may still be drawn");
+  assert.deepEqual(view(2, 1, 4, -1), { min: 120, max: 180, lift: 1 }, "any other bar rests on its own tab");
+  assert.deepEqual(view(2, -1, -1, -1), moving, "before the first report nothing is treated as hidden");
+  assert.deepEqual(view(2, 1, 4, -1, []), moving, "unmeasured centers fall back to the shared edges");
 });

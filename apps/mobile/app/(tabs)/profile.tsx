@@ -4,6 +4,7 @@ import { sameData } from "@/lib/same";
 import { Pressable, Text, View } from "react-native";
 import { Link, router, useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
+import { SupportLink } from "@/components/SupportLink";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
 import { BackupCard } from "@/components/BackupCard";
 import { cloudSyncAvailable } from "@/lib/progress-cloud";
@@ -285,6 +286,12 @@ function ProfileInner() {
             <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "onboarding.privacy")}</Text>
           </Pressable>
         </Link>
+        <Link href="/terms" asChild>
+          <Pressable testID="terms-link" accessibilityRole="link" accessibilityLabel={t(lang, "social.terms.title")} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text style={{ color: palette.indigo, fontWeight: "600", fontSize: 16 }}>{t(lang, "social.terms.title")}</Text>
+          </Pressable>
+        </Link>
+        <SupportLink lang={lang} testID="profile-support" />
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.offline")}</Text>
         <Pressable testID="version-line" accessible={false} onPress={onVersionTap}>
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>

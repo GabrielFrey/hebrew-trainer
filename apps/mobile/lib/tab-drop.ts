@@ -430,3 +430,15 @@ export function dropElements(input: DropPose): DropElement[] {
   }
   return out;
 }
+
+/**
+ * What one bar draws of the shared drop: the moving edges if the bar is on screen, being opened or just left,
+ * otherwise a resting drop on its own tab (constant, so a hidden bar costs no layout while the drop moves).
+ */
+export function dropView(own: number, shown: number, target: number, prev: number, centers: number[], rest: number, min: number, max: number, lift: number): { min: number; max: number; lift: number } {
+  "worklet";
+  const c = centers[own];
+  // `shown < 0`: no bar has reported yet (first frame after launch), so nothing is known to be hidden.
+  if (shown < 0 || own === shown || own === target || own === prev || typeof c !== "number" || !(rest > 0)) return { min, max, lift };
+  return { min: c - rest / 2, max: c + rest / 2, lift: 1 };
+}

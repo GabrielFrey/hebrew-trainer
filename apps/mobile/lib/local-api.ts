@@ -3,6 +3,8 @@ import { translitOf, translitVariants } from "./translit";
 import published from "@/content/published.json";
 import curriculumData from "@/content/curriculum.json";
 import sourcedLessons from "@/content/sourced-lessons.json";
+import topicLessons from "@/content/topic-lessons.json";
+import spellingVariants from "@/content/spelling-variants.json";
 import verbsData from "@/content/verbs.json";
 import alphabetData from "@/content/alphabet.json";
 import { addDailyXp, addDays, dailyXp, dueCards, expectedAnswer, offlineAlphabet, type AlphabetData, offlinePractice, scheduleCard, today, type SrsCard } from "./offline-content";
@@ -22,6 +24,7 @@ import { assignTopics, buildGuide, familyIndex, type Guide, type GuideLesson, ty
 import { crossedWordMilestone } from "./word-milestones";
 import { recordStudyHour, usualStudyHour } from "./reminders-core";
 import { flag } from "./flags";
+import { makeWordGate } from "./lesson-words";
 import { REVIEW_MAX, letterTiles,
   buildExamScript,
   buildLessonScript,
@@ -66,7 +69,7 @@ import {
 } from "./progress-core";
 
 type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels: Record<string, string>; passRatio: number; maxLevel: string };
-const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, sourcedLessons as unknown as { lessons: Catalog["lessons"] });
+const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, { lessons: [...(sourcedLessons.lessons as unknown as Catalog["lessons"]), ...(topicLessons.lessons as unknown as Catalog["lessons"])] });
 const catalog = merged.catalog;
 const core = makePath(catalog as unknown as PathCatalog);
 const { PASS, isGate, unlocked, stageOpen } = core;
@@ -188,6 +191,21 @@ function engineExtras(): { slang: SlangEntry[]; family: Record<string, RelatedWo
 }
 
 let cachedExtras: ReturnType<typeof engineExtras> | null = null;
+let cachedGate: ReturnType<typeof makeWordGate> | null = null;
+
+/** Words a lesson's tasks may show: its own, those of earlier lessons on the path, and function words. */
+function allowedWords(slug: string): ((token: string) => boolean) | undefined {
+  if (!flag("lessonStrictWords")) return undefined;
+  const gate =
+    cachedGate ||
+    (cachedGate = makeWordGate(
+      catalog.lessons.map((item) => lessonBySlug(item.slug) || item) as never,
+      catalog.levels.map((row) => row.id),
+      isGate,
+      spellingVariants as Record<string, string>,
+    ));
+  return gate(slug) || undefined;
+}
 
 /**
  * One word from the lesson before this one and one from three lessons back. Taken from the course order,
@@ -282,7 +300,7 @@ function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? []
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug) },
   );
 }
 
@@ -472,6 +490,14 @@ function presentCard(card: SrsCard, all: SrsCard[]) {
   const answer = String(accepted[0] || "");
   let mode = reviewMode(card);
   let choices: Array<{ value: string; he: string }> = [];
+  // A letter is picked out among letters, never built or typed from its name.
+  if (card.kind === "word" && plainHe(answer).length === 1) {
+    const alphabet = [..."אבגדהוזחטיכלמנסעפצקרשת"].filter((ch) => ch !== plainHe(answer));
+    const at = [...card.id].reduce((hash, ch) => (hash + ch.charCodeAt(0)) % alphabet.length, 0);
+    const picked = [0, 7, 14].map((step) => alphabet[(at + step) % alphabet.length]);
+    const letterChoices = [...picked.map((ch) => ({ value: ch, he: ch })), { value: answer, he: String(card.prompt.he || answer) }];
+    return { ...rest, mode: "choose" as const, choices: letterChoices.sort((a, b) => a.value.localeCompare(b.value, "he")) };
+  }
   if (mode === "choose") {
     // The wrong answers are other words the learner has met; the order is stable for the day.
     const order = (value: string) => [...`${card.id}:${today()}:${value}`].reduce((hash, ch) => (Math.imul(hash, 31) + ch.charCodeAt(0)) | 0, 7);
@@ -724,7 +750,9 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       if (grade.result !== "correct" && challenge.graded && spec.kind !== "exam") setHearts(session, loseHeart(heartState(session)));
       attempt.results[reviewId] = grade;
       await saveSession(session);
-      const lang = sourceLang(session.user.course_id);
+      // The options are drawn in the interface language, so the expected answer must be in it too (the course language can differ).
+      const uiRaw = session.user.ui_language;
+      const lang = uiRaw === "ru" || uiRaw === "uk" || uiRaw === "en" || uiRaw === "es" || uiRaw === "fr" ? uiRaw : sourceLang(session.user.course_id);
       return { grade, replayed: false, hearts: session.user.hearts, combo: attempt.combo, bonus: scored.bonus, expected: grade.result === "correct" ? null : expectedText(challenge, lang) } as T;
     }
     const exercise = (spec.exercises as Record<string, unknown>[]).find((e) => e.id === body.exercise_id);

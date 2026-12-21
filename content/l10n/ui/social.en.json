@@ -47,7 +47,8 @@
     "saved": "Saved.",
     "failed": "Could not save. Check the connection and try again.",
     "invalid": "Check the fields and try again.",
-    "needAccount": "Finish creating your account first."
+    "needAccount": "Finish creating your account first.",
+    "offensive": "Choose another one: this name or nickname may offend others."
   },
   "delete": {
     "button": "Delete account",
@@ -56,7 +57,8 @@
     "confirm": "Delete for good",
     "cancel": "Cancel",
     "failed": "Could not delete the account. Check the connection and try again.",
-    "done": "Your account has been deleted."
+    "done": "Your account has been deleted.",
+    "appleNeeded": "To delete an account made with Apple, confirm with Apple once more. Nothing was deleted."
   },
   "email": {
     "subject": "Your Biti code",
@@ -106,7 +108,8 @@
     "close": "Close",
     "tooMany": "You have reached the limit of friends.",
     "tooManyRequests": "Too many requests are waiting. Wait for answers first.",
-    "failed": "Something went wrong. Check the connection and try again."
+    "failed": "Something went wrong. Check the connection and try again.",
+    "slowDown": "Too many searches in a row. Wait a minute and try again."
   },
   "league": {
     "copper": "Bolt",
@@ -320,5 +323,40 @@
     "resultBody": "Last week you finished in place {rank}. Your league now: {league}.",
     "resultOk": "Continue",
     "memberActions": "Actions for @{handle}"
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report @{handle}?",
+    "body": "What is wrong? We will check it. The player will not be told.",
+    "reasonName": "Offensive name or nickname",
+    "reasonAbuse": "Insults or harassment",
+    "reasonCheating": "Cheating with XP",
+    "reasonOther": "Something else",
+    "sent": "Thank you. We received the report and will check it.",
+    "tooMany": "That is a lot of reports for one day. Try again tomorrow.",
+    "blockBody": "You will no longer see this player in the league. They will not be able to find you or send you requests, and they will not be told."
+  },
+  "terms": {
+    "title": "Terms of use",
+    "accept": "By continuing, you accept the terms of use.",
+    "intro": "Biti is an app for learning Hebrew. These terms apply when you use the app, and above all when you create an account and use friends and leagues.",
+    "conduct": "Other players see your nickname and name. Insults, hate, threats, sexual content, other people's personal data and pretending to be someone else are forbidden. We do not tolerate offensive content or abuse of other players.",
+    "fair": "Earn XP by studying. Faking XP or using several accounts to win in a league is not allowed.",
+    "moderation": "You can report or block any player. We check reports and may change a name, remove a player from leagues or delete an account that breaks these rules.",
+    "account": "You are responsible for what happens in your account. You can delete it at any time on the Account screen.",
+    "content": "The lessons are for personal study. We check them, but translations may contain mistakes, and the app is provided as is."
+  },
+  "cloudDelete": {
+    "button": "Delete my data from the cloud",
+    "title": "Delete your cloud copy?",
+    "body": "The copy of your progress saved online will be deleted, and Biti will stop copying it. Your lessons on this phone stay.",
+    "confirm": "Delete",
+    "failed": "Could not delete the cloud copy. Check the connection and try again.",
+    "done": "Your cloud copy has been deleted.",
+    "paused": "Your progress stays on this phone only. Nothing is copied online.",
+    "resume": "Save my progress online again"
+  },
+  "support": {
+    "write": "Write to support"
   }
 }

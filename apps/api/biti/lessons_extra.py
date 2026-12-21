@@ -201,8 +201,8 @@ def extra_published() -> list[dict[str, Any]]:
             "explanation": L("כן is yes. לא is no. Children learn these first after shalom.", "כן — да, לא — нет. После «шалом» это первые слова.", "כן זה yes. לא זה no.", "כן — так, לא — ні. Після «шалом» це перші слова.", "כן es sí. לא es no. Tras shalom, lo primero.", "כן c’est oui. לא c’est non. Juste après shalom."),
             "vocabulary": [_vocab("כן", "כֵּן", "ken", "да", "yes"), _vocab("לא", "לֹא", "lo", "нет", "no")],
             "exercises": [
-                _mc("y1", L("Yes is…", "«Да» — это…", "כן זה", "«Так» — це…", "«Sí» es…", "« Oui » c’est…"), [{"id": "כן", "he": "כן"}, {"id": "לא", "he": "לא"}], "כן"),
-                _mc("y2", L("No is…", "«Нет» — это…", "לא זה", "«Ні» — це…", "«No» es…", "« Non » c’est…"), [{"id": "לא", "he": "לא"}, {"id": "כן", "he": "כן"}], "לא"),
+                _mc("y1", L("Yes is…", "«Да» — это…", "תשובה חיובית היא…", "«Так» — це…", "«Sí» es…", "« Oui » c’est…"), [{"id": "כן", "he": "כן"}, {"id": "לא", "he": "לא"}], "כן"),
+                _mc("y2", L("No is…", "«Нет» — это…", "תשובה שלילית היא…", "«Ні» — це…", "«No» es…", "« Non » c’est…"), [{"id": "לא", "he": "לא"}, {"id": "כן", "he": "כן"}], "לא"),
                 _type("y3", L("Type yes", "Наберите «да»", "הקלידו כן", "Наберіть «так»", "Escribe sí", "Tapez oui"), ["כן"], keyboard=True),
                 _type("y4", L("Type no", "Наберите «нет»", "הקלידו לא", "Наберіть «ні»", "Escribe no", "Tapez non"), ["לא"], keyboard=True),
                 _order("y5", L("Build: no", "Соберите: нет", "סדרו לא", "Зберіть: ні", "Arma: no", "Montez\u00a0: non"), ["ל", "א"], ["ל", "א"]),
@@ -222,8 +222,8 @@ def extra_published() -> list[dict[str, Any]]:
             "explanation": L("אמא ima, אבא aba. Stress is milra (last syllable).", "אמא — има, אבא — аба. Ударение на последнем слоге.", "אמא ואבא, מלרע.", "אמא — іма, אבא — аба. Наголос на останньому складі.", "אמא ima, אבא aba. Acento en la última sílaba.", "אמא ima, אבא aba. Accent sur la dernière syllabe."),
             "vocabulary": [_vocab("אמא", "אִמָּא", "íma", "мама", "mum"), _vocab("אבא", "אַבָּא", "ába", "папа", "dad")],
             "exercises": [
-                _mc("f1", L("Mum is…", "Мама —", "אמא זה", "Мама —", "Mamá es…", "Maman c’est…"), [{"id": "אמא", "he": "אמא"}, {"id": "אבא", "he": "אבא"}], "אמא"),
-                _mc("f2", L("Dad is…", "Папа —", "אבא זה", "Тато —", "Papá es…", "Papa c’est…"), [{"id": "אבא", "he": "אבא"}, {"id": "אמא", "he": "אמא"}], "אבא"),
+                _mc("f1", L("Mum is…", "Мама —", "ההורה שהיא אישה —", "Мама —", "Mamá es…", "Maman c’est…"), [{"id": "אמא", "he": "אמא"}, {"id": "אבא", "he": "אבא"}], "אמא"),
+                _mc("f2", L("Dad is…", "Папа —", "ההורה שהוא גבר —", "Тато —", "Papá es…", "Papa c’est…"), [{"id": "אבא", "he": "אבא"}, {"id": "אמא", "he": "אמא"}], "אבא"),
                 _type("f3", L("Type mum", "Наберите «мама»", "הקלידו אמא", "Наберіть «мама»", "Escribe mamá", "Tapez maman"), ["אמא"], keyboard=True),
                 _type("f4", L("Type dad", "Наберите «папа»", "הקלידו אבא", "Наберіть «тато»", "Escribe papá", "Tapez papa"), ["אבא"], keyboard=True),
                 {

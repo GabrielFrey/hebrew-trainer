@@ -1,11 +1,9 @@
 import { gradeDescription, describeTokens, stemHebrew, type DescribeGrade } from "@biti/grading";
-import { useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
 import { useEffect, useMemo, useState } from "react";
 import { Image, Platform, Pressable, Text, TextInput, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { useSharedValue } from "react-native-reanimated";
 import { HebrewKeyboard } from "@/components/HebrewKeyboard";
 import { HebrewText } from "@/components/HebrewText";
 import { LiquidGlassCard } from "@/components/LiquidGlassCard";
@@ -25,18 +23,15 @@ const tap = (style: Haptics.ImpactFeedbackStyle) => {
 
 /**
  * Picture-description step, laid out like the iOS 26 system apps: an opaque scene card on top, a Liquid
- * Glass prompt card below it with the voice drop merged into its bottom edge, then the answer field and a
- * capsule check button. Speech is recorded for practice only (no recogniser on the device yet); the check
- * runs on the typed answer with `gradeDescription`, without the network.
+ * Glass prompt card below it, then the answer field and a capsule check button. The answer is typed and
+ * checked with `gradeDescription`, without the network. Nothing is recorded: there is no recogniser on the
+ * device, so the microphone is not used (App Store guideline 5.1.1).
  */
 export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { step: DescribeStep; lang: UiLang; lessonWords: string[]; niqqud: boolean; onDone: (correct: boolean) => void }) {
   const palette = usePalette();
   const rtl = uiDirection(lang) === "rtl";
   const [answer, setAnswer] = useState("");
-  const [recording, setRecording] = useState(false);
-  const [spoke, setSpoke] = useState(false);
   const [grade, setGrade] = useState<DescribeGrade | null>(null);
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const grounded = pictureCheck(step);
   const image = SCENE_IMAGES[step.id] ?? step.imageSource;
 
@@ -44,67 +39,9 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
   const pulse = useSharedValue(0);
   const dragY = useSharedValue(0);
 
-  useEffect(() => {
-    if (recording) {
-      pulse.value = withRepeat(withSequence(withTiming(1, { duration: 520, easing: Easing.inOut(Easing.quad) }), withTiming(0.25, { duration: 520, easing: Easing.inOut(Easing.quad) })), -1);
-    } else {
-      cancelAnimation(pulse);
-      pulse.value = withSpring(0, SPRING);
-    }
-  }, [recording, pulse]);
-
   useEffect(() => () => void Speech.stop(), []);
 
-  async function toggleRecording() {
-    tap(recording ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium);
-    if (recording) {
-      await recorder.stop();
-      setRecording(false);
-      setSpoke(true);
-      return;
-    }
-    const perm = await requestRecordingPermissionsAsync();
-    if (!perm.granted) return;
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setRecording(true);
-  }
-
-  const gesture = useMemo(
-    () =>
-      Gesture.Simultaneous(
-        Gesture.Pan()
-          .onBegin(() => {
-            press.value = withSpring(1, SPRING);
-          })
-          .onUpdate((e) => {
-            // Stretch the neck with the finger, never far enough to tear the drop off the card.
-            dragY.value = Math.max(-10, Math.min(18, e.translationY * 0.35));
-          })
-          .onFinalize(() => {
-            press.value = withSpring(0, SPRING);
-            dragY.value = withSpring(0, { damping: 9, stiffness: 160 });
-          }),
-        Gesture.Tap()
-          .runOnJS(true)
-          .onEnd((_e, ok) => {
-            if (ok) void toggleRecording();
-          }),
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [recording],
-  );
-
-  const wave = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.18 * pulse.value }], opacity: 0.6 + 0.4 * pulse.value }));
-
   function check() {
-    // Checking while the mic is still on would leave "recording…" next to the result.
-    if (recording) {
-      setRecording(false);
-      setSpoke(true);
-      void recorder.stop().catch(() => undefined);
-    }
     // Keywords and the reference come from this step, the same id as the photo above.
     const res = gradeDescription(answer, grounded.keywords, lessonWords, grounded.reference);
     setGrade(res);
@@ -149,28 +86,12 @@ export function DescribePicture({ step, lang, lessonWords, niqqud, onDone }: { s
         dragY={dragY}
         height={128}
         backdropSource={typeof image === "number" ? image : null}
-        dropSlot={
-          <GestureDetector gesture={gesture}>
-            <Animated.View
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={recording ? t(lang, "describe.rec") : t(lang, "describe.mic")}
-              accessibilityState={{ selected: recording }}
-              testID="describe-mic"
-              style={[{ width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center" }, wave]}
-            >
-              <Text style={{ fontSize: 26, color: recording ? palette.pomegranate : palette.ink }}>{recording ? "●" : "🎙"}</Text>
-            </Animated.View>
-          </GestureDetector>
-        }
       >
         <Text testID="describe-prompt-he" style={{ color: palette.ink, fontSize: 24, lineHeight: 36, fontWeight: "700", writingDirection: "rtl", textAlign: heAlign }}>
           {step.promptHe}
         </Text>
-        <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 21, marginTop: 4 }}>{recording ? t(lang, "describe.rec") : prompt}</Text>
+        <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 21, marginTop: 4 }}>{prompt}</Text>
       </LiquidGlassCard>
-
-      {spoke && !recording && !grade ? <Text style={{ color: palette.inkSoft, textAlign: "center" }}>{t(lang, "describe.hint")}</Text> : null}
 
       {!grade ? (
         <View style={{ gap: 12 }}>

@@ -1,0 +1,90 @@
+{
+ "תבל": {
+  "lemma": "תבלין",
+  "pointed": "תַּבְלִין",
+  "tr": "tavlín",
+  "ru": "приправа",
+  "en": "spice",
+  "uk": "приправа",
+  "es": "especia",
+  "fr": "épice"
+ },
+ "מריא": {
+  "lemma": "להמריא",
+  "pointed": "לְהַמְרִיא",
+  "tr": "lehamrí",
+  "ru": "взлетать",
+  "en": "to take off",
+  "uk": "злітати",
+  "es": "despegar",
+  "fr": "décoller"
+ },
+ "פרוט": {
+  "lemma": "לפרוט",
+  "pointed": "לִפְרוֹט",
+  "tr": "lifrót",
+  "ru": "разменивать",
+  "en": "to break (money)",
+  "uk": "розмінювати",
+  "es": "cambiar (dinero)",
+  "fr": "faire la monnaie"
+ },
+ "ארה\"ב": {
+  "drop": true
+ },
+ "המליץ": {
+  "lemma": "להמליץ",
+  "pointed": "לְהַמְלִיץ",
+  "tr": "lehamlíts",
+  "ru": "рекомендовать",
+  "en": "to recommend",
+  "uk": "рекомендувати",
+  "es": "recomendar",
+  "fr": "recommander"
+ },
+ "צלצל": {
+  "lemma": "לצלצל",
+  "pointed": "לְצַלְצֵל",
+  "tr": "letsaltsél",
+  "ru": "звонить",
+  "en": "to ring",
+  "uk": "дзвонити",
+  "es": "sonar",
+  "fr": "sonner"
+ },
+ "דמיין": {
+  "lemma": "לדמיין",
+  "pointed": "לְדַמְיֵן",
+  "tr": "ledamyén",
+  "ru": "представлять",
+  "en": "to imagine",
+  "uk": "уявляти",
+  "es": "imaginar",
+  "fr": "imaginer"
+ },
+ "שדד": {
+  "lemma": "נשדד",
+  "pointed": "נִשְׁדַּד",
+  "tr": "nishdád",
+  "ru": "быть ограбленным",
+  "en": "to be robbed",
+  "uk": "бути пограбованим",
+  "es": "ser robado",
+  "fr": "être cambriolé"
+ },
+ "מתחתנה": {
+  "lemma": "מתחתנת",
+  "pointed": "מִתְחַתֶּנֶת",
+  "tr": "mitkhaténet",
+  "ru": "выходит замуж",
+  "en": "getting married (f)",
+  "uk": "виходить заміж",
+  "es": "se casa",
+  "fr": "se marie"
+ },
+ "שחак": {
+  "lemma": "שחק",
+  "pointed": "שַׁחַק",
+  "tr": "shákhak"
+ }
+}

@@ -4,6 +4,9 @@ import type { CloudSession } from "../../../apps/mobile/lib/cloud-api.ts";
 import {
   AVATARS,
   appleAlreadyLinked,
+  appleCodeSaveRequest,
+  appleRevokeRequest,
+  appleRevokeResult,
   appleTokenRequest,
   deleteAccountRequest,
   handleAvailableRequest,
@@ -68,6 +71,7 @@ test("Apple links to the anonymous user, and signs in plainly otherwise", () => 
 });
 
 test("save errors map to the messages the form shows", () => {
+  assert.equal(saveProblem(400, { code: "23514", message: "name_not_allowed" }), "offensive");
   assert.equal(saveProblem(409, { code: "23505", message: "duplicate key value" }), "taken");
   assert.equal(saveProblem(400, { code: "23514", message: "handle_reserved" }), "reserved");
   assert.equal(saveProblem(400, { code: "23514", message: "new row violates check constraint" }), "invalid");
@@ -81,4 +85,20 @@ test("profile rows parse defensively", () => {
   assert.equal(p?.avatar, "biti");
   assert.equal(p?.league_tier, 3);
   assert.equal(p?.time_zone, "Asia/Jerusalem");
+});
+
+test("the Apple token function gets the code once and revokes before deletion", () => {
+  const save = appleCodeSaveRequest(config, member, "c0de.abc");
+  assert.equal(save.url, "https://example.supabase.co/functions/v1/apple-token");
+  assert.equal(save.method, "POST");
+  assert.equal(save.headers.Authorization, "Bearer acc");
+  assert.deepEqual(save.body, { action: "save", code: "c0de.abc" });
+  assert.deepEqual(appleRevokeRequest(config, member).body, { action: "revoke" });
+  assert.deepEqual(appleRevokeRequest(config, member, "c0de.abc").body, { action: "revoke", code: "c0de.abc" });
+  assert.equal(appleRevokeResult(200, { revoked: true }), "done");
+  assert.equal(appleRevokeResult(200, { revoked: false }), "done");
+  assert.equal(appleRevokeResult(200, { needs_apple: true }), "needs_apple");
+  // Not deployed or not configured yet: the account is still deleted, as the learner asked.
+  assert.equal(appleRevokeResult(404, null), "unavailable");
+  assert.equal(appleRevokeResult(503, { error: "not_configured" }), "unavailable");
 });

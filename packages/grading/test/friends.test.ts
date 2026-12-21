@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import type { CloudSession } from "../../../apps/mobile/lib/cloud-api.ts";
 import {
@@ -13,6 +14,8 @@ import {
   looksLikeHandle,
   parseFriendCard,
   parseFriendList,
+  REPORT_REASONS,
+  reportUserRequest,
 } from "../../../apps/mobile/lib/friends-api.ts";
 
 const config = { url: "https://example.supabase.co", key: "publishable-key" };
@@ -60,9 +63,20 @@ test("friend list parses people and blocked, skipping junk", () => {
 
 test("database errors map to screen messages", () => {
   assert.equal(friendProblem(400, { message: "friends_not_found" }), "not_found");
+  assert.equal(friendProblem(400, { message: "friends_slow_down" }), "slow_down", "searching too often");
   assert.equal(friendProblem(400, { message: "friends_need_profile" }), "need_profile");
   assert.equal(friendProblem(403, { message: "friends_need_account" }), "need_account");
   assert.equal(friendProblem(400, { message: "friends_too_many_requests" }), "too_many_requests");
   assert.equal(friendProblem(400, { message: "friends_too_many" }), "too_many");
+  assert.equal(friendProblem(400, { message: "reports_too_many" }), "too_many_reports");
   assert.equal(friendProblem(500, {}), "failed");
+});
+
+test("a report goes to report_user with the nickname and a reason the database accepts", () => {
+  const call = reportUserRequest(config, member, " @Bob_2 ", "abuse");
+  assert.match(call.url, /\/rest\/v1\/rpc\/report_user$/);
+  assert.deepEqual(call.body, { target: "Bob_2", reason: "abuse" });
+  const sql = readFileSync(new URL("../../../supabase/migrations/20261220120000_social_reports.sql", import.meta.url), "utf8");
+  const allowed = sql.match(/reports_reason check \(reason in \(([^)]+)\)/)?.[1] ?? "";
+  assert.deepEqual([...allowed.matchAll(/'([a-z]+)'/g)].map((m) => m[1]), [...REPORT_REASONS]);
 });

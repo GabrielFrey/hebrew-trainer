@@ -1,7 +1,7 @@
 import { useIsFocused } from "expo-router";
 import { GlassView } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
-import { Children, cloneElement, isValidElement, type ComponentRef, type ReactNode, useEffect, useRef } from "react";
+import { Children, cloneElement, isValidElement, type ComponentRef, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector, State } from "react-native-gesture-handler";
 import Animated, {
@@ -31,6 +31,7 @@ import {
   dropNearestCenter,
   dropPillWidth,
   dropStretchExtra,
+  dropView,
   releaseTabPress,
   springStep,
   suppressTabPress,
@@ -70,6 +71,28 @@ function createEdges() {
   };
 }
 
+/**
+ * Which kept bars follow the moving drop. All six tab screens stay mounted and share the edges above, so without this
+ * every frame of a glide moved and laid out six bars, five of them detached: a switch got slower with each opened tab.
+ * Live: the bar on screen, the one a tap or drag is opening, and for a moment the one just left (it may still be drawn).
+ * Any other bar holds its drop at rest on its own tab, a constant that costs no layout and is right when it returns.
+ */
+const LIVE = { shown: makeMutable(-1), target: makeMutable(-1), prev: makeMutable(-1) };
+let shownBar = -1;
+
+/** The bar on screen changed. Called from the focused bar only. */
+function showBar(own: number): () => void {
+  if (shownBar !== own) {
+    LIVE.prev.value = shownBar;
+    LIVE.shown.value = own;
+    shownBar = own;
+  }
+  const id = setTimeout(() => {
+    LIVE.prev.value = -1;
+  }, 120);
+  return () => clearTimeout(id);
+}
+
 initSimpleDrop(flag("debugSimpleDrop"));
 
 const EDGES = {
@@ -98,6 +121,7 @@ type Axis = "horizontal" | "vertical";
  */
 export function TabDrop({
   index,
+  own = index,
   count,
   reduceMotion,
   onCommit,
@@ -107,6 +131,8 @@ export function TabDrop({
   children,
 }: {
   index: number;
+  /** The tab this bar's screen belongs to. `index` is the route's tab, which can already be the next one. */
+  own?: number;
   count: number;
   reduceMotion: boolean;
   onCommit: (index: number) => void;
@@ -323,9 +349,16 @@ export function TabDrop({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, index, reduceMotion]);
 
+  // Before paint, so a bar opened by a link (not by a tap) starts following at once.
+  useLayoutEffect(() => {
+    if (!focused || own < 0) return;
+    return showBar(own);
+  }, [focused, own]);
+
   if (selectRef) {
     selectRef.current = (next: number) => {
       if (phase.value === 1) return;
+      LIVE.target.value = next;
       indexRef.current = next;
       follow.value = next;
       if (ready.value === 1 && restW.value > 0) {
@@ -341,6 +374,7 @@ export function TabDrop({
   const releaseTo = (target: number) => {
     "worklet";
     follow.value = target;
+    LIVE.target.value = target;
     // The screen changes on release. The spring below keeps running on the shared edges.
     runOnJS(commit)(target);
     const dest = centers.value[target];
@@ -503,12 +537,15 @@ export function TabDrop({
     return { a, b, w: Math.max(0, b - a), h: Math.max(0, thick) };
   };
 
+  const { shown: liveShown, target: liveTarget, prev: livePrev } = LIVE;
+
   const pillStyle = useAnimatedStyle(() => {
-    const box = clampedSpan(edgeMin.value, edgeMax.value, slotW.value, lead.value, restH.value);
+    const at = dropView(own, liveShown.value, liveTarget.value, livePrev.value, centers.value, restW.value, edgeMin.value, edgeMax.value, lift.value);
+    const box = clampedSpan(at.min, at.max, slotW.value, lead.value, restH.value);
     const cross = vertical ? barW.value : barH.value;
     const shown = here.value === 1 && ready.value === 1 && box.w > 1 && box.h > 1 ? 1 : 0;
     // The lift grows the box itself. A transform scale would stretch the already drawn text and blur it.
-    const grow = lift.value;
+    const grow = at.lift;
     const w = box.w * grow;
     const h = box.h * grow;
     const a = box.a - (w - box.w) / 2;
@@ -545,9 +582,10 @@ export function TabDrop({
     return { ...frame, [fromLeft]: alongOffset, top: crossOffset };
   };
 
-  const coreLensStyle = useAnimatedStyle(() =>
-    lensFrame(lift.value, edgeMin.value, edgeMax.value, slotW.value, lead.value, barW.value, barH.value, restH.value),
-  );
+  const coreLensStyle = useAnimatedStyle(() => {
+    const at = dropView(own, liveShown.value, liveTarget.value, livePrev.value, centers.value, restW.value, edgeMin.value, edgeMax.value, lift.value);
+    return lensFrame(at.lift, at.min, at.max, slotW.value, lead.value, barW.value, barH.value, restH.value);
+  });
   const glyphs = faces && faces.length > 0 ? faces : [];
   const lens = glyphs.map((glyph, slot) => (
     <View key={slot} style={styles.lensCell}>
@@ -591,7 +629,7 @@ export function TabDrop({
                   publish();
                 }}
               >
-                <SlotFade slot={slot} centers={centers} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} here={here} ready={ready}>
+                <SlotFade slot={slot} own={own} restW={restW} centers={centers} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} here={here} ready={ready}>
                   {child}
                 </SlotFade>
               </View>
@@ -599,7 +637,7 @@ export function TabDrop({
           </View>
           <Animated.View testID="tab-drop" pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[styles.drop, pillStyle]}>
             <View collapsable={false} style={styles.clip}>
-              <DropGlass vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} raised={simple >= 3} />
+              <DropGlass own={own} centers={centers} restW={restW} vertical={vertical} edgeMin={edgeMin} edgeMax={edgeMax} slotW={slotW} restH={restH} lift={lift} simple={simple >= 1} raised={simple >= 3} />
               {(
                 <Animated.View pointerEvents="none" style={[vertical ? styles.lensCol : styles.lensRow, styles.coreLens, coreLensStyle, simple === 2 ? { display: "none" } : null]}>
                   {lens}
@@ -620,8 +658,10 @@ export function TabDrop({
  * Only on the bar whose drop is drawn: every bar shares the edges, and a bar that hides its drop
  * (a screen still fading in, or one not measured yet) would otherwise show an empty slot.
  */
-function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, here, ready, children }: {
+function SlotFade({ slot, own, restW, centers, edgeMin, edgeMax, slotW, here, ready, children }: {
   slot: number;
+  own: number;
+  restW: SharedValue<number>;
   here: SharedValue<number>;
   ready: SharedValue<number>;
   centers: SharedValue<number[]>;
@@ -630,22 +670,27 @@ function SlotFade({ slot, centers, edgeMin, edgeMax, slotW, here, ready, childre
   slotW: SharedValue<number>;
   children: ReactNode;
 }) {
+  const { shown: liveShown, target: liveTarget, prev: livePrev } = LIVE;
   const style = useAnimatedStyle(() => {
     const c = centers.value[slot];
     const half = slotW.value * 0.4;
     if (c === undefined || half <= 0 || here.value !== 1 || ready.value !== 1) return { opacity: 1 };
-    const overlap = Math.min(edgeMax.value, c + half) - Math.max(edgeMin.value, c - half);
+    const at = dropView(own, liveShown.value, liveTarget.value, livePrev.value, centers.value, restW.value, edgeMin.value, edgeMax.value, 1);
+    const overlap = Math.min(at.max, c + half) - Math.max(at.min, c - half);
     const cover = Math.min(1, Math.max(0, overlap / (half * 2)));
     return { opacity: 1 - cover };
   });
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, raised }: {
+function DropGlass({ own, centers, restW, vertical, edgeMin, edgeMax, slotW, restH, lift, simple, raised }: {
   /** Debug A/B level 3: static raised fill instead of the native glass. */
   raised: boolean;
   /** Debug A/B: drop the native glass layer and keep only the tint. */
   simple: boolean;
+  own: number;
+  centers: SharedValue<number[]>;
+  restW: SharedValue<number>;
   vertical: boolean;
   edgeMin: SharedValue<number>;
   edgeMax: SharedValue<number>;
@@ -660,11 +705,13 @@ function DropGlass({ vertical, edgeMin, edgeMax, slotW, restH, lift, simple, rai
   // A native glass view that is resized or scaled every frame re-renders its whole effect. This one is built once at
   // the largest size the drop can stretch to and only slides; the pill around it (layout only) clips it to the
   // stretching shape, so the glass seems to stretch like the real one without ever being resized.
+  const { shown: liveShown, target: liveTarget, prev: livePrev } = LIVE;
   const glassStyle = useAnimatedStyle(() => {
+    const at = dropView(own, liveShown.value, liveTarget.value, livePrev.value, centers.value, restW.value, edgeMin.value, edgeMax.value, lift.value);
     const widest = Math.max(slotW.value * DROP_STRETCH_MAX, dropPillWidth(slotW.value));
     const full = Math.max(1, widest * DROP_LIFT);
     const cross = Math.max(1, restH.value * DROP_LIFT);
-    const span = Math.min(Math.abs(edgeMax.value - edgeMin.value), widest) * lift.value;
+    const span = Math.min(Math.abs(at.max - at.min), widest) * at.lift;
     const shift = (span - full) / 2;
     const pos = vertical ? { width: cross, height: full } : { width: full, height: cross };
     return vertical ? { ...pos, top: shift, [fromLeft]: 0 } : { ...pos, [fromLeft]: shift, top: 0 };

@@ -63,8 +63,9 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(ROOT / "scripts"))
     from add_vowel_lessons import patch  # lessons added after the API catalog
+    from apply_level_frames import patch as frames
 
-    payload = patch(payload)
+    payload = frames(patch(payload))
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(lessons)} lessons)")
 

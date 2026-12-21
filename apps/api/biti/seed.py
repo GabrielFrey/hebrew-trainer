@@ -608,6 +608,10 @@ def _vocab_lessons() -> list[dict]:
                 ("שלוש", "שָׁלוֹשׁ", "shalósh", "три (ж.)", "three (f)"),
                 ("ארבע", "אַרְבַּע", "arbá", "четыре (ж.)", "four (f)"),
                 ("חמש", "חָמֵשׁ", "khamésh", "пять (ж.)", "five (f)"),
+                ("שש", "שֵׁשׁ", "shesh", "шесть (ж.)", "six (f)"),
+                ("שבע", "שֶׁבַע", "sheva", "семь (ж.)", "seven (f)"),
+                ("שמונה", "שְׁמוֹנֶה", "shemone", "восемь (ж.)", "eight (f)"),
+                ("תשע", "תֵּשַׁע", "tesha", "девять (ж.)", "nine (f)"),
                 ("עשר", "עֶשֶׂר", "éser", "десять (ж.)", "ten (f)"),
             ],
         ),
@@ -677,6 +681,16 @@ def _vocab_lessons() -> list[dict]:
             }
         )
     return out
+
+
+KEY_PHRASE_PROMPTS = {
+    "convo-cafe": {"en": "Type: Can I have a coffee?", "ru": "Наберите: «Можно кофе?»", "he": "בקשו קפה בנימוס", "uk": "Наберіть: «Можна каву?»", "es": "Escribe: ¿Me das un café?", "fr": "Tapez : Je peux avoir un café ?"},
+    "convo-emergency": {"en": "Type: I need help", "ru": "Наберите: «Мне нужна помощь»", "he": "בקשו עזרה", "uk": "Наберіть: «Мені потрібна допомога»", "es": "Escribe: Necesito ayuda", "fr": "Tapez : J’ai besoin d’aide"},
+    "convo-introductions": {"en": "Type: What is your name?", "ru": "Наберите: «Как тебя зовут?»", "he": "שאלו אדם לשמו", "uk": "Наберіть: «Як тебе звати?»", "es": "Escribe: ¿Cómo te llamas?", "fr": "Tapez : Comment tu t’appelles ?"},
+    "convo-phone": {"en": "Type: Hello (answering the phone)", "ru": "Наберите: «Алло»", "he": "ענו לטלפון", "uk": "Наберіть: «Алло»", "es": "Escribe: ¿Diga? (al teléfono)", "fr": "Tapez : Allô"},
+    "convo-shuk": {"en": "Type: How much is it?", "ru": "Наберите: «Сколько это стоит?»", "he": "שאלו על המחיר", "uk": "Наберіть: «Скільки це коштує?»", "es": "Escribe: ¿Cuánto cuesta?", "fr": "Tapez : Combien ça coûte ?"},
+    "convo-transport": {"en": "Type: Where is the bus?", "ru": "Наберите: «Где автобус?»", "he": "בררו היכן עולים לאוטובוס", "uk": "Наберіть: «Де автобус?»", "es": "Escribe: ¿Dónde está el autobús?", "fr": "Tapez : Où est le bus ?"},
+}
 
 
 def _convo_lessons() -> list[dict]:
@@ -769,7 +783,7 @@ def _convo_lessons() -> list[dict]:
     out = []
     for slug, title, pre, sort, key, lines in dialogs:
         exercises = [
-            _type("key-phrase", _loc("Type the key phrase", "Наберите ключевую фразу", "הקלידו את המשפט המפתח"), [key, lines[0][0]], keyboard=True),
+            _type("key-phrase", KEY_PHRASE_PROMPTS[slug], [key, lines[0][0]], keyboard=True),
         ]
         for i, (he, pointed, _tr, ru, en) in enumerate(lines[:4], 1):
             exercises.append(_mc(f"mean-{i}", _loc(f"Meaning of {he}", f"Значение {he}", he), [{"id": en, "en": en, "ru": ru}, {"id": "x", "en": "goodbye" if en != "goodbye" else "hello", "ru": "до свидания" if en != "goodbye" else "привет"}], en))

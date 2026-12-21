@@ -13,6 +13,7 @@ export const FLAG_DOCS = {
   tutor: "Explain button after a mistake, calling POST /tutor/item on the Biti API (needs EXPO_PUBLIC_API_URL; server keeps any model keys). Off: no tutor UI and no network calls.",
   adaptive: "On-device adaptive hints on the path (offer the stage test after three ≥95% lessons, suggest review after weak ones).",
   lessonReviews: "Mix up to two due review words into each lesson as optional extra questions.",
+  lessonStrictWords: "Tasks show only Hebrew words the lesson declares, words from earlier lessons and function words. Off: the previous behaviour, any word of the lesson text may show.",
   lessonEngineV2: "Play lessons as 14–20 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
   synthSample: "Read the sample answer of a picture-description step aloud with the device voice (expo-speech, he-IL). Only that sample; words and sentences still play only bundled human recordings. Off: no speaker on the sample unless a recording exists.",
   progressSync: "Copy XP, lessons, streak and review cards to Supabase (anonymous sign-in, optional email code). Needs the EXPO_PUBLIC_SUPABASE_* variables. Off: progress stays on the device and nothing runs in the background.",
@@ -36,6 +37,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   adaptive: true,
   lessonReviews: true,
   lessonEngineV2: true,
+  lessonStrictWords: true,
   synthSample: true,
   progressSync: true,
 };

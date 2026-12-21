@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { CloudSyncCard } from "@/components/CloudSyncCard";
+import { TermsLine } from "@/components/TermsLine";
 import { Card } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { t, type UiLang } from "@/lib/i18n";
@@ -45,6 +46,7 @@ export function SignUpPanel({ lang, onDone }: { lang: UiLang; onDone: () => void
             {t(lang, note.key)}
           </Text>
         ) : null}
+        <TermsLine lang={lang} />
         <Text style={body}>{t(lang, "social.guest.emailHint")}</Text>
       </Card>
       <CloudSyncCard lang={lang} onDone={onDone} />
