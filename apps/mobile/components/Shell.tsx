@@ -71,7 +71,7 @@ function activeTab(path: string): NavKey | null {
  * App frame. Phone: compact header + bottom tab bar. Wide (iPad): side navigation, content centred.
  * `focused` (lessons): no navigation at all, the screen owns its own close button and progress.
  */
-/** A long list the shell scrolls itself, so only the rows near the screen are mounted (Verbs: 167 cards). */
+/** A long list the shell scrolls itself, so only the rows near the screen are mounted (Verbs: 389 cards). */
 export type ShellList = {
   data: readonly unknown[];
   keyExtractor: (item: never) => string;

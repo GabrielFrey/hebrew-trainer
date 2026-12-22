@@ -12,6 +12,15 @@ import {
   scheduleCard,
   type SrsCard,
 } from "../../../apps/mobile/lib/offline-content.ts";
+import { filterVerbs, topicsFor, VERB_TOPICS } from "../../../apps/mobile/lib/verb-filter.ts";
+import { en } from "../../i18n/src/en.ts";
+import { es } from "../../i18n/src/es.ts";
+import { fr } from "../../i18n/src/fr.ts";
+import { he } from "../../i18n/src/he.ts";
+import { ru } from "../../i18n/src/ru.ts";
+import { uk } from "../../i18n/src/uk.ts";
+
+const dictionaries = { en, ru, he, uk, es, fr };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -89,4 +98,17 @@ test("verbs ending in nun: past \"we\" is written with the merged nun", () => {
   }
   const huzman = all.find((p) => p.id === "huzman")?.past?.["1pl"];
   assert.deepEqual([huzman?.plain, huzman?.pointed.normalize("NFC")], ["הוזמנו", "הֻזְמַנּוּ".normalize("NFC")]);
+});
+
+test("verb themes: every verb has one, each has a label in six languages, no filter pair is empty", () => {
+  const all = (JSON.parse(read("content/verbs.json")) as { paradigms: { id: string; binyan: string; topic?: string }[] }).paradigms;
+  for (const p of all) assert.ok((VERB_TOPICS as readonly string[]).includes(p.topic || ""), `${p.id} ${p.topic}`);
+  for (const lang of ["en", "ru", "he", "uk", "es", "fr"] as const)
+    for (const id of VERB_TOPICS) assert.ok((dictionaries[lang].verbs.topic as Record<string, string>)[id], `${lang} ${id}`);
+  for (const binyan of ["all", ...new Set(all.map((p) => p.binyan))]) {
+    const topics = topicsFor(all, binyan);
+    for (const id of topics) assert.ok(filterVerbs(all, binyan, id).length, `${binyan} ${id}`);
+    assert.equal(topics.reduce((n, id) => n + filterVerbs(all, binyan, id).length, 0), filterVerbs(all, binyan, "all").length);
+  }
+  assert.equal(filterVerbs(all, "all", "all").length, all.length);
 });
