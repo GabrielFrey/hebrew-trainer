@@ -28,8 +28,9 @@ export type Verb = {
   infinitive: string;
   infinitive_pointed: string;
   present: Record<string, Form>;
-  past: Record<string, Form>;
-  future: Record<string, Form>;
+  /** Missing when the verb has no full table for the tense (e.g. pu'al shubar, only past_3ms/future_3ms). */
+  past?: Record<string, Form>;
+  future?: Record<string, Form>;
   level?: string;
 };
 

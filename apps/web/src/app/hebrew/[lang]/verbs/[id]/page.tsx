@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: PageProps<"/hebrew/[lang]/ver
   return seoMeta(lang as SeoLang, `/verbs/${id}`, `${l.conj(v.infinitive, gloss)} · Biti`, l.conjDesc(v.infinitive, gloss, BINYAN[v.binyan]?.tr || v.binyan));
 }
 
-function Table({ title, forms, lang }: { title: string; forms: Verb["present"]; lang: SeoLang }) {
+function Table({ title, forms, lang }: { title: string; forms: Verb["present"] | undefined; lang: SeoLang }) {
+  // Same as the app's Verbs tab: a tense without a full table is left out, nothing is filled in.
+  if (!forms || Object.keys(forms).length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-2xl font-semibold">{title}</h2>
