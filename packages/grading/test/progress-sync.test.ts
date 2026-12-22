@@ -22,7 +22,7 @@ import {
   stampSnapshot,
   type ProgressSnapshot,
 } from "../../../apps/mobile/lib/progress-sync.ts";
-import { confirmProgressEmail, farewellSync, requestProgressEmail, runSync, type SyncDeps } from "../../../apps/mobile/lib/progress-sync-run.ts";
+import { confirmProgressEmail, farewellSync, requestProgressEmail, restoreFromCloud, runSync, type SyncDeps } from "../../../apps/mobile/lib/progress-sync-run.ts";
 import type { LocalSession } from "../../../apps/mobile/lib/session.ts";
 import type { SrsCard } from "../../../apps/mobile/lib/offline-content.ts";
 
@@ -448,4 +448,79 @@ test("a guest who deleted the cloud copy is not copied again until they turn it 
   const social = read("apps/mobile/lib/social.ts");
   assert.match(social, /export async function deleteCloudCopy[\s\S]*?if \(!ctx \|\| !ctx\.cloud\.anonymous\) return false;[\s\S]*?await setCloudPaused\(true\);\s*await forgetCloud\(\);/);
   assert.match(social, /export async function resumeCloud[\s\S]*?await setCloudPaused\(false\);/);
+});
+
+function storedProfile() {
+  return {
+    xp_total: 1719,
+    hearts: 5,
+    heart_clock: null,
+    streak: { count: 1, last_day: "2026-11-29", freeze_week: null },
+    daily: null,
+    daily_lessons: null,
+    history: [],
+    errors: {},
+    badges: [],
+    settings: { ui_language: "ru", motivation: "work", daily_goal_xp: 20, daily_goal_lessons: 3, niqqud_default: true, translit_default: true, course_id: "he-en", display_name: "Gabi", answer_mode: "he" },
+    updated_at: "2026-11-29T20:00:00.000Z",
+  };
+}
+
+function srsRows(from: number, count: number) {
+  return Array.from({ length: count }, (_, i) => ({ card_id: `w${from + i}`, card: card(`w${from + i}`, "2026-12-01"), updated_at: "2026-11-29T20:00:00.000Z" }));
+}
+
+function pagedReply(total: number) {
+  return (call: Call): HttpResult => {
+    if (call.method !== "GET") return { status: 201, body: {} };
+    if (call.url.includes("progress_profile")) return { status: 200, body: [storedProfile()] };
+    if (call.url.includes("progress_srs")) {
+      const offset = Number(/offset=(\d+)/.exec(call.url)?.[1] ?? 0);
+      return { status: 200, body: srsRows(offset, Math.max(0, Math.min(1000, total - offset))) };
+    }
+    return { status: 200, body: [] };
+  };
+}
+
+test("review cards are read page by page, so more than 1000 cards all come back", async () => {
+  const box = harness({ cloud: cloudSession(), local: session({ srs: {} }), reply: pagedReply(1796) });
+  assert.equal(await runSync(box.deps), "synced");
+  const saved = box.saved();
+  assert.ok(saved);
+  assert.equal(Object.keys(saved.srs || {}).length, 1796);
+  const pages = box.calls.filter((call) => call.method === "GET" && call.url.includes("progress_srs"));
+  assert.deepEqual(pages.map((call) => /offset=(\d+)/.exec(call.url)?.[1]), ["0", "1000"]);
+  assert.ok(pages.every((call) => call.url.includes("order=card_id.asc") && call.url.includes("limit=1000")));
+});
+
+test("signing in to an existing account on a signed-out phone takes everything from the server", async () => {
+  let created: unknown = null;
+  const box = harness({ cloud: cloudSession({ anonymous: false }), local: null, reply: pagedReply(1796) });
+  const result = await restoreFromCloud(box.deps, async (settings) => {
+    created = settings;
+    await box.deps.saveSession(session({ done: {}, srs: {}, streak: { count: 0, last_day: "2026-11-30", freeze_week: null }, user: { ...session().user, display_name: "Gabriel", course_id: "he-ru", xp_total: 0, streak: 0 } }));
+  });
+  assert.equal(result, "restored");
+  assert.equal((created as { display_name: string }).display_name, "Gabi");
+  const saved = box.saved();
+  assert.ok(saved);
+  assert.equal(saved.user.display_name, "Gabi");
+  assert.equal(saved.user.course_id, "he-en");
+  assert.equal(saved.user.motivation, "work");
+  assert.equal(saved.user.daily_goal_lessons, 3);
+  assert.equal(saved.user.xp_total, 1719);
+  assert.equal(saved.streak?.count, 1, "the streak comes from the server, not the new local learner");
+  assert.equal(Object.keys(saved.srs || {}).length, 1796);
+  assert.equal(box.calls.some((call) => call.method === "POST"), false, "nothing is uploaded before the restore");
+  assert.equal(box.baseline()?.settings.display_name, "Gabi");
+});
+
+test("a brand-new account goes on through onboarding, and a guest with progress keeps merging", async () => {
+  const fresh = harness({ cloud: cloudSession({ anonymous: false }), local: null, reply: (call) => emptyTables(call) ?? { status: 201, body: {} } });
+  let made = false;
+  assert.equal(await restoreFromCloud(fresh.deps, async () => { made = true; }), "new");
+  assert.equal(made, false);
+  const guest = harness({ cloud: cloudSession(), reply: pagedReply(3) });
+  assert.equal(await restoreFromCloud(guest.deps, async () => { throw new Error("must not create"); }), "merged");
+  assert.ok(Object.keys(guest.saved()?.srs || {}).length >= 3);
 });

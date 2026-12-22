@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFromLeft } from "@/lib/from-left";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
+import { PathBiti } from "@/components/PathBiti";
 import { GlassProgress } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
 import { useShellScroll } from "@/components/Shell";
@@ -11,7 +12,10 @@ import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
-import { layoutPath, type PathLayoutItem } from "@/lib/path-layout";
+import { unlockedOutfits } from "@/lib/outfits";
+import { dressMascots } from "@/lib/path-dress";
+import { lineBands, layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
+import { useWordsInMemory } from "@/lib/words-in-memory";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
 import { useGlassTokens, usePalette } from "@/lib/theme";
@@ -63,6 +67,10 @@ export function LearningPath({
   const containsCurrent = (stage: PathStage) =>
     Boolean(currentSlug && (stage.nodes.some((n) => n.slug === currentSlug) || stage.checkpoint?.slug === currentSlug));
   const expanded = (stage: PathStage) => forced[stage.id] ?? containsCurrent(stage);
+  // Trail mascots wear outfits the learner has unlocked; the count is read again after each finished lesson.
+  const words = useWordsInMemory(currentSlug);
+  const outfits = useMemo(() => unlockedOutfits(words), [words]);
+  let dressed = 0;
   let offset = 0;
   const layout = stages.map((stage) => {
     const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
@@ -77,11 +85,14 @@ export function LearningPath({
       measured: measured[node.slug],
     }));
     const trail = layoutPath(specs, trailWidth, rtl);
+    // The current lesson already has Biti above it.
+    const mascots = dressMascots(mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : [])), outfits, dressed);
+    dressed += mascots.length;
     const extra = stage.planned_count ? 28 : 0;
     const height = items.length ? trail.height + extra : 0;
     const y0 = offset;
     offset += height + 24;
-    return { stage, items, height, y0, trail };
+    return { stage, items, height, y0, trail, mascots };
   });
   const currentY = useMemo(() => {
     for (const block of layout) {
@@ -101,7 +112,7 @@ export function LearningPath({
 
   return (
     <View testID="path-trail" style={{ gap: 18 }}>
-      {layout.map(({ stage, items, height, trail }) => {
+      {layout.map(({ stage, items, height, trail, mascots }) => {
         const done = stage.progress.completed;
         const total = Math.max(1, stage.progress.published);
         const pct = Math.round((done / total) * 100);
@@ -150,16 +161,27 @@ export function LearningPath({
             </View>
             </GlassSurface>
             <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
-              <Svg width={trailWidth} height={height} style={{ position: "absolute", [fromLeft]: 0, top: 0 }} pointerEvents="none">
-                <Path
-                  d={trail.line}
-                  fill="none"
-                  stroke={glass.pathBase}
-                  strokeWidth={4}
-                  strokeLinecap="round"
-                  strokeDasharray={stage.open ? undefined : "10 12"}
-                />
-              </Svg>
+              {/* The line is drawn in bands of LINE_BAND points: one SVG as tall as a long stage (up to ~100 000 pt)
+                  is far over the largest layer iOS can draw, so the trail flickered empty while scrolling. */}
+              {lineBands(height).map((band) => (
+                <Svg
+                  key={band.top}
+                  width={trailWidth}
+                  height={band.height}
+                  viewBox={`0 ${band.top} ${trailWidth} ${band.height}`}
+                  style={{ position: "absolute", [fromLeft]: 0, top: band.top }}
+                  pointerEvents="none"
+                >
+                  <Path
+                    d={trail.line}
+                    fill="none"
+                    stroke={glass.pathBase}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeDasharray={stage.open ? undefined : "10 12"}
+                  />
+                </Svg>
+              ))}
               {items.map((node, i) => {
                 const box = trail.nodes[i];
                 if (!box) return null;
@@ -187,6 +209,9 @@ export function LearningPath({
                   </View>
                 );
               })}
+              {mascots.map((slot) => (
+                <PathBiti key={`biti-${slot.id}`} slot={slot} lang={lang} side={fromLeft} trailWidth={trail.width} />
+              ))}
               {stage.planned_count > 0 ? (
                 <Text style={{ position: "absolute", bottom: 4, alignSelf: "center", color: palette.inkSoft, fontSize: 13 }}>
                   ··· {tp(lang, "path.morePlanned", stage.planned_count)}
