@@ -169,6 +169,24 @@ export function pullRequests(config: CloudConfig, access: string, userId: string
   ];
 }
 
+/** The list tables read page by page: the server returns at most 1000 rows per request, whatever Range asks. */
+export const PULL_PAGED = [
+  { table: "progress_lessons", key: "slug" },
+  { table: "progress_exams", key: "exam_id" },
+  { table: "progress_srs", key: "card_id" },
+] as const;
+
+export const PULL_PAGE = 1000;
+
+/** One page of a list table, in a fixed order so pages never overlap or skip rows. */
+export function pullPageRequest(config: CloudConfig, access: string, userId: string, table: (typeof PULL_PAGED)[number], offset: number): HttpCall {
+  return {
+    url: `${config.url}/rest/v1/${table.table}?select=*&user_id=eq.${userId}&order=${table.key}.asc&limit=${PULL_PAGE}&offset=${offset}`,
+    method: "GET",
+    headers: authHeaders(config, access),
+  };
+}
+
 export function pushRequests(config: CloudConfig, access: string, userId: string, rows: {
   profile: Record<string, unknown>;
   lessons: Record<string, unknown>[];

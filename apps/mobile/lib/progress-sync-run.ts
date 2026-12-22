@@ -9,6 +9,9 @@ import {
   emailStepAfterUpdate,
   linkEmailRequest,
   parseCloudSession,
+  PULL_PAGE,
+  PULL_PAGED,
+  pullPageRequest,
   pullRequests,
   pushRequests,
   readCloudConfig,
@@ -29,6 +32,7 @@ import {
   snapshotFromRemote,
   snapshotFromSession,
   stampSnapshot,
+  timeOf,
   type PrefsSlice,
   type ProgressSnapshot,
 } from "./progress-sync.ts";
@@ -85,12 +89,23 @@ export async function currentCloud(deps: SyncDeps): Promise<{ config: CloudConfi
 }
 
 async function pull(config: CloudConfig, cloud: CloudSession, deps: SyncDeps): Promise<ProgressSnapshot | null> {
-  const calls = pullRequests(config, cloud.access_token, cloud.user_id);
-  const bodies: unknown[] = [];
-  for (const call of calls) {
-    const res = await sendCall(call, deps.fetch);
-    if (res.status < 200 || res.status >= 300) throw new Error("cloud_pull");
-    bodies.push(res.body);
+  const [profileCall] = pullRequests(config, cloud.access_token, cloud.user_id);
+  const profile = await sendCall(profileCall, deps.fetch);
+  if (profile.status < 200 || profile.status >= 300) throw new Error("cloud_pull");
+  const bodies: unknown[] = [profile.body];
+  // Lessons, exams and review cards page by page: one request stops at 1000 rows, and a learner
+  // with more review cards would get back a different part of them on every sync.
+  for (const table of PULL_PAGED) {
+    const rows: unknown[] = [];
+    for (;;) {
+      const res = await sendCall(pullPageRequest(config, cloud.access_token, cloud.user_id, table, rows.length), deps.fetch);
+      if (res.status < 200 || res.status >= 300) throw new Error("cloud_pull");
+      const page = Array.isArray(res.body) ? res.body : [];
+      rows.push(...page);
+      // A short page is the last one (the project serves 1000 rows per request).
+      if (page.length < PULL_PAGE || rows.length > 200_000) break;
+    }
+    bodies.push(rows);
   }
   return snapshotFromRemote(bodies[0], bodies[1], bodies[2], bodies[3]);
 }
@@ -167,6 +182,40 @@ export async function runSync(deps: SyncDeps): Promise<SyncStatus> {
     if (now?.user) await deps.saveSession({ ...now, xp_gains: dropGains(now.xp_gains, sent) });
   }
   return plan.writeLocal || plan.push ? "synced" : "idle";
+}
+
+export type RestoreResult = "restored" | "merged" | "new" | "offline";
+
+/**
+ * After signing in to an account on a phone with no learner (after "Sign out", or a fresh install):
+ * an account that already has a profile on the server becomes this phone's learner exactly as stored
+ * there (course, name, goal, reason, progress, streak), and onboarding is skipped. `create` makes the
+ * local learner from those settings. A brand-new account returns "new" and onboarding goes on.
+ * A phone that already has a learner (a guest signing in) keeps merging as before.
+ */
+export async function restoreFromCloud(deps: SyncDeps, create: (settings: ProgressSnapshot["settings"]) => Promise<void>): Promise<RestoreResult> {
+  const config = readCloudConfig(deps.env);
+  if (!config) return "offline";
+  const local = await deps.loadSession();
+  if (local?.user) return (await runSync(deps)) === "offline" ? "offline" : "merged";
+  let cloud: CloudSession | null;
+  let remote: ProgressSnapshot | null;
+  try {
+    cloud = await ensureCloud(config, deps, await deps.loadCloud());
+    if (!cloud) return "offline";
+    remote = await pull(config, cloud, deps);
+  } catch {
+    return "offline";
+  }
+  if (!remote || !timeOf(remote.profile_updated_at)) return "new";
+  await create(remote.settings);
+  const made = await deps.loadSession();
+  if (!made?.user) return "offline";
+  await deps.saveSession(applySnapshot(made, remote));
+  await deps.savePrefs(prefsPatch(remote));
+  // The server copy is the starting point: the next sync uploads only what changes on this phone.
+  await deps.saveBaseline(remote);
+  return "restored";
 }
 
 export type EmailResult = "linked" | "sent" | "invalid" | "failed";

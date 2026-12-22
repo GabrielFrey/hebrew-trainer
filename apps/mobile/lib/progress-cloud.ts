@@ -7,7 +7,7 @@ import { flag } from "./flags";
 import * as SecureStore from "expo-secure-store";
 import { logoutRequest, readCloudConfig, secureCloudUrl, sendCall, validEmail, type CloudConfig, type CloudSession, type HttpCall, type HttpResult } from "./cloud-api.ts";
 import { loadPrefs, setPrefs } from "./prefs.ts";
-import { confirmProgressEmail, currentCloud, farewellSync, requestProgressEmail, runSync, type ConfirmResult, type EmailResult, type SyncDeps } from "./progress-sync-run.ts";
+import { confirmProgressEmail, currentCloud, farewellSync, requestProgressEmail, restoreFromCloud, runSync, type ConfirmResult, type EmailResult, type RestoreResult, type SyncDeps } from "./progress-sync-run.ts";
 import type { ProgressSnapshot } from "./progress-sync.ts";
 import { loadSession, saveSession, type LocalSession } from "./session";
 import { bindSync, flushSync, withoutSync } from "./sync-schedule";
@@ -209,6 +209,21 @@ export async function cloudCall(call: HttpCall): Promise<HttpResult> {
     return await sendCall(call, deps().fetch);
   } catch {
     return { status: 0, body: null };
+  }
+}
+
+/**
+ * Right after signing in during onboarding: an existing account becomes this phone's learner as stored
+ * on the server, so onboarding can be skipped ("restored"). No sync runs in between, so the onboarding
+ * defaults can never reach the server first and replace the account's name or course.
+ */
+export async function restoreAccount(create: (settings: ProgressSnapshot["settings"]) => Promise<void>): Promise<RestoreResult> {
+  await pausedRead;
+  if (!cloudSyncAvailable()) return "new";
+  try {
+    return await withoutSync(() => restoreFromCloud(deps(), create));
+  } catch {
+    return "offline";
   }
 }
 

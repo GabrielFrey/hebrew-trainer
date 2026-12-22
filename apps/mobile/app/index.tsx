@@ -9,7 +9,7 @@ import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
-import { cloudSyncAvailable } from "@/lib/progress-cloud";
+import { cloudSyncAvailable, restoreAccount } from "@/lib/progress-cloud";
 import { markSignUpOffered } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
 import { useSideInsets } from "@/lib/from-left";
@@ -51,7 +51,7 @@ export default function Onboarding() {
   const { width } = useWindowDimensions();
   const topInset = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0, Platform.OS === "ios" ? 54 : 0);
   const bottomInset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
-  const { enter, user, ready } = useAuth();
+  const { enter, refresh, user, ready } = useAuth();
   const initialLang = useMemo(() => deviceUiLang(), []);
   const [lang, setLang] = useState<UiLang>(initialLang);
   const [langOpen, setLangOpen] = useState(false);
@@ -239,7 +239,31 @@ export default function Onboarding() {
       void markSignUpOffered();
       next();
     };
-    body = <SignUpPanel lang={lang} onDone={leave} />;
+    // Signed in to an account that already exists: take its course, name, goal, reason and progress
+    // from the server and open the lessons. Only a brand-new account goes on through onboarding.
+    const signedIn = async () => {
+      void markSignUpOffered();
+      setBusy(true);
+      leaving.current = true;
+      const result = await restoreAccount(async (saved) => {
+        await enter({
+          ui_language: saved.ui_language || lang,
+          display_name: saved.display_name || t(lang, "onboarding.learner"),
+          motivation: saved.motivation || "aliyah",
+          course_id: saved.course_id || course,
+          daily_goal_lessons: saved.daily_goal_lessons ?? 1,
+        });
+      });
+      if (result === "restored" || result === "merged") {
+        await refresh();
+        router.replace("/learn");
+        return;
+      }
+      leaving.current = false;
+      setBusy(false);
+      next();
+    };
+    body = <SignUpPanel lang={lang} onDone={() => void signedIn()} />;
     footer = (
       <Pressable testID="onboarding-later" accessibilityRole="button" accessibilityLabel={t(lang, "social.guest.later")} onPress={leave} style={{ minHeight: 44, justifyContent: "center" }}>
         <Text style={{ color: palette.inkSoft, textAlign: "center", fontSize: 15 }}>{t(lang, "social.guest.later")}</Text>
