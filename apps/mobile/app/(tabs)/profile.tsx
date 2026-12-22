@@ -2,7 +2,7 @@ import { Card, Chip } from "@/components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sameData } from "@/lib/same";
 import { Pressable, Text, View } from "react-native";
-import { Link, router, useFocusEffect } from "expo-router";
+import { Link, router, useFocusEffect, type Href } from "expo-router";
 import Constants from "expo-constants";
 import { SupportLink } from "@/components/SupportLink";
 import { AnswerModeSwitch } from "@/components/AnswerModeSwitch";
@@ -296,6 +296,12 @@ function ProfileInner() {
         <Pressable testID="version-line" accessible={false} onPress={onVersionTap}>
           <Text style={{ color: palette.inkSoft, fontSize: 14 }}>{t(lang, "profile.version", { version })}</Text>
         </Pressable>
+        {/* Dev spike only (flag `pronunciation`, off in every build): English on purpose, never shown to learners. */}
+        {flag("pronunciation") ? (
+          <Pressable testID="profile-pronunciation-spike" accessibilityRole="button" onPress={() => router.push("/dev/pronunciation-spike" as Href)} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text style={{ color: palette.indigo, fontSize: 14 }}>Pronunciation spike (dev)</Text>
+          </Pressable>
+        ) : null}
         <Text style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20 }}>{t(lang, "profile.signOutNote")}</Text>
         <Pressable
           testID="sign-out"

@@ -22,10 +22,17 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Biti plays recordings. It does not use the microphone.",
+          "microphonePermission": "Biti uses the microphone only to check your pronunciation. Your voice is recognised on this device; it is not recorded or sent anywhere.",
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Biti uses the microphone only to check your pronunciation. Your voice is recognised on this device; it is not recorded or sent anywhere.",
+          "speechRecognitionPermission": "Biti turns your spoken Hebrew into text on this device to check pronunciation. Speech is not sent to Apple or anyone else."
         }
       ],
       [
@@ -159,6 +166,9 @@
       },
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {

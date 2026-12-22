@@ -17,6 +17,7 @@ export const FLAG_DOCS = {
   lessonEngineV2: "Play lessons as 14–20 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
   synthSample: "Read the sample answer of a picture-description step aloud with the device voice (expo-speech, he-IL). Only that sample; words and sentences still play only bundled human recordings. Off: no speaker on the sample unless a recording exists.",
   debugFpsMeter: "The hidden FPS meter (three taps on the version line in Profile) for smoothness runs. Off: no meter and the taps do nothing, so tester and store builds never show it. Always on in a development build.",
+  pronunciation: "Spike only: the dev screen that tries Apple on-device speech recognition for he-IL (expo-speech-recognition, requiresOnDeviceRecognition always on, no server fallback, no audio kept). Off: no entry point, the screen shows nothing, the microphone is never opened.",
   progressSync: "Copy XP, lessons, streak and review cards to Supabase (anonymous sign-in, optional email code). Needs the EXPO_PUBLIC_SUPABASE_* variables. Off: progress stays on the device and nothing runs in the background.",
 } as const;
 
@@ -42,6 +43,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   synthSample: true,
   progressSync: true,
   debugFpsMeter: false,
+  pronunciation: false,
 };
 
 export function parseFlags(env: string | undefined, defaults: Record<Flag, boolean> = DEFAULTS): Record<Flag, boolean> {

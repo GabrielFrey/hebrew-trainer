@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Biti",
     "CFBundleName": "Biti",
-    "NSMicrophoneUsageDescription": "Biti lit des enregistrements. Le micro n'est pas utilisé."
+    "NSMicrophoneUsageDescription": "Biti utilise le micro uniquement pour vérifier votre prononciation. Votre voix est reconnue sur cet appareil ; elle n'est ni enregistrée ni envoyée.",
+    "NSSpeechRecognitionUsageDescription": "Biti transforme votre hébreu parlé en texte sur cet appareil pour vérifier la prononciation. Rien n'est envoyé à Apple ni à personne."
   },
   "android": {
     "app_name": "Biti"

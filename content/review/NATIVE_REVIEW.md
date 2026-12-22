@@ -240,3 +240,10 @@ Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`,
 | --- | --- | --- |
 | he | `path.cheer1` … `path.cheer12` in `packages/i18n/src/he.ts` | Written to avoid gender (no מאמין/מאמינה, no second-person verbs); check that they still sound warm and natural. |
 | ru, uk, es, fr | same keys | Informal «ты/tu» on purpose: Biti speaks as a friend. Confirm tone. |
+
+## Pronunciation spike permission texts (branch `spike/pronunciation-he-on-device`, not in the release build)
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` in `apps/mobile/locales/he.json` | Drafts written without a native speaker; the second uses «את/ה אומר/ת» — pick one address form. |
+| ru, uk, es, fr | same keys in `apps/mobile/locales/<lang>.json` | Drafts; confirm tone before any build that ships them. |
