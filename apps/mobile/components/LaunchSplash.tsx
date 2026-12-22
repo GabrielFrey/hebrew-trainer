@@ -7,11 +7,16 @@ import { scheduleOnRN } from "react-native-worklets";
 import { LaunchBiti } from "@/components/LaunchBiti";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { whenFirstScreen } from "@/lib/launch";
 import { usePrefsLoaded } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 const LOGO = 235;
 const START_SCALE = 0.85;
+/** The splash stays this long even when the app is ready sooner, so Biti's greeting plays to the end. */
+const MIN_MS = 1500;
+/** And no longer than this, whatever the first screen does. */
+const MAX_MS = 3400;
 
 /** Once per JS runtime: a cold start. Coming back from the background does not replay it. */
 let played = Platform.OS === "web";
@@ -60,6 +65,8 @@ function Overlay({ onDone }: { onDone: () => void }) {
     // base with the app colour fading in on top flashes the wrong sand for the first frames.
     if (!ready || !logoReady || reduceMotion === null || !prefsLoaded) return;
     // Wait one frame so the overlay is on screen before the native splash goes.
+    let cancelReady: (() => void) | undefined;
+    let least: ReturnType<typeof setTimeout> | undefined;
     const frame = requestAnimationFrame(() => {
       played = true;
       void SplashScreen.hideAsync().catch(() => undefined);
@@ -72,25 +79,31 @@ function Overlay({ onDone }: { onDone: () => void }) {
         name.value = withTiming(1, fade(250));
       } else {
         // Biti appears and grows, waves the antenna, blinks and grins; then the name slides up.
-        appear.value = withTiming(1, fade(500));
-        scale.value = withSpring(1, { duration: 800, dampingRatio: 0.65 });
-        const blink = () => withSequence(withTiming(0, { duration: 110 }), withTiming(1, { duration: 150 }));
-        eyes.value = withDelay(900, withSequence(blink(), withDelay(1300, blink()), withDelay(80, blink())));
-        smile.value = withDelay(1400, withTiming(1, { duration: 300 }));
-        const tilt = (deg: number) => withTiming(deg, { duration: 190 });
-        wiggle.value = withDelay(800, withSequence(tilt(14), tilt(-11), tilt(8), tilt(-5), tilt(0)));
-        rise.value = withDelay(1500, withSpring(0, { duration: 600, dampingRatio: 0.85 }));
-        name.value = withDelay(1500, withTiming(1, fade(450)));
+        appear.value = withTiming(1, fade(250));
+        scale.value = withSpring(1, { duration: 600, dampingRatio: 0.65 });
+        const blink = () => withSequence(withTiming(0, { duration: 90 }), withTiming(1, { duration: 120 }));
+        eyes.value = withDelay(450, withSequence(blink(), withDelay(500, blink())));
+        smile.value = withDelay(500, withTiming(1, { duration: 250 }));
+        const tilt = (deg: number) => withTiming(deg, { duration: 130 });
+        wiggle.value = withDelay(400, withSequence(tilt(14), tilt(-11), tilt(8), tilt(-5), tilt(0)));
+        rise.value = withDelay(500, withSpring(0, { duration: 500, dampingRatio: 0.85 }));
+        name.value = withDelay(500, withTiming(1, fade(350)));
       }
-      screen.value = withDelay(
-        reduceMotion ? 800 : 3400,
-        withTiming(0, fade(reduceMotion ? 250 : 400), () => {
+      const leave = () => {
+        screen.value = withTiming(0, fade(reduceMotion ? 250 : 300), () => {
           scheduleOnRN(onDone);
-        }),
-        ReduceMotion.Never,
-      );
+        });
+      };
+      const min = reduceMotion ? 800 : MIN_MS;
+      least = setTimeout(() => {
+        cancelReady = whenFirstScreen(leave, MAX_MS - min);
+      }, min);
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(least);
+      cancelReady?.();
+    };
   }, [ready, logoReady, reduceMotion, prefsLoaded, onDone, screen, scale, appear, name, rise, eyes, smile, wiggle]);
 
   const screenStyle = useAnimatedStyle(() => ({ opacity: screen.value }));
