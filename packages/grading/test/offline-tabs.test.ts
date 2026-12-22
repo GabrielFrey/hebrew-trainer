@@ -79,3 +79,14 @@ test("imported verbs: complete rows, unique ids, a lesson level and a lesson the
     }
   }
 });
+
+test("verbs ending in nun: past \"we\" is written with the merged nun", () => {
+  type Form = { plain: string; pointed: string };
+  const all = (JSON.parse(read("content/verbs.json")) as { paradigms: { id: string; past?: Record<string, Form> }[] }).paradigms;
+  for (const p of all) {
+    const we = p.past?.["1pl"];
+    if (we) assert.doesNotMatch(we.pointed.normalize("NFD"), /\u05E0\u05B0\u05E0\u05D5\u05BC$/, `${p.id} ${we.pointed}`);
+  }
+  const huzman = all.find((p) => p.id === "huzman")?.past?.["1pl"];
+  assert.deepEqual([huzman?.plain, huzman?.pointed.normalize("NFC")], ["הוזמנו", "הֻזְמַנּוּ".normalize("NFC")]);
+});

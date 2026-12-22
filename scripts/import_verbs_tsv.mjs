@@ -6,6 +6,7 @@
  *   nothing is generated). Verbs marked "нужен носитель" are skipped; they are listed in NATIVE_REVIEW.md.
  * - Verbs already in the base keep their tables. A form is replaced only where one of four spelling rules shows
  *   that the base is wrong (see fixByRule); every other difference is left as it is and reported.
+ * - Past "we" of verbs ending in nun is written with the merged nun (הִזְמַנּוּ), in the file's verbs and the old ones.
  * - Level: the first lesson level that teaches the verb; without a lesson, the file's CEFR level. Nif'al starts
  *   at Bet and the passives stay advanced, as in scripts/apply_level_frames.py and the existing base.
  * - Topic: content/sources/verb-topics.tsv, with the ids of scripts/build_undeclared_lessons.py.
@@ -151,7 +152,7 @@ const rows = table(SOURCE);
 const topics = new Map(table("content/sources/verb-topics.tsv").map((r) => [r.id, r.topic]));
 const byKey = new Map(data.paradigms.map((p) => [keyOf(p.root, p.binyan), p]));
 const taken = new Set(data.paradigms.map((p) => p.id));
-const stats = { added: 0, skippedForNative: [], fixes: {}, siblings: [], synced: [], undecided: [] };
+const stats = { added: 0, skippedForNative: [], fixes: {}, siblings: [], synced: [], merged: [], undecided: [] };
 
 for (const row of rows) {
   const binyan = BINYAN[row.binyan];
@@ -208,6 +209,15 @@ for (const row of rows) {
 // הוגש: the present was spelled with the nun of the root, which this verb never shows.
 const hugash = data.paradigms.find((p) => p.id === "hugash");
 for (const [slot, form] of Object.entries(hugash.present)) form.plain = fullSpelling(form.pointed, "hufal", "present", slot);
+
+// "We" in the past of verbs whose root ends in nun: the two nuns merge, הִזְמַנּוּ and not הִזְמַנְנוּ.
+for (const p of data.paradigms) {
+  const form = p.past?.["1pl"];
+  if (!form || !nfd(form.pointed).endsWith(`נ${SHVA}נו${DAGESH}`)) continue;
+  stats.merged.push(`${p.id}: ${form.pointed}`);
+  form.pointed = nfc(nfd(form.pointed).replace(/נ\u05B0נו\u05BC$/, "נ\u05BCו\u05BC"));
+  form.plain = form.plain.replace(/ננו$/, "נו");
+}
 
 const note = ` ${data.paradigms.filter((p) => p.source?.startsWith(SOURCE)).length} verbs from ${SOURCE} (the owner's tables; not every person is given).`;
 data.meta.count = data.paradigms.length;
