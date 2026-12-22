@@ -108,6 +108,11 @@ def main() -> int:
     changes: list[tuple[str, str, str]] = []
     kept = []
     for p in data["paradigms"]:
+        # The owner's pointed tables (scripts/import_verbs_tsv.mjs) are right as they are; these rules would put a
+        # dagesh into the vav of verbs like עוֹדֵד and drop hishtamesh, whose old engine output was garbled.
+        if str(p.get("source", "")).startswith("content/sources/verbs-400.tsv"):
+            kept.append(p)
+            continue
         if p.get("id") in GARBLED:
             changes.append((p.get("id"), "removed", p.get("infinitive_pointed", "")))
             continue

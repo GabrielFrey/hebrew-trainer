@@ -1,0 +1,224 @@
+id	topic	verb	ru
+paal-atzr	city-transport	עָצַר	останавливаться / останавливать
+paal-nga	body-health	נָגַע	трогать / касаться
+paal-khlm	body-health	חָלַם	видеть сон / мечтать
+paal-khtkh	food	חָתַךְ	резать / разрезать
+paal-nvkh	body-health	נָח	отдыхать
+paal-aph	food	אָפָה	печь
+paal-kas	feelings-character	כָּעַס	сердиться (на кого-л.)
+paal-rkhtz	body-health	רָחַץ	мыть / мыться
+paal-shtp	home	שָׁטַף	мыть / ополаскивать
+paal-shkhh	body-health	שָׂחָה	плавать
+paal-shmkh	feelings-character	שָׂמַח	радоваться
+paal-tzak	feelings-character	צָעַק	кричать (на кого-л.)
+paal-avp	city-transport	עָף	летать / лететь
+paal-hrg	state-society	הָרַג	убивать
+paal-khnh	city-transport	חָנָה	парковаться
+paal-khgg	religion-culture	חָגַג	праздновать / отмечать
+paal-khskh	work-money	חָסַךְ	копить / экономить
+paal-khtm	work-money	חָתַם	подписывать
+paal-zvz	verbs-everyday	זָז	подвинуться / двигаться
+paal-dag	feelings-character	דָּאַג	волноваться / заботиться (о ком-л.)
+paal-pnh	city-transport	פָּנָה	поворачивать / обращаться (к кому-л.)
+paal-gll	communication-tech	גָּלַל	листать / прокручивать
+paal-glsh	communication-tech	גָּלַשׁ	сидеть в интернете / кататься на сёрфе
+paal-krh	verbs-everyday	קָרָה	случаться / происходить
+paal-lkhsh	communication-tech	לָחַשׁ	шептать
+paal-nal	home	נָעַל	запирать / надевать обувь
+paal-nbkh	animals	נָבַח	лаять
+paal-nkht	city-transport	נָחַת	приземляться
+paal-nshm	body-health	נָשַׁם	дышать
+paal-sbl	body-health	סָבַל	страдать (от чего-либо); терпеть
+paal-shka	nature-weather	שָׁקַע	тонуть; садиться (о солнце)
+paal-shkr	work-money	שָׂכַר	снимать, арендовать
+paal-slkh	feelings-character	סָלַח	прощать (кого-либо)
+paal-shrp	home	שָׂרַף	сжигать, жечь
+paal-tam	food	טָעַם	пробовать на вкус
+paal-tah	verbs-everyday	טָעָה	ошибаться
+paal-tzmkh	nature-weather	צָמַח	расти (о растениях)
+paal-ytzr	verbs-everyday	יָצַר	создавать, творить
+paal-zkh	verbs-everyday	זָכָה	выигрывать; удостаиваться (чего-либо)
+paal-dvg	nature-weather	דָּג	ловить рыбу
+paal-nva	verbs-everyday	נָע	двигаться
+paal-shvb	travel	שָׁב	возвращаться (книжн.)
+paal-nta	nature-weather	נָטַע	сажать (растения)
+paal-yrk	body-health	יָרַק	плевать
+paal-shhh	travel	שָׁהָה	пребывать, находиться (где-либо)
+paal-zak	state-society	זָעַק	кричать, взывать (о помощи)
+nifal-raa	verbs-everyday	נִרְאָה	выглядеть; быть видимым
+nifal-alam	verbs-everyday	נֶעֱלַם	исчезать
+nifal-asa	verbs-everyday	נַעֲשָׂה	делаться, быть сделанным
+nifal-atsar	state-society	נֶעֱצַר	быть остановленным; быть задержанным
+nifal-harag	state-society	נֶהֱרַג	быть убитым, погибнуть
+nifal-rasham	communication-tech	נִרְשַׁם	записываться, регистрироваться (на что-либо)
+nifal-bana	verbs-everyday	נִבְנָה	строиться, быть построенным
+nifal-ganav	state-society	נִגְנַב	быть украденным
+nifal-kara	communication-tech	נִקְרָא	называться; быть прочитанным
+nifal-laham	state-society	נִלְחַם	сражаться, бороться (за что-либо, против кого-либо)
+nifal-patsa	body-health	נִפְצַע	быть раненым
+nifal-shaan	verbs-everyday	נִשְׁעַן	опираться, прислоняться (на что-либо)
+nifal-shakhah	verbs-everyday	נִשְׁכַּח	быть забытым
+nifal-taka	city-transport	נִתְקַע	застревать
+nifal-zakhar	verbs-everyday	נִזְכַּר	вспоминать; упоминаться
+nifal-akhal	food	נֶאֱכַל	быть съеденным
+nifal-hakar	state-society	נֶחְקַר	быть расследованным; допрашиваться
+nifal-hashav	verbs-everyday	נֶחְשַׁב	считаться (кем-либо, чем-либо)
+nifal-hatam	work-money	נֶחְתַּם	быть подписанным
+nifal-daha	time-calendar	נִדְחָה	откладываться
+nifal-kana	work-money	נִקְנָה	быть купленным
+nifal-patar	verbs-everyday	נִפְטַר	избавляться (от чего-либо); освобождаться
+nifal-yada	verbs-everyday	נוֹדַע	становиться известным
+nifal-gala	verbs-everyday	נִגְלָה	открываться, обнаруживаться
+piel-khbk	feelings-character	חִבֵּק	обнимать
+piel-khkh	verbs-everyday	חִכָּה	ждать (кого-либо, чего-либо)
+piel-khmm	food	חִמֵּם	нагревать, разогревать
+piel-ksh	home	כִּסָּה	покрывать, накрывать (чем-либо)
+piel-khykh	feelings-character	חִיֵּךְ	улыбаться (кому-либо)
+piel-ml	home	מִלֵּא	наполнять; заполнять
+piel-nkh	home	נִקָּה	чистить, убирать
+piel-nshk	feelings-character	נִשֵּׁק	целовать
+piel-nsh	verbs-everyday	נִסָּה	пробовать, пытаться
+piel-shnh	verbs-everyday	שִׁנָּה	менять, изменять (что-либо)
+piel-tgn	food	טִגֵּן	жарить (на сковороде)
+piel-tyl	travel	טִיֵּל	путешествовать, гулять
+piel-tzyr	school-learning	צִיֵּר	рисовать
+piel-adkn	communication-tech	עִדְכֵּן	обновлять
+piel-arbv	food	עִרְבֵּב	перемешивать
+piel-argn	work-money	אִרְגֵּן	организовывать
+piel-bzbz	work-money	בִּזְבֵּז	тратить впустую, расточать
+piel-prk	home	פִּרֵּק	разбирать, демонтировать
+piel-prsm	communication-tech	פִּרְסֵם	публиковать; рекламировать
+piel-ptch	verbs-everyday	פִּתַּח	развивать; разрабатывать
+piel-glh	verbs-everyday	גִּלָּה	раскрывать, обнаруживать
+piel-klkl	verbs-everyday	קִלְקֵל	портить, ломать
+piel-kvh	feelings-character	קִוָּה	надеяться
+piel-khbr	communication-tech	חִבֵּר	соединять, связывать; сочинять
+piel-khdsh	verbs-everyday	חִדֵּשׁ	обновлять, возобновлять
+piel-khshv	school-learning	חִשֵּׁב	считать, вычислять
+piel-khyb	work-money	חִיֵּב	обязывать; взимать, списывать со счёта
+piel-khzk	body-health	חִזֵּק	укреплять, усиливать
+piel-lvh	travel	לִוָּה	сопровождать, провожать
+piel-nhl	work-money	נִהֵל	управлять, руководить
+piel-ntk	communication-tech	נִתֵּק	отключать, разъединять
+piel-odd	feelings-character	עוֹדֵד	ободрять, поощрять
+piel-shmkh	feelings-character	שִׂמַּח	радовать
+piel-shdr	communication-tech	שִׁדֵּר	передавать, транслировать
+piel-shkhna	verbs-everyday	שִׁכְנֵעַ	убеждать
+piel-shkhrr	state-society	שִׁחְרֵר	освобождать, отпускать
+piel-shpr	verbs-everyday	שִׁפֵּר	улучшать
+piel-shrt	state-society	שֵׁרֵת	служить, обслуживать
+piel-shtp	verbs-everyday	שִׁתֵּף	делиться; вовлекать
+piel-tkhnn	work-money	תִּכְנֵן	планировать, проектировать
+piel-tpl	body-health	טִפֵּל	ухаживать за, заниматься
+piel-trgm	school-learning	תִּרְגֵּם	переводить (текст)
+piel-tzchtz	body-health	צִחְצֵחַ	чистить (зубы, обувь), начищать
+piel-tzph	verbs-everyday	צִפָּה	ожидать; предвидеть
+piel-brkh	religion-culture	בֵּרַךְ	благословлять; приветствовать, поздравлять
+piel-zhh	verbs-everyday	זִהָה	опознавать, узнавать
+piel-akb	time-calendar	עִכֵּב	задерживать, тормозить
+piel-ashr	work-money	אִשֵּׁר	одобрять, подтверждать
+piel-atzb	work-money	עִצֵּב	разрабатывать дизайн, оформлять
+piel-pnk	feelings-character	פִּנֵּק	баловать, лелеять
+piel-kdm	verbs-everyday	קִדֵּם	продвигать, развивать
+piel-kym	verbs-everyday	קִיֵּם	выполнять, соблюдать; проводить (мероприятие)
+piel-kbd	feelings-character	כִּבֵּד	уважать, чтить; угощать
+piel-khnkh	school-learning	חִנֵּךְ	воспитывать, обучать
+piel-skm	school-learning	סִכֵּם	подводить итог; договариваться
+piel-srv	state-society	סֵרֵב	отказываться
+piel-shlb	verbs-everyday	שִׁלֵּב	встраивать, сочетать
+piel-shvk	work-money	שִׁוֵּק	продвигать на рынке
+piel-bas	feelings-character	בִּאֵס	огорчать, портить настроение (разг.)
+piel-btz	verbs-everyday	בִּצֵּעַ	выполнять, осуществлять
+piel-zkh	work-money	זִכָּה	оправдывать; зачислять на счёт
+pual-btl	verbs-everyday	בֻּטַּל	быть отменённым
+pual-khdsh	verbs-everyday	חֻדַּשׁ	быть обновлённым, возобновлённым
+pual-ksh	home	כֻּסָּה	быть покрытым, накрытым
+pual-ml	home	מֻלָּא	быть наполненным; быть заполненным
+pual-nkh	home	נֻקָּה	быть очищенным, убранным
+pual-prsm	communication-tech	פֻּרְסַם	быть опубликованным
+pual-shkhrr	state-society	שֻׁחְרַר	быть освобождённым, отпущенным
+pual-shnh	verbs-everyday	שֻׁנָּה	быть изменённым
+pual-sym	verbs-everyday	סֻיַּם	быть завершённым, законченным
+pual-tpl	body-health	טֻפַּל	получать уход или лечение; обрабатываться
+pual-trgm	school-learning	תֻּרְגַּם	быть переведённым
+pual-adkn	communication-tech	עֻדְכַּן	быть обновлённым
+pual-argn	work-money	אֻרְגַּן	быть организованным
+pual-btz	verbs-everyday	בֻּצַּע	быть выполненным, осуществлённым
+pual-khshv	school-learning	חֻשַּׁב	быть вычисленным, рассчитанным
+pual-khyb	work-money	חֻיַּב	быть обязанным; списываться со счёта
+pual-khzk	body-health	חֻזַּק	быть укреплённым, усиленным
+pual-ptch	verbs-everyday	פֻּתַּח	быть разработанным, развитым
+pual-rkz	verbs-everyday	רֻכַּז	быть сосредоточенным, концентрироваться
+pual-skm	school-learning	סֻכַּם	быть подытоженным; быть согласованным
+pual-ashr	work-money	אֻשַּׁר	быть одобренным, утверждённым
+pual-zkh	state-society	זֻכָּה	быть оправданным; быть зачисленным (о сумме)
+hifil-kun	verbs-everyday	הֵכִין	готовить, подготавливать
+hifil-hzq	verbs-everyday	הֶחְזִיק	держать, содержать
+hifil-nkr	verbs-everyday	הִכִּיר	быть знакомым с, узнавать
+hifil-shar	verbs-everyday	הִשְׁאִיר	оставлять
+hifil-yrd	communication-tech	הוֹרִיד	опускать, снимать; скачивать
+hifil-ytsa	verbs-everyday	הוֹצִיא	доставать, выносить; издавать
+hifil-alh	communication-tech	הֶעֱלָה	поднимать; загружать (файл)
+hifil-amn	religion-culture	הֶאֱמִין	верить в
+hifil-avr	verbs-everyday	הֶעֱבִיר	передавать; переводить (деньги)
+hifil-pal	communication-tech	הִפְעִיל	включать, запускать
+hifil-pra	verbs-everyday	הִפְרִיעַ	мешать, беспокоить
+hifil-psd	verbs-everyday	הִפְסִיד	проигрывать; терять
+hifil-ngsh	school-learning	הִגִּישׁ	подавать (заявление); подавать (на стол)
+hifil-hlf	clothes	הֶחְלִיף	менять, заменять; переодеваться
+hifil-qlt	communication-tech	הִקְלִיט	записывать (звук, видео)
+hifil-nfl	verbs-everyday	הִפִּיל	ронять, сваливать
+hifil-rshh	verbs-everyday	הִרְשָׁה	разрешать, позволять
+hifil-spq	time-calendar	הִסְפִּיק	успевать; хватать, быть достаточным
+hifil-ytsg	communication-tech	הִצִּיג	представлять, предъявлять
+hifil-ntsl	verbs-everyday	הִצִּיל	спасать
+hifil-bth	verbs-everyday	הִבְטִיחַ	обещать
+hifil-zuz	verbs-everyday	הֵזִיז	двигать, сдвигать
+hifil-zkr	verbs-everyday	הִזְכִּיר	напоминать о; упоминать
+hifil-ysf	verbs-everyday	הוֹסִיף	добавлять
+hifil-adf	feelings-character	הֶעֱדִיף	предпочитать (что-то чему-то)
+hifil-gbr	verbs-everyday	הִגְבִּיר	усиливать, увеличивать
+hifil-gdl	verbs-everyday	הִגְדִּיל	увеличивать
+hifil-qtn	verbs-everyday	הִקְטִין	уменьшать, сокращать
+hifil-mlts	communication-tech	הִמְלִיץ	рекомендовать
+hifil-qum	work-money	הֵקִים	основывать, учреждать
+hifil-ruts	communication-tech	הֵרִיץ	запускать (программу); гонять
+hifil-rhq	verbs-everyday	הִרְחִיק	отдалять, убирать подальше
+hifil-shma	communication-tech	הִשְׁמִיעַ	включать (звук, песню); произносить вслух
+hifil-brz	time-calendar	הִבְרִיז	прогуливать, не прийти (сленг)
+hifil-nzq	verbs-everyday	הִזִּיק	вредить, наносить вред
+hifil-yal	verbs-everyday	הוֹעִיל	помогать, быть полезным
+hifil-rhb	verbs-everyday	הִרְחִיב	расширять
+hifil-sgr	state-society	הִסְגִּיר	выдавать (кого-то), экстрадировать
+hifil-ntr	state-society	הִתִּיר	разрешать; развязывать
+hufal-zmn	communication-tech	הֻזְמַן	быть приглашённым; быть заказанным
+hufal-dps	school-learning	הֻדְפַּס	быть напечатанным
+hufal-psq	verbs-everyday	הֻפְסַק	быть прерванным, прекращённым
+hufal-nkr	communication-tech	הֻכַּר	быть признанным; быть известным
+hufal-hlt	verbs-everyday	הֻחְלַט	быть решённым
+hufal-hzr	verbs-everyday	הֻחְזַר	быть возвращённым
+hufal-mlts	communication-tech	הֻמְלַץ	быть рекомендованным
+hufal-shlm	verbs-everyday	הֻשְׁלַם	быть завершённым, дополненным
+hufal-skm	verbs-everyday	הֻסְכַּם	быть согласованным
+hufal-ntr	state-society	הֻתַּר	быть разрешённым
+hufal-ytsg	communication-tech	הֻצַּג	быть представленным, показанным
+hufal-qum	work-money	הוּקַם	быть основанным, созданным
+hufal-rgsh	feelings-character	הֻרְגַּשׁ	ощущаться, чувствоваться
+hufal-shma	communication-tech	הֻשְׁמַע	быть произнесённым, прозвучать
+hitpael-shamesh	verbs-everyday	הִשְׁתַּמֵּשׁ	пользоваться чем-то, использовать
+hitpael-aman	body-health	הִתְאַמֵּן	тренироваться, упражняться
+hitpael-or	home	הִתְעוֹרֵר	просыпаться
+hitpael-shana	verbs-everyday	הִשְׁתַּנָּה	меняться, изменяться
+hitpael-shataf	verbs-everyday	הִשְׁתַּתֵּף	участвовать в
+hitpael-inyan	feelings-character	הִתְעַנְיֵן	интересоваться чем-то
+hitpael-baysh	feelings-character	הִתְבַּיֵּשׁ	стыдиться, стесняться
+hitpael-garash	family	הִתְגָּרֵשׁ	разводиться
+hitpael-kabal	verbs-everyday	הִתְקַבֵּל	быть принятым, поступать (на работу, учёбу)
+hitpael-karav	verbs-everyday	הִתְקָרֵב	приближаться к
+hitpael-kon	verbs-everyday	הִתְכּוֹנֵן	готовиться к
+hitpael-lon	communication-tech	הִתְלוֹנֵן	жаловаться на
+hitpael-nahag	feelings-character	הִתְנַהֵג	вести себя
+hitpael-patah	verbs-everyday	הִתְפַּתֵּחַ	развиваться
+hitpael-patar	work-money	הִתְפַּטֵּר	увольняться, уходить в отставку
+hitpael-vakhah	feelings-character	הִתְוַכֵּחַ	спорить с
+hitpael-afar	clothes	הִתְאַפֵּר	краситься, наносить макияж

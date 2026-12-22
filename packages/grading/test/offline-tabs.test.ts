@@ -56,3 +56,26 @@ test("local-api serves every tab path offline", () => {
   const src = read("lib/local-api.ts");
   for (const p of ['"/alphabet"', '"/verbs"', '"/practice"', '"/srs/due"', '"/curriculum/path"']) assert.ok(src.includes(p), p);
 });
+
+test("imported verbs: complete rows, unique ids, a lesson level and a lesson theme", () => {
+  type Form = { plain: string; pointed: string };
+  type Verb = { id: string; root: string; binyan: string; level?: string; topic?: string; source?: string; infinitive: string; gloss: Record<string, string>; present: Record<string, Form>; past: Record<string, Form>; future: Record<string, Form>; past_3ms: Form; future_3ms: Form };
+  const all = (JSON.parse(read("content/verbs.json")) as { paradigms: Verb[]; meta: { count: number } });
+  assert.equal(all.meta.count, all.paradigms.length);
+  assert.equal(new Set(all.paradigms.map((p) => p.id)).size, all.paradigms.length);
+  assert.equal(new Set(all.paradigms.map((p) => `${p.root}|${p.binyan}`)).size, all.paradigms.length);
+  const themes = new Set("family home food body-health clothes nature-weather animals city-transport work-money school-learning time-calendar travel feelings-character communication-tech religion-culture state-society verbs-everyday".split(" "));
+  const imported = all.paradigms.filter((p) => p.source?.startsWith("content/sources/verbs-400.tsv"));
+  assert.equal(imported.length, 223);
+  for (const p of imported) {
+    assert.ok(["basic", "elementary", "intermediate", "advanced"].includes(p.level || ""), p.id);
+    assert.ok(themes.has(p.topic || ""), `${p.id} ${p.topic}`);
+    for (const lang of ["en", "ru", "uk", "es", "fr"]) assert.ok(p.gloss[lang], `${p.id} ${lang}`);
+    assert.deepEqual([p.present, p.past, p.future].map((t) => Object.keys(t).length), [4, 5, 5], p.id);
+    assert.deepEqual([p.past_3ms, p.future_3ms], [p.past["3ms"], p.future["3ms"]], p.id);
+    for (const f of [p.present, p.past, p.future].flatMap((t) => Object.values(t))) {
+      assert.match(f.plain, /^[\u05D0-\u05EA]+$/, `${p.id} ${f.plain}`);
+      assert.doesNotMatch(f.plain, /[ךםןףץ]./, `${p.id} ${f.plain}`);
+    }
+  }
+});
