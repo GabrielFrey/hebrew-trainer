@@ -71,7 +71,8 @@ def _flatten_ts(path: Path) -> dict[str, str]:
                 stack.pop()
             skip_ws()
             continue
-        key = read_ident()
+        # Ids with a hyphen ("body-health") can only be written as quoted keys.
+        key = read_string() if body[i] == '"' else read_ident()
         skip_ws()
         assert body[i] == ":", f"{path} {key}"
         i += 1
