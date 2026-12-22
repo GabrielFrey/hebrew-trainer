@@ -1,7 +1,14 @@
 import { useSyncExternalStore } from "react";
 import { makeMutable } from "react-native-reanimated";
+import { flag } from "./flags";
 
-/** Hidden performance meter: switched on by tapping the version line in Profile three times. */
+/**
+ * Hidden performance meter: switched on by tapping the version line in Profile three times. Only in a
+ * development build or a build made with EXPO_PUBLIC_FLAGS=debugFpsMeter; tester and store builds never show it.
+ */
+export function fpsMeterAllowed(): boolean {
+  return (typeof __DEV__ !== "undefined" && __DEV__) || flag("debugFpsMeter");
+}
 export type FpsReading = { ui: number; js: number; worstMs: number; jsWorstMs: number; hitches: number; switchMs: number };
 
 let visible = false;
@@ -14,6 +21,7 @@ const subscribe = (l: () => void) => {
 };
 
 export function toggleFpsMeter(): boolean {
+  if (!fpsMeterAllowed()) return false;
   visible = !visible;
   reading = { ui: 0, js: 0, worstMs: 0, jsWorstMs: 0, hitches: 0, switchMs: 0 };
   perTab = {};
@@ -37,7 +45,7 @@ export function addHitches(n: number): void {
 }
 
 export function useFpsVisible(): boolean {
-  return useSyncExternalStore(subscribe, () => visible, () => false);
+  return useSyncExternalStore(subscribe, () => visible && fpsMeterAllowed(), () => false);
 }
 
 export function useFpsReading(): FpsReading {
