@@ -9,7 +9,7 @@
  * - Past "we" of verbs ending in nun is written with the merged nun (הִזְמַנּוּ), in the file's verbs and the old ones.
  * - Level: the first lesson level that teaches the verb; without a lesson, the file's CEFR level. Nif'al starts
  *   at Bet and the passives stay advanced, as in scripts/apply_level_frames.py and the existing base.
- * - Topic: content/sources/verb-topics.tsv, with the ids of scripts/build_undeclared_lessons.py.
+ * - Topic: content/sources/verb-topics.tsv (verb-topics-base.tsv for the verbs that were here before), with the ids of scripts/build_undeclared_lessons.py.
  *
  * Idempotent.   node scripts/import_verbs_tsv.mjs [--check]
  */
@@ -150,6 +150,7 @@ const raw = readFileSync(VERBS, "utf8");
 const data = JSON.parse(raw);
 const rows = table(SOURCE);
 const topics = new Map(table("content/sources/verb-topics.tsv").map((r) => [r.id, r.topic]));
+const baseTopics = new Map(table("content/sources/verb-topics-base.tsv").map((r) => [r.id, r.topic]));
 const byKey = new Map(data.paradigms.map((p) => [keyOf(p.root, p.binyan), p]));
 const taken = new Set(data.paradigms.map((p) => p.id));
 const stats = { added: 0, skippedForNative: [], fixes: {}, siblings: [], synced: [], merged: [], undecided: [] };
@@ -217,6 +218,12 @@ for (const p of data.paradigms) {
   stats.merged.push(`${p.id}: ${form.pointed}`);
   form.pointed = nfc(nfd(form.pointed).replace(/נ\u05B0נו\u05BC$/, "נ\u05BCו\u05BC"));
   form.plain = form.plain.replace(/ננו$/, "נו");
+}
+
+for (const p of data.paradigms) {
+  if (p.source?.startsWith(SOURCE)) continue;
+  if (!baseTopics.has(p.id)) throw new Error(`no topic for ${p.id}`);
+  p.topic = baseTopics.get(p.id);
 }
 
 const note = ` ${data.paradigms.filter((p) => p.source?.startsWith(SOURCE)).length} verbs from ${SOURCE} (the owner's tables; not every person is given).`;

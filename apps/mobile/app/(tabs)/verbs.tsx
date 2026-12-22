@@ -1,6 +1,6 @@
 import { Card, Chip } from "@/components/ui";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { HebrewText } from "@/components/HebrewText";
 import { Translit } from "@/components/Translit";
 import { ScreenTitle } from "@/components/ScreenTitle";
@@ -10,10 +10,12 @@ import { useAuth } from "@/lib/auth";
 import { loc, t, type UiLang } from "@/lib/i18n";
 import { afterDrop } from "@/lib/tab-switch";
 import { usePalette } from "@/lib/theme";
+import { filterVerbs, topicsFor } from "@/lib/verb-filter";
 
 type Paradigm = {
   root: string;
   binyan: string;
+  topic?: string;
   gloss: Record<string, string>;
   infinitive: string;
   infinitive_pointed: string;
@@ -94,6 +96,7 @@ export default function Verbs() {
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [binyan, setBinyan] = useState("all");
+  const [topic, setTopic] = useState("all");
   const toggle = useCallback((key: string) => setOpen((cur) => (cur === key ? null : key)), []);
   useEffect(() => {
     const job = afterDrop(() => {
@@ -106,7 +109,12 @@ export default function Verbs() {
     });
     return () => job.cancel();
   }, []);
-  const filtered = useMemo(() => items.filter((p) => binyan === "all" || p.binyan === binyan), [items, binyan]);
+  const topics = useMemo(() => topicsFor(items, binyan), [items, binyan]);
+  const filtered = useMemo(() => filterVerbs(items, binyan, topic), [items, binyan, topic]);
+  const chooseBinyan = (next: string) => {
+    setBinyan(next);
+    if (topic !== "all" && !topicsFor(items, next).includes(topic)) setTopic("all");
+  };
   if (error) {
     return (
       <Shell>
@@ -114,12 +122,16 @@ export default function Verbs() {
       </Shell>
     );
   }
-  // All 167 cards stay available, but the list is virtualised: only the cards near the screen exist, so the
+  // All cards stay available, but the list is virtualised: only the cards near the screen exist, so the
   // tab opens at once and memory stays flat (the full list of shadowed cards was exhausting the phone).
   const header = (
     <View testID="verbs" style={{ gap: 10 }}>
       <ScreenTitle>{t(lang, "verbs.title")}</ScreenTitle>
-      <Text testID="verbs-count" style={{ color: palette.inkSoft }}>{t(lang, "verbs.count", { count: items.length })}</Text>
+      <Text testID="verbs-count" style={{ color: palette.inkSoft }}>
+        {t(lang, "verbs.count", { count: filtered.length })}
+        {/* The chosen chip can be scrolled out of its row, so the theme is named here too. */}
+        {topic === "all" ? "" : ` · ${t(lang, `verbs.topic.${topic}`)}`}
+      </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {BINYANIM.map((b) => (
           <Chip
@@ -130,10 +142,17 @@ export default function Verbs() {
             accessibilityLabel={b === "all" ? t(lang, "verbs.all") : b}
             height={44}
             fontSize={15}
-            onPress={() => setBinyan(b)}
+            onPress={() => chooseBinyan(b)}
           />
         ))}
       </View>
+      {/* The vertical padding is room for the glow of the selected chip, which the scroll view would cut. */}
+      <ScrollView testID="verb-topics" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginVertical: -12 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 6 }}>
+        {["all", ...topics].map((id) => {
+          const label = t(lang, id === "all" ? "verbs.allTopics" : `verbs.topic.${id}`);
+          return <Chip key={id} testID={`topic-${id}`} on={topic === id} label={label} accessibilityLabel={label} height={44} fontSize={15} onPress={() => setTopic(id)} />;
+        })}
+      </ScrollView>
     </View>
   );
   return (
