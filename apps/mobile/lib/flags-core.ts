@@ -39,7 +39,7 @@ export const DEFAULTS: Record<Flag, boolean> = {
   lessonReviews: true,
   lessonEngineV2: true,
   lessonStrictWords: true,
-  synthSample: true,
+  synthSample: false,
   progressSync: true,
   debugFpsMeter: false,
 };
