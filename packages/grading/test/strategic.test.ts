@@ -66,6 +66,10 @@ test("entitlements: paywall off means nothing is gated", () => {
   assert.equal(DEFAULTS.paywall, false);
 });
 
+test("no TTS: the device voice for the picture-task sample is off by default", () => {
+  assert.equal(DEFAULTS.synthSample, false);
+});
+
 test("entitlements: with the paywall on only B1+ stages need Plus, finished lessons stay open", () => {
   assert.equal(needsPlus({ paywall: true, stageId: "advanced", state: FREE }), true);
   assert.equal(needsPlus({ paywall: true, stageId: "upper", state: FREE }), false);
