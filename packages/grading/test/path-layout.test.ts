@@ -227,3 +227,19 @@ test("every word of support exists in all six languages", async () => {
     }
   }
 });
+
+test("the trail line is drawn in bands short enough for iOS, covering the whole trail", async () => {
+  const { lineBands, LINE_BAND } = await import("../../../apps/mobile/lib/path-layout.ts");
+  assert.deepEqual(lineBands(0), []);
+  assert.deepEqual(lineBands(500), [{ top: 0, height: 500 }]);
+  for (const h of [1024, 1025, 45096, 98088.5]) {
+    const bands = lineBands(h);
+    assert.ok(bands.every((b) => b.height > 0 && b.height <= LINE_BAND && b.height * 3 <= 8192));
+    for (let i = 1; i < bands.length; i++) assert.equal(bands[i].top, bands[i - 1].top + bands[i - 1].height, "no gap or overlap");
+    const last = bands[bands.length - 1];
+    assert.equal(last.top + last.height, h);
+  }
+  const src = readFileSync(join(import.meta.dirname, "../../../apps/mobile/components/LearningPath.tsx"), "utf8");
+  assert.match(src, /lineBands\(height\)\.map/);
+  assert.doesNotMatch(src, /<Svg width=\{trailWidth\} height=\{height\}/, "no single SVG as tall as the stage");
+});

@@ -14,7 +14,7 @@ import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
 import { unlockedOutfits } from "@/lib/outfits";
 import { dressMascots } from "@/lib/path-dress";
-import { layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
+import { lineBands, layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
 import { useWordsInMemory } from "@/lib/words-in-memory";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
@@ -161,16 +161,27 @@ export function LearningPath({
             </View>
             </GlassSurface>
             <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
-              <Svg width={trailWidth} height={height} style={{ position: "absolute", [fromLeft]: 0, top: 0 }} pointerEvents="none">
-                <Path
-                  d={trail.line}
-                  fill="none"
-                  stroke={glass.pathBase}
-                  strokeWidth={4}
-                  strokeLinecap="round"
-                  strokeDasharray={stage.open ? undefined : "10 12"}
-                />
-              </Svg>
+              {/* The line is drawn in bands of LINE_BAND points: one SVG as tall as a long stage (up to ~100 000 pt)
+                  is far over the largest layer iOS can draw, so the trail flickered empty while scrolling. */}
+              {lineBands(height).map((band) => (
+                <Svg
+                  key={band.top}
+                  width={trailWidth}
+                  height={band.height}
+                  viewBox={`0 ${band.top} ${trailWidth} ${band.height}`}
+                  style={{ position: "absolute", [fromLeft]: 0, top: band.top }}
+                  pointerEvents="none"
+                >
+                  <Path
+                    d={trail.line}
+                    fill="none"
+                    stroke={glass.pathBase}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeDasharray={stage.open ? undefined : "10 12"}
+                  />
+                </Svg>
+              ))}
               {items.map((node, i) => {
                 const box = trail.nodes[i];
                 if (!box) return null;

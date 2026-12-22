@@ -5,6 +5,16 @@
 
 export const PATH_LINE = 18;
 export const PATH_GAP = 36;
+
+/** Height of one band of the trail line, in points: far under the largest layer iOS draws (8192 px at 3x). */
+export const LINE_BAND = 1024;
+
+/** Splits a trail of `height` points into bands of at most LINE_BAND points, top to bottom, with no gap. */
+export function lineBands(height: number): Array<{ top: number; height: number }> {
+  const out: Array<{ top: number; height: number }> = [];
+  for (let top = 0; top < height; top += LINE_BAND) out.push({ top, height: Math.min(LINE_BAND, height - top) });
+  return out;
+}
 export const PATH_FONT = 13;
 
 export type PathLayoutItem = {
