@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { afterDrop } from "@/lib/tab-switch";
@@ -12,6 +12,7 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { markFirstScreen } from "@/lib/launch";
 import { loc, t } from "@/lib/i18n";
 import { considerStreakNudge } from "@/lib/notifications";
 import { getPrefs } from "@/lib/prefs";
@@ -99,6 +100,10 @@ function LearnInner() {
       };
     }, [lang]),
   );
+
+  useEffect(() => {
+    if (error) markFirstScreen();
+  }, [error]);
 
   if (error) {
     return (

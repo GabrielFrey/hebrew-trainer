@@ -15,6 +15,7 @@ import { registerRecordedAudio } from "@/lib/audio-native";
 import { FpsMeter } from "@/components/FpsMeter";
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { registerLocalReminders } from "@/lib/notifications";
+import { whenFirstScreen } from "@/lib/launch";
 import { usePalette, useScheme } from "@/lib/theme";
 
 registerLocalReminders();
@@ -50,13 +51,19 @@ const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile", "/leagues"
 
 function StackNav() {
   const palette = usePalette();
-  // Mount the other tab screens once the first one has painted, so a later tap
-  // attaches a screen that is already built instead of constructing it on the press.
+  // Mount the other tab screens once the first one is on screen, so a later tap attaches a screen that is
+  // already built instead of constructing it on the press. Not earlier: they would hold up the first screen.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      for (const href of PRELOAD_TABS) router.prefetch(href);
-    }, 450);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = whenFirstScreen(() => {
+      timer = setTimeout(() => {
+        for (const href of PRELOAD_TABS) router.prefetch(href);
+      }, 450);
+    }, 4000);
+    return () => {
+      cancel();
+      clearTimeout(timer);
+    };
   }, []);
   return (
     <Stack

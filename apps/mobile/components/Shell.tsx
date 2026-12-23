@@ -46,6 +46,13 @@ export function useShellScroll() {
   return useContext(ShellScrollCtx);
 }
 
+/** A mark at the very top of the scrolled content: distances from it do not depend on the scroll position. */
+const ShellContentTopCtx = createContext<RefObject<ComponentRef<typeof View> | null> | null>(null);
+
+export function useShellContentTop() {
+  return useContext(ShellContentTopCtx);
+}
+
 type FooterSetter = (node: ReactNode | null) => void;
 const ShellFooterCtx = createContext<FooterSetter | null>(null);
 
@@ -134,6 +141,7 @@ header,
   const { user, ready, lang } = useAuth();
   const { reduceMotion } = useA11y();
   const scrollRef = useRef<ShellScrollView>(null);
+  const contentTop = useRef<ComponentRef<typeof View>>(null);
   const [offline, setOffline] = useState(false);
   const tabShift = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
@@ -273,7 +281,8 @@ header,
           onScroll={onScroll}
           {...fingerScroll}
         >
-          {children}
+          <View ref={contentTop} collapsable={false} pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1 }} />
+          <ShellContentTopCtx.Provider value={contentTop}>{children}</ShellContentTopCtx.Provider>
         </ScrollView>
       )}
     </ShellScrollCtx.Provider>
