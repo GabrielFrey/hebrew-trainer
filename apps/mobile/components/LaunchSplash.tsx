@@ -8,7 +8,7 @@ import { LaunchBiti } from "@/components/LaunchBiti";
 import { useAuth } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { whenFirstScreen } from "@/lib/launch";
-import { usePrefsLoaded } from "@/lib/prefs";
+import { themeCached, usePrefsLoaded } from "@/lib/prefs";
 import { usePalette } from "@/lib/theme";
 
 const LOGO = 235;
@@ -24,7 +24,7 @@ let played = Platform.OS === "web";
 if (Platform.OS !== "web") {
   void SplashScreen.preventAutoHideAsync().catch(() => undefined);
   // Never leave the learner on the native splash if something above this screen fails.
-  setTimeout(() => void SplashScreen.hideAsync().catch(() => undefined), 4000);
+  setTimeout(() => SplashScreen.hide(), 4000);
 }
 
 /**
@@ -43,6 +43,7 @@ function Overlay({ onDone }: { onDone: () => void }) {
   const palette = usePalette();
   const prefsLoaded = usePrefsLoaded();
   const [logoReady, setLogoReady] = useState(false);
+  const [greetedAt, setGreetedAt] = useState<number | null>(null);
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
 
   const screen = useSharedValue(1);
@@ -63,13 +64,12 @@ function Overlay({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     // Prefs (or the synchronous theme cache) must win before the splash hides. A system-coloured
     // base with the app colour fading in on top flashes the wrong sand for the first frames.
-    if (!ready || !logoReady || reduceMotion === null || !prefsLoaded) return;
+    // The saved session is not waited for here: reading it can take seconds on a busy phone, and Biti greets meanwhile.
+    if (!logoReady || reduceMotion === null || !(prefsLoaded || themeCached)) return;
     // Wait one frame so the overlay is on screen before the native splash goes.
-    let cancelReady: (() => void) | undefined;
-    let least: ReturnType<typeof setTimeout> | undefined;
     const frame = requestAnimationFrame(() => {
       played = true;
-      void SplashScreen.hideAsync().catch(() => undefined);
+      SplashScreen.hide();
       // Fades are the reduced-motion version itself, so Reanimated must not skip them.
       const fade = (duration: number) => ({ duration, reduceMotion: ReduceMotion.Never });
       if (reduceMotion) {
@@ -89,22 +89,31 @@ function Overlay({ onDone }: { onDone: () => void }) {
         rise.value = withDelay(500, withSpring(0, { duration: 500, dampingRatio: 0.85 }));
         name.value = withDelay(500, withTiming(1, fade(350)));
       }
-      const leave = () => {
-        screen.value = withTiming(0, fade(reduceMotion ? 250 : 300), () => {
-          scheduleOnRN(onDone);
-        });
-      };
-      const min = reduceMotion ? 800 : MIN_MS;
-      least = setTimeout(() => {
-        cancelReady = whenFirstScreen(leave, MAX_MS - min);
-      }, min);
+      setGreetedAt(Date.now());
     });
+    return () => cancelAnimationFrame(frame);
+  }, [logoReady, reduceMotion, prefsLoaded, scale, appear, name, rise, eyes, smile, wiggle]);
+
+  // Leaves once the greeting has played and there is something under it. The limit counts from the moment the
+  // session is known, so a slow start shows Biti and not an empty page.
+  useEffect(() => {
+    if (greetedAt === null || !ready) return;
+    const fade = (duration: number) => ({ duration, reduceMotion: ReduceMotion.Never });
+    const leave = () => {
+      screen.value = withTiming(0, fade(reduceMotion ? 250 : 300), () => {
+        scheduleOnRN(onDone);
+      });
+    };
+    const min = reduceMotion ? 800 : MIN_MS;
+    let cancelReady: (() => void) | undefined;
+    const least = setTimeout(() => {
+      cancelReady = whenFirstScreen(leave, MAX_MS - min);
+    }, Math.max(0, min - (Date.now() - greetedAt)));
     return () => {
-      cancelAnimationFrame(frame);
       clearTimeout(least);
       cancelReady?.();
     };
-  }, [ready, logoReady, reduceMotion, prefsLoaded, onDone, screen, scale, appear, name, rise, eyes, smile, wiggle]);
+  }, [greetedAt, ready, reduceMotion, onDone, screen]);
 
   const screenStyle = useAnimatedStyle(() => ({ opacity: screen.value }));
   const logoStyle = useAnimatedStyle(() => ({ opacity: appear.value, transform: [{ scale: scale.value }] }));
