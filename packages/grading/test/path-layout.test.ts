@@ -305,3 +305,20 @@ test("the launch splash waits for the first screen, but never past its limit", a
   assert.deepEqual(calls, ["limit", "ready"]);
   await new Promise<void>((r) => whenFirstScreen(r, 10_000));
 });
+
+test("nothing that moves at rest commits the shadow tree, and a tab switch does not rebuild the list", () => {
+  const biti = read("components/AnimatedBiti.tsx");
+  const idle = biti.slice(biti.indexOf('if (state === "idle") {'), biti.indexOf('} else if (state === "correct")'));
+  assert.equal(idle.includes("withRepeat"), false);
+  assert.match(biti, /useNativeDriver = Platform\.OS !== "web"/);
+  const shell = read("components/Shell.tsx");
+  assert.match(shell, /const ShellContent = memo\(/);
+  assert.match(shell, /const ShellTabs = memo\(/);
+  assert.match(shell, /ItemSeparatorComponent=\{Separator\}/);
+});
+
+test("notifications stay out of the launch: they share one queue with the fonts and the saved session", () => {
+  assert.match(read("app/_layout.tsx"), /whenFirstScreen\(\(\) => setTimeout\(registerLocalReminders/);
+  assert.match(read("lib/push.ts"), /whenFirstScreen\(\(\) => setTimeout\(/);
+  assert.match(read("app/(tabs)/learn.tsx"), /whenFirstScreen\(\(\) => setTimeout\(\(\) => void considerStreakNudge/);
+});

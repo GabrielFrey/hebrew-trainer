@@ -1,5 +1,5 @@
 import { useIsFocused, usePathname, useRoute, useRouter } from "expo-router";
-import { createContext, type ComponentRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ComponentRef, type ReactElement, memo, type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, FlatList, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientBackground } from "@/components/AmbientBackground";
@@ -13,7 +13,7 @@ import { useA11y } from "@/lib/a11y";
 import { connectionState, remoteEnabled } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { GlassSurface } from "@/lib/glass";
-import { t } from "@/lib/i18n";
+import { t, type UiLang } from "@/lib/i18n";
 import { LENS_SCALE, TAB_BAR_INSET, TAB_TOUCH_MIN, DROP_LENS_LABEL, tabPressSuppressed } from "@/lib/tab-drop";
 import { usePalette } from "@/lib/theme";
 import { goTab, markTabTap, markTabVisible, TAB_SCREENS } from "@/lib/tab-switch";
@@ -91,6 +91,174 @@ export type ShellList = {
   footer?: ReactNode;
 };
 
+type ScrollEvent = { nativeEvent: { contentOffset: { y: number }; layoutMeasurement?: { height: number } } };
+type ScrollEvents = { onScroll: (event: ScrollEvent) => void; onScrollBeginDrag: () => void; onScrollEndDrag: () => void };
+const NO_SCROLL_EVENTS: ScrollEvents = { onScroll: () => undefined, onScrollBeginDrag: () => undefined, onScrollEndDrag: () => undefined };
+
+/**
+ * The scroller and everything in it. Memoised on what it draws, so the frame around it can re-render on a tab switch
+ * (new path, new focus) without rebuilding the rows of the list.
+ */
+const ShellContent = memo(function ShellContent({
+  children,
+  list,
+  scrollRef,
+  contentTop,
+  handlers,
+  bleedLeft,
+  bleedRight,
+  pad,
+  bottomPad,
+  maxWidth,
+}: {
+  children?: ReactNode;
+  list?: ShellList;
+  scrollRef: RefObject<ShellScrollView | null>;
+  contentTop: RefObject<ComponentRef<typeof View> | null>;
+  handlers: ScrollEvents;
+  bleedLeft: number;
+  bleedRight: number;
+  pad: number;
+  bottomPad: number;
+  maxWidth: number;
+}) {
+  const gap = list?.gap ?? 10;
+  // A component made inside the render would be a new type each time, and every separator would mount again.
+  const Separator = useCallback(() => <View style={{ height: gap }} />, [gap]);
+  const scrollStyle = { flex: 1, marginLeft: -bleedLeft, marginRight: -bleedRight };
+  const contentStyle = { paddingTop: pad, paddingLeft: pad + bleedLeft, paddingRight: pad + bleedRight, paddingBottom: bottomPad, gap: 16, width: "100%" as const, maxWidth, alignSelf: "center" as const };
+  return (
+    <ShellScrollCtx.Provider value={scrollRef}>
+      {list ? (
+        <FlatList
+          data={list.data as unknown[]}
+          extraData={list.extra}
+          keyExtractor={list.keyExtractor as (item: unknown) => string}
+          renderItem={({ item }) => (list.renderItem as (item: unknown) => ReactElement)(item)}
+          ListHeaderComponent={<View style={{ gap: 10, marginBottom: gap }}>{list.header}</View>}
+          ListFooterComponent={list.footer ? <View style={{ marginTop: 16, gap: 12 }}>{list.footer}</View> : undefined}
+          ItemSeparatorComponent={Separator}
+          style={scrollStyle}
+          contentContainerStyle={{ ...contentStyle, gap: 0 }}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          {...handlers}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          updateCellsBatchingPeriod={30}
+          windowSize={7}
+        />
+      ) : (
+        <ScrollView ref={scrollRef} style={scrollStyle} contentContainerStyle={contentStyle} keyboardShouldPersistTaps="handled" scrollEventThrottle={16} {...handlers}>
+          <View ref={contentTop} collapsable={false} pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1 }} />
+          <ShellContentTopCtx.Provider value={contentTop}>{children}</ShellContentTopCtx.Provider>
+        </ScrollView>
+      )}
+    </ShellScrollCtx.Provider>
+  );
+});
+
+/**
+ * Inside the tabs navigator a switch jumps to the kept screen. From a stack screen over the tabs
+ * (review, privacy, Biti) it pops back to the one tabs navigator instead of stacking a second.
+ */
+function goFrom(ownRoute: string, router: ReturnType<typeof useRouter>, href: string): void {
+  if (TAB_SCREENS.has(ownRoute)) router.navigate(href as never);
+  else goTab(href);
+}
+
+/** The tab bar's buttons and drop, memoised: returning to a tab shows the bar it already has. */
+const ShellTabs = memo(function ShellTabs({ vertical, routeIndex, ownRoute, measureKey, lang, reduceMotion }: { vertical: boolean; routeIndex: number; ownRoute: string; measureKey: string; lang: UiLang; reduceMotion: boolean }) {
+  const palette = usePalette();
+  const router = useRouter();
+  const selectRef = useRef<(index: number) => void>(() => {});
+  const routeRef = useRef(-1);
+  routeRef.current = routeIndex;
+  /**
+   * The route changes in this turn. The pill glides on the UI thread and survives the remount
+   * on the shared edges. A drag owns the press, so the tab under the finger's start does not also fire.
+   */
+  const pressTab = (i: number) => {
+    if (tabPressSuppressed()) return;
+    const tab = TABS[i];
+    if (tab && routeRef.current !== i) {
+      selectRef.current(i);
+    }
+  };
+  const tabGlyph = (i: number, active: boolean) => {
+    const tab = TABS[i];
+    // The loupe copy is drawn at LENS_SCALE times the size instead of being transform-scaled,
+    // so its text and icon are re-rasterised sharp at the larger size.
+    const k = active ? LENS_SCALE : 1;
+    const color = active ? palette.indigo : palette.inkSoft;
+    return (
+      <>
+        <View>
+          <NavIcon name={tab.key} color={color} size={24 * k} />
+        </View>
+        {vertical ? null : (
+          <Text
+            allowFontScaling
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={active ? 0.6 : 0.8}
+            style={{
+              fontSize: 11 * k,
+              lineHeight: 14 * k,
+              color,
+              fontWeight: active ? "700" : "500",
+              textAlign: "center",
+              width: active ? `${Math.round(DROP_LENS_LABEL * 100)}%` : "100%",
+            }}
+          >
+            {t(lang, tab.label)}
+          </Text>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <TabDrop
+      // Folding or unfolding resizes the bar in steps and the drop can stop between tabs: measure it from scratch.
+      key={measureKey}
+      axis={vertical ? "vertical" : "horizontal"}
+      index={routeIndex}
+      own={TAB_SCREENS.has(ownRoute) ? TABS.findIndex((tab) => tab.key === ownRoute) : routeIndex}
+      count={TABS.length}
+      reduceMotion={reduceMotion}
+      selectRef={selectRef}
+      faces={TABS.map((tab, i) => (
+        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 2 * LENS_SCALE }}>
+          {tabGlyph(i, true)}
+        </View>
+      ))}
+      onCommit={(next) => {
+        const tab = TABS[next];
+        if (!tab) return;
+        // Taps and drag releases both land here, so the meter counts every switch.
+        if (routeRef.current !== next) markTabTap(tab.href);
+        goFrom(ownRoute, router, tab.href);
+      }}
+    >
+      {TABS.map((tab, i) => (
+        <Pressable
+          key={tab.key}
+          testID={`tab-${tab.key}`}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: routeIndex === i }}
+          accessibilityLabel={t(lang, tab.label)}
+          onPress={() => pressTab(i)}
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
+        >
+          {tabGlyph(i, false)}
+        </Pressable>
+      ))}
+    </TabDrop>
+  );
+});
+
 export function Shell({
   children,
   focused = false,
@@ -127,9 +295,6 @@ header,
   const raisedBar = useSimpleDrop() >= 3;
   const routeKey = activeTab(path);
   const routeIndex = routeKey ? TABS.findIndex((tab) => tab.key === routeKey) : -1;
-  const selectRef = useRef<(index: number) => void>(() => {});
-  const routeRef = useRef(-1);
-  routeRef.current = routeIndex;
   const router = useRouter();
   const wide = useWide();
   const posture = useFoldPosture();
@@ -148,6 +313,13 @@ header,
   const tabHidden = useRef(false);
   const fingerScrolling = useRef(false);
   const frozen = useRef<ReactElement | null>(null);
+  // The scroller is memoised, so it gets handlers that never change and always run the latest ones.
+  const scrollEvents = useRef<ScrollEvents>(NO_SCROLL_EVENTS);
+  const scrollHandlers = useRef<ScrollEvents>({
+    onScroll: (event) => scrollEvents.current.onScroll(event),
+    onScrollBeginDrag: () => scrollEvents.current.onScrollBeginDrag(),
+    onScrollEndDrag: () => scrollEvents.current.onScrollEndDrag(),
+  }).current;
   const [footer, setFooterState] = useState<ReactNode | null>(null);
   // A bar hidden by scrolling comes back when the phone changes between the side and the bottom bar.
   useEffect(() => {
@@ -184,26 +356,15 @@ header,
 
   // A tab screen that is not on top keeps the element it last rendered. React skips an identical element,
   // so the five hidden shells do not rebuild their header, mascot and tab bar on every tab change.
-  if (!focused && !screenFocused && frozen.current) return frozen.current;
+  // The screen being left sees the new path while it is still focused: it keeps its element from that moment on.
+  const leaving = TAB_SCREENS.has(ownRoute) && routeKey !== null && routeKey !== ownRoute;
+  if (!focused && (!screenFocused || leaving) && frozen.current) return frozen.current;
   const keep = (tree: ReactElement) => {
     if (!focused) frozen.current = tree;
     return tree;
   };
   const current = activeTab(path);
-  // Inside the tabs navigator a switch jumps to the kept screen. From a stack screen over the tabs
-  // (review, privacy, Biti) it pops back to the one tabs navigator instead of stacking a second.
-  const go = (href: string) => (TAB_SCREENS.has(ownRoute) ? router.navigate(href as never) : goTab(href));
-  /**
-   * The route changes in this turn. The pill glides on the UI thread and survives the remount
-   * on the shared edges. A drag owns the press, so the tab under the finger's start does not also fire.
-   */
-  const pressTab = (i: number) => {
-    if (tabPressSuppressed()) return;
-    const tab = TABS[i];
-    if (tab && routeRef.current !== i) {
-      selectRef.current(i);
-    }
-  };
+  const go = (href: string) => goFrom(ownRoute, router, href);
   const maxWidth = spread ? 1280 : wideContent ? 1100 : 760;
   // The phone bar floats over the scroller, including a wide Duo or Fold in portrait, book,
   // or tabletop. The landscape rail and the wide compact side nav do not.
@@ -221,7 +382,7 @@ header,
     Animated.spring(tabShift, { toValue, useNativeDriver: true, speed: 18, bounciness: 4 }).start();
   };
 
-  const fingerScroll = {
+  scrollEvents.current = {
     onScrollBeginDrag: () => {
       fingerScrolling.current = true;
     },
@@ -229,8 +390,7 @@ header,
     onScrollEndDrag: () => {
       fingerScrolling.current = false;
     },
-  };
-  const onScroll = (event: { nativeEvent: { contentOffset: { y: number }; layoutMeasurement?: { height: number } } }) => {
+    onScroll: (event: ScrollEvent) => {
     onScrollY?.(event.nativeEvent.contentOffset.y, event.nativeEvent.layoutMeasurement?.height ?? 0);
     if (focused || wide || rail || sideBar) return;
     const y = event.nativeEvent.contentOffset.y;
@@ -241,51 +401,26 @@ header,
     else if (!fingerScrolling.current) return;
     else if (dy > 12) setTabHidden(true);
     else if (dy < -12) setTabHidden(false);
+    },
   };
   // The scroller reaches the screen edges and insets its content instead, so card shadows are not cut at the cutout.
   // Not beside the rail or the side nav: there it would run under them.
   const bleed = !rail && !(wide && posture === "compact" && !sideBar);
   const pad = wide ? 28 : 16;
-  const scrollStyle = { flex: 1, marginLeft: bleed ? -side.left : 0, marginRight: bleed ? -side.right : 0 };
-  const contentStyle = { paddingTop: pad, paddingLeft: pad + (bleed ? side.left : 0), paddingRight: pad + (bleed ? side.right : 0), paddingBottom: bottomPad, gap: 16, width: "100%" as const, maxWidth, alignSelf: "center" as const };
-
   const content = (
-    <ShellScrollCtx.Provider value={scrollRef}>
-      {list ? (
-        <FlatList
-          data={list.data as unknown[]}
-          extraData={list.extra}
-          keyExtractor={list.keyExtractor as (item: unknown) => string}
-          renderItem={({ item }) => (list.renderItem as (item: unknown) => ReactElement)(item)}
-          ListHeaderComponent={<View style={{ gap: 10, marginBottom: list.gap ?? 10 }}>{list.header}</View>}
-          ListFooterComponent={list.footer ? <View style={{ marginTop: 16, gap: 12 }}>{list.footer}</View> : undefined}
-          ItemSeparatorComponent={() => <View style={{ height: list.gap ?? 10 }} />}
-          style={scrollStyle}
-          contentContainerStyle={{ ...contentStyle, gap: 0 }}
-          keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={16}
-          onScroll={onScroll}
-          {...fingerScroll}
-          initialNumToRender={6}
-          maxToRenderPerBatch={4}
-          updateCellsBatchingPeriod={30}
-          windowSize={7}
-        />
-      ) : (
-        <ScrollView
-          ref={scrollRef}
-          style={scrollStyle}
-          contentContainerStyle={contentStyle}
-          keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={16}
-          onScroll={onScroll}
-          {...fingerScroll}
-        >
-          <View ref={contentTop} collapsable={false} pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1 }} />
-          <ShellContentTopCtx.Provider value={contentTop}>{children}</ShellContentTopCtx.Provider>
-        </ScrollView>
-      )}
-    </ShellScrollCtx.Provider>
+    <ShellContent
+      list={list}
+      scrollRef={scrollRef}
+      contentTop={contentTop}
+      handlers={scrollHandlers}
+      bleedLeft={bleed ? side.left : 0}
+      bleedRight={bleed ? side.right : 0}
+      pad={pad}
+      bottomPad={bottomPad}
+      maxWidth={maxWidth}
+    >
+      {children}
+    </ShellContent>
   );
 
   if (focused) {
@@ -331,77 +466,8 @@ header,
     </View>
   );
 
-  const tabGlyph = (vertical: boolean, i: number, active: boolean) => {
-    const tab = TABS[i];
-    // The loupe copy is drawn at LENS_SCALE times the size instead of being transform-scaled,
-    // so its text and icon are re-rasterised sharp at the larger size.
-    const k = active ? LENS_SCALE : 1;
-    const color = active ? palette.indigo : palette.inkSoft;
-    return (
-      <>
-        <View>
-          <NavIcon name={tab.key} color={color} size={24 * k} />
-        </View>
-        {vertical ? null : (
-          <Text
-            allowFontScaling
-            maxFontSizeMultiplier={1.3}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={active ? 0.6 : 0.8}
-            style={{
-              fontSize: 11 * k,
-              lineHeight: 14 * k,
-              color,
-              fontWeight: active ? "700" : "500",
-              textAlign: "center",
-              width: active ? `${Math.round(DROP_LENS_LABEL * 100)}%` : "100%",
-            }}
-          >
-            {t(lang, tab.label)}
-          </Text>
-        )}
-      </>
-    );
-  };
-
   const tabs = (vertical: boolean) => (
-    <TabDrop
-      // Folding or unfolding resizes the bar in steps and the drop can stop between tabs: measure it from scratch.
-      key={`${width}x${height}:${insets.left}:${insets.right}`}
-      axis={vertical ? "vertical" : "horizontal"}
-      index={routeIndex}
-      own={TAB_SCREENS.has(ownRoute) ? TABS.findIndex((tab) => tab.key === ownRoute) : routeIndex}
-      count={TABS.length}
-      reduceMotion={reduceMotion}
-      selectRef={selectRef}
-      faces={TABS.map((tab, i) => (
-        <View key={tab.key} style={{ width: "100%", alignItems: "center", justifyContent: "center", gap: 2 * LENS_SCALE }}>
-          {tabGlyph(vertical, i, true)}
-        </View>
-      ))}
-      onCommit={(next) => {
-        const tab = TABS[next];
-        if (!tab) return;
-        // Taps and drag releases both land here, so the meter counts every switch.
-        if (routeRef.current !== next) markTabTap(tab.href);
-        go(tab.href);
-      }}
-    >
-      {TABS.map((tab, i) => (
-        <Pressable
-          key={tab.key}
-          testID={`tab-${tab.key}`}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: routeIndex === i }}
-          accessibilityLabel={t(lang, tab.label)}
-          onPress={() => pressTab(i)}
-          style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: TAB_TOUCH_MIN, gap: 2 }}
-        >
-          {tabGlyph(vertical, i, false)}
-        </Pressable>
-      ))}
-    </TabDrop>
+    <ShellTabs vertical={vertical} routeIndex={routeIndex} ownRoute={ownRoute} measureKey={`${width}x${height}:${insets.left}:${insets.right}`} lang={lang} reduceMotion={reduceMotion} />
   );
 
   if (rail) {
