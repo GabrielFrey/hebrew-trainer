@@ -15,10 +15,13 @@ import { registerRecordedAudio } from "@/lib/audio-native";
 import { FpsMeter } from "@/components/FpsMeter";
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { registerLocalReminders } from "@/lib/notifications";
+import { whenFirstScreen } from "@/lib/launch";
 import { usePalette, useScheme } from "@/lib/theme";
 
-registerLocalReminders();
 registerRecordedAudio();
+// Expo runs the async calls of all its modules in one queue: fonts, SQLite, the keychain and notifications. Loading
+// notifications reads the keychain, so it waits until the first screen is up instead of standing in front of the session.
+if (Platform.OS !== "web") whenFirstScreen(() => setTimeout(registerLocalReminders, 1200), 10000);
 
 I18nManager.allowRTL(true);
 
@@ -50,13 +53,26 @@ const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile", "/leagues"
 
 function StackNav() {
   const palette = usePalette();
-  // Mount the other tab screens once the first one has painted, so a later tap
-  // attaches a screen that is already built instead of constructing it on the press.
+  // Mount the other tab screens once the first one is on screen, so a later tap attaches a screen that is
+  // already built instead of constructing it on the press. Not earlier: they would hold up the first screen.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      for (const href of PRELOAD_TABS) router.prefetch(href);
-    }, 450);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = whenFirstScreen(() => {
+      // One at a time with a pause between, so a tap or a scroll right after the launch never waits for all five.
+      const next = (i: number) => {
+        const href = PRELOAD_TABS[i];
+        if (!href) return;
+        timer = setTimeout(() => {
+          router.prefetch(href);
+          next(i + 1);
+        }, i === 0 ? 450 : 250);
+      };
+      next(0);
+    }, 4000);
+    return () => {
+      cancel();
+      clearTimeout(timer);
+    };
   }, []);
   return (
     <Stack
@@ -84,14 +100,15 @@ export default function Layout() {
     if (Platform.OS === "web") return;
     void SystemUI.setBackgroundColorAsync(palette.sand).catch(() => undefined);
   }, [theme, palette.sand]);
-  const [loaded] = useFonts({ NotoSansHebrew_400Regular, NotoSansHebrew_700Bold });
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: palette.sand }} />;
+  const [fonts, fontError] = useFonts({ NotoSansHebrew_400Regular, NotoSansHebrew_700Bold });
+  // The splash and the saved session do not need the fonts, so they start at once. If the fonts fail, the system one is used.
+  const loaded = fonts || fontError !== null;
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.sand }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <AuthProvider>
-          <StackNav />
+          {loaded ? <StackNav /> : null}
           <FpsMeter />
           <LaunchSplash />
         </AuthProvider>

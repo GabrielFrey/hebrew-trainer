@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { afterDrop } from "@/lib/tab-switch";
@@ -12,6 +12,7 @@ import { ScreenTitle } from "@/components/ScreenTitle";
 import { Shell } from "@/components/Shell";
 import { api, type PathNode, type PathStage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { markFirstScreen, whenFirstScreen } from "@/lib/launch";
 import { loc, t } from "@/lib/i18n";
 import { considerStreakNudge } from "@/lib/notifications";
 import { getPrefs } from "@/lib/prefs";
@@ -75,14 +76,15 @@ function LearnInner() {
               prefs.reminderHour == null
                 ? null
                 : prefs.reminderHour * 60 + prefs.reminderMinute;
-            void considerStreakNudge({
+            const nudge = {
               studiedToday: (d.daily?.lessons ?? 0) > 0,
               minutesNow: now.getHours() * 60 + now.getMinutes(),
               nudgeAtMinutes: 19 * 60,
               dailyMinute,
               title: t(lang, "reminders.title"),
               body: t(lang, "reminders.body"),
-            });
+            };
+            whenFirstScreen(() => setTimeout(() => void considerStreakNudge(nudge).catch(() => undefined), 2500), 10000);
           })
           .catch((e) => live && setError(String(e.message)));
       };
@@ -99,6 +101,10 @@ function LearnInner() {
       };
     }, [lang]),
   );
+
+  useEffect(() => {
+    if (error) markFirstScreen();
+  }, [error]);
 
   if (error) {
     return (

@@ -17,6 +17,8 @@ const KEY = "biti_prefs_v1";
 
 // The saved theme is also in UserDefaults, so the first frame can match it before SQLite opens.
 const cachedTheme = readCachedTheme();
+/** True when the first frame already has the saved theme, so nothing has to wait for SQLite to choose colours. */
+export const themeCached = cachedTheme !== null;
 let state: Prefs = cachedTheme ? { ...DEFAULTS, theme: cachedTheme } : DEFAULTS;
 let loaded = false;
 const listeners = new Set<() => void>();
