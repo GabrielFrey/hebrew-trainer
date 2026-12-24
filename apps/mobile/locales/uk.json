@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Biti",
     "CFBundleName": "Biti",
-    "NSMicrophoneUsageDescription": "Biti відтворює записи. Мікрофон не використовується."
+    "NSMicrophoneUsageDescription": "Biti використовує мікрофон лише для перевірки вимови. Голос розпізнається на цьому пристрої, не записується й нікуди не надсилається.",
+    "NSSpeechRecognitionUsageDescription": "Biti перетворює ваше мовлення івритом на текст просто на пристрої, щоб перевірити вимову. Мовлення не надсилається ні Apple, ні комусь іншому."
   },
   "android": {
     "app_name": "Biti"

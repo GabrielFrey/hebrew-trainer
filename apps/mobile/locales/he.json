@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Biti",
     "CFBundleName": "Biti",
-    "NSMicrophoneUsageDescription": "Biti משמיעה הקלטות. המיקרופון אינו בשימוש."
+    "NSMicrophoneUsageDescription": "Biti משתמשת במיקרופון רק כדי לבדוק את ההגייה. הקול מזוהה במכשיר הזה, לא מוקלט ולא נשלח לשום מקום.",
+    "NSSpeechRecognitionUsageDescription": "Biti הופכת את העברית שאת/ה אומר/ת לטקסט במכשיר עצמו כדי לבדוק את ההגייה. הדיבור לא נשלח לאפל או לאף אחד אחר."
   },
   "android": {
     "app_name": "Biti"
