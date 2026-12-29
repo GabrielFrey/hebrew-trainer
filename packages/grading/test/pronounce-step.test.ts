@@ -108,5 +108,9 @@ test("whatever happens in the step, it costs nothing and never blocks the lesson
 test("the screen lets the learner go on without any check", () => {
   const ui = readFileSync(join(app, "components/LessonEngine.tsx"), "utf8");
   assert.match(ui, /seenOnly = current\?\.kind === "newWord" \|\| current\?\.kind === "pronounce"/);
-  assert.match(ui, /current\.kind === "pronounce" \? <PhraseCard/);
+  assert.match(ui, /current\.kind === "pronounce" \? <PronounceStep/);
+});
+
+test("the recording step compares with the pointed phrase: said right, every phrase is understood", () => {
+  for (const { step } of spoken) assert.equal(comparePronunciation(step.hebrewNikud || step.hebrewClean || "", step.hebrewClean || "").verdict, "understood", step.id);
 });
