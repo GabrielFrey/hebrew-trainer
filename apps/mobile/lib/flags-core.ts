@@ -17,7 +17,7 @@ export const FLAG_DOCS = {
   lessonEngineV2: "Play lessons as 14–20 challenges (new word, recognition, sentence bank, match, cloze, typing) built only from verified content. Off: the previous short exercise list.",
   synthSample: "Read the sample answer of a picture-description step aloud with the device voice (expo-speech, he-IL). Only that sample; words and sentences still play only bundled human recordings. Off: no speaker on the sample unless a recording exists.",
   debugFpsMeter: "The hidden FPS meter (three taps on the version line in Profile) for smoothness runs. Off: no meter and the taps do nothing, so tester and store builds never show it. Always on in a development build.",
-  pronunciation: "A phrase of 3–4 words to say aloud near the end of a lesson: an extra step, never graded, always skippable. The phone does not listen yet: no recording, no microphone. Off: lessons are exactly as before.",
+  pronunciation: "A phrase of 3–4 words to say aloud near the end of a lesson: an extra step, never graded, always skippable. On iOS the phone listens (Apple recognition, on the device only, no audio file, nothing sent) and marks the words it understood; elsewhere the phrase is only read aloud. Off: lessons are exactly as before.",
   progressSync: "Copy XP, lessons, streak and review cards to Supabase (anonymous sign-in, optional email code). Needs the EXPO_PUBLIC_SUPABASE_* variables. Off: progress stays on the device and nothing runs in the background.",
 } as const;
 

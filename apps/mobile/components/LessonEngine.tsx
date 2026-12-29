@@ -18,6 +18,7 @@ import { LessonGuide } from "@/components/LessonGuide";
 import { HebrewText } from "@/components/HebrewText";
 import { AudioButton } from "@/components/AudioButton";
 import { DescribePicture } from "@/components/DescribePicture";
+import { PronounceStep } from "@/components/PronounceStep";
 import { GlassSurface } from "@/lib/glass";
 import { api, type Lesson } from "@/lib/api";
 import { playAudio } from "@/lib/audio";
@@ -112,6 +113,8 @@ export function LessonEngine({
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The phrase of a "say it aloud" step was tried: the button says "Next" instead of "Skip". */
+  const [spoke, setSpoke] = useState(false);
   const bar = useRef(new Animated.Value(0)).current;
   const current = challenges.find((item) => item.id === state.queue[state.cursor]);
 
@@ -138,6 +141,7 @@ export function LessonEngine({
     setStreet(false);
     setGrade(null);
     setExpected(null);
+    setSpoke(false);
   }
 
   async function finishLesson() {
@@ -263,7 +267,7 @@ export function LessonEngine({
         {state.phase === "answering" ? (
           <PrimaryButton
             testID="engine-check"
-            label={seenOnly ? t(lang, "engine.next") : t(lang, "engine.check")}
+            label={current.kind === "pronounce" && !spoke ? t(lang, "pronounce.skip") : seenOnly ? t(lang, "engine.next") : t(lang, "engine.check")}
             disabled={!ready || busy}
             onPress={() => void (seenOnly ? advanceIntro() : check())}
           />
@@ -493,7 +497,7 @@ export function LessonEngine({
           </HebrewText>
         ) : null}
         {current.kind === "newWord" ? <NewWordCard challenge={current} showPoints={showPoints} translit={translit} lang={lang} street={street} setStreet={setStreet} onXray={setXray} faded={faded} /> : null}
-        {current.kind === "pronounce" ? <PhraseCard challenge={current} showPoints={niqqud} translit={translit} lang={lang} /> : null}
+        {current.kind === "pronounce" ? <PronounceStep key={current.id} challenge={current} showPoints={niqqud} translit={translit} lang={lang} onTried={() => setSpoke(true)} /> : null}
         {current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue" ? (
           <ChoiceList
             challenge={current}
@@ -549,22 +553,6 @@ export function LessonEngine({
       {showKeyboard && (!current.tiles || fullKeys) ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} dagesh={wantsDagesh(current.hebrewNikud)} /> : null}
       {pinned ? null : actions}
       </View>
-    </View>
-  );
-}
-
-/** The phrase to say aloud, with its reading and meaning. */
-function PhraseCard({ challenge, showPoints, translit, lang }: { challenge: LessonChallenge; showPoints: boolean; translit: boolean; lang: UiLang }) {
-  const palette = usePalette();
-  const pointed = challenge.hebrewNikud || challenge.hebrewClean || "";
-  const reading = adaptTranslit(lang, challenge.transliteration || translitOf(pointed));
-  return (
-    <View testID="engine-pronounce" style={{ alignItems: "center", gap: 8, paddingVertical: 12 }}>
-      <HebrewText pointed={pointed} showNiqqud={showPoints} style={{ fontSize: 34, lineHeight: 54, textAlign: "center", color: palette.ink }}>
-        {challenge.hebrewClean || ""}
-      </HebrewText>
-      {translit && reading ? <Text style={{ color: palette.inkSoft, fontSize: 18, textAlign: "center" }}>{reading}</Text> : null}
-      <Text style={{ color: palette.ink, fontSize: 18, textAlign: "center" }}>{glossText(challenge.translation, lang)}</Text>
     </View>
   );
 }

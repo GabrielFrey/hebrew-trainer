@@ -255,3 +255,11 @@ until a native speaker confirms them and the owner approves.
 | An inner ו or י added or left out counts as spelling (שלחן / שולחן) | on, words of 3+ letters | It also joins different words: אתה / אותה, היום / הים, רוצה / רצה, הלך / הולך, מענין / מעוניין. Which pairs must count as a mistake? |
 | חמישה | not in the number table | The recognizer may write "5" for it, but the word is not an entry of the app's content on its own. |
 | Step title «אמרו בקול» ("Say it aloud", `PROMPT.pronounce` in `apps/mobile/lib/lesson-engine.ts`) | behind the `pronunciation` flag, off | Natural? The other step titles use the same plural imperative. |
+
+## Pronunciation: the recording step (phase 1c, behind the `pronunciation` flag, not in the 1.0 build)
+
+| Locale | What | Why it needs a native look |
+| --- | --- | --- |
+| he | `pronounce.*` in `packages/i18n/src/he.ts` | Written without a native speaker. Plural imperative as in the other steps; Biti is masculine here («Biti שמע») but feminine in the permission texts: pick one. Is «דברו» right for a "speak now" button? |
+| he | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` in `apps/mobile/locales/he.json` | Same; shown in the system permission question. |
+| uk, es, fr | same keys | Drafts; confirm tone. |
