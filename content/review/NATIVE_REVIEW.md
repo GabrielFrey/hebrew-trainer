@@ -254,3 +254,4 @@ until a native speaker confirms them and the owner approves.
 | ס = שׂ, shva variants | not in the table | Unpointed text cannot tell שׂ from שׁ and has no shva; possible only for pointed phrases. |
 | An inner ו or י added or left out counts as spelling (שלחן / שולחן) | on, words of 3+ letters | It also joins different words: אתה / אותה, היום / הים, רוצה / רצה, הלך / הולך, מענין / מעוניין. Which pairs must count as a mistake? |
 | חמישה | not in the number table | The recognizer may write "5" for it, but the word is not an entry of the app's content on its own. |
+| Step title «אמרו בקול» ("Say it aloud", `PROMPT.pronounce` in `apps/mobile/lib/lesson-engine.ts`) | behind the `pronunciation` flag, off | Natural? The other step titles use the same plural imperative. |
