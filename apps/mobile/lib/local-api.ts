@@ -300,7 +300,7 @@ function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? []
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug) },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug), pronounce: flag("pronunciation") },
   );
 }
 

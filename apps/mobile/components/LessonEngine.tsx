@@ -165,7 +165,7 @@ export function LessonEngine({
   }
 
   function advanceIntro() {
-    if (!current || current.kind !== "newWord" || state.phase !== "answering") return;
+    if (!current || !seenOnly || state.phase !== "answering") return;
     const checked = advance(state, { type: "check", correct: true });
     const shown = advance(checked, { type: "show" });
     const next = advance(shown, { type: "continue" });
@@ -175,7 +175,7 @@ export function LessonEngine({
   }
 
   async function check(matchOverride?: Record<string, string>) {
-    if (!current || !attempt || busy || state.phase !== "answering" || current.kind === "newWord") return;
+    if (!current || !attempt || busy || state.phase !== "answering" || seenOnly) return;
     setBusy(true);
     try {
       const payload: Record<string, unknown> = { exercise_id: current.id, answer_mode: "he" };
@@ -247,8 +247,10 @@ export function LessonEngine({
   const showPoints = niqqud && (!faded || xray);
   const sheetOk = grade?.result === "correct";
 
+  // Steps with nothing to check: the learner reads (or says) them and goes on.
+  const seenOnly = current?.kind === "newWord" || current?.kind === "pronounce";
   const ready = current
-    ? current.kind === "newWord" ||
+    ? seenOnly ||
       (current.kind === "wordBank" && bank.length >= 3) ||
       (current.kind === "matchPairs" && Boolean(current.left) && Object.keys(pairs).length === current.left?.length) ||
       (current.kind === "freeInput" && typed.trim().length > 0) ||
@@ -261,9 +263,9 @@ export function LessonEngine({
         {state.phase === "answering" ? (
           <PrimaryButton
             testID="engine-check"
-            label={current.kind === "newWord" ? t(lang, "engine.next") : t(lang, "engine.check")}
+            label={seenOnly ? t(lang, "engine.next") : t(lang, "engine.check")}
             disabled={!ready || busy}
-            onPress={() => void (current.kind === "newWord" ? advanceIntro() : check())}
+            onPress={() => void (seenOnly ? advanceIntro() : check())}
           />
         ) : null}
         {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
@@ -491,6 +493,7 @@ export function LessonEngine({
           </HebrewText>
         ) : null}
         {current.kind === "newWord" ? <NewWordCard challenge={current} showPoints={showPoints} translit={translit} lang={lang} street={street} setStreet={setStreet} onXray={setXray} faded={faded} /> : null}
+        {current.kind === "pronounce" ? <PhraseCard challenge={current} showPoints={niqqud} translit={translit} lang={lang} /> : null}
         {current.kind === "multipleChoice" || current.kind === "listening" || current.kind === "clozeDialogue" ? (
           <ChoiceList
             challenge={current}
@@ -546,6 +549,22 @@ export function LessonEngine({
       {showKeyboard && (!current.tiles || fullKeys) ? <HebrewKeyboard value={typed} onChange={setTyped} preview={false} compact={windowHeight < 700} dagesh={wantsDagesh(current.hebrewNikud)} /> : null}
       {pinned ? null : actions}
       </View>
+    </View>
+  );
+}
+
+/** The phrase to say aloud, with its reading and meaning. */
+function PhraseCard({ challenge, showPoints, translit, lang }: { challenge: LessonChallenge; showPoints: boolean; translit: boolean; lang: UiLang }) {
+  const palette = usePalette();
+  const pointed = challenge.hebrewNikud || challenge.hebrewClean || "";
+  const reading = adaptTranslit(lang, challenge.transliteration || translitOf(pointed));
+  return (
+    <View testID="engine-pronounce" style={{ alignItems: "center", gap: 8, paddingVertical: 12 }}>
+      <HebrewText pointed={pointed} showNiqqud={showPoints} style={{ fontSize: 34, lineHeight: 54, textAlign: "center", color: palette.ink }}>
+        {challenge.hebrewClean || ""}
+      </HebrewText>
+      {translit && reading ? <Text style={{ color: palette.inkSoft, fontSize: 18, textAlign: "center" }}>{reading}</Text> : null}
+      <Text style={{ color: palette.ink, fontSize: 18, textAlign: "center" }}>{glossText(challenge.translation, lang)}</Text>
     </View>
   );
 }

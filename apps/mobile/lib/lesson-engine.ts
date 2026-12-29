@@ -22,6 +22,7 @@ export type ChallengeKind =
   | "matchPairs"
   | "clozeDialogue"
   | "freeInput"
+  | "pronounce"
   | "describe_picture";
 
 export type EnginePhase = "answering" | "checking" | "feedbackShown" | "completed";
@@ -106,6 +107,8 @@ export type EngineContext = {
   review?: Vocab[];
   /** When set, tasks show only Hebrew words this accepts: the lesson's own, earlier ones, and function words. */
   allowed?: (token: string) => boolean;
+  /** Add one phrase of the lesson to say aloud. It is extra: never graded, never in place of a question. */
+  pronounce?: boolean;
 };
 
 export type EngineState = {
@@ -205,6 +208,14 @@ const PROMPT: Record<string, Record<string, string>> = {
     es: "Elige la forma femenina",
     fr: "Choisissez la forme féminine",
     he: "בחרו את צורת הנקבה",
+  },
+  pronounce: {
+    en: "Say it aloud",
+    ru: "Скажите вслух",
+    uk: "Скажіть уголос",
+    es: "Dilo en voz alta",
+    fr: "Dites-le à voix haute",
+    he: "אמרו בקול",
   },
 };
 
@@ -580,7 +591,8 @@ const RANK: Record<ChallengeKind, number> = {
   matchPairs: 4,
   clozeDialogue: 5,
   freeInput: 6,
-  describe_picture: 7,
+  pronounce: 7,
+  describe_picture: 8,
 };
 
 function fit(slug: string, list: LessonChallenge[]): LessonChallenge[] {
@@ -673,6 +685,31 @@ export function limitRepeats(list: LessonChallenge[], cap = WORD_REPEAT_MAX): Le
     }
   }
   return out;
+}
+
+/** Longer phrases lost their end in the device test of phase 0; single words were heard as other words. */
+export const PRONOUNCE_WORDS = { min: 3, max: 4 };
+
+/** The first example sentence of the lesson short enough to say in one go, or null. */
+function pronounceStep(slug: string, vocab: Vocab[]): LessonChallenge | null {
+  for (const row of vocab) {
+    const pointed = String(row.example_he || "").trim();
+    // A digit or a Latin word has no single spelling to compare what was heard with.
+    if (!pointed || /[0-9A-Za-z]/.test(pointed) || !row.example_en || !row.example_ru) continue;
+    const count = hebrewTokens(pointed).length;
+    if (count < PRONOUNCE_WORDS.min || count > PRONOUNCE_WORDS.max) continue;
+    return {
+      id: `v2:${slug}:pronounce:1`,
+      kind: "pronounce",
+      graded: false,
+      prompt: PROMPT.pronounce,
+      hebrewClean: plain(pointed.replace(/\u05BE/g, " ")),
+      hebrewNikud: pointed,
+      transliteration: row.example_translit || null,
+      translation: exampleGloss(row),
+    };
+  }
+  return null;
 }
 
 export type EngineLesson = {
@@ -944,6 +981,11 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       describe: scene,
     });
   }
+  if (ctx.pronounce && lesson.kind !== "exam" && fitted.length < ENGINE_MAX) {
+    const spoken = pronounceStep(lesson.slug, vocab);
+    // The picture stays the last step.
+    if (spoken) fitted.splice(scene ? fitted.length - 1 : fitted.length, 0, spoken);
+  }
   return fitted;
 }
 
@@ -1025,7 +1067,7 @@ export function gradeChallenge(
   challenge: LessonChallenge,
   payload: { value?: unknown; pairs?: Record<string, string>; answer_mode?: "he" | "latin" },
 ): GradeResult {
-  if (challenge.kind === "newWord") {
+  if (challenge.kind === "newWord" || challenge.kind === "pronounce") {
     return { result: "correct", score: 1, rule_ids: ["seen"], diff: [], normalized_answer: "", hint_level_applied: 0 };
   }
   if (challenge.kind === "wordBank") {
@@ -1419,6 +1461,10 @@ export function challengeIssues(challenge: LessonChallenge): string[] {
   if (challenge.kind === "newWord") {
     if (!challenge.hebrewClean || !challenge.translation?.en) issues.push("new word is missing its gloss");
     if (!challenge.translation?.ru?.trim()) issues.push("new word is missing its Russian gloss");
+  }
+  if (challenge.kind === "pronounce") {
+    if (!challenge.hebrewClean || !HEBREW_LETTER.test(challenge.hebrewClean)) issues.push("nothing to say");
+    if (!challenge.translation?.en || !challenge.translation?.ru) issues.push("phrase has no translation");
   }
   if (challenge.kind === "wordBank") {
     const solution = challenge.solution || [];
