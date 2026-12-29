@@ -14,7 +14,25 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-export function pathScrolled(): void {
+/** Where the Learn screen is scrolled to. The path draws only the lessons near this place. */
+let position = { y: 0, height: 0 };
+const movers = new Set<Listener>();
+
+export function pathPosition(): { y: number; height: number } {
+  return position;
+}
+
+/** Called on every scroll event, so the listener must do almost nothing when its result does not change. */
+export function onPathMove(listener: Listener): () => void {
+  movers.add(listener);
+  return () => {
+    movers.delete(listener);
+  };
+}
+
+export function pathScrolled(y = position.y, height = position.height): void {
+  position = { y, height };
+  for (const mover of movers) mover();
   if (Date.now() - last >= 200) notify();
   if (tail) clearTimeout(tail);
   tail = setTimeout(notify, 150);

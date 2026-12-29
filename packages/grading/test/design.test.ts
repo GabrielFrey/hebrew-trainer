@@ -100,7 +100,8 @@ test("a dark app on a light phone does not paint the system splash colour first"
   assert.equal(splash.includes("NATIVE_BACKGROUND"), false);
   assert.match(splash, /backgroundColor: palette\.sand/);
   assert.match(splash, /prefsLoaded/);
-  assert.match(splash, /reduceMotion \? 800 : 3400/);
+  assert.match(splash, /const MIN_MS = 1500;/);
+  assert.match(splash, /whenFirstScreen\(leave, MAX_MS - min\)/);
 
   const layout = src("app/_layout.tsx");
   assert.match(layout, /useLayoutEffect/);

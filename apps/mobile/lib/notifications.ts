@@ -58,6 +58,8 @@ export function registerLocalReminders(): void {
   });
 }
 
+let nudgeChecked = "";
+
 /**
  * Evening nudge when the streak is still open. Reads the existing permission and does not ask.
  * Skipped when the daily reminder is already set for that same minute.
@@ -72,9 +74,14 @@ export async function considerStreakNudge(opts: {
 }): Promise<void> {
   if (!streakAtRisk({ flagOn: flag("reminders"), studiedToday: opts.studiedToday, minutesNow: opts.minutesNow, nudgeAtMinutes: opts.nudgeAtMinutes })) return;
   if (opts.dailyMinute != null && opts.dailyMinute === opts.nudgeAtMinutes) return;
+  // Learn calls this on every visit. The permission read waits for an answer from iOS in the queue that also saves
+  // progress, so it runs once a day, and again when the reminder or the language changes.
+  const key = `${new Date().toDateString()}|${opts.dailyMinute}|${opts.title}`;
+  if (nudgeChecked === key) return;
   const Notifications = await notifications();
   if (!Notifications) return;
   const current = await Notifications.getPermissionsAsync();
+  nudgeChecked = key;
   if (!current.granted) return;
   const hour = Math.floor(opts.nudgeAtMinutes / 60);
   const minute = opts.nudgeAtMinutes % 60;

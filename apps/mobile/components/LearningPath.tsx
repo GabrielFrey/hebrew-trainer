@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { type ComponentRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFromLeft } from "@/lib/from-left";
@@ -7,14 +7,16 @@ import { AnimatedBiti } from "@/components/AnimatedBiti";
 import { PathBiti } from "@/components/PathBiti";
 import { GlassProgress } from "@/components/ui";
 import { GlassSurface } from "@/lib/glass";
-import { useShellScroll } from "@/components/Shell";
+import { useShellContentTop, useShellScroll } from "@/components/Shell";
 import Svg, { Path } from "@/components/svg";
 import type { PathNode, PathStage, UiLang } from "@/lib/api";
 import { isolateHebrew } from "@/lib/bidi";
 import { loc, t, tp } from "@/lib/i18n";
 import { unlockedOutfits } from "@/lib/outfits";
 import { dressMascots } from "@/lib/path-dress";
-import { lineBands, layoutPath, mascotSlots, type PathLayoutItem } from "@/lib/path-layout";
+import { markFirstScreen } from "@/lib/launch";
+import { bandLine, drawnRange, inRange, lineBands, layoutPath, mascotSlots, type PathLayoutItem, type PathRange } from "@/lib/path-layout";
+import { onPathMove, pathPosition } from "@/lib/path-viewport";
 import { useWordsInMemory } from "@/lib/words-in-memory";
 import { PATH_SUBTITLES } from "@/lib/path-subtitles";
 import { lessonColumns } from "@/lib/fold-posture";
@@ -59,7 +61,8 @@ export function LearningPath({
   const rtl = lang === "he";
   const fromLeft = useFromLeft();
   const scroll = useShellScroll();
-  const screenW = useWindowDimensions().width;
+  const contentTop = useShellContentTop();
+  const { width: screenW, height: screenH, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const trailWidth = Math.max(280, Math.min(screenW - 32 - insets.left - insets.right, 560));
   const [forced, setForced] = useState<Record<string, boolean>>({});
@@ -67,52 +70,127 @@ export function LearningPath({
   const containsCurrent = (stage: PathStage) =>
     Boolean(currentSlug && (stage.nodes.some((n) => n.slug === currentSlug) || stage.checkpoint?.slug === currentSlug));
   const expanded = (stage: PathStage) => forced[stage.id] ?? containsCurrent(stage);
+  // Only the lessons near the screen are drawn (a stage can hold 500). The rest is empty space of the right height.
+  const [ranges, setRanges] = useState<Record<string, PathRange>>({});
   // Trail mascots wear outfits the learner has unlocked; the count is read again after each finished lesson.
   const words = useWordsInMemory(currentSlug);
   const outfits = useMemo(() => unlockedOutfits(words), [words]);
-  let dressed = 0;
-  let offset = 0;
-  const layout = stages.map((stage) => {
-    const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
-    const items = expanded(stage) ? all : [];
-    const specs: PathLayoutItem[] = items.map((node) => ({
-      id: node.slug,
-      title: loc(node.title, lang),
-      subtitle: PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en,
-      status: node.kind === "exam" || node.slug === currentSlug ? nodeWord(node, currentSlug, lang) : undefined,
-      current: node.slug === currentSlug,
-      gate: node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary",
-      measured: measured[node.slug],
-    }));
-    const trail = layoutPath(specs, trailWidth, rtl);
-    // The current lesson already has Biti above it.
-    const mascots = dressMascots(mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : [])), outfits, dressed);
-    dressed += mascots.length;
-    const extra = stage.planned_count ? 28 : 0;
-    const height = items.length ? trail.height + extra : 0;
-    const y0 = offset;
-    offset += height + 24;
-    return { stage, items, height, y0, trail, mascots };
-  });
-  const currentY = useMemo(() => {
-    for (const block of layout) {
-      const node = block.trail.nodes.find((n) => n.id === currentSlug);
-      if (node) return block.y0 + node.y;
-    }
-    return 0;
-  }, [layout, currentSlug]);
+  const layout = useMemo(() => {
+    let dressed = 0;
+    return stages.map((stage) => {
+      const all = [...stage.nodes, stage.checkpoint].filter(Boolean);
+      const items = expanded(stage) ? all : [];
+      const specs: PathLayoutItem[] = items.map((node) => ({
+        id: node.slug,
+        title: loc(node.title, lang),
+        subtitle: PATH_SUBTITLES[node.slug]?.[lang] || PATH_SUBTITLES[node.slug]?.en,
+        status: node.kind === "exam" || node.slug === currentSlug ? nodeWord(node, currentSlug, lang) : undefined,
+        current: node.slug === currentSlug,
+        gate: node.kind === "checkpoint" || node.kind === "boss" || node.kind === "legendary",
+        measured: measured[node.slug],
+      }));
+      const trail = layoutPath(specs, trailWidth, rtl, fontScale);
+      // The current lesson already has Biti above it.
+      const mascots = dressMascots(mascotSlots(trail, undefined, new Set(currentSlug ? [currentSlug] : [])), outfits, dressed);
+      dressed += mascots.length;
+      const height = items.length ? trail.height + (stage.planned_count ? 28 : 0) : 0;
+      return { stage, items, height, trail, mascots };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stages, forced, measured, currentSlug, lang, trailWidth, rtl, fontScale, outfits]);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
 
+  const trails = useRef(new Map<string, ComponentRef<typeof View>>());
+  /** Top of each open trail in the scrolled content. */
+  const tops = useRef(new Map<string, number>());
+  const arrivedAt = useRef<string | null>(null);
+
+  const currentPlace = useCallback(() => {
+    for (const block of layoutRef.current) {
+      const node = block.trail.nodes.find((n) => n.id === currentSlug);
+      if (node) return { stage: block.stage.id, y: node.y };
+    }
+    return null;
+  }, [currentSlug]);
+
+  const updateRanges = useCallback(
+    (y: number) => {
+      setRanges((prev) => {
+        let next = prev;
+        for (const [id, top] of tops.current) {
+          const range = drawnRange(y - top, screenH);
+          const was = prev[id];
+          if (was && was.from === range.from && was.to === range.to) continue;
+          if (next === prev) next = { ...prev };
+          next[id] = range;
+        }
+        return next;
+      });
+    },
+    [screenH],
+  );
+
+  /** Brings the current lesson into view, once per lesson. Far away it jumps: a glide would draw every lesson between. */
+  const showCurrent = useCallback((): number | null => {
+    if (arrivedAt.current === currentSlug) return null;
+    const place = currentPlace();
+    const top = place ? tops.current.get(place.stage) : undefined;
+    if (!place || top === undefined || !scroll?.current) return null;
+    const first = arrivedAt.current === null;
+    arrivedAt.current = currentSlug;
+    const target = Math.max(0, top + place.y - screenH / 3);
+    const near = Math.abs(target - pathPosition().y) < screenH * 2;
+    scroll.current.scrollTo({ y: target, animated: near && !first });
+    return near && !first ? null : target;
+  }, [currentPlace, currentSlug, screenH, scroll]);
+
+  const measureTrails = useCallback(() => {
+    // Both places are read together, so a scroll that is under way (or not reported yet) cancels out.
+    let origin: number | null = null;
+    contentTop?.current?.measureInWindow((_x, y) => {
+      origin = y;
+    });
+    for (const [id, view] of trails.current) {
+      view.measureInWindow((_x, y) => {
+        if (origin === null || !Number.isFinite(y - origin)) return;
+        tops.current.set(id, y - origin);
+        const jumped = showCurrent();
+        updateRanges(jumped ?? pathPosition().y);
+        markFirstScreen();
+      });
+    }
+  }, [contentTop, showCurrent, updateRanges]);
+
+  // A folded stage has no place; when it opens again it is measured anew.
   useEffect(() => {
-    scroll?.current?.scrollTo({ y: Math.max(0, currentY - 120), animated: true });
-  }, [currentY, scroll]);
+    for (const block of layout) if (!block.items.length) tops.current.delete(block.stage.id);
+  }, [layout]);
+  useEffect(() => onPathMove(() => updateRanges(pathPosition().y)), [updateRanges]);
+  useEffect(() => {
+    showCurrent();
+  }, [showCurrent]);
+  // Nothing to scroll to (every stage folded, or the board of an unfolded phone): the screen is ready as it is.
+  useEffect(() => {
+    if (!currentPlace() || posture === "landscape" || posture === "portrait") markFirstScreen();
+  }, [currentPlace, posture]);
+
+  /** A label taller than its estimate pushes the rest down; anything shorter already has its room. */
+  const onNodeHeight = useCallback((slug: string, height: number) => {
+    const box = layoutRef.current.flatMap((block) => block.trail.nodes).find((n) => n.id === slug);
+    if (!box || height <= box.height + 1) return;
+    setMeasured((prev) => ({ ...prev, [slug]: height }));
+  }, []);
 
   if (posture === "landscape" || posture === "portrait") {
     return <DuoBoard stages={stages} currentSlug={currentSlug} lang={lang} columns={lessonColumns(posture)} />;
   }
 
   return (
-    <View testID="path-trail" style={{ gap: 18 }}>
+    <View testID="path-trail" onLayout={measureTrails} style={{ gap: 18 }}>
       {layout.map(({ stage, items, height, trail, mascots }) => {
+        const near = trail.nodes.find((n) => n.id === currentSlug);
+        const range = ranges[stage.id] ?? drawnRange(near ? near.y - screenH / 3 : 0, screenH);
         const done = stage.progress.completed;
         const total = Math.max(1, stage.progress.published);
         const pct = Math.round((done / total) * 100);
@@ -120,7 +198,7 @@ export function LearningPath({
         const count = stage.nodes.length + (stage.checkpoint ? 1 : 0);
         const opener = stage.opens_after ? stages.find((row) => row.id === stage.opens_after) : undefined;
         return (
-          <View key={stage.id} testID={`stage-${stage.id}`}>
+          <View key={stage.id} testID={`stage-${stage.id}`} onLayout={measureTrails}>
             <GlassSurface testID={`stage-header-${stage.id}`} variant="content" style={{ borderRadius: 24 }}>
             <View style={{ padding: 16, gap: 4 }}>
               <Text style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase" }}>
@@ -160,10 +238,18 @@ export function LearningPath({
               </Pressable>
             </View>
             </GlassSurface>
-            <View style={{ height, marginTop: openTrail ? 8 : 0 }}>
+            <View
+              ref={(view) => {
+                if (view && openTrail) trails.current.set(stage.id, view);
+                else trails.current.delete(stage.id);
+              }}
+              collapsable={false}
+              onLayout={measureTrails}
+              style={{ height, marginTop: openTrail ? 8 : 0 }}
+            >
               {/* The line is drawn in bands of LINE_BAND points: one SVG as tall as a long stage (up to ~100 000 pt)
                   is far over the largest layer iOS can draw, so the trail flickered empty while scrolling. */}
-              {lineBands(height).map((band) => (
+              {lineBands(height).filter((band) => inRange(range, band.top, band.height)).map((band) => (
                 <Svg
                   key={band.top}
                   width={trailWidth}
@@ -173,7 +259,7 @@ export function LearningPath({
                   pointerEvents="none"
                 >
                   <Path
-                    d={trail.line}
+                    d={bandLine(trail, band)}
                     fill="none"
                     stroke={glass.pathBase}
                     strokeWidth={4}
@@ -184,32 +270,22 @@ export function LearningPath({
               ))}
               {items.map((node, i) => {
                 const box = trail.nodes[i];
-                if (!box) return null;
+                if (!box || !inRange(range, box.top, box.height)) return null;
                 return (
-                  <View
+                  <TrailItem
                     key={node.slug}
-                    onLayout={(event) => {
-                      const next = Math.ceil(event.nativeEvent.layout.height);
-                      setMeasured((prev) => {
-                        const was = prev[node.slug];
-                        if (was != null && Math.abs(was - next) <= 1) return prev;
-                        return { ...prev, [node.slug]: next };
-                      });
-                    }}
-                    style={{
-                      position: "absolute",
-                      [fromLeft]: box.x - box.labelWidth / 2,
-                      top: box.top,
-                      width: box.labelWidth,
-                      alignItems: "center",
-                      zIndex: 1,
-                    }}
-                  >
-                    <TrailNode node={node} currentSlug={currentSlug} lang={lang} />
-                  </View>
+                    node={node}
+                    current={node.slug === currentSlug}
+                    lang={lang}
+                    side={fromLeft}
+                    start={box.x - box.labelWidth / 2}
+                    top={box.top}
+                    width={box.labelWidth}
+                    onHeight={onNodeHeight}
+                  />
                 );
               })}
-              {mascots.map((slot) => (
+              {mascots.filter((slot) => inRange(range, slot.y - slot.size / 2, slot.size)).map((slot) => (
                 <PathBiti key={`biti-${slot.id}`} slot={slot} lang={lang} side={fromLeft} trailWidth={trail.width} />
               ))}
               {stage.planned_count > 0 ? (
@@ -224,6 +300,36 @@ export function LearningPath({
     </View>
   );
 }
+
+/** One lesson at its place on the trail. Memoised: a scroll adds and removes lessons without drawing the others again. */
+const TrailItem = memo(function TrailItem({
+  node,
+  current,
+  lang,
+  side,
+  start,
+  top,
+  width,
+  onHeight,
+}: {
+  node: PathNode;
+  current: boolean;
+  lang: UiLang;
+  side: "left" | "right";
+  start: number;
+  top: number;
+  width: number;
+  onHeight: (slug: string, height: number) => void;
+}) {
+  return (
+    <View
+      onLayout={(event) => onHeight(node.slug, Math.ceil(event.nativeEvent.layout.height))}
+      style={{ position: "absolute", [side]: start, top, width, alignItems: "center", zIndex: 1 }}
+    >
+      <TrailNode node={node} currentSlug={current ? node.slug : null} lang={lang} />
+    </View>
+  );
+});
 
 function DuoBoard({
   stages,

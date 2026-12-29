@@ -240,6 +240,85 @@ test("the trail line is drawn in bands short enough for iOS, covering the whole 
     assert.equal(last.top + last.height, h);
   }
   const src = readFileSync(join(import.meta.dirname, "../../../apps/mobile/components/LearningPath.tsx"), "utf8");
-  assert.match(src, /lineBands\(height\)\.map/);
+  assert.match(src, /lineBands\(height\)\.filter\(/);
   assert.doesNotMatch(src, /<Svg width=\{trailWidth\} height=\{height\}/, "no single SVG as tall as the stage");
+});
+
+function longTrail(count: number, rtl = false) {
+  const items: PathLayoutItem[] = Array.from({ length: count }, (_, i) => ({ id: `n${i}`, title: i % 7 === 0 ? "Бет: итоговый экзамен 42" : `Бет · ${i}`, status: i % 7 === 0 ? "Итоговый экзамен" : undefined, gate: i === count - 1 }));
+  return layoutPath(items, 361, rtl);
+}
+
+test("each band draws its own piece of the line, and the pieces add up to the whole line", async () => {
+  const { bandLine, lineBands } = await import("../../../apps/mobile/lib/path-layout.ts");
+  for (const rtl of [false, true]) {
+    const layout = longTrail(120, rtl);
+    const bands = lineBands(layout.height).map((band) => ({ band, line: bandLine(layout, band) }));
+    for (const points of connectorSegments(layout)) {
+      const d = points.map((p, k) => `${k === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+      const top = Math.min(...points.map((p) => p[1]));
+      const bottom = Math.max(...points.map((p) => p[1]));
+      for (const { band, line } of bands) {
+        if (bottom >= band.top && top <= band.top + band.height) assert.ok(line.includes(d), "a connector is in every band it crosses");
+      }
+    }
+  }
+  const total = (n: number) => {
+    const layout = longTrail(n);
+    return lineBands(layout.height).reduce((sum, band) => sum + bandLine(layout, band).length, 0);
+  };
+  assert.ok(total(500) < total(100) * 6, "five times the lessons cost about five times the line, not twenty-five");
+});
+
+test("a 500-lesson stage draws only the lessons near the screen", async () => {
+  const { drawnRange, inRange, mascotSlots, PATH_OVERSCAN } = await import("../../../apps/mobile/lib/path-layout.ts");
+  const layout = longTrail(550);
+  const slots = mascotSlots(layout);
+  for (const screen of [667, 852, 1366]) {
+    for (let top = -300; top < layout.height; top += 777) {
+      const range = drawnRange(top, screen);
+      assert.ok(range.from <= top - PATH_OVERSCAN && range.to >= top + screen + PATH_OVERSCAN, "room for a scroll on both sides");
+      const drawn = layout.nodes.filter((n) => inRange(range, n.top, n.height));
+      assert.ok(drawn.length <= 45, `${drawn.length} lessons at ${top}`);
+      assert.ok(slots.filter((s) => inRange(range, s.y - s.size / 2, s.size)).length <= 15);
+      for (const n of layout.nodes) if (n.top < top + screen && n.top + n.height > top) assert.ok(drawn.includes(n), "everything on screen is drawn");
+    }
+  }
+  assert.deepEqual(drawnRange(1000, 852), drawnRange(1001, 852), "small scrolls change nothing");
+});
+
+test("larger system text reserves its height before a lesson is drawn", () => {
+  const item = [{ id: "a", title: "Бет: итоговый экзамен 42", status: "Итоговый экзамен" }];
+  assert.ok(layoutPath(item, 361, false, 1.5).nodes[0].height > layoutPath(item, 361).nodes[0].height);
+});
+
+test("the launch splash waits for the first screen, but never past its limit", async () => {
+  const { markFirstScreen, whenFirstScreen } = await import("../../../apps/mobile/lib/launch.ts");
+  const calls: string[] = [];
+  whenFirstScreen(() => calls.push("limit"), 20);
+  whenFirstScreen(() => calls.push("cancelled"), 20)();
+  await new Promise((r) => setTimeout(r, 40));
+  assert.deepEqual(calls, ["limit"]);
+  whenFirstScreen(() => calls.push("ready"), 10_000);
+  markFirstScreen();
+  markFirstScreen();
+  assert.deepEqual(calls, ["limit", "ready"]);
+  await new Promise<void>((r) => whenFirstScreen(r, 10_000));
+});
+
+test("nothing that moves at rest commits the shadow tree, and a tab switch does not rebuild the list", () => {
+  const biti = read("components/AnimatedBiti.tsx");
+  const idle = biti.slice(biti.indexOf('if (state === "idle") {'), biti.indexOf('} else if (state === "correct")'));
+  assert.equal(idle.includes("withRepeat"), false);
+  assert.match(biti, /useNativeDriver = Platform\.OS !== "web"/);
+  const shell = read("components/Shell.tsx");
+  assert.match(shell, /const ShellContent = memo\(/);
+  assert.match(shell, /const ShellTabs = memo\(/);
+  assert.match(shell, /ItemSeparatorComponent=\{Separator\}/);
+});
+
+test("notifications stay out of the launch: they share one queue with the fonts and the saved session", () => {
+  assert.match(read("app/_layout.tsx"), /whenFirstScreen\(\(\) => setTimeout\(registerLocalReminders/);
+  assert.match(read("lib/push.ts"), /whenFirstScreen\(\(\) => setTimeout\(/);
+  assert.match(read("app/(tabs)/learn.tsx"), /whenFirstScreen\(\(\) => setTimeout\(\(\) => void considerStreakNudge/);
 });

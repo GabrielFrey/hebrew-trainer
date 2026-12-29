@@ -15,6 +15,26 @@ export function lineBands(height: number): Array<{ top: number; height: number }
   for (let top = 0; top < height; top += LINE_BAND) out.push({ top, height: Math.min(LINE_BAND, height - top) });
   return out;
 }
+
+/** How far above and below the screen the trail is kept drawn, so a normal scroll never meets an empty stretch. */
+export const PATH_OVERSCAN = 1536;
+/** The drawn stretch moves in steps of this many points, so most scroll events change nothing. */
+export const PATH_STEP = 512;
+
+export type PathRange = { from: number; to: number };
+
+/** The stretch of a trail to draw while the screen shows `top`…`top + screen` (in trail coordinates). */
+export function drawnRange(top: number, screen: number): PathRange {
+  return {
+    from: Math.floor((top - PATH_OVERSCAN) / PATH_STEP) * PATH_STEP,
+    to: Math.ceil((top + screen + PATH_OVERSCAN) / PATH_STEP) * PATH_STEP,
+  };
+}
+
+export function inRange(range: PathRange, top: number, height: number): boolean {
+  return top + height >= range.from && top <= range.to;
+}
+
 export const PATH_FONT = 13;
 
 export type PathLayoutItem = {
@@ -46,7 +66,6 @@ export type PathLayout = {
   height: number;
   labelWidth: number;
   nodes: PathNodeLayout[];
-  line: string;
 };
 
 function charWidth(font = PATH_FONT): number {
@@ -86,25 +105,26 @@ export function labelWidthFor(trailWidth: number): number {
   return Math.round(Math.min(176, Math.max(140, trailWidth * 0.5)));
 }
 
-function blockEstimate(item: PathLayoutItem, labelWidth: number): { mascot: number; r: number; labelHeight: number; height: number } {
+/** `fontScale` is the system text size: a lesson that is not on screen yet must reserve its real height. */
+function blockEstimate(item: PathLayoutItem, labelWidth: number, fontScale: number): { mascot: number; r: number; labelHeight: number; height: number } {
   const mascot = item.current ? 48 : 0;
   const r = item.gate ? 38 : 32;
-  const titleLines = wrapLines(item.title || " ", labelWidth);
-  const subLines = item.subtitle ? wrapLines(item.subtitle, labelWidth) : 0;
+  const titleLines = wrapLines(item.title || " ", labelWidth, PATH_FONT * fontScale);
+  const subLines = item.subtitle ? wrapLines(item.subtitle, labelWidth, PATH_FONT * fontScale) : 0;
   const statusLines = item.status ? 1 : 0;
-  const labelHeight = (titleLines + subLines + statusLines) * PATH_LINE;
+  const labelHeight = Math.ceil((titleLines + subLines + statusLines) * PATH_LINE * fontScale);
   const height = mascot + r * 2 + 8 + labelHeight;
   return { mascot, r, labelHeight, height };
 }
 
-export function layoutPath(items: PathLayoutItem[], width: number, rtl = false): PathLayout {
+export function layoutPath(items: PathLayoutItem[], width: number, rtl = false, fontScale = 1): PathLayout {
   const labelWidth = labelWidthFor(width);
   const amp = Math.max(24, Math.min(88, (width - labelWidth) / 2 - 12));
   const nodes: PathNodeLayout[] = [];
   let cursor = 12;
   for (let index = 0; index < items.length; index++) {
     const item = items[index];
-    const est = blockEstimate(item, labelWidth);
+    const est = blockEstimate(item, labelWidth, fontScale);
     const height = Math.max(est.height, item.measured || 0);
     const side = (index % 2 === 0 ? -1 : 1) * (rtl ? -1 : 1);
     const x = width / 2 + side * amp;
@@ -123,7 +143,7 @@ export function layoutPath(items: PathLayoutItem[], width: number, rtl = false):
     });
     cursor += height + PATH_GAP;
   }
-  return { width, height: Math.max(cursor, 12), labelWidth, nodes, line: connector(nodes, width, labelWidth) };
+  return { width, height: Math.max(cursor, 12), labelWidth, nodes };
 }
 
 function outsideX(x: number, width: number, labelWidth: number): number {
@@ -138,34 +158,47 @@ function outsideX(x: number, width: number, labelWidth: number): number {
  */
 export function connectorSegments(layout: PathLayout): Array<Array<[number, number]>> {
   const out: Array<Array<[number, number]>> = [];
-  for (let i = 0; i < layout.nodes.length - 1; i++) {
-    const a = layout.nodes[i];
-    const b = layout.nodes[i + 1];
-    const dir = a.x <= layout.width / 2 ? -1 : 1;
-    const x1 = outsideX(a.x, layout.width, layout.labelWidth);
-    const labelBottom = a.labelTop + a.labelHeight;
-    const by = b.y - b.r;
-    const channel = Math.min(by - 6, Math.max(labelBottom + 8, (labelBottom + by) / 2));
-    const raw: Array<[number, number]> = [
-      [a.x + dir * a.r, a.y],
-      [x1, a.y],
-      [x1, channel],
-      [b.x, channel],
-      [b.x, by],
-    ];
-    const points: Array<[number, number]> = [raw[0]];
-    for (let k = 1; k < raw.length - 1; k++) points.push(...fillet(raw[k - 1], raw[k], raw[k + 1], 16).slice(1));
-    points.push(raw[raw.length - 1]);
-    out.push(points);
-  }
+  for (let i = 0; i < layout.nodes.length - 1; i++) out.push(connectorSegment(layout, i));
   return out;
 }
 
-function connector(nodes: PathNodeLayout[], width: number, labelWidth: number): string {
-  const layout = { width, labelWidth, nodes, height: 0, line: "" };
-  return connectorSegments(layout)
-    .map((points) => points.map((point, index) => `${index === 0 ? "M" : "L"} ${point[0]} ${point[1]}`).join(" "))
-    .join(" ");
+/** The line from lesson `i` to the next one. */
+function connectorSegment(layout: PathLayout, i: number): Array<[number, number]> {
+  const a = layout.nodes[i];
+  const b = layout.nodes[i + 1];
+  const dir = a.x <= layout.width / 2 ? -1 : 1;
+  const x1 = outsideX(a.x, layout.width, layout.labelWidth);
+  const labelBottom = a.labelTop + a.labelHeight;
+  const by = b.y - b.r;
+  const channel = Math.min(by - 6, Math.max(labelBottom + 8, (labelBottom + by) / 2));
+  const raw: Array<[number, number]> = [
+    [a.x + dir * a.r, a.y],
+    [x1, a.y],
+    [x1, channel],
+    [b.x, channel],
+    [b.x, by],
+  ];
+  const points: Array<[number, number]> = [raw[0]];
+  for (let k = 1; k < raw.length - 1; k++) points.push(...fillet(raw[k - 1], raw[k], raw[k + 1], 16).slice(1));
+  points.push(raw[raw.length - 1]);
+  return points;
+}
+
+/** Room for the stroke and its round caps, which reach past the points of the line. */
+const LINE_PAD = 4;
+
+/**
+ * SVG path of the line inside one band: only the connectors that touch it. Giving every band the line of
+ * the whole stage made the drawing work grow with the square of the lessons (seconds on a 500-lesson stage).
+ */
+export function bandLine(layout: PathLayout, band: { top: number; height: number }): string {
+  const out: string[] = [];
+  for (let i = 0; i < layout.nodes.length - 1; i++) {
+    if (layout.nodes[i + 1].y + LINE_PAD < band.top) continue;
+    if (layout.nodes[i].y - LINE_PAD > band.top + band.height) break;
+    for (const [k, point] of connectorSegment(layout, i).entries()) out.push(`${k === 0 ? "M" : "L"} ${point[0]} ${point[1]}`);
+  }
+  return out.join(" ");
 }
 
 function fillet(prev: [number, number], corner: [number, number], next: [number, number], radius: number): Array<[number, number]> {
@@ -244,8 +277,6 @@ export function mascotBox(slot: PathMascotSlot): Box {
  */
 export function mascotSlots(layout: PathLayout, every = MASCOT_EVERY, skip: ReadonlySet<string> = new Set()): PathMascotSlot[] {
   const out: PathMascotSlot[] = [];
-  const blocked = layout.nodes.flatMap(pathNodeBoxes);
-  const line = connectorSegments(layout).flat();
   for (let i = every - 1; i < layout.nodes.length; i += every) {
     const node = layout.nodes[i];
     if (skip.has(node.id)) continue;
@@ -267,6 +298,10 @@ export function mascotSlots(layout: PathLayout, every = MASCOT_EVERY, skip: Read
     };
     const box = mascotBox(slot);
     if (box.y < 0 || box.y + box.h > layout.height) continue;
+    // Lessons stand one under another, so only the nearest ones can touch the slot.
+    const near = [i - 2, i - 1, i, i + 1, i + 2].filter((k) => k >= 0 && k < layout.nodes.length);
+    const blocked = near.flatMap((k) => pathNodeBoxes(layout.nodes[k]));
+    const line = near.filter((k) => k < layout.nodes.length - 1).flatMap((k) => connectorSegment(layout, k));
     if (blocked.some((b) => boxesOverlap(box, b, 6))) continue;
     if (line.some(([x, y]) => x > box.x - 8 && x < box.x + box.w + 8 && y > box.y - 8 && y < box.y + box.h + 8)) continue;
     out.push(slot);

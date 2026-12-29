@@ -9,6 +9,7 @@ import { connectionState, remoteEnabled, userFacingError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { COURSE_FOR_LANG, deviceUiLang } from "@/lib/device-lang";
 import { t, type UiLang } from "@/lib/i18n";
+import { markFirstScreen } from "@/lib/launch";
 import { cloudSyncAvailable, restoreAccount } from "@/lib/progress-cloud";
 import { markSignUpOffered } from "@/lib/social";
 import { usePalette } from "@/lib/theme";
@@ -70,6 +71,9 @@ export default function Onboarding() {
   const leaving = useRef(false);
   useEffect(() => {
     if (ready && user && !leaving.current) router.replace("/learn");
+  }, [ready, user]);
+  useEffect(() => {
+    if (ready && !user) markFirstScreen();
   }, [ready, user]);
 
   if (!ready || user) {

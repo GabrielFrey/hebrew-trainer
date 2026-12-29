@@ -3,8 +3,8 @@
  * only its container moves. Reduce Motion holds a still pose (sparks stay visible, static).
  */
 import { useIsFocused } from "expo-router";
-import { type ReactNode, useEffect } from "react";
-import { Platform, View } from "react-native";
+import { memo, type ReactNode, useEffect, useRef } from "react";
+import { Animated as NativeMotion, Easing as NativeEasing, Platform, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { BitiMascot, type BitiMood } from "@/components/BitiMascot";
 import { Sparkle } from "@/components/ui";
@@ -15,7 +15,68 @@ import type { OutfitId } from "@/lib/outfits";
 
 export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone";
 
-export function AnimatedBiti({
+/**
+ * The endless part of the motion: breathing, and every few seconds a look around, a hop or a wiggle.
+ * It uses React Native's native driver, which sets the transform on the view itself. Reanimated commits the whole
+ * shadow tree for every frame of a transform, and each commit makes every mounted scroller walk its views: one Biti
+ * breathing in the header kept the main thread busy on every screen, even with nothing else moving.
+ */
+function useIdleMotion(active: boolean, size: number) {
+  const breath = useRef(new NativeMotion.Value(0)).current;
+  const x = useRef(new NativeMotion.Value(0)).current;
+  const hop = useRef(new NativeMotion.Value(0)).current;
+  const rot = useRef(new NativeMotion.Value(0)).current;
+  useEffect(() => {
+    if (!active) return;
+    const useNativeDriver = Platform.OS !== "web";
+    const sine = NativeEasing.inOut(NativeEasing.sin);
+    const rise = NativeEasing.out(NativeEasing.quad);
+    const fall = NativeEasing.in(NativeEasing.quad);
+    const to = (value: NativeMotion.Value, toValue: number, duration: number, easing = NativeEasing.inOut(NativeEasing.quad)) =>
+      NativeMotion.timing(value, { toValue, duration, easing, useNativeDriver, isInteraction: false });
+    const loop = NativeMotion.loop(NativeMotion.sequence([to(breath, 1, 1900, sine), to(breath, 0, 1900, sine)]));
+    loop.start();
+    let timer: ReturnType<typeof setTimeout>;
+    let n = 0;
+    const play = () => {
+      const pick = n++ % 3;
+      const side = size * 0.025;
+      if (pick === 0) {
+        NativeMotion.parallel([
+          NativeMotion.sequence([to(rot, -5, 380, sine), to(rot, 5, 700, sine), to(rot, 0, 380, sine)]),
+          NativeMotion.sequence([to(x, -side, 380), to(x, side, 700), to(x, 0, 380)]),
+        ]).start();
+      } else if (pick === 1) {
+        NativeMotion.sequence([to(hop, -size * 0.09, 170, rise), to(hop, 0, 190, fall), to(hop, -size * 0.04, 130, rise), to(hop, 0, 140, fall)]).start();
+      } else {
+        NativeMotion.sequence([to(rot, -4, 80), to(rot, 4, 120), to(rot, -3, 110), to(rot, 3, 110), to(rot, 0, 100)]).start();
+      }
+      timer = setTimeout(play, 3200 + Math.random() * 3800);
+    };
+    timer = setTimeout(play, 2200 + Math.random() * 2000);
+    return () => {
+      clearTimeout(timer);
+      loop.stop();
+      for (const value of [breath, x, hop, rot]) {
+        value.stopAnimation();
+        value.setValue(0);
+      }
+    };
+  }, [active, size, breath, x, hop, rot]);
+  return useRef({
+    transform: [
+      { translateX: x },
+      { translateY: NativeMotion.add(breath.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }), hop) },
+      { rotate: rot.interpolate({ inputRange: [-10, 10], outputRange: ["-10deg", "10deg"] }) },
+      { scaleX: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.018] }) },
+      { scaleY: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.982] }) },
+    ],
+    transformOrigin: "50% 92%",
+  }).current;
+}
+
+/** Memoised: a tab switch re-renders the header around it, never the drawing. */
+export const AnimatedBiti = memo(function AnimatedBiti({
   mood = "idle",
   size = 88,
   lang = "en",
@@ -55,7 +116,6 @@ export function AnimatedBiti({
   const sx = useSharedValue(1);
   const sy = useSharedValue(1);
   const rot = useSharedValue(0);
-  const hop = useSharedValue(0);
 
   function reset() {
     cancelAnimation(y);
@@ -63,8 +123,6 @@ export function AnimatedBiti({
     cancelAnimation(sx);
     cancelAnimation(sy);
     cancelAnimation(rot);
-    cancelAnimation(hop);
-    hop.value = 0;
   }
 
   useEffect(() => {
@@ -79,9 +137,10 @@ export function AnimatedBiti({
     }
     const ease = Easing.inOut(Easing.sin);
     if (state === "idle") {
-      y.value = withRepeat(withSequence(withTiming(-2, { duration: 1900, easing: ease }), withTiming(0, { duration: 1900, easing: ease })), -1);
-      sx.value = withRepeat(withSequence(withTiming(1.018, { duration: 1900, easing: ease }), withTiming(1, { duration: 1900, easing: ease })), -1);
-      sy.value = withRepeat(withSequence(withTiming(0.982, { duration: 1900, easing: ease }), withTiming(1, { duration: 1900, easing: ease })), -1);
+      // The idle motion runs on the outer layer (see `useIdleMotion`); this one only returns to rest.
+      y.value = withTiming(0, { duration: 200 });
+      sx.value = withTiming(1, { duration: 200 });
+      sy.value = withTiming(1, { duration: 200 });
       rot.value = withTiming(0, { duration: 200 });
       x.value = withTiming(0, { duration: 200 });
     } else if (state === "correct") {
@@ -133,31 +192,10 @@ export function AnimatedBiti({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nudge]);
 
-  // Idle life: every few seconds Biti looks around, hops or wiggles. Rotation, x and `hop` only,
-  // so the breathing loop on y and the scale keeps running underneath.
-  useEffect(() => {
-    if (state !== "idle" || reduceMotion || !onScreen) return;
-    let timer: ReturnType<typeof setTimeout>;
-    let n = 0;
-    const play = () => {
-      const pick = n++ % 3;
-      if (pick === 0) {
-        rot.value = withSequence(withTiming(-5, { duration: 380, easing: Easing.inOut(Easing.sin) }), withTiming(5, { duration: 700, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 380, easing: Easing.inOut(Easing.sin) }));
-        x.value = withSequence(withTiming(-size * 0.025, { duration: 380 }), withTiming(size * 0.025, { duration: 700 }), withTiming(0, { duration: 380 }));
-      } else if (pick === 1) {
-        hop.value = withSequence(withTiming(-size * 0.09, { duration: 170, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 190, easing: Easing.in(Easing.quad) }), withTiming(-size * 0.04, { duration: 130, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 140, easing: Easing.in(Easing.quad) }));
-      } else {
-        rot.value = withSequence(withTiming(-4, { duration: 80 }), withTiming(4, { duration: 120 }), withTiming(-3, { duration: 110 }), withTiming(3, { duration: 110 }), withTiming(0, { duration: 100 }));
-      }
-      timer = setTimeout(play, 3200 + Math.random() * 3800);
-    };
-    timer = setTimeout(play, 2200 + Math.random() * 2000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, reduceMotion, size, onScreen]);
+  const idleStyle = useIdleMotion(state === "idle" && !reduceMotion && onScreen, size);
 
   const animated = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.value }, { translateY: y.value + hop.value }, { rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],
+    transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],
     transformOrigin: "50% 92%",
   }));
   const sparks = state === "correct" || state === "cheer" || state === "milestone";
@@ -182,12 +220,14 @@ export function AnimatedBiti({
       ) : null}
       {/* The shadow follows the mascot's outline, which iOS can only render from pixels. Rasterised once on a static
           inner layer, the bob and squash animate a bitmap instead of re-rendering the shadow off-screen every frame. */}
+      <NativeMotion.View style={[{ width: size, height: size }, idleStyle]}>
       <Animated.View style={[{ width: size, height: size }, animated]}>
         <View shouldRasterizeIOS={Platform.OS === "ios"} style={[{ width: size, height: size }, shadowStyle]}>
           <BitiMascot mood={mood} size={size} lang={lang} outfit={outfit} extras={extras} look={look} />
         </View>
         {held}
       </Animated.View>
+      </NativeMotion.View>
       {sparks ? (
         <>
           <Sparkle size={Math.max(10, size * 0.18)} color="#FFD36B" delay={0} style={{ top: size * 0.04, left: -size * 0.04 }} />
@@ -205,4 +245,4 @@ export function AnimatedBiti({
       ) : null}
     </View>
   );
-}
+});

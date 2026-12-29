@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react";
+import { type ComponentRef, memo, useEffect, useRef, useState } from "react";
 import { Dimensions, Platform, Pressable, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { AnimatedBiti } from "@/components/AnimatedBiti";
@@ -15,7 +15,7 @@ const CHEER_MS = 3500;
  * It breathes only while on screen; a tap makes it nod, or, when it holds a gift, opens the box with a word of
  * support in the interface language. Only the tapped Biti animates, so the path stays smooth.
  */
-export function PathBiti({ slot, lang, side, trailWidth }: { slot: DressedMascot; lang: UiLang; side: "left" | "right"; trailWidth: number }) {
+export const PathBiti = memo(function PathBiti({ slot, lang, side, trailWidth }: { slot: DressedMascot; lang: UiLang; side: "left" | "right"; trailWidth: number }) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [visible, setVisible] = useState(false);
   const [nudge, setNudge] = useState(0);
@@ -87,4 +87,4 @@ export function PathBiti({ slot, lang, side, trailWidth }: { slot: DressedMascot
       {cheer !== null ? <CheerCard key={cheer} cheer={cheer} lang={lang} width={card} offset={cardStart - (slot.x - slot.size / 2)} side={side} mascot={slot.size} /> : null}
     </View>
   );
-}
+});

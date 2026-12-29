@@ -8,6 +8,7 @@ import type { CloudConfig, CloudSession } from "./cloud-api.ts";
 import { cloudCall, cloudRegistered, socialCloud } from "./progress-cloud";
 import { cleanApnsToken, parsePushSettings, pushRegisterRequest, pushRoute, pushSettingsRequest, pushSettingsSaveRequest, pushUnregisterRequest, type PushKindSetting, type PushSettings } from "./push-api";
 import type { UiLang } from "./i18n";
+import { whenFirstScreen } from "./launch";
 import { loadSession } from "./session";
 
 type NotificationsModule = typeof import("expo-notifications");
@@ -82,7 +83,7 @@ let started = false;
 export function startPush(): void {
   if (started || Platform.OS !== "ios") return;
   started = true;
-  setTimeout(() => {
+  whenFirstScreen(() => setTimeout(() => {
     void (async () => {
       const N = await notifications();
       if (!N) return;
@@ -97,5 +98,5 @@ export function startPush(): void {
       const lang = ((await loadSession())?.user?.ui_language || "en") as UiLang;
       await register(N, lang).catch(() => false);
     })();
-  }, 1500);
+  }, 1500), 10000);
 }
