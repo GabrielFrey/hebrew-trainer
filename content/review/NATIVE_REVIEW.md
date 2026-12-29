@@ -240,3 +240,17 @@ Written without a native speaker. Texts in `content/l10n/ui/social.<lang>.json`,
 | --- | --- | --- |
 | he | `path.cheer1` … `path.cheer12` in `packages/i18n/src/he.ts` | Written to avoid gender (no מאמין/מאמינה, no second-person verbs); check that they still sound warm and natural. |
 | ru, uk, es, fr | same keys | Informal «ты/tu» on purpose: Biti speaks as a friend. Confirm tone. |
+
+## Pronunciation: comparing a phrase with what the phone heard (phase 1a)
+
+Nothing here is shown to a learner yet. The sound classes are off (`approved: false` in `packages/speech/src/tables.ts`)
+until a native speaker confirms them and the owner approves.
+
+| Question | Now | What to confirm |
+| --- | --- | --- |
+| א = ע | off | May a learner's word pass when the phone writes one for the other? |
+| ח = כ (without dagesh) | off | Same. Unpointed text cannot tell כּ (k) from כ (kh), so the class would also join k and kh. |
+| ט = ת | off | Same. |
+| ס = שׂ, shva variants | not in the table | Unpointed text cannot tell שׂ from שׁ and has no shva; possible only for pointed phrases. |
+| An inner ו or י added or left out counts as spelling (שלחן / שולחן) | on, words of 3+ letters | It also joins different words: אתה / אותה, היום / הים, רוצה / רצה, הלך / הולך, מענין / מעוניין. Which pairs must count as a mistake? |
+| חמישה | not in the number table | The recognizer may write "5" for it, but the word is not an entry of the app's content on its own. |
