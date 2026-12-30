@@ -33,6 +33,7 @@ import { setPrefs, usePrefs } from "@/lib/prefs";
 import { hebrewRuns, translitOf } from "@/lib/translit";
 import { toCoreTranslit } from "@/lib/translit-lang";
 import { usePalette, type Palette } from "@/lib/theme";
+import { speechPause } from "@/lib/speech-pause-store";
 
 type Grade = {
   result: string;
@@ -103,7 +104,7 @@ function Player() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await api<Lesson>(`/lessons/${slug}`);
+        const [data] = await Promise.all([api<Lesson>(`/lessons/${slug}`), speechPause.load()]);
         if (cancelled) return;
         setLesson(data);
         const gate = GATE_KINDS.has(String(data.kind));

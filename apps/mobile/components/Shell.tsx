@@ -24,7 +24,7 @@ import { sideTabs } from "@/lib/fold-posture";
 /** Six destinations; Review lives inside Practice (and is reached from the path). Profile is the last, on the right. */
 const TABS: Array<{ key: NavKey; href: string; label: string; match: string[] }> = [
   { key: "learn", href: "/learn", label: "nav.learn", match: ["/learn"] },
-  { key: "practice", href: "/practice", label: "nav.practice", match: ["/practice", "/review"] },
+  { key: "practice", href: "/practice", label: "nav.practice", match: ["/practice", "/review", "/speak"] },
   { key: "alphabet", href: "/alphabet", label: "nav.alphabet", match: ["/alphabet"] },
   { key: "verbs", href: "/verbs", label: "nav.verbs", match: ["/verbs"] },
   { key: "leagues", href: "/leagues", label: "nav.league", match: ["/leagues"] },

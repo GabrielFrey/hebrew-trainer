@@ -24,7 +24,7 @@ type Phase = "idle" | "opening" | "listening" | "thinking" | "result" | "denied"
 
 const MARK: Record<WordStatus, string> = { match: "✓", close: "≈", missing: "×", extra: "" };
 
-export function PronounceStep({ challenge, showPoints, translit, lang, onTried }: { challenge: LessonChallenge; showPoints: boolean; translit: boolean; lang: UiLang; onTried: () => void }) {
+export function PronounceStep({ challenge, showPoints, translit, lang, onTried }: { challenge: LessonChallenge; showPoints: boolean; translit: boolean; lang: UiLang; onTried: (heard: boolean) => void }) {
   const palette = usePalette();
   const { reduceMotion } = useA11y();
   const [recognizer] = useState(loadRecognizer);
@@ -51,7 +51,7 @@ export function PronounceStep({ challenge, showPoints, translit, lang, onTried }
 
   useEffect(() => {
     mounted.current = true;
-    if (!recognizer) onTried(); // Nothing to try here, so nothing to skip.
+    if (!recognizer) onTried(false); // Nothing to try here, so nothing to skip.
     // Leaving the app closes the microphone. The system permission question only makes it "inactive".
     const app = AppState.addEventListener("change", (state) => {
       if (state !== "background" || !recording.current) return;
@@ -99,7 +99,7 @@ export function PronounceStep({ challenge, showPoints, translit, lang, onTried }
         setResult(next);
         setHeard(end.text);
         setPhase("result");
-        onTried();
+        onTried(Boolean(end.text));
         void Haptics.notificationAsync(next.verdict === "understood" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
         AccessibilityInfo.announceForAccessibility(t(lang, message(next, end.text)));
       },
