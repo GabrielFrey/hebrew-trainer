@@ -107,8 +107,8 @@ export type EngineContext = {
   review?: Vocab[];
   /** When set, tasks show only Hebrew words this accepts: the lesson's own, earlier ones, and function words. */
   allowed?: (token: string) => boolean;
-  /** Add one phrase of the lesson to say aloud. It is extra: never graded, never in place of a question. */
-  pronounce?: boolean;
+  /** One phrase to say aloud (lib/spoken-plan.ts). It is extra: never graded, never in place of a question. */
+  pronounce?: LessonChallenge | null;
 };
 
 export type EngineState = {
@@ -757,7 +757,7 @@ export type EngineLesson = {
 
 const LATE_LEVELS = new Set(["intermediate", "upper", "advanced", "fluent"]);
 /** Pre-Alef and Alef: answers are built from a few letter tiles, and there is no picture to describe. */
-const SOFT_LEVELS = new Set(["starter", "beginner"]);
+export const SOFT_LEVELS = new Set(["starter", "beginner"]);
 const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת";
 /** Words from earlier lessons asked again at the start of a lesson. */
 export const REVIEW_MAX = 3;
@@ -1018,11 +1018,8 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       describe: scene,
     });
   }
-  if (ctx.pronounce && lesson.kind !== "exam" && fitted.length < ENGINE_MAX) {
-    const spoken = pronounceStep(lesson.slug, vocab);
-    // The picture stays the last step.
-    if (spoken) fitted.splice(scene ? fitted.length - 1 : fitted.length, 0, spoken);
-  }
+  // The picture stays the last step. A full lesson gets the phrase too: it is one step longer, no question is dropped.
+  if (ctx.pronounce && lesson.kind !== "exam") fitted.splice(scene ? fitted.length - 1 : fitted.length, 0, ctx.pronounce);
   return fitted;
 }
 

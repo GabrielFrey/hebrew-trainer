@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { mergeCatalog, type Catalog, type Curriculum } from "../../../apps/mobile/lib/curriculum.ts";
 import { hebrewTokens, makeWordGate } from "../../../apps/mobile/lib/lesson-words.ts";
-import { PHRASES_MAX, PRONOUNCE_WORDS, buildLessonScript, isReadable, phrasesFrom, type EngineLesson } from "../../../apps/mobile/lib/lesson-engine.ts";
+import { PHRASES_MAX, PRONOUNCE_WORDS, isReadable, phrasesFrom, type EngineLesson } from "../../../apps/mobile/lib/lesson-engine.ts";
+import { makeSpokenPlan } from "../../../apps/mobile/lib/spoken-plan.ts";
 import { SPEECH_PAUSE_MS, createSpeechPause } from "../../../apps/mobile/lib/speech-pause.ts";
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile");
@@ -30,14 +31,14 @@ test("practice asks for the very phrases the lessons have", () => {
   const all = phrasesFrom(lessons, allowed, Infinity);
   assert.ok(all.length > 300, String(all.length));
   assert.equal(new Set(all.map((item) => item.hebrewClean)).size, all.length, "no phrase twice");
-  const bySlug = new Map(lessons.map((item) => [item.slug, item]));
+  const plan = makeSpokenPlan(lessons, merged.catalog.levels, allowed);
   for (const phrase of all) {
     const slug = phrase.id.split(":")[1];
     const count = hebrewTokens(phrase.hebrewClean).length;
     assert.ok(count >= PRONOUNCE_WORDS.min && count <= PRONOUNCE_WORDS.max, phrase.id);
     assert.deepEqual(hebrewTokens(phrase.hebrewClean).filter((word) => !allowed(slug)!(word)), [], phrase.id);
-    const step = buildLessonScript(bySlug.get(slug)!, { allowed: allowed(slug), pronounce: true })?.find((c) => c.kind === "pronounce");
-    // A lesson that is already full has no step, but its phrase is still good for practice.
+    const step = plan.get(slug);
+    // Alef lessons have no step, but their phrases are still good for practice.
     if (step) assert.deepEqual(phrase, step, phrase.id);
   }
 });

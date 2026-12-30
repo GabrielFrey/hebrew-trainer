@@ -13,6 +13,7 @@ import { mergeCatalog, type Catalog, type CatalogLesson, type Curriculum } from 
 import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "@/content/lesson-migration.json";
 import { makePath, type PathCatalog } from "./path-core";
+import { makeSpokenPlan } from "./spoken-plan";
 import { t, type UiLang } from "./i18n";
 import { courseLevelId } from "./level-choice";
 import { keptSession } from "./session-keep";
@@ -300,8 +301,22 @@ function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? []
   });
   return buildLessonScript(
     { slug: spec.slug, level: spec.level, kind: spec.kind, theme: spec.theme, vocabulary, exercises: spec.exercises },
-    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug), pronounce: flag("pronunciation") },
+    { pool, slang: extras.slang, family: extras.family, related: extras.related, audioOk: (ref) => Boolean(BUNDLED_AUDIO[ref]), review, allowed: allowedWords(spec.slug), pronounce: flag("pronunciation") ? spokenPhrase(spec.slug) : null },
   );
+}
+
+let cachedPlan: ReturnType<typeof makeSpokenPlan> | null = null;
+
+/** The phrase this lesson asks to say aloud: its own, or one from an earlier lesson. */
+function spokenPhrase(slug: string): LessonChallenge | null {
+  cachedPlan =
+    cachedPlan ||
+    makeSpokenPlan(
+      catalog.lessons.map((item) => lessonBySlug(item.slug) || item).filter((item) => !isGate(item.kind)) as never,
+      catalog.levels,
+      allowedWords,
+    );
+  return cachedPlan.get(slug) || null;
 }
 
 /** Phrases to say aloud from finished lessons, a different handful each time. */
