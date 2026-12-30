@@ -25,7 +25,7 @@ import { crossedWordMilestone } from "./word-milestones";
 import { recordStudyHour, usualStudyHour } from "./reminders-core";
 import { flag } from "./flags";
 import { makeWordGate } from "./lesson-words";
-import { REVIEW_MAX, letterTiles,
+import { REVIEW_MAX, letterTiles, phrasesFrom,
   buildExamScript,
   buildLessonScript,
   expectedText,
@@ -304,6 +304,19 @@ function scriptFor(spec: CatalogLesson, review: Vocab[] = isGate(spec.kind) ? []
   );
 }
 
+/** Phrases to say aloud from finished lessons, a different handful each time. */
+function spokenPhrases(session: LocalSession): LessonChallenge[] {
+  const slugs = Object.keys(session.done).filter((slug) => session.done[slug] >= PASS);
+  function* shuffled() {
+    for (let left = slugs.length; left > 0; left--) {
+      const at = Math.floor(Math.random() * left);
+      [slugs[at], slugs[left - 1]] = [slugs[left - 1], slugs[at]];
+      const spec = lessonBySlug(slugs[left - 1]);
+      if (spec && !isGate(spec.kind)) yield { slug: spec.slug, level: spec.level, kind: spec.kind, vocabulary: spec.vocabulary as Vocab[] };
+    }
+  }
+  return phrasesFrom(shuffled(), allowedWords);
+}
 
 const TEXT_TYPES = new Set(["type_he", "listen_type", "typing", "type"]);
 
@@ -525,7 +538,7 @@ export function canServeLocally(path: string, method: string): boolean {
   if (m === "POST" && /\/lessons\/[^/]+\/start$/.test(path)) return true;
   if (m === "POST" && /\/attempts\/[^/]+\/(submit|complete)$/.test(path)) return true;
   if (m === "POST" && path === "/tutor/explain") return true;
-  if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/srs/due" || path.startsWith("/srs/due?"))) return true;
+  if (m === "GET" && (path === "/alphabet" || path === "/verbs" || path === "/practice" || path === "/practice/phrases" || path === "/srs/due" || path.startsWith("/srs/due?"))) return true;
   if ((m === "GET" || m === "PATCH") && path === "/me/settings") return true;
   if (m === "GET" && path === "/me/stats") return true;
   if ((m === "GET" || m === "POST") && path === "/me/exams") return true;
@@ -910,6 +923,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       weak_patterns: weakPatterns(session.errors),
     } as T;
   }
+  if (method === "GET" && path === "/practice/phrases") return { phrases: spokenPhrases(sessionOrThrow()) } as T;
   if (method === "GET" && (path === "/srs/due" || path.startsWith("/srs/due?"))) {
     const focus = new URLSearchParams(path.split("?")[1] || "").get("focus") as ErrorPattern | null;
     let cards: SrsCard[] = dueCards(sessionOrThrow().srs || {});

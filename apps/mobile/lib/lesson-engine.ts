@@ -712,6 +712,24 @@ function pronounceStep(slug: string, vocab: Vocab[]): LessonChallenge | null {
   return null;
 }
 
+/** Phrases in one sitting of Practice → Pronunciation. */
+export const PHRASES_MAX = 5;
+
+/**
+ * Phrases for Practice → Pronunciation: at most one from each lesson, chosen by the same rule as the step in the
+ * lesson itself. Lessons are looked at one by one in the given order, so a long list costs no more than a short one.
+ */
+export function phrasesFrom(lessons: Iterable<EngineLesson>, allowed: (slug: string) => ((token: string) => boolean) | undefined, max = PHRASES_MAX): LessonChallenge[] {
+  const out: LessonChallenge[] = [];
+  for (const lesson of lessons) {
+    if (out.length >= max) break;
+    if (lesson.kind === "exam") continue;
+    const step = pronounceStep(lesson.slug, knownExamples(lesson.vocabulary || [], allowed(lesson.slug)));
+    if (step && !out.some((item) => item.hebrewClean === step.hebrewClean)) out.push(step);
+  }
+  return out;
+}
+
 export type EngineLesson = {
   slug: string;
   level?: string;
@@ -843,6 +861,12 @@ function cleanChallenge(c: LessonChallenge, ok: (token: string) => boolean): Les
   return shownHebrew(copy).every((text) => textAllowed(text, ok)) ? copy : null;
 }
 
+/** The lesson's words, without the example sentences that use a word the learner has not met. */
+function knownExamples(vocab: Vocab[], ok?: (token: string) => boolean): Vocab[] {
+  if (!ok) return vocab;
+  return vocab.map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row));
+}
+
 /**
  * 14–20 challenges, or null when the lesson does not contain enough verified material.
  * Callers then keep the existing player.
@@ -851,9 +875,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   const rand = rng(lesson.slug);
   const ok = ctx.allowed;
   // Only words the learner may see: other words' examples, wrong answers, chips and exercises are left out.
-  const vocab = ok
-    ? (lesson.vocabulary || []).map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row))
-    : lesson.vocabulary || [];
+  const vocab = knownExamples(lesson.vocabulary || [], ok);
   if (ok) {
     // Kept apart: `ctx` is replaced below, so a call through it would reach the new function, that is, itself.
     const related = ctx.related;
