@@ -36,4 +36,4 @@ All rules below run on the device in `apps/mobile/lib/progress-core.ts`, `lib/fs
 - Build-the-sentence tiles carry no punctuation.
 
 ## Deliberately unchanged
-- A lesson below 80% still unlocks the next one (the learner is not stuck); it is listed under "Weak lessons" in Practice and the adaptive hint suggests review.
+- A lesson opens the next one from 60% right on the first try; stage tests and exams need 80%. A lesson below 100% is listed under "Weak lessons" in Practice and the adaptive hint suggests review.

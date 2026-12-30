@@ -12,7 +12,7 @@ import type { Exercise, Lesson, PathNode, PathStage, User } from "./api";
 import { mergeCatalog, type Catalog, type CatalogLesson, type Curriculum } from "./curriculum";
 import { applyLessonMigration } from "./lesson-migration";
 import lessonMigration from "@/content/lesson-migration.json";
-import { makePath, type PathCatalog } from "./path-core";
+import { GATE_PASS, makePath, type PathCatalog } from "./path-core";
 import { makeSpokenPlan } from "./spoken-plan";
 import { t, type UiLang } from "./i18n";
 import { courseLevelId } from "./level-choice";
@@ -73,7 +73,7 @@ type Placement = { items: unknown[]; accepted: Record<string, string[]>; levels:
 const merged = mergeCatalog(published as unknown as Catalog & { placement: Placement }, curriculumData as unknown as Curriculum, { lessons: [...(sourcedLessons.lessons as unknown as Catalog["lessons"]), ...(topicLessons.lessons as unknown as Catalog["lessons"])] });
 const catalog = merged.catalog;
 const core = makePath(catalog as unknown as PathCatalog);
-const { PASS, isGate, unlocked, stageOpen } = core;
+const { passMark, passed: isPassed, isGate, unlocked, stageOpen } = core;
 export const buildPath = core.buildPath;
 export const applyPlacement = core.applyPlacement;
 
@@ -107,7 +107,7 @@ function lessonBySlug(slug: string): CatalogLesson | undefined {
     explanation: exam.title,
     vocabulary: exam.vocabulary as CatalogLesson["vocabulary"],
     exercises: [],
-    threshold: 0.8,
+    threshold: GATE_PASS,
   };
 }
 
@@ -321,7 +321,7 @@ function spokenPhrase(slug: string): LessonChallenge | null {
 
 /** Phrases to say aloud from finished lessons, a different handful each time. */
 function spokenPhrases(session: LocalSession): LessonChallenge[] {
-  const slugs = Object.keys(session.done).filter((slug) => session.done[slug] >= PASS);
+  const slugs = Object.keys(session.done).filter((slug) => isPassed(slug, session.done));
   function* shuffled() {
     for (let left = slugs.length; left > 0; left--) {
       const at = Math.floor(Math.random() * left);
@@ -378,13 +378,13 @@ function publicLesson(spec: CatalogLesson, courseId?: string): Lesson {
     explanation: spec.explanation as Record<string, string>,
     vocabulary: spec.vocabulary as Lesson["vocabulary"],
     exercises,
-    threshold: spec.threshold ?? PASS,
+    threshold: passMark(spec.slug),
     level: spec.level,
     cefr: spec.cefr,
     track: spec.track,
     kind: spec.kind,
     test_out: gate,
-    mistake_limit: gate ? Math.max(0, mandatory.length - Math.ceil(mandatory.length * PASS - 1e-9)) : null,
+    mistake_limit: gate ? Math.max(0, mandatory.length - Math.ceil(mandatory.length * GATE_PASS - 1e-9)) : null,
     stage: {
       id: spec.level,
       ulpan: levelMeta?.ulpan || spec.level,
@@ -613,7 +613,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     const session = sessionOrThrow();
     const cards = Object.values(session.srs || {});
     return {
-      lessons_done: Object.values(session.done).filter((acc) => acc + 1e-9 >= PASS).length,
+      lessons_done: Object.keys(session.done).filter((slug) => isPassed(slug, session.done)).length,
       words: cards.filter((c) => c.kind === "word").length,
       xp: session.user.xp_total,
       streak: session.user.streak,
@@ -702,7 +702,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       ...lesson,
       ...(extra.length ? { exercises: [...lesson.exercises, ...extra] } : {}),
       ...(script ? { engine: "v2" as const, challenges: script.map(publicChallenge), guide: guideFor(spec) || undefined } : {}),
-      ...(spec.kind === "exam" && script ? { mistake_limit: examBudget(script.filter((item) => item.graded).length), test_out: true, threshold: 0.8, exam_scope: examBySlug(catalog.lessons, spec.slug)?.scope } : {}),
+      ...(spec.kind === "exam" && script ? { mistake_limit: examBudget(script.filter((item) => item.graded).length), test_out: true, threshold: GATE_PASS, exam_scope: examBySlug(catalog.lessons, spec.slug)?.scope } : {}),
     } as T;
   }
 
@@ -842,7 +842,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
       : grades.filter((g) => g.result === "correct").length;
     const correct = v2 ? firstCorrect : grades.filter((g) => g.result === "correct").length;
     const accuracy = correct / Math.max(1, grades.length);
-    const alreadyPassed = (session.done[attempt.slug] || 0) + 1e-9 >= PASS;
+    const alreadyPassed = isPassed(attempt.slug, session.done);
     if (v2) scheduleFromLesson(session, v2, attempt.first || {});
     session.done[attempt.slug] = Math.max(session.done[attempt.slug] || 0, accuracy);
     // Any finished lesson counts as practice for the streak and the daily goal; its words enter review.
@@ -856,7 +856,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
     let newCards = 0;
     session.srs = session.srs || {};
     const wordsBefore = Object.values(session.srs).filter((c) => c.kind === "word").length;
-    let passed = accuracy + 1e-9 >= (spec.threshold || PASS);
+    let passed = accuracy + 1e-9 >= passMark(spec.slug);
     if (spec.kind === "exam") {
       const graded = v2 ? v2.filter((item) => item.graded) : mandatory;
       const answered = graded.filter((item) => attempt.results[item.id]).length;
@@ -932,7 +932,7 @@ export async function localHandle<T>(path: string, init: RequestInit = {}): Prom
   if (method === "GET" && path === "/practice") {
     const session = sessionOrThrow();
     return {
-      ...offlinePractice(session.done, session.srs || {}, session.user.hearts),
+      ...offlinePractice(session.done, session.srs || {}, session.user.hearts, today(), (slug) => Boolean(lessonBySlug(slug))),
       max_hearts: MAX_HEARTS,
       next_heart_ms: nextHeartIn(heartState(session)),
       weak_patterns: weakPatterns(session.errors),

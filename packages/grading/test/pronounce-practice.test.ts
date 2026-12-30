@@ -126,5 +126,5 @@ test("screens: the lesson button starts the pause, practice only opens where the
   assert.match(text("app/learn/[slug].tsx"), /speechPause\.load\(\)/);
   assert.match(text("app/(tabs)/practice.tsx"), /canListen \? \(\s*<Card testID="practice-pronounce">/);
   assert.doesNotMatch(text("app/speak.tsx"), /speechPause/, "opening practice is a wish to speak");
-  assert.match(text("lib/local-api.ts"), /session\.done\[slug\] >= PASS/);
+  assert.match(text("lib/local-api.ts"), /isPassed\(slug, session\.done\)/);
 });
