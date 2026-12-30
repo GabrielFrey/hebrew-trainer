@@ -1,8 +1,10 @@
+import { LESSON_PASS } from "./path-core.ts";
+
 /** Copy a passed lesson's accuracy onto the new slugs that contain only items from that lesson. */
 export function applyLessonMigration(
   done: Record<string, number>,
   map: Record<string, string[]>,
-  pass = 0.8,
+  pass = LESSON_PASS,
 ): { done: Record<string, number>; changed: boolean } {
   const out = { ...done };
   let changed = false;

@@ -117,6 +117,7 @@ test("passed lessons migrate onto split slugs without touching a weaker score", 
   const kept = applyLessonMigration({ "slang-1": 0.5, "slang-2": 1 }, map);
   assert.equal(kept.done["slang-3"], undefined);
   assert.equal(kept.done["slang-2"], 1);
+  assert.equal(applyLessonMigration({ "slang-1": 0.6 }, map).done["slang-2"], 0.6, "60% is a passed lesson");
 });
 
 test("a meaning question shows the Hebrew word and answers in the UI language", () => {
