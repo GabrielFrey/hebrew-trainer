@@ -360,7 +360,7 @@ export function LessonEngine({
           <Text style={{ fontSize: 28, fontWeight: "700", color: palette.ink, textAlign: "center" }}>{t(lang, done.passed === false ? "engine.notPassed" : "engine.done")}</Text>
           <Text style={{ color: palette.ink, fontSize: 18 }}>{t(lang, "engine.accuracy", { pct: percent })}</Text>
           <LessonRewards lang={lang} done={done} />
-          {done.passed === false ? <Text testID="engine-need-pass" style={{ color: palette.inkSoft, fontSize: 16, textAlign: "center" }}>{t(lang, "engine.needPass", { need: 80 })}</Text> : null}
+          {done.passed === false ? <Text testID="engine-need-pass" style={{ color: palette.inkSoft, fontSize: 16, textAlign: "center" }}>{t(lang, "engine.needPass", { need: Math.round(lesson.threshold * 100) })}</Text> : null}
           {done.xp_awarded > 0 ? (
             <Pill icon="⭐" value={t(lang, "engine.bonus", { xp: done.xp_awarded })} color={palette.gold} />
           ) : (

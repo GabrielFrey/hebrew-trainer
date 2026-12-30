@@ -18,7 +18,7 @@ Palette and mascot are unchanged (`packages/design-tokens`). What changed is how
 1. **Teach:** new words one per card (56 pt pointed Hebrew, transliteration, meaning, example), or the whole dialogue / verse set. Skippable.
 2. **Practice:** "What does this mean?" shows the word at 56 pt; four short options sit in a 2×2 grid. Recognition options hide transliteration until checked.
 3. **Feedback** in a panel under the answer, coloured by result, with the correct answer in Hebrew (32 pt, niqqud per setting).
-4. **Finish:** accuracy, XP, streak, daily goal, words added to review; retry offered below 80%.
+4. **Finish:** accuracy, XP, streak, daily goal, words added to review; retry offered below 60%.
 
 ## Text
 - Minimum 13 pt for any label (path node titles included); body 15–16 pt.

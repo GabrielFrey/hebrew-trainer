@@ -29,9 +29,22 @@ export type PathCatalog = {
   checkpointSlugs: unknown;
 };
 
+/** An ordinary lesson counts as finished, and opens the next one, from 60% right on the first try. */
+export const LESSON_PASS = 0.6;
+/** Stage tests and exams open a whole stage or section at once, so they ask for more. */
+export const GATE_PASS = 0.8;
+
 export function makePath(catalog: PathCatalog) {
 const GATE = new Set(catalog.gateKinds);
-const PASS = 0.8;
+
+/** The score a lesson, stage test or exam needs. A lesson result under a retired exam's id is still an exam. */
+function passMark(slug: string): number {
+  return isGate(lessonBySlug(slug)?.kind) || slug.startsWith("exam-") ? GATE_PASS : LESSON_PASS;
+}
+
+function passed(slug: string, done: Record<string, number>): boolean {
+  return (done[slug] || 0) + 1e-9 >= passMark(slug);
+}
 
 type CatalogLesson = PathCatalog["lessons"][number];
 const bySlug = new Map(catalog.lessons.map((row) => [row.slug, row]));
@@ -60,7 +73,7 @@ function stageOpen(stageId: string, done: Record<string, number>, overrides: Ove
   const prev = opener(stageId, overrides);
   const gate = prev ? (catalog.checkpointSlugs as Record<string, string>)[prev] : undefined;
   if (!gate) return false;
-  return (done[gate] || 0) + 1e-9 >= PASS;
+  return passed(gate, done);
 }
 
 /** Stages whose gate-keeper is `stageId` (what passing its gate opens). */
@@ -71,12 +84,12 @@ function opensNext(stageId: string): string[] {
 function unlocked(slug: string, done: Record<string, number>, overrides: Overrides = {}, waived: Set<string> = new Set()): boolean {
   const spec = lessonBySlug(slug);
   if (!spec) return false;
-  if ((done[slug] || 0) + 1e-9 >= PASS) return true;
+  if (passed(slug, done)) return true;
   if (waived.has(slug)) return true;
   if (!stageOpen(spec.level, done, overrides)) return false;
   if (isGate(spec.kind) || spec.kind === "exam") return true;
   for (const prereq of spec.prerequisites || []) {
-    if ((done[prereq] || 0) + 1e-9 >= PASS) continue;
+    if (passed(prereq, done)) continue;
     const prev = lessonBySlug(prereq);
     if (prev && prev.level !== spec.level && stageOpen(spec.level, done, overrides)) continue;
     return false;
@@ -97,7 +110,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
     level: spec.level,
     kind: spec.kind,
     unlocked: unlocked(spec.slug, done, ov, waived),
-    completed: (done[spec.slug] || 0) + 1e-9 >= PASS,
+    completed: passed(spec.slug, done),
     accuracy: done[spec.slug],
     prerequisites: spec.prerequisites,
     status: "published",
@@ -121,7 +134,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
       level: exam.level,
       kind: "exam",
       unlocked: open,
-      completed: (done[exam.slug] || 0) + 1e-9 >= PASS,
+      completed: passed(exam.slug, done),
       accuracy: done[exam.slug],
       prerequisites: [],
       status: "published",
@@ -177,7 +190,7 @@ function buildPath(session: LocalSession): { nodes: PathNode[]; stages: PathStag
   const passedBy = (n: PathNode) => {
     if (!lessonBySlug(n.slug)?.added) return false;
     const gate = (catalog.checkpointSlugs as Record<string, string>)[n.level];
-    return (done[gate] || 0) + 1e-9 >= PASS || mainLevels.indexOf(String(session.user?.level || "")) > mainLevels.indexOf(n.level);
+    return passed(gate, done) || mainLevels.indexOf(String(session.user?.level || "")) > mainLevels.indexOf(n.level);
   };
   const ready = (n: PathNode) => n.kind !== "exam" && n.status !== "planned" && n.unlocked && !n.completed && !passedBy(n);
   const current =
@@ -196,7 +209,7 @@ function seedCreditedCards(session: LocalSession, stageIds: string[]) {
   const day = today();
   for (const spec of catalog.lessons) {
     if (!credited.has(spec.level)) continue;
-    if ((session.done[spec.slug] || 0) + 1e-9 < PASS) continue;
+    if (!passed(spec.slug, session.done)) continue;
     for (const row of cardableRows(spec.vocabulary || [])) {
       const id = wordCardId(String(row.lemma || ""));
       if (!id || session.srs[id]) continue;
@@ -246,12 +259,12 @@ function applyPlacement(session: LocalSession, level: string) {
   for (const stageId of credited) {
     for (const spec of catalog.lessons) {
       if (spec.level !== stageId) continue;
-      if ((session.done[spec.slug] || 0) + 1e-9 >= PASS) continue;
+      if (passed(spec.slug, session.done)) continue;
       session.done[spec.slug] = 1;
       session.credited[spec.slug] = true;
     }
     const gate = gates[stageId];
-    if (gate && !((session.done[gate] || 0) + 1e-9 >= PASS)) {
+    if (gate && !passed(gate, session.done)) {
       session.done[gate] = 1;
       session.credited[gate] = true;
     }
@@ -289,7 +302,7 @@ function repairSkippedLevels(session: LocalSession): boolean {
     }
     for (const spec of catalog.lessons) {
       if (!prior.has(spec.level)) continue;
-      if ((session.done[spec.slug] || 0) + 1e-9 >= PASS) continue;
+      if (passed(spec.slug, session.done)) continue;
       session.done[spec.slug] = 1;
       session.credited[spec.slug] = true;
       dirty = true;
@@ -299,5 +312,5 @@ function repairSkippedLevels(session: LocalSession): boolean {
   return true || dirty;
 }
 
-  return { PASS, isGate, lessonBySlug, stageOpen, opensNext, unlocked, buildPath, applyPlacement, repairSkippedLevels };
+  return { passMark, passed, isGate, lessonBySlug, stageOpen, opensNext, unlocked, buildPath, applyPlacement, repairSkippedLevels };
 }

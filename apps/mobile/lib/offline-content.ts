@@ -77,12 +77,15 @@ export function offlinePractice(
   cards: Record<string, SrsCard>,
   hearts: number,
   day = today(),
+  /** Results outlive lessons: a section exam disappears when its level gets shorter. */
+  exists: (slug: string) => boolean = () => true,
 ) {
   return {
     due_cards: dueCards(cards, day).length,
     weak_lessons: Object.entries(done)
       .filter(([, acc]) => (acc || 0) < 1)
       .map(([slug]) => slug)
+      .filter(exists)
       .slice(0, 8),
     hearts,
   };
