@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { mergeCatalog, type Catalog, type Curriculum } from "../../../apps/mobile/lib/curriculum.ts";
 import { hebrewTokens, makeWordGate } from "../../../apps/mobile/lib/lesson-words.ts";
-import { PHRASES_MAX, PRONOUNCE_WORDS, buildLessonScript, phrasesFrom, type EngineLesson } from "../../../apps/mobile/lib/lesson-engine.ts";
+import { PHRASES_MAX, PRONOUNCE_WORDS, buildLessonScript, isReadable, phrasesFrom, type EngineLesson } from "../../../apps/mobile/lib/lesson-engine.ts";
 import { SPEECH_PAUSE_MS, createSpeechPause } from "../../../apps/mobile/lib/speech-pause.ts";
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile");
@@ -51,9 +51,30 @@ test("a sitting is five phrases at most, and stops looking once it has them", ()
     }
   }
   assert.equal(phrasesFrom(counted(), allowed).length, PHRASES_MAX);
-  assert.ok(looked < lessons.length / 2, String(looked));
+  assert.ok(looked < lessons.length, String(looked));
   assert.deepEqual(phrasesFrom([], allowed), []);
   assert.deepEqual(phrasesFrom(lessons.map((item) => ({ ...item, kind: "exam" })), allowed), []);
+});
+
+test("phrases that show how to read them come first, bare letters only fill the rest", () => {
+  const all = phrasesFrom(lessons, allowed, Infinity);
+  const good = all.filter(isReadable);
+  const bare = all.filter((item) => !isReadable(item));
+  assert.ok(good.length >= 100 && bare.length > 0, `${good.length} readable, ${bare.length} bare`);
+  const from = (phrases: typeof all) => phrases.map((item) => lessons.find((lesson) => lesson.slug === item.id.split(":")[1])!);
+  const ids = (phrases: typeof all) => phrases.map((item) => item.id);
+  // The bare ones are met first, yet the readable ones win.
+  assert.deepEqual(ids(phrasesFrom([...from(bare), ...from(good.slice(0, 5))], allowed)), ids(good.slice(0, 5)));
+  assert.deepEqual(ids(phrasesFrom([...from(bare.slice(0, 9)), ...from(good.slice(0, 2))], allowed)), ids([...good.slice(0, 2), ...bare.slice(0, 3)]));
+  assert.deepEqual(ids(phrasesFrom(from(bare.slice(0, 9)), allowed)), ids(bare.slice(0, 5)));
+});
+
+test("readable means a transliteration or points on every word", () => {
+  const phrase = (hebrewNikud: string, transliteration: string | null = null) => isReadable({ hebrewNikud, transliteration } as never);
+  assert.equal(phrase("שָׁלוֹם לְךָ!"), true);
+  assert.equal(phrase("שלום לך", "shalom lekha"), true);
+  assert.equal(phrase("שלום לך"), false);
+  assert.equal(phrase("שלום לְךָ"), false, "one pointed word is not enough");
 });
 
 test("the pause lasts 15 minutes and survives a restart", async () => {

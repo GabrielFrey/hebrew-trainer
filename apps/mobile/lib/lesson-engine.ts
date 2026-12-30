@@ -715,19 +715,34 @@ function pronounceStep(slug: string, vocab: Vocab[]): LessonChallenge | null {
 /** Phrases in one sitting of Practice → Pronunciation. */
 export const PHRASES_MAX = 5;
 
+const VOWEL = /[\u05B0-\u05BC\u05C7]/;
+
+/** Can a learner see how the phrase is read: a transliteration, or vowel points on every word. */
+export function isReadable(phrase: LessonChallenge): boolean {
+  return Boolean(phrase.transliteration) || (phrase.hebrewNikud || "").split(/[\s\u05BE]+/).every((word) => !/[א-ת]/.test(word) || VOWEL.test(word));
+}
+
 /**
  * Phrases for Practice → Pronunciation: at most one from each lesson, chosen by the same rule as the step in the
- * lesson itself. Lessons are looked at one by one in the given order, so a long list costs no more than a short one.
+ * lesson itself. Phrases that show how they are read come first; bare letters only fill the places left over.
+ * Lessons are looked at one by one in the given order, and the search stops once there are enough readable phrases.
  */
 export function phrasesFrom(lessons: Iterable<EngineLesson>, allowed: (slug: string) => ((token: string) => boolean) | undefined, max = PHRASES_MAX): LessonChallenge[] {
-  const out: LessonChallenge[] = [];
+  const readable: LessonChallenge[] = [];
+  const bare: LessonChallenge[] = [];
+  const seen = new Set<string>();
   for (const lesson of lessons) {
-    if (out.length >= max) break;
+    if (readable.length >= max) break;
     if (lesson.kind === "exam") continue;
     const step = pronounceStep(lesson.slug, knownExamples(lesson.vocabulary || [], allowed(lesson.slug)));
-    if (step && !out.some((item) => item.hebrewClean === step.hebrewClean)) out.push(step);
+    if (!step) continue;
+    const list = isReadable(step) ? readable : bare;
+    const text = `${list === readable}:${step.hebrewClean}`;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    list.push(step);
   }
-  return out;
+  return [...readable, ...bare.filter((item) => !seen.has(`true:${item.hebrewClean}`))].slice(0, max);
 }
 
 export type EngineLesson = {
