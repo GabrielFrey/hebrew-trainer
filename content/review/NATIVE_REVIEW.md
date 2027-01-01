@@ -261,5 +261,6 @@ until a native speaker confirms them and the owner approves.
 | Locale | What | Why it needs a native look |
 | --- | --- | --- |
 | he | `pronounce.*` in `packages/i18n/src/he.ts` | Written without a native speaker. Plural imperative as in the other steps; Biti is masculine here («Biti שמע») but feminine in the permission texts: pick one. Is «דברו» right for a "speak now" button? |
+| he | `pronounce.title` … `pronounce.cantSpeakNote` (Practice → Pronunciation, "I can't speak now") | Written without a native speaker. Is «הגייה» the usual name for such a section? Is «עכשיו אי אפשר לדבר» right for a button meaning "I can't speak now" without choosing a gender? «תרגילי הדיבור» for the spoken steps? |
 | he | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` in `apps/mobile/locales/he.json` | Same; shown in the system permission question. |
 | uk, es, fr | same keys | Drafts; confirm tone. |

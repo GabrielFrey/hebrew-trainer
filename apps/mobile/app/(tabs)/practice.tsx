@@ -13,6 +13,7 @@ import { hardWords } from "@/lib/hard-words";
 import { peekSession } from "@/lib/session";
 import { usePalette } from "@/lib/theme";
 import { isolateHebrew } from "@/lib/bidi";
+import { loadRecognizer } from "@/lib/speech-recognition";
 
 type PracticeData = {
   due_cards: number;
@@ -48,6 +49,8 @@ function PracticeInner() {
   const [titles, setTitles] = useState<Record<string, Record<string, string>>>(titleCache);
   const [error, setError] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
+  // Null with the flag off and where the phone cannot check speech: then there is nothing to open.
+  const [canListen] = useState(() => loadRecognizer() !== null);
   const loadPractice = useCallback(() => {
     api<PracticeData>("/practice")
       .then((next) => {
@@ -102,6 +105,14 @@ function PracticeInner() {
           <PrimaryButton testID="practice-start-review" label={t(lang, "practice.startReview")} onPress={() => router.push("/review")} />
         ) : null}
       </Card>
+
+      {canListen ? (
+        <Card testID="practice-pronounce">
+          <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }}>{t(lang, "pronounce.title")}</Text>
+          <Text style={{ color: palette.inkSoft, fontSize: 15, lineHeight: 22 }}>{t(lang, "pronounce.about")}</Text>
+          <PrimaryButton testID="practice-start-speaking" label={t(lang, "pronounce.start")} onPress={() => router.push("/speak")} />
+        </Card>
+      ) : null}
 
       <Card testID="practice-hearts">
         <Text style={{ fontSize: 20, fontWeight: "700", color: palette.ink }} accessibilityLabel={t(lang, "lesson.hearts", { n: data.hearts })}>

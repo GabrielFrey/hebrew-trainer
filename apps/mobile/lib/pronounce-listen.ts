@@ -24,13 +24,15 @@ export type Recognizer = {
   requestSpeechRecognizerPermissionsAsync(): Promise<Permission>;
 };
 
-// First guesses from the 66 device recordings of phase 0; to be calibrated with learners.
-/** The whole recording. The 5 s of the spike cut slow readers off. */
-export const MAX_MS = 8000;
+// First guesses from device recordings; to be calibrated with learners.
+/** The whole recording, also in a noisy place where the silence below never comes. */
+export const MAX_MS = 15_000;
 /** Nothing said yet: stop waiting. */
-export const NO_SPEECH_MS = 5000;
-/** No new words for this long after speech: the learner has finished. */
-export const END_SILENCE_MS = 1800;
+export const NO_SPEECH_MS = 7000;
+/** Neither voice nor new words for this long: the learner has finished. */
+export const END_SILENCE_MS = 2500;
+/** Loudness that counts as a voice, on the package's scale of -2 (silence) to 10. A quiet room stays below -1. */
+export const VOICE_FROM = -0.5;
 /** Keep listening a little after a tap on "Done", so the last word is not cut. */
 export const TAIL_MS = 300;
 /** Longest wait for the microphone to open, for the final text, and for the recognizer to let go. */
@@ -57,6 +59,8 @@ export type ListenHandlers = {
   onStart?: () => void;
   onThinking?: () => void;
   onVolume?: (value: number) => void;
+  /** Everything heard so far, each time it changes. For a live reaction only, never for the verdict. */
+  onWords?: (text: string) => void;
   onEnd: (end: ListenEnd) => void;
 };
 
@@ -98,11 +102,18 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
   let partial = "";
   let error: string | null = null;
   let quiet: ReturnType<typeof setTimeout> | undefined;
+  let quietAt = 0;
   let limit: ReturnType<typeof setTimeout> | undefined;
 
   const clear = () => {
     clearTimeout(quiet);
     clearTimeout(limit);
+  };
+
+  const stopAt = (at: number) => {
+    quietAt = at;
+    clearTimeout(quiet);
+    quiet = setTimeout(stop, at - Date.now());
   };
 
   const outcome = (): ListenEnd => {
@@ -118,12 +129,15 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
       if (phase !== "starting") return;
       phase = "listening";
       clear();
-      quiet = setTimeout(stop, NO_SPEECH_MS);
+      stopAt(Date.now() + NO_SPEECH_MS);
       limit = setTimeout(stop, MAX_MS);
       handlers.onStart?.();
     }),
     recognizer.addListener("volumechange", (event: { value: number }) => {
-      if (phase === "listening") handlers.onVolume?.(event.value);
+      if (phase !== "listening") return;
+      // Words come later than the voice: counting from the last word cut learners off as they went on after a pause.
+      if (event.value >= VOICE_FROM) stopAt(Math.max(quietAt, Date.now() + END_SILENCE_MS));
+      handlers.onVolume?.(event.value);
     }),
     recognizer.addListener("result", (event: { isFinal: boolean; results: Array<{ transcript: string }> }) => {
       if (phase === "over" || phase === "starting") return;
@@ -135,8 +149,8 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
         partial = text;
       }
       if (phase === "listening" && text.trim()) {
-        clearTimeout(quiet);
-        quiet = setTimeout(stop, END_SILENCE_MS);
+        stopAt(Date.now() + END_SILENCE_MS);
+        handlers.onWords?.(joinHeard(heard, partial));
       }
     }),
     recognizer.addListener("error", (event: { error: string }) => {
@@ -166,6 +180,9 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
   /** Ends the recording when the recognizer does not end it itself; the session waits for the microphone to close. */
   function release(report: boolean) {
     if (phase === "over") return;
+    // Leaving mid-recording: "stop" closes the microphone as the usual end does. "abort" at once froze the next
+    // screen for a moment, so it is kept for a recognizer that does not let go.
+    const gently = phase === "listening" && !report;
     phase = "over";
     clear();
     for (const subscription of subscriptions) subscription.remove();
@@ -178,10 +195,15 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
       restoreSession(recognizer, run);
       if (report) handlers.onEnd(outcome());
     };
-    const wait = setTimeout(done, RELEASE_WAIT_MS);
+    const wait = setTimeout(() => {
+      // Not when a new recording has begun: this would end that one.
+      if (gently && run === lastRun) recognizer.abort();
+      done();
+    }, RELEASE_WAIT_MS);
     const ended = recognizer.addListener("end", done);
     try {
-      recognizer.abort();
+      if (gently) recognizer.stop();
+      else recognizer.abort();
     } catch {
       done();
     }

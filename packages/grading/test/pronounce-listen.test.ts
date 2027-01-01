@@ -14,6 +14,7 @@ import {
   RELEASE_WAIT_MS,
   START_WAIT_MS,
   TAIL_MS,
+  VOICE_FROM,
   type ListenEnd,
   type Permission,
   type Recognizer,
@@ -26,7 +27,7 @@ const RECORD = { category: "playAndRecord", categoryOptions: [], mode: "measurem
 
 /** A recognizer driven by the test: it only notes the calls and holds the audio session. */
 function fake(t: TestContext) {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   const calls: string[] = [];
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
   let session = PLAYBACK;
@@ -133,6 +134,64 @@ test("silence and endless talk both stop by themselves", (t) => {
   f.emit("end");
 });
 
+test("a voice that goes on holds the recording open until it is quiet", (t) => {
+  const f = fake(t);
+  const loud = (ms: number) => {
+    for (let left = ms; left > 0; left -= 100) {
+      f.emit("volumechange", { value: VOICE_FROM + 1 });
+      f.wait(100);
+    }
+  };
+  f.listen();
+  f.emit("start");
+  f.say("מי");
+  f.wait(END_SILENCE_MS - 200);
+  loud(1500); // speaking again after a pause, no new word written down yet
+  assert.deepEqual(f.calls, ["start"]);
+  f.say("מי בא");
+  f.emit("volumechange", { value: -2 }); // room noise does not count
+  f.wait(END_SILENCE_MS + TAIL_MS);
+  assert.deepEqual(f.calls, ["start", "stop"]);
+  f.emit("end");
+
+  // A late start is not cut either, a short noise at the start does not shorten the wait, and noise has a limit.
+  f.calls.length = 0;
+  f.listen();
+  f.emit("start");
+  loud(100);
+  f.wait(NO_SPEECH_MS - 300);
+  loud(1000);
+  assert.deepEqual(f.calls, ["start"]);
+  loud(MAX_MS - NO_SPEECH_MS);
+  assert.deepEqual(f.calls, ["start", "stop"]);
+  f.emit("end");
+});
+
+test("a recognizer that does not let go after leaving is aborted, but never a newer recording", (t) => {
+  const f = fake(t);
+  f.listen().cancel();
+  assert.deepEqual(f.calls, ["start", "abort"]); // the microphone was still opening
+  f.emit("end");
+
+  f.calls.length = 0;
+  let run = f.listen();
+  f.emit("start");
+  run.cancel();
+  f.wait(RELEASE_WAIT_MS);
+  assert.deepEqual(f.calls, ["start", "stop", "abort", "restore", "active:false"]);
+
+  f.calls.length = 0;
+  run = f.listen();
+  f.emit("start");
+  run.cancel();
+  f.listen();
+  f.wait(RELEASE_WAIT_MS);
+  assert.deepEqual(f.calls, ["start", "stop", "start"]);
+  f.emit("start");
+  f.emit("end");
+  assert.equal(f.session(), PLAYBACK);
+});
+
 test("the audio session is put back once, after the microphone is closed", (t) => {
   const f = fake(t);
   f.listen();
@@ -150,7 +209,8 @@ test("leaving the step aborts, restores the session and reports nothing", (t) =>
   f.emit("start");
   run.cancel();
   run.cancel();
-  assert.deepEqual(f.calls, ["start", "abort"]);
+  // The same end as usual: the microphone closes at once, and nothing is reported.
+  assert.deepEqual(f.calls, ["start", "stop"]);
   f.emit("end");
   assert.equal(f.session(), PLAYBACK);
   f.wait(60_000);
@@ -226,8 +286,22 @@ test("permissions: two separate questions, and no question after a refusal", asy
   assert.deepEqual(await run([yes], [{ ...no, restricted: true }]), ["unsupported"]);
 });
 
+test("the words heard so far are reported while listening, and nothing after the end", (t) => {
+  const f = fake(t);
+  const words: string[] = [];
+  listen(f.recognizer, { onWords: (text) => words.push(text), onEnd: (end) => f.ends.push(end) });
+  f.say("early");
+  f.emit("start");
+  f.say("אני");
+  f.say("אני רוצה", true);
+  f.say("קפה");
+  f.emit("end");
+  f.say("late");
+  assert.deepEqual(words, ["אני", "אני רוצה", "אני רוצה קפה"]);
+});
+
 test("the voice has no way out: no network, storage or log in the step", () => {
-  for (const file of ["components/PronounceStep.tsx", "lib/pronounce-listen.ts", "lib/speech-recognition.ts", "lib/speech-recognition.ios.ts"]) {
+  for (const file of ["components/PronounceStep.tsx", "components/SpeakingBiti.tsx", "lib/speaking-biti.ts", "lib/pronounce-listen.ts", "lib/speech-recognition.ts", "lib/speech-recognition.ios.ts"]) {
     assert.doesNotMatch(src(file), /fetch\(|XMLHttpRequest|WebSocket|lib\/(api|storage|tutor|events)"|console\.|logMistake|supabase/i, file);
   }
   // Only the iOS file, and only behind the flag, touches the native module.

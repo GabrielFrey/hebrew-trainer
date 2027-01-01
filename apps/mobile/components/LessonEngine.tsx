@@ -3,7 +3,7 @@
  * The state machine and the challenges live in lib/lesson-engine.ts. This file only renders them.
  * Glass is limited to the check button. Body text sits on the sand/paper surfaces.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Platform, Pressable, Text, useWindowDimensions, Vibration, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientBackground } from "@/components/AmbientBackground";
@@ -37,6 +37,7 @@ import {
   type MatchBoard,
   type RelatedWord,
 } from "@/lib/lesson-engine";
+import { speechPause } from "@/lib/speech-pause-store";
 import { useGlassTokens, usePalette } from "@/lib/theme";
 import { translitOf } from "@/lib/translit";
 import { adaptTranslit } from "@/lib/translit-lang";
@@ -95,7 +96,9 @@ export function LessonEngine({
   const tabletop = useFoldPosture() === "tabletop";
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const challenges = (lesson.challenges || []) as LessonChallenge[];
+  // Decided once, as the lesson opens: while "I can't speak now" lasts, the say-it-aloud step is left out.
+  const [quiet] = useState(() => speechPause.active());
+  const challenges = useMemo(() => ((lesson.challenges || []) as LessonChallenge[]).filter((item) => !quiet || item.kind !== "pronounce"), [lesson.challenges, quiet]);
   const [state, setState] = useState<EngineState>(() => startEngine(challenges.map((item) => item.id)));
   const [choice, setChoice] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -113,7 +116,7 @@ export function LessonEngine({
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /** The phrase of a "say it aloud" step was tried: the button says "Next" instead of "Skip". */
+  /** The phrase of a "say it aloud" step was tried: the button says "Next" instead of "I can't speak now". */
   const [spoke, setSpoke] = useState(false);
   const bar = useRef(new Animated.Value(0)).current;
   const current = challenges.find((item) => item.id === state.queue[state.cursor]);
@@ -253,6 +256,7 @@ export function LessonEngine({
 
   // Steps with nothing to check: the learner reads (or says) them and goes on.
   const seenOnly = current?.kind === "newWord" || current?.kind === "pronounce";
+  const unsaid = current?.kind === "pronounce" && !spoke;
   const ready = current
     ? seenOnly ||
       (current.kind === "wordBank" && bank.length >= 3) ||
@@ -267,10 +271,17 @@ export function LessonEngine({
         {state.phase === "answering" ? (
           <PrimaryButton
             testID="engine-check"
-            label={current.kind === "pronounce" && !spoke ? t(lang, "pronounce.skip") : seenOnly ? t(lang, "engine.next") : t(lang, "engine.check")}
+            label={unsaid ? t(lang, "pronounce.cantSpeak") : seenOnly ? t(lang, "engine.next") : t(lang, "engine.check")}
             disabled={!ready || busy}
-            onPress={() => void (seenOnly ? advanceIntro() : check())}
+            onPress={() => {
+              if (unsaid) speechPause.start();
+              void (seenOnly ? advanceIntro() : check());
+            }}
           />
+        ) : null}
+        {current.kind === "pronounce" && state.phase === "answering" ? (
+          // Hidden but still in place once the phrase was said, so the button stays where it was.
+          <Text testID="engine-speech-pause" accessibilityElementsHidden={!unsaid} importantForAccessibility={unsaid ? "auto" : "no-hide-descendants"} style={{ opacity: unsaid ? 1 : 0, color: palette.inkSoft, fontSize: 14, lineHeight: 20, textAlign: "center" }}>{t(lang, "pronounce.cantSpeakNote")}</Text>
         ) : null}
         {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
         {state.phase === "feedbackShown" && grade ? (
@@ -466,9 +477,12 @@ export function LessonEngine({
         </View>
       ) : null}
       <View style={{ marginTop: 24, flex: tabletop ? 1 : undefined }}>
-      <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
-        <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
-      </View>
+      {/* The speaking step has its own large Biti. */}
+      {current.kind === "pronounce" ? null : (
+        <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
+          <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
+        </View>
+      )}
       <GlassSurface variant="content" style={{ borderRadius: 28, flex: tabletop ? 1 : undefined }}>
       <View style={{ gap: 12, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
         {current.review ? <Text testID="engine-review" style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "700" }}>{t(lang, "engine.review")}</Text> : null}

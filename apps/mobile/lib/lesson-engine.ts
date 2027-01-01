@@ -107,8 +107,8 @@ export type EngineContext = {
   review?: Vocab[];
   /** When set, tasks show only Hebrew words this accepts: the lesson's own, earlier ones, and function words. */
   allowed?: (token: string) => boolean;
-  /** Add one phrase of the lesson to say aloud. It is extra: never graded, never in place of a question. */
-  pronounce?: boolean;
+  /** One phrase to say aloud (lib/spoken-plan.ts). It is extra: never graded, never in place of a question. */
+  pronounce?: LessonChallenge | null;
 };
 
 export type EngineState = {
@@ -712,6 +712,39 @@ function pronounceStep(slug: string, vocab: Vocab[]): LessonChallenge | null {
   return null;
 }
 
+/** Phrases in one sitting of Practice → Pronunciation. */
+export const PHRASES_MAX = 5;
+
+const VOWEL = /[\u05B0-\u05BC\u05C7]/;
+
+/** Can a learner see how the phrase is read: a transliteration, or vowel points on every word. */
+export function isReadable(phrase: LessonChallenge): boolean {
+  return Boolean(phrase.transliteration) || (phrase.hebrewNikud || "").split(/[\s\u05BE]+/).every((word) => !/[א-ת]/.test(word) || VOWEL.test(word));
+}
+
+/**
+ * Phrases for Practice → Pronunciation: at most one from each lesson, chosen by the same rule as the step in the
+ * lesson itself. Phrases that show how they are read come first; bare letters only fill the places left over.
+ * Lessons are looked at one by one in the given order, and the search stops once there are enough readable phrases.
+ */
+export function phrasesFrom(lessons: Iterable<EngineLesson>, allowed: (slug: string) => ((token: string) => boolean) | undefined, max = PHRASES_MAX): LessonChallenge[] {
+  const readable: LessonChallenge[] = [];
+  const bare: LessonChallenge[] = [];
+  const seen = new Set<string>();
+  for (const lesson of lessons) {
+    if (readable.length >= max) break;
+    if (lesson.kind === "exam") continue;
+    const step = pronounceStep(lesson.slug, knownExamples(lesson.vocabulary || [], allowed(lesson.slug)));
+    if (!step) continue;
+    const list = isReadable(step) ? readable : bare;
+    const text = `${list === readable}:${step.hebrewClean}`;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    list.push(step);
+  }
+  return [...readable, ...bare.filter((item) => !seen.has(`true:${item.hebrewClean}`))].slice(0, max);
+}
+
 export type EngineLesson = {
   slug: string;
   level?: string;
@@ -724,7 +757,7 @@ export type EngineLesson = {
 
 const LATE_LEVELS = new Set(["intermediate", "upper", "advanced", "fluent"]);
 /** Pre-Alef and Alef: answers are built from a few letter tiles, and there is no picture to describe. */
-const SOFT_LEVELS = new Set(["starter", "beginner"]);
+export const SOFT_LEVELS = new Set(["starter", "beginner"]);
 const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת";
 /** Words from earlier lessons asked again at the start of a lesson. */
 export const REVIEW_MAX = 3;
@@ -843,6 +876,12 @@ function cleanChallenge(c: LessonChallenge, ok: (token: string) => boolean): Les
   return shownHebrew(copy).every((text) => textAllowed(text, ok)) ? copy : null;
 }
 
+/** The lesson's words, without the example sentences that use a word the learner has not met. */
+function knownExamples(vocab: Vocab[], ok?: (token: string) => boolean): Vocab[] {
+  if (!ok) return vocab;
+  return vocab.map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row));
+}
+
 /**
  * 14–20 challenges, or null when the lesson does not contain enough verified material.
  * Callers then keep the existing player.
@@ -851,9 +890,7 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
   const rand = rng(lesson.slug);
   const ok = ctx.allowed;
   // Only words the learner may see: other words' examples, wrong answers, chips and exercises are left out.
-  const vocab = ok
-    ? (lesson.vocabulary || []).map((row) => (row.example_he && !textAllowed(row.example_he, ok) ? { ...row, example_he: null, example_translit: null } : row))
-    : lesson.vocabulary || [];
+  const vocab = knownExamples(lesson.vocabulary || [], ok);
   if (ok) {
     // Kept apart: `ctx` is replaced below, so a call through it would reach the new function, that is, itself.
     const related = ctx.related;
@@ -981,11 +1018,8 @@ export function buildLessonScript(lesson: EngineLesson, ctx: EngineContext = {})
       describe: scene,
     });
   }
-  if (ctx.pronounce && lesson.kind !== "exam" && fitted.length < ENGINE_MAX) {
-    const spoken = pronounceStep(lesson.slug, vocab);
-    // The picture stays the last step.
-    if (spoken) fitted.splice(scene ? fitted.length - 1 : fitted.length, 0, spoken);
-  }
+  // The picture stays the last step. A full lesson gets the phrase too: it is one step longer, no question is dropped.
+  if (ctx.pronounce && lesson.kind !== "exam") fitted.splice(scene ? fitted.length - 1 : fitted.length, 0, ctx.pronounce);
   return fitted;
 }
 
