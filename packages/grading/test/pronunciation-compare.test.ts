@@ -54,7 +54,10 @@ test("vav and yod are not forgiven at the edges, in short words, or when they mo
 });
 
 test("one lost word costs more in a short phrase than in a long one", () => {
-  assert.equal(verdict("עם כל הכבוד.", "עם כל"), "retry");
+  assert.equal(verdict("תודה רבה.", "תודה"), "retry");
+  assert.equal(verdict("עם כל הכבוד.", "עם כל"), "almost");
+  assert.equal(verdict("עם כל הכבוד.", "עם"), "retry");
+  assert.equal(verdict("הוא כועס מאוד.", "אני כועס מאוד"), "almost");
   assert.equal(verdict("אין אף אחד בגינה.", "אין אף אחד"), "almost");
   assert.equal(verdict("אף אחד לא יודע איפה הוא גר.", "אף אחד לא יודע איפה הוא"), "almost");
   assert.equal(verdict("אף אחד לא יודע איפה הוא גר.", "אף אחד לא יודע איפה"), "retry");

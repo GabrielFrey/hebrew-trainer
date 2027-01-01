@@ -40,8 +40,8 @@ export const TWO_LETTERS_FROM = 8;
 export const MATRES_FROM = 3;
 /** Share of the phrase that may be only "close" and still be understood: none of 3–4 words, one of 5–9. */
 export const CLOSE_SHARE = 0.2;
-/** Share of the phrase that must be heard for "almost": one lost word of 4 passes, one of 3 does not. */
-export const ALMOST_MIN_SHARE = 0.7;
+/** Share of the phrase that must be heard for "almost": one lost word of 3 passes, one of 2 does not. */
+export const ALMOST_MIN_SHARE = 0.6;
 
 type Token = { shown: string; key: string };
 

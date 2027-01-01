@@ -279,8 +279,9 @@ export function LessonEngine({
             }}
           />
         ) : null}
-        {unsaid && state.phase === "answering" ? (
-          <Text testID="engine-speech-pause" style={{ color: palette.inkSoft, fontSize: 14, lineHeight: 20, textAlign: "center" }}>{t(lang, "pronounce.cantSpeakNote")}</Text>
+        {current.kind === "pronounce" && state.phase === "answering" ? (
+          // Hidden but still in place once the phrase was said, so the button stays where it was.
+          <Text testID="engine-speech-pause" accessibilityElementsHidden={!unsaid} importantForAccessibility={unsaid ? "auto" : "no-hide-descendants"} style={{ opacity: unsaid ? 1 : 0, color: palette.inkSoft, fontSize: 14, lineHeight: 20, textAlign: "center" }}>{t(lang, "pronounce.cantSpeakNote")}</Text>
         ) : null}
         {state.phase === "checking" ? <Text style={{ color: palette.inkSoft }}>{t(lang, "engine.checking")}</Text> : null}
         {state.phase === "feedbackShown" && grade ? (

@@ -6,7 +6,7 @@
 import { comparePronunciation, type PronunciationResult, type WordStatus } from "@biti/speech";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, AppState, I18nManager, Linking, Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, AppState, I18nManager, Linking, Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { HebrewText } from "@/components/HebrewText";
 import { SpeakingBiti } from "@/components/SpeakingBiti";
@@ -23,11 +23,15 @@ import { adaptTranslit } from "@/lib/translit-lang";
 
 type Phase = "idle" | "opening" | "listening" | "thinking" | "result" | "denied" | "settings" | "unsupported" | "failed";
 
+/** Room kept for the message under the phrase: two lines of verdict and the line with what was heard. */
+const NOTE_HEIGHT = 86;
+
 const MARK: Record<WordStatus, string> = { match: "✓", close: "≈", missing: "×", extra: "" };
 
 export function PronounceStep({ challenge, showPoints, translit, lang, onTried }: { challenge: LessonChallenge; showPoints: boolean; translit: boolean; lang: UiLang; onTried: (heard: boolean) => void }) {
   const palette = usePalette();
   const { reduceMotion } = useA11y();
+  const { fontScale } = useWindowDimensions();
   const [recognizer] = useState(loadRecognizer);
   const [phase, setPhase] = useState<Phase>(recognizer ? "idle" : "unsupported");
   const [result, setResult] = useState<PronunciationResult | null>(null);
@@ -121,6 +125,7 @@ export function PronounceStep({ challenge, showPoints, translit, lang, onTried }
     : phase === "idle" ? "pronounce.privacy"
     : `pronounce.${phase}`;
   const tint: Record<WordStatus, string> = { match: palette.correct, close: palette.gold, missing: palette.incorrect, extra: palette.inkSoft };
+  const markStyle = { fontSize: 15, lineHeight: 18, fontWeight: "700" } as const;
   const phraseStyle = { fontSize: 34, lineHeight: 54, textAlign: "center" } as const;
 
   return (
@@ -134,20 +139,28 @@ export function PronounceStep({ challenge, showPoints, translit, lang, onTried }
                 <HebrewText pointed={word.target} showNiqqud={showPoints} style={{ ...phraseStyle, color: tint[word.status] }}>
                   {word.target}
                 </HebrewText>
-                <Text style={{ color: tint[word.status], fontSize: 15, lineHeight: 18, fontWeight: "700" }}>{MARK[word.status]}</Text>
+                <Text style={{ ...markStyle, color: tint[word.status] }}>{MARK[word.status]}</Text>
               </View>
             ) : null,
           )}
         </View>
       ) : (
-        <HebrewText pointed={pointed} showNiqqud={showPoints} style={{ ...phraseStyle, color: palette.ink }}>
-          {challenge.hebrewClean || ""}
-        </HebrewText>
+        // Laid out as the result is, with room for the marks, so nothing moves when they appear.
+        <View accessible accessibilityLanguage="he" accessibilityLabel={challenge.hebrewClean || pointed} style={{ flexDirection: wordRow, flexWrap: "wrap", justifyContent: "center", columnGap: 12 }}>
+          {(showPoints ? pointed : challenge.hebrewClean || pointed).split(/\s+/).filter(Boolean).map((word, i) => (
+            <View key={i} style={{ alignItems: "center" }}>
+              <HebrewText showNiqqud={showPoints} style={{ ...phraseStyle, color: palette.ink }}>{word}</HebrewText>
+              <Text style={markStyle}> </Text>
+            </View>
+          ))}
+        </View>
       )}
       {translit && reading ? <Text style={{ color: palette.inkSoft, fontSize: 18, textAlign: "center" }}>{reading}</Text> : null}
       <Text style={{ color: palette.ink, fontSize: 18, textAlign: "center" }}>{glossText(challenge.translation, lang)}</Text>
 
-      <Text testID={`pronounce-${phase === "result" && result ? result.verdict : phase}`} style={{ color: phase === "result" ? palette.ink : palette.inkSoft, fontSize: phase === "result" ? 18 : 15, lineHeight: 23, fontWeight: phase === "result" ? "700" : "400", textAlign: "center", marginTop: 8 }}>
+      {/* One height for every state: the microphone and the button below must not jump as the learner speaks. */}
+      <View style={{ minHeight: NOTE_HEIGHT * fontScale, alignSelf: "stretch", alignItems: "center", gap: 8, marginTop: 8 }}>
+      <Text testID={`pronounce-${phase === "result" && result ? result.verdict : phase}`} style={{ color: phase === "result" ? palette.ink : palette.inkSoft, fontSize: phase === "result" ? 18 : 15, lineHeight: 23, fontWeight: phase === "result" ? "700" : "400", textAlign: "center" }}>
         {t(lang, note)}
       </Text>
       {phase === "result" && heard ? (
@@ -162,12 +175,13 @@ export function PronounceStep({ challenge, showPoints, translit, lang, onTried }
           <Animated.View style={[{ height: "100%", borderRadius: 2, backgroundColor: palette.indigo }, bar]} />
         </View>
       ) : null}
+      </View>
       {phase === "settings" ? (
         <SecondaryButton testID="pronounce-open-settings" label={t(lang, "pronounce.openSettings")} onPress={() => void Linking.openSettings()} />
       ) : null}
       {phase === "unsupported" || phase === "settings" ? null : (
         <View style={{ alignItems: "center", gap: 6, marginTop: 8 }}>
-          <View style={{ width: 104, height: phase === "result" ? 76 : 104, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 104, height: 76, alignItems: "center", justifyContent: "center" }}>
             {active && !reduceMotion ? (
               <Animated.View pointerEvents="none" style={[{ position: "absolute", width: 76, height: 76, borderRadius: 38, backgroundColor: palette.indigo }, ring]} />
             ) : null}
