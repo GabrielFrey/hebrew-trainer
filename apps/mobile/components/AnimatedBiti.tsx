@@ -13,7 +13,7 @@ import type { UiLang } from "@/lib/i18n";
 import type { BitiLook } from "@/lib/biti-look";
 import type { OutfitId } from "@/lib/outfits";
 
-export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone";
+export type BitiState = "idle" | "select" | "correct" | "wrong" | "cheer" | "tap" | "milestone" | "listen" | "droop";
 
 export function AnimatedBiti({
   mood = "idle",
@@ -110,6 +110,15 @@ export function AnimatedBiti({
       sy.value = withSequence(withTiming(0.88, { duration: 80 }), withTiming(1.07, { duration: 140 }), withSpring(1, { damping: 8, stiffness: 220 }));
       y.value = withSequence(withTiming(0, { duration: 80 }), withTiming(-size * 0.12, { duration: 140, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 150, easing: Easing.in(Easing.quad) }));
       rot.value = withSequence(withTiming(0, { duration: 80 }), withTiming(-5, { duration: 100 }), withTiming(5, { duration: 110 }), withSpring(0, { damping: 6, stiffness: 180 }));
+    } else if (state === "listen" || state === "droop") {
+      // "listen" stands still and attentive; "droop" sinks slowly, sighs once and stays low. No head shake: it is not a "no".
+      const low = state === "droop";
+      const settle = { duration: low ? 420 : 200, easing: ease };
+      x.value = withTiming(0, settle);
+      rot.value = withTiming(low ? -7 : 0, settle);
+      y.value = withTiming(low ? size * 0.03 : 0, settle);
+      sx.value = low ? withSequence(withTiming(1.05, settle), withTiming(1, { duration: 500, easing: ease }), withTiming(1.05, { duration: 700, easing: ease })) : withTiming(1, settle);
+      sy.value = low ? withSequence(withTiming(0.92, settle), withTiming(0.98, { duration: 500, easing: ease }), withTiming(0.92, { duration: 700, easing: ease })) : withTiming(1, settle);
     } else if (state === "milestone") {
       // Crouch, leap with a full spin, land with a squash, rest, repeat.
       const up = size * 0.3;

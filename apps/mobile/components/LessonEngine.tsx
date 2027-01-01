@@ -476,9 +476,12 @@ export function LessonEngine({
         </View>
       ) : null}
       <View style={{ marginTop: 24, flex: tabletop ? 1 : undefined }}>
-      <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
-        <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
-      </View>
+      {/* The speaking step has its own large Biti. */}
+      {current.kind === "pronounce" ? null : (
+        <View pointerEvents="none" style={{ position: "absolute", top: -34, right: 20, zIndex: 2 }}>
+          <AnimatedBiti size={58} mood="idle" lang={lang} state={choice || typed || bank.length ? "select" : "idle"} />
+        </View>
+      )}
       <GlassSurface variant="content" style={{ borderRadius: 28, flex: tabletop ? 1 : undefined }}>
       <View style={{ gap: 12, padding: 16, flex: tabletop ? 1 : undefined, justifyContent: tabletop ? "center" : undefined }}>
         {current.review ? <Text testID="engine-review" style={{ color: palette.inkSoft, fontSize: 13, fontWeight: "700" }}>{t(lang, "engine.review")}</Text> : null}
