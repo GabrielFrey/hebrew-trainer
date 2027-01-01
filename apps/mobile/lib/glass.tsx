@@ -145,7 +145,13 @@ export function GlassSurface({
 
   return (
     <View testID={testID} style={[{ borderRadius: radius }, style]}>
-      <View style={[{ borderRadius: radius }, clip ? styles.clip : styles.open]}>
+      {/* Fills the surface and centres like it: otherwise a centred child shrinks the glass to its own width. */}
+      <View
+        style={[
+          { borderRadius: radius, alignSelf: "stretch", flexGrow: 1, alignItems: flatStyle.alignItems, justifyContent: flatStyle.justifyContent },
+          clip ? styles.clip : styles.open,
+        ]}
+      >
         {raised ? raisedLayer : null}
         {/* Stays mounted when raised (hidden, not unmounted): creating and destroying native glass views on every level change crashed the app. */}
         <GlassView
