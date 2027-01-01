@@ -49,6 +49,7 @@ const PRELOAD_TABS = ["/practice", "/alphabet", "/verbs", "/profile", "/leagues"
 
 function StackNav() {
   const palette = usePalette();
+  const scheme = useScheme();
   // Mount the other tab screens once the first one has painted, so a later tap
   // attaches a screen that is already built instead of constructing it on the press.
   useEffect(() => {
@@ -62,6 +63,9 @@ function StackNav() {
       screenOptions={({ route }) => ({
         headerShown: false,
         contentStyle: { backgroundColor: palette.sand },
+        // On iOS the top screen decides the colour of the clock, not <StatusBar>. Left unset it follows the phone's
+        // theme, which gave a white clock on a light screen when the app's own theme is light.
+        statusBarStyle: scheme === "dark" ? "light" : "dark",
         // Tab screens cross-fade in place (short native fade, no slide) so a switch reads as one smooth
         // motion instead of a hard cut. freezeOnBlur stays off so a prefetched screen does not pay a thaw on focus.
         ...(TAB_ROUTES.has(route.name) ? { animation: "fade" as const, animationDuration: 200, freezeOnBlur: false } : {}),

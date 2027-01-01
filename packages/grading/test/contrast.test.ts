@@ -70,6 +70,8 @@ test("default black text fails on the dark canvas, so Hebrew text sets ink", () 
   assert.ok(contrastRatio("#000000", color.dark.sand) < 3);
   assert.match(src("components/HebrewText.tsx"), /color: palette\.ink/);
   assert.match(src("app/_layout.tsx"), /style=\{scheme === "dark" \? "light" : "dark"\}/);
+  // The navigation screen on top decides the clock's colour on iOS, so it must be told the app's theme too.
+  assert.match(src("app/_layout.tsx"), /statusBarStyle: scheme === "dark" \? "light" : "dark"/);
 });
 
 test("chrome is glass and content cards stay on opaque paper", () => {
