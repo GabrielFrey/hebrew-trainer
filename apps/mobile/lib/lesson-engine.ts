@@ -31,8 +31,6 @@ export type ChallengeChoice = {
   id: string;
   he?: string;
   label?: Record<string, string>;
-  /** Pos marker already on the lexeme (`noun`, `verb`, …). The UI maps it to a glyph. */
-  icon?: string;
 };
 
 export type LessonChallenge = {
@@ -302,7 +300,6 @@ function glossChoice(row: Vocab, id: string): ChallengeChoice {
   return {
     id,
     label: gloss(row),
-    ...(row.pos ? { icon: String(row.pos) } : {}),
   };
 }
 

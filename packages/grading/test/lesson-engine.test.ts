@@ -11,6 +11,7 @@ import {
   ENGINE_MIN,
   applyMatchTap,
   buildLessonScript,
+  type EngineLesson,
   challengeIssues,
   engineAccuracy,
   freshMatchBoard,
@@ -357,6 +358,22 @@ test("the food lesson's second match stays tappable after the first board is sol
   assert.ok(tabBar > 0);
   assert.match(shell.slice(0, tabBar), /if \(focused\)/);
   assert.match(engine, /const showKeyboard = typing && state\.phase === "answering"/);
+});
+
+test("nothing but its text tells one choice from another before the answer is checked", () => {
+  const engine = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../apps/mobile/components/LessonEngine.tsx"), "utf8");
+  assert.doesNotMatch(engine, /iconFor|item\.icon/);
+  const sourced = JSON.parse(readFileSync(join(root, "sourced-lessons.json"), "utf8")) as { lessons: EngineLesson[] };
+  let seen = 0;
+  for (const lesson of sourced.lessons) {
+    for (const challenge of buildLessonScript(lesson) || []) {
+      for (const choice of challenge.choices || []) {
+        seen += 1;
+        for (const key of Object.keys(choice)) assert.ok(["id", "he", "label"].includes(key), `${challenge.id} ${key}`);
+      }
+    }
+  }
+  assert.ok(seen > 1000);
 });
 
 test("sourced levels get steadily harder: Alef < Bet < Gimel < Dalet", () => {

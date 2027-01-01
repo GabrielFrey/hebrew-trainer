@@ -49,13 +49,6 @@ import { explainMistake } from "@/lib/tutor";
 type Grade = { result: string; rule_ids?: string[] };
 type Done = LessonRewardsData & { accuracy: number; xp_awarded: number; words_total?: number };
 
-const ICONS: Record<string, string> = { noun: "◆", verb: "▸", adjective: "●", adverb: "✦", other: "○" };
-
-function iconFor(icon?: string): string {
-  if (!icon) return ICONS.other;
-  return ICONS[icon] || ICONS.other;
-}
-
 function playTone(correct: boolean) {
   const source = correct ? require("../assets/sfx/correct.wav") : require("../assets/sfx/wrong.wav");
   void import("expo-audio")
@@ -726,7 +719,6 @@ function ChoiceList({
                 backgroundColor: selected || isRight ? mark : "transparent",
               }}
             />
-            <Text style={{ color: palette.indigo, width: 22 }}>{iconFor(item.icon)}</Text>
             {challenge.direction === "gloss" || challenge.kind === "listening" || !item.he ? (
               <Text style={{ color: ink, fontSize: 17, flex: 1 }}>{label}</Text>
             ) : (
