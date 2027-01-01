@@ -57,6 +57,8 @@ export type ListenHandlers = {
   onStart?: () => void;
   onThinking?: () => void;
   onVolume?: (value: number) => void;
+  /** Everything heard so far, each time it changes. For a live reaction only, never for the verdict. */
+  onWords?: (text: string) => void;
   onEnd: (end: ListenEnd) => void;
 };
 
@@ -137,6 +139,7 @@ export function listen(recognizer: Recognizer, handlers: ListenHandlers): { stop
       if (phase === "listening" && text.trim()) {
         clearTimeout(quiet);
         quiet = setTimeout(stop, END_SILENCE_MS);
+        handlers.onWords?.(joinHeard(heard, partial));
       }
     }),
     recognizer.addListener("error", (event: { error: string }) => {

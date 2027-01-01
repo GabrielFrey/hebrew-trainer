@@ -226,8 +226,22 @@ test("permissions: two separate questions, and no question after a refusal", asy
   assert.deepEqual(await run([yes], [{ ...no, restricted: true }]), ["unsupported"]);
 });
 
+test("the words heard so far are reported while listening, and nothing after the end", (t) => {
+  const f = fake(t);
+  const words: string[] = [];
+  listen(f.recognizer, { onWords: (text) => words.push(text), onEnd: (end) => f.ends.push(end) });
+  f.say("early");
+  f.emit("start");
+  f.say("אני");
+  f.say("אני רוצה", true);
+  f.say("קפה");
+  f.emit("end");
+  f.say("late");
+  assert.deepEqual(words, ["אני", "אני רוצה", "אני רוצה קפה"]);
+});
+
 test("the voice has no way out: no network, storage or log in the step", () => {
-  for (const file of ["components/PronounceStep.tsx", "lib/pronounce-listen.ts", "lib/speech-recognition.ts", "lib/speech-recognition.ios.ts"]) {
+  for (const file of ["components/PronounceStep.tsx", "components/SpeakingBiti.tsx", "lib/speaking-biti.ts", "lib/pronounce-listen.ts", "lib/speech-recognition.ts", "lib/speech-recognition.ios.ts"]) {
     assert.doesNotMatch(src(file), /fetch\(|XMLHttpRequest|WebSocket|lib\/(api|storage|tutor|events)"|console\.|logMistake|supabase/i, file);
   }
   // Only the iOS file, and only behind the flag, touches the native module.
